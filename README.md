@@ -64,6 +64,7 @@ omalauncher get Camera/IMG_1.jpg .          # copy from one into Linux
 omalauncher put report.pdf Documents        # and back
 omalauncher pick              # Android's file picker; what you pick is copied to ~/Downloads
 omalauncher devices          # the other phones and Omarchy computers that sync with this one
+omalauncher appwidgets add com.google.android.calendar   # an Android app's widget on home
 omalauncher version           # the launcher's version and the commands it has
 ```
 

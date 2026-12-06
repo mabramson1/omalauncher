@@ -9,6 +9,7 @@ import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.PickActivity
 import dev.omalauncher.R
 import dev.omalauncher.ui.files.mimeOf
+import dev.omalauncher.widgets.AppWidgets
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.runtime.battery
 import android.content.ActivityNotFoundException
@@ -63,6 +64,8 @@ class PhoneBridge(
     private val link: () -> ComputerLink,
     private val deviceSync: () -> DeviceSync,
     private val scope: CoroutineScope,
+    private val appWidgets: () -> AppWidgets,
+    private val activePage: () -> Int,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
@@ -117,6 +120,7 @@ class PhoneBridge(
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
+                    "appwidgets" -> androidWidgets(args.drop(1).filter { it.isNotEmpty() })
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -126,6 +130,68 @@ class PhoneBridge(
         val text = reply.text
         withContext(Dispatchers.IO) {
             if (File(inbox, "$id.ack").exists()) runCatching { writeAtomically(File(inbox, "$id.done"), (text + "\n").toByteArray()) }
+        }
+    }
+
+    private suspend fun androidWidgets(args: List<String>): Answer {
+        val widgets = appWidgets()
+        return when (args.firstOrNull()) {
+            null -> {
+                val pm = context.packageManager
+                val me = android.os.Process.myUserHandle()
+                val offered =
+                    withContext(Dispatchers.IO) {
+                        widgets.providers().map { info ->
+                            val (w, h) = widgets.cellsOf(info)
+                            Obj(
+                                mapOf(
+                                    "provider" to Str(info.provider.flattenToShortString()),
+                                    "label" to Str(info.loadLabel(pm)),
+                                    "w" to Num(w.toDouble()),
+                                    "h" to Num(h.toDouble()),
+                                    "work" to bool(info.profile != me),
+                                ),
+                            )
+                        }
+                    }
+                Answer.Ok(Lst(offered))
+            }
+            "placed" ->
+                Answer.Ok(
+                    Lst(
+                        widgets.items.map {
+                            Obj(mapOf("id" to Num(it.id.toDouble()), "provider" to Str(it.provider.flattenToShortString()), "page" to Num(it.page.toDouble())))
+                        },
+                    ),
+                )
+            "add" -> {
+                val name = args.getOrNull(1) ?: return Answer.Usage("appwidgets add <provider> [page]")
+                val page = args.getOrNull(2)?.let { it.toIntOrNull() ?: return Answer.Usage("page: a number") } ?: activePage()
+                val all = withContext(Dispatchers.IO) { widgets.providers() }
+                val wanted = android.content.ComponentName.unflattenFromString(name)
+                val matches = if (wanted != null) all.filter { it.provider == wanted } else all.filter { it.provider.packageName == name }
+                val info =
+                    when (matches.size) {
+                        0 -> return Answer.Error("no widget $name on this phone; omalauncher appwidgets lists them")
+                        1 -> matches[0]
+                        else -> return Answer.Usage("$name has ${matches.size} widgets; name one: " + matches.joinToString { it.provider.flattenToShortString() })
+                    }
+                val id = widgets.allocate()
+                if (!widgets.bind(id, info)) {
+                    widgets.discard(id)
+                    return Answer.Denied(NO_BIND)
+                }
+                widgets.add(id, page)
+                val placed = widgets.items.firstOrNull { it.id == id } ?: return Answer.Error("the widget couldn't be placed")
+                Answer.Ok(Obj(mapOf("id" to Num(id.toDouble()), "page" to Num(placed.page.toDouble()))))
+            }
+            "remove" -> {
+                val id = args.getOrNull(1)?.toIntOrNull() ?: return Answer.Usage("appwidgets remove <id>")
+                val item = widgets.items.firstOrNull { it.id == id } ?: return Answer.Error("no Android widget $id on home")
+                widgets.remove(item.key)
+                Answer.Ok(null)
+            }
+            else -> Answer.Usage("appwidgets [placed | add <provider> [page] | remove <id>]")
         }
     }
 
@@ -309,7 +375,8 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "appwidgets", "version")
+        const val NO_BIND = "Android hasn't let the launcher add widgets yet; add one from home's menu (add android widget) once and tick always allow"
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L

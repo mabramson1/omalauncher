@@ -61,6 +61,17 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
        omalauncher-sync call <request>...
                                   a request to a device this phone follows, as
                                   JSON (omalauncher-sync --help lists them)
+       omalauncher appwidgets
+                                  the Android apps' widgets on this phone:
+                                  [{provider, label, w, h, work}]
+       omalauncher appwidgets placed
+                                  the ones on home: [{id, provider, page}]
+       omalauncher appwidgets add <provider> [page]
+                                  puts one on home (the page showing unless
+                                  given): {id, page}; move it in layout.toml.
+                                  Android asks the user the first time, in the
+                                  launcher's own menu, not here
+       omalauncher appwidgets remove <id>
        omalauncher version        {version, versionCode, commands}
 
 Words that start with - are kept for options; put -- before one meant as
@@ -151,6 +162,7 @@ case $1 in
     [ $# -eq 1 ] || set -- pick "$(absolute "$2")"
     ;;
   devices) [ $# -le 5 ] || usage ;;
+  appwidgets) [ $# -le 4 ] || usage ;;
   # A linked computer's request, from omalauncher-link (ComputerLink.kt); not for agents, so not in the usage.
   link) [ $# -ge 3 ] || usage ;;
   *) usage ;;

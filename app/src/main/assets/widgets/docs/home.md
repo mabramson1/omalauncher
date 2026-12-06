@@ -43,8 +43,9 @@ tiles = [
   its `page:`, `order:` and `size:`. To take a widget off home, move its file to
   `.removed/`.
 - `android` is an Android app's widget, put on home from home's long-press menu
-  (add android widget): Android has to allow it there, so it can't be added
-  here. `id` is the number the launcher gave it; keep it as written. Move and
+  (add android widget) or with `omalauncher appwidgets add <provider>`
+  (`omalauncher appwidgets` lists them); it can't be added in this file.
+  `id` is the number the launcher gave it; keep it as written. Move and
   size it like a widget file; one left out stays where it is, and it comes off
   home from its long-press menu on the phone.
 - What couldn't be read is in `errors.txt` next to it, and on the phone's home.

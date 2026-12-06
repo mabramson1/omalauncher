@@ -1173,6 +1173,9 @@ class WidgetEngine(
             `omalauncher notify <title> [text]` puts a notification on the phone, to tell the user something they should
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
+            Android apps' own widgets (a calendar, a music player, the weather app's) go on home with
+            `omalauncher appwidgets add <provider> [page]`; `omalauncher appwidgets` lists the ones the phone
+            has, and they move and resize in layout.toml like widget files.
 
             ## Other devices
 
