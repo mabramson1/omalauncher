@@ -1,0 +1,104 @@
+widget "shift" {
+  meta { owl: 18; description: "Your on-call shifts from Amion, as imported into the phone's calendar, how far through the one you're on, what's next, and directions to work in a tap"; version: "1.0"; license: "MIT"; category: "productivity" }
+  page: 2
+  order: 6
+  size: 6x3
+  minSize: 3x2
+
+  // Amion's calendar feed, imported into Google Calendar: any calendar whose name has "amion" in it.
+  source c = android.calendar
+  source now = clock every 1m
+
+  strings {
+    en { title: "shift"; allow: "allow"; needs: "your Amion shifts from the calendar"; on: "on call"; off: "off"; next: "next"; none: "no shifts in the next two weeks"; ends: t => "until ${t}"; also: "also today"; go: "directions"; cal: "calendar" }
+    id { title: "jaga"; allow: "izinkan"; needs: "jadwal Amion dari kalender"; on: "sedang jaga"; off: "libur"; next: "berikutnya"; none: "tidak ada jaga dua minggu ke depan"; ends: t => "sampai ${t}"; also: "juga hari ini"; go: "petunjuk arah"; cal: "kalender" }
+    es { title: "guardia"; allow: "permitir"; needs: "tus guardias de Amion desde el calendario"; on: "de guardia"; off: "libre"; next: "siguiente"; none: "sin guardias en dos semanas"; ends: t => "hasta ${t}"; also: "también hoy"; go: "cómo llegar"; cal: "calendario" }
+    pt { title: "plantão"; allow: "permitir"; needs: "seus plantões do Amion pelo calendário"; on: "de plantão"; off: "folga"; next: "próximo"; none: "sem plantões nas próximas duas semanas"; ends: t => "até ${t}"; also: "também hoje"; go: "rotas"; cal: "calendário" }
+    de { title: "dienst"; allow: "erlauben"; needs: "deine Amion-dienste aus dem kalender"; on: "im dienst"; off: "frei"; next: "nächster"; none: "keine dienste in den nächsten zwei wochen"; ends: t => "bis ${t}"; also: "heute noch"; go: "route"; cal: "kalender" }
+    zh { title: "值班"; allow: "允许"; needs: "从日历读取你的 Amion 班次"; on: "值班中"; off: "休息"; next: "下一班"; none: "未来两周没有班次"; ends: t => "到 ${t}"; also: "今天还有"; go: "导航"; cal: "日历" }
+    ru { title: "смена"; allow: "разрешить"; needs: "ваши смены Amion из календаря"; on: "на смене"; off: "выходной"; next: "следующая"; none: "смен в ближайшие две недели нет"; ends: t => "до ${t}"; also: "ещё сегодня"; go: "маршрут"; cal: "календарь" }
+    ja { title: "シフト"; allow: "許可"; needs: "カレンダーの Amion シフト"; on: "オンコール中"; off: "オフ"; next: "次"; none: "2週間以内のシフトはありません"; ends: t => "${t} まで"; also: "今日のほかの予定"; go: "経路"; cal: "カレンダー" }
+    uk { title: "зміна"; allow: "дозволити"; needs: "ваші зміни Amion з календаря"; on: "на зміні"; off: "вихідний"; next: "наступна"; none: "змін найближчі два тижні немає"; ends: t => "до ${t}"; also: "ще сьогодні"; go: "маршрут"; cal: "календар" }
+    fr { title: "garde"; allow: "autoriser"; needs: "tes gardes Amion depuis l’agenda"; on: "de garde"; off: "libre"; next: "suivante"; none: "aucune garde dans les deux semaines"; ends: t => "jusqu’à ${t}"; also: "aussi aujourd’hui"; go: "itinéraire"; cal: "agenda" }
+    tr { title: "nöbet"; allow: "izin ver"; needs: "takvimdeki Amion nöbetlerin"; on: "nöbette"; off: "izinli"; next: "sonraki"; none: "önümüzdeki iki hafta nöbet yok"; ends: t => "${t} saatine kadar"; also: "bugün ayrıca"; go: "yol tarifi"; cal: "takvim" }
+    it { title: "turno"; allow: "consenti"; needs: "i tuoi turni Amion dal calendario"; on: "di guardia"; off: "libero"; next: "prossimo"; none: "nessun turno nelle prossime due settimane"; ends: t => "fino alle ${t}"; also: "anche oggi"; go: "indicazioni"; cal: "calendario" }
+    vi { title: "ca trực"; allow: "cho phép"; needs: "ca trực Amion từ lịch"; on: "đang trực"; off: "nghỉ"; next: "tiếp theo"; none: "không có ca trong hai tuần tới"; ends: t => "đến ${t}"; also: "hôm nay còn"; go: "chỉ đường"; cal: "lịch" }
+    ar { title: "المناوبة"; allow: "سماح"; needs: "مناوباتك في Amion من التقويم"; on: "في المناوبة"; off: "إجازة"; next: "التالية"; none: "لا مناوبات خلال أسبوعين"; ends: t => "حتى ${t}"; also: "اليوم أيضًا"; go: "الاتجاهات"; cal: "التقويم" }
+    fa { title: "شیفت"; allow: "اجازه"; needs: "شیفت‌های Amion شما از تقویم"; on: "در شیفت"; off: "آزاد"; next: "بعدی"; none: "تا دو هفته شیفتی نیست"; ends: t => "تا ${t}"; also: "امروز همچنین"; go: "مسیریابی"; cal: "تقویم" }
+  }
+
+  let work = "1468 Madison Ave, New York, NY 10029"
+  let shifts = filter(c.events, e => contains(lower(e.calendar), "amion"))
+  let current = find(shifts, e => e.start <= now && e.end > now)
+  let coming = first(filter(shifts, e => e.start > now))
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let others = take(filter(c.events, e => !contains(lower(e.calendar), "amion") && e.end > now && !e.allDay && fmtTime(e.start, "yyyy-MM-dd") == today), 2)
+
+  if !c.granted {
+    Column {
+      justify: center
+      fill: true
+      Text { text: str.title; color: muted }
+      Text { text: str.needs; style: small }
+      Button { text: str.allow; onTap: calendar("request") }
+    }
+  } else {
+    Column {
+      gap: 6
+      fill: true
+      Row {
+        Text { text: str.title; color: muted; weight: 1; onTap: calendar("open") }
+        Text { text: current != null ? "● " + str.on : str.off; style: small; color: current != null ? accent : muted }
+      }
+      if current != null {
+        Row {
+          gap: 10
+          onTap: calendar("open", current)
+          Ring { value: (now - current.start) / max(current.end - current.start, 1); max: 1; color: accent; track: alpha(accent, 0.15); thickness: 5; width: 44; height: 44 }
+          Column {
+            gap: 0
+            weight: 1
+            Text { text: current.title; bold: true; maxLines: 1 }
+            Text { text: str.ends(fmtTime(current.end, "EEE HH:mm")) + " · " + fmtAgo(current.end, now); style: small; maxLines: 1 }
+          }
+        }
+      }
+      Column {
+        gap: 4
+        weight: 1
+        if coming != null {
+          Row {
+            gap: 8
+            onTap: calendar("open", coming)
+            Text { text: str.next; style: label; color: muted; width: 64 }
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: coming.title; bold: current == null; maxLines: 1 }
+              Text { text: (coming.allDay ? fmtTime(coming.start, "EEE d MMM") : fmtTime(coming.start, "EEE d MMM HH:mm")) + " · " + fmtAgo(coming.start, now); style: small; maxLines: 1 }
+            }
+          }
+        } else {
+          if current == null {
+            Text { text: str.none; style: small; color: muted }
+          }
+        }
+        for e in others key e.id {
+          Row {
+            gap: 8
+            onTap: calendar("open", e)
+            Text { text: "●"; color: e.color; width: 12 }
+            Text { text: fmtTime(e.start, "HH:mm"); style: small; color: muted; width: 48 }
+            Text { text: e.title; style: small; maxLines: 1; weight: 1 }
+          }
+        }
+      }
+      Row {
+        gap: 8
+        // geo: opens the phone's maps app on the address, which offers the route from where you are.
+        Button { text: str.go; onTap: url("geo:0,0?q=" + enc(work)) }
+        Button { text: str.cal; color: muted; onTap: calendar("open") }
+      }
+    }
+  }
+}
