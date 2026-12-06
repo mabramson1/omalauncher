@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -43,14 +44,15 @@ internal fun AppWidgetTile(
     val context = LocalContext.current
     val density = LocalDensity.current
     val dark = !Palette.isLight
+    val systemUiMode = LocalConfiguration.current.uiMode
     val accent = Palette.accent.toArgb()
     val background = Palette.background.toArgb()
     val view =
-        remember(item.id, context, dark) {
+        remember(item.id, context, dark, systemUiMode) {
             val themed =
                 ContextThemeWrapper(context, 0).apply {
                     applyOverrideConfiguration(
-                        Configuration().apply { uiMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO },
+                        Configuration().apply { uiMode = (systemUiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO },
                     )
                 }
             appWidgets.createView(themed, item)
