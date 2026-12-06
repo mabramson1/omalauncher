@@ -74,4 +74,11 @@
     <string name="home_news_minutes">min</string>
     <string name="home_news_seconds">sec</string>
     <string name="home_clear_text">cancella</string>
+    <string name="home_add_android_widget">aggiungi widget android</string>
+    <string name="home_android_widgets_title">widget android</string>
+    <string name="home_android_widgets_search">cerca widget</string>
+    <string name="home_android_widgets_none">nessun widget trovato</string>
+    <string name="home_android_widgets_work">%1$s (lavoro)</string>
+    <string name="home_android_widget_gone">widget non disponibile</string>
+    <string name="home_android_widget_cells">%1$d×%2$d</string>
 </resources>

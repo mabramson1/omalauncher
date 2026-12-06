@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import dev.omalauncher.linux.ComputerLink
 import dev.omalauncher.ui.settings.LinkComputerScreen
+import dev.omalauncher.AppWidgetActivity
 import dev.omalauncher.Runtime
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
@@ -119,6 +120,7 @@ private fun DesktopScreen(
         when {
             state.shared != null -> state.shared = null
             state.sharing != null -> state.sharing = null
+            state.pickingAppWidget -> state.pickingAppWidget = false
             runtime.widgets.openScreen != null -> runtime.widgets.openScreen = null
             state.pulled != null -> state.closePull()
             else -> state.close()
@@ -343,6 +345,17 @@ private fun ThemesOverlay(
             state.currentPage,
             onReview = { path -> state.withAgent(runtime, "Review widget") { reviewSharedWidgetCommand(it, path) } },
             onDismiss = { state.shared = null },
+        )
+    }
+    if (state.pickingAppWidget) {
+        val context = LocalContext.current
+        AppWidgetPicker(
+            runtime.widgets.appWidgets,
+            onPick = { info ->
+                state.pickingAppWidget = false
+                AppWidgetActivity.add(context, runtime.widgets.appWidgets, info, state.currentPage)
+            },
+            onDismiss = { state.pickingAppWidget = false },
         )
     }
     state.sharing?.let { spec ->

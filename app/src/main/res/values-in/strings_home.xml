@@ -71,4 +71,11 @@
     <string name="home_news_minutes">mnt</string>
     <string name="home_news_seconds">dtk</string>
     <string name="home_clear_text">hapus</string>
+    <string name="home_add_android_widget">tambah widget android</string>
+    <string name="home_android_widgets_title">widget android</string>
+    <string name="home_android_widgets_search">cari widget</string>
+    <string name="home_android_widgets_none">tidak ada widget</string>
+    <string name="home_android_widgets_work">%1$s (kerja)</string>
+    <string name="home_android_widget_gone">widget tidak tersedia</string>
+    <string name="home_android_widget_cells">%1$d×%2$d</string>
 </resources>

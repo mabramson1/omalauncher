@@ -100,4 +100,11 @@
     <string name="home_news_minutes">دقیقه</string>
     <string name="home_news_seconds">ثانیه</string>
     <string name="home_clear_text">پاک کردن</string>
+    <string name="home_add_android_widget">افزودن ویجت اندروید</string>
+    <string name="home_android_widgets_title">ویجت‌های اندروید</string>
+    <string name="home_android_widgets_search">جستجوی ویجت‌ها</string>
+    <string name="home_android_widgets_none">ویجتی پیدا نشد</string>
+    <string name="home_android_widgets_work">%1$s (کاری)</string>
+    <string name="home_android_widget_gone">ویجت در دسترس نیست</string>
+    <string name="home_android_widget_cells">%1$d×%2$d</string>
 </resources>

@@ -70,4 +70,11 @@
     <string name="home_news_minutes">分</string>
     <string name="home_news_seconds">秒</string>
     <string name="home_clear_text">クリア</string>
+    <string name="home_add_android_widget">Androidウィジェットを追加</string>
+    <string name="home_android_widgets_title">Androidウィジェット</string>
+    <string name="home_android_widgets_search">ウィジェットを検索</string>
+    <string name="home_android_widgets_none">ウィジェットが見つかりません</string>
+    <string name="home_android_widgets_work">%1$s（仕事用）</string>
+    <string name="home_android_widget_gone">ウィジェットを利用できません</string>
+    <string name="home_android_widget_cells">%1$d×%2$d</string>
 </resources>

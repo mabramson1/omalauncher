@@ -71,4 +71,11 @@
     <string name="home_news_minutes">分</string>
     <string name="home_news_seconds">秒</string>
     <string name="home_clear_text">清除</string>
+    <string name="home_add_android_widget">添加安卓小部件</string>
+    <string name="home_android_widgets_title">安卓小部件</string>
+    <string name="home_android_widgets_search">搜索小部件</string>
+    <string name="home_android_widgets_none">未找到小部件</string>
+    <string name="home_android_widgets_work">%1$s（工作）</string>
+    <string name="home_android_widget_gone">小部件不可用</string>
+    <string name="home_android_widget_cells">%1$d×%2$d</string>
 </resources>

@@ -108,4 +108,11 @@
     <string name="home_news_minutes">دقائق</string>
     <string name="home_news_seconds">ثوان</string>
     <string name="home_clear_text">مسح</string>
+    <string name="home_add_android_widget">إضافة أداة أندرويد</string>
+    <string name="home_android_widgets_title">أدوات أندرويد</string>
+    <string name="home_android_widgets_search">ابحث في الأدوات</string>
+    <string name="home_android_widgets_none">لم يُعثر على أدوات</string>
+    <string name="home_android_widgets_work">%1$s (العمل)</string>
+    <string name="home_android_widget_gone">الأداة غير متاحة</string>
+    <string name="home_android_widget_cells">%1$d×%2$d</string>
 </resources>
