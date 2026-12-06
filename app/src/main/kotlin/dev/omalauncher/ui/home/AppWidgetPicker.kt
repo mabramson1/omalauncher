@@ -2,6 +2,7 @@ package dev.omalauncher.ui.home
 
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
+import android.content.pm.LauncherApps
 import android.os.Process
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -132,12 +133,13 @@ private fun offered(
     appWidgets: AppWidgets,
 ): List<OfferedWidget> {
     val pm = context.packageManager
+    val apps = context.getSystemService(LauncherApps::class.java)
     val me = Process.myUserHandle()
     return appWidgets.providers().mapNotNull { info ->
         runCatching {
             OfferedWidget(
                 info = info,
-                app = pm.getApplicationLabel(info.activityInfo.applicationInfo).toString(),
+                app = pm.getApplicationLabel(apps.getApplicationInfo(info.provider.packageName, 0, info.profile)).toString(),
                 label = info.loadLabel(pm),
                 cells = appWidgets.cellsOf(info),
                 work = info.profile != me,
