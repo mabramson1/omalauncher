@@ -1,5 +1,7 @@
 package dev.omalauncher.ui.home
 
+import java.time.LocalDateTime
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.SideEffect
@@ -145,7 +147,23 @@ fun HomeScreen(
     fun full(page: Int?) = page != null && (isFacePage(page) || faceOn(page) != null)
     val slots = if (engine.loaded) slotsOf(pageNumbers, per, ::full) else emptyList()
     fun slotOf(page: Int) = slots.indexOfFirst { page in it }
-    fun homePage() = homePageIn(engine.pages, LauncherStyle.homePage)
+    fun scheduledPage(): Int? {
+        val rules = HomeSchedule.parse(LauncherStyle.style[Style.HOME_SCHEDULE]).rules
+        if (rules.isEmpty()) return null
+        val location = if (rules.any { it.needsLocation }) runtime.location.lastPlace() else null
+        return HomeSchedule.page(rules, LocalDateTime.now(), location)
+    }
+
+    fun homePage() = homePageIn(engine.pages, scheduledPage() ?: LauncherStyle.homePage)
+    var lastScheduled by remember { mutableStateOf<Int?>(null) }
+    LifecycleResumeEffect(engine.loaded) {
+        if (engine.loaded) {
+            val now = scheduledPage()
+            if (now != null && now != lastScheduled) state.requestedPage = homePageIn(engine.pages, now)
+            lastScheduled = now
+        }
+        onPauseOrDispose {}
+    }
     val pager = key(engine.loaded) { rememberPagerState(initialPage = slotOf(homePage()).coerceAtLeast(0)) { slots.size } }
     var showPage by remember { mutableStateOf<Int?>(null) }
     val currentSlots by rememberUpdatedState(slots)

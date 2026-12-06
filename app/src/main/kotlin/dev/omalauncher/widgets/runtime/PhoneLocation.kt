@@ -53,6 +53,8 @@ class PhoneLocation(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun updates(): Flow<Value> = snapshotFlow { granted }.flatMapLatest { if (it) fixes() else flowOf(value(false, null)) }.distinctUntilChanged()
 
+    fun lastPlace(): Pair<Double, Double>? = if (check()) lastKnown()?.let { it.latitude to it.longitude } else null
+
     fun request() {
         recheck()
         if (granted) return

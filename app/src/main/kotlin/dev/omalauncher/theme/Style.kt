@@ -66,10 +66,13 @@ sealed class Setting<T>(
     class Texts(
         key: String,
         doc: String,
+        private val check: (String) -> String? = { null },
     ) : Setting<List<String>>(key, emptyList(), doc) {
         override fun decode(value: Any): List<String> {
             val list = value as? List<*> ?: throw IllegalArgumentException("takes a list of texts in quotes, [\"…\", \"…\"]")
-            return list.map { (it as? String)?.trim()?.takeIf(String::isNotEmpty) ?: throw IllegalArgumentException("takes a list of texts in quotes, [\"…\", \"…\"]") }
+            val texts = list.map { (it as? String)?.trim()?.takeIf(String::isNotEmpty) ?: throw IllegalArgumentException("takes a list of texts in quotes, [\"…\", \"…\"]") }
+            for (t in texts) check(t)?.let { throw IllegalArgumentException("\"$t\": $it") }
+            return texts
         }
     }
 
@@ -262,6 +265,7 @@ class Style(
             Setting.Texts(
                 "home.schedule",
                 "Which page home opens on, by day, time and place; the first rule that matches wins, else home.home-page. Each is \"<days> <from>-<to> page <n>\" (\"mon-fri 08:00-17:30 page 2\", days mon…sun, a range or a comma list, or \"daily\"), or \"near <lat>,<lon> <metres>m page <n>\" (\"near 40.7900,-73.9526 400m page 3\", from the phone's approximate location, where the launcher was allowed it); both can be in one rule.",
+                dev.omalauncher.ui.home.HomeSchedule::problem,
             )
     }
 
