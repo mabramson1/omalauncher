@@ -166,4 +166,21 @@
     <string name="agents_install">インストール</string>
     <string name="style_parallax">壁紙の視差効果</string>
     <string name="gestures_store">ストアでパネルを探す</string>
+    <string name="gestures_two_finger_up">2本指で上にスワイプ</string>
+    <string name="gestures_two_finger_down">2本指で下にスワイプ</string>
+    <string name="gestures_pinch">ピンチ</string>
+    <string name="gestures_drawer">アプリドロワー</string>
+    <string name="gestures_voice">音声</string>
+    <string name="gestures_settings">設定</string>
+    <string name="gestures_open_app">アプリを開く…</string>
+    <string name="gestures_run_command">コマンドを実行…</string>
+    <string name="gestures_ask_agent">エージェントに聞く…</string>
+    <string name="gestures_open_label">%1$s を開く</string>
+    <string name="gestures_run_label">%1$s を実行</string>
+    <string name="gestures_ask_label">質問: %1$s</string>
+    <string name="gestures_command_title">Linuxで実行するコマンド</string>
+    <string name="gestures_prompt_title">エージェントに聞くこと</string>
+    <string name="gestures_set">設定</string>
+    <string name="gestures_pick_app">どのアプリを開く？</string>
+    <string name="gestures_search_apps">アプリを検索</string>
 </resources>

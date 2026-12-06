@@ -170,4 +170,21 @@
     <string name="agents_install">installa</string>
     <string name="style_parallax">parallasse sfondo</string>
     <string name="gestures_store">altri pannelli nello store</string>
+    <string name="gestures_two_finger_up">scorri in su con due dita</string>
+    <string name="gestures_two_finger_down">scorri in giù con due dita</string>
+    <string name="gestures_pinch">pizzica</string>
+    <string name="gestures_drawer">cassetto app</string>
+    <string name="gestures_voice">voce</string>
+    <string name="gestures_settings">impostazioni</string>
+    <string name="gestures_open_app">apri un’app…</string>
+    <string name="gestures_run_command">esegui un comando…</string>
+    <string name="gestures_ask_agent">chiedi all’agente…</string>
+    <string name="gestures_open_label">apri %1$s</string>
+    <string name="gestures_run_label">esegui %1$s</string>
+    <string name="gestures_ask_label">chiedi: %1$s</string>
+    <string name="gestures_command_title">comando da eseguire in Linux</string>
+    <string name="gestures_prompt_title">cosa chiedere all’agente</string>
+    <string name="gestures_set">imposta</string>
+    <string name="gestures_pick_app">quale app aprire?</string>
+    <string name="gestures_search_apps">cerca app</string>
 </resources>

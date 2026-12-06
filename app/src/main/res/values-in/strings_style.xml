@@ -166,4 +166,21 @@
     <string name="agents_install">instal</string>
     <string name="style_parallax">paralaks wallpaper</string>
     <string name="gestures_store">panel lain di toko</string>
+    <string name="gestures_two_finger_up">geser ke atas dua jari</string>
+    <string name="gestures_two_finger_down">geser ke bawah dua jari</string>
+    <string name="gestures_pinch">cubit</string>
+    <string name="gestures_drawer">laci aplikasi</string>
+    <string name="gestures_voice">suara</string>
+    <string name="gestures_settings">setelan</string>
+    <string name="gestures_open_app">buka aplikasi…</string>
+    <string name="gestures_run_command">jalankan perintah…</string>
+    <string name="gestures_ask_agent">tanya agen…</string>
+    <string name="gestures_open_label">buka %1$s</string>
+    <string name="gestures_run_label">jalankan %1$s</string>
+    <string name="gestures_ask_label">tanya: %1$s</string>
+    <string name="gestures_command_title">perintah untuk dijalankan di Linux</string>
+    <string name="gestures_prompt_title">apa yang ditanyakan ke agen</string>
+    <string name="gestures_set">atur</string>
+    <string name="gestures_pick_app">buka aplikasi mana?</string>
+    <string name="gestures_search_apps">cari aplikasi</string>
 </resources>

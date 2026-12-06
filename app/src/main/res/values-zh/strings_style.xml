@@ -166,4 +166,21 @@
     <string name="agents_install">安装</string>
     <string name="style_parallax">壁纸视差</string>
     <string name="gestures_store">在商店中获取更多面板</string>
+    <string name="gestures_two_finger_up">双指上滑</string>
+    <string name="gestures_two_finger_down">双指下滑</string>
+    <string name="gestures_pinch">双指捏合</string>
+    <string name="gestures_drawer">应用抽屉</string>
+    <string name="gestures_voice">语音</string>
+    <string name="gestures_settings">设置</string>
+    <string name="gestures_open_app">打开应用…</string>
+    <string name="gestures_run_command">运行命令…</string>
+    <string name="gestures_ask_agent">询问智能体…</string>
+    <string name="gestures_open_label">打开 %1$s</string>
+    <string name="gestures_run_label">运行 %1$s</string>
+    <string name="gestures_ask_label">询问：%1$s</string>
+    <string name="gestures_command_title">在 Linux 中运行的命令</string>
+    <string name="gestures_prompt_title">要问智能体什么</string>
+    <string name="gestures_set">设定</string>
+    <string name="gestures_pick_app">打开哪个应用？</string>
+    <string name="gestures_search_apps">搜索应用</string>
 </resources>

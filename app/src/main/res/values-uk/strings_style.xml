@@ -172,4 +172,21 @@
     <string name="agents_install">встановити</string>
     <string name="style_parallax">паралакс шпалер</string>
     <string name="gestures_store">більше панелей у магазині</string>
+    <string name="gestures_two_finger_up">змахнути вгору двома пальцями</string>
+    <string name="gestures_two_finger_down">змахнути вниз двома пальцями</string>
+    <string name="gestures_pinch">щипок</string>
+    <string name="gestures_drawer">список застосунків</string>
+    <string name="gestures_voice">голос</string>
+    <string name="gestures_settings">налаштування</string>
+    <string name="gestures_open_app">відкрити застосунок…</string>
+    <string name="gestures_run_command">виконати команду…</string>
+    <string name="gestures_ask_agent">запитати агента…</string>
+    <string name="gestures_open_label">відкрити %1$s</string>
+    <string name="gestures_run_label">виконати %1$s</string>
+    <string name="gestures_ask_label">запитати: %1$s</string>
+    <string name="gestures_command_title">команда для запуску в Linux</string>
+    <string name="gestures_prompt_title">що запитати в агента</string>
+    <string name="gestures_set">задати</string>
+    <string name="gestures_pick_app">який застосунок відкрити?</string>
+    <string name="gestures_search_apps">шукати застосунки</string>
 </resources>

@@ -168,4 +168,21 @@
     <string name="agents_install">yükle</string>
     <string name="style_parallax">duvar kağıdı paralaksı</string>
     <string name="gestures_store">mağazada daha fazla panel</string>
+    <string name="gestures_two_finger_up">iki parmakla yukarı kaydır</string>
+    <string name="gestures_two_finger_down">iki parmakla aşağı kaydır</string>
+    <string name="gestures_pinch">sıkıştır</string>
+    <string name="gestures_drawer">uygulama çekmecesi</string>
+    <string name="gestures_voice">ses</string>
+    <string name="gestures_settings">ayarlar</string>
+    <string name="gestures_open_app">uygulama aç…</string>
+    <string name="gestures_run_command">komut çalıştır…</string>
+    <string name="gestures_ask_agent">ajana sor…</string>
+    <string name="gestures_open_label">%1$s aç</string>
+    <string name="gestures_run_label">%1$s çalıştır</string>
+    <string name="gestures_ask_label">sor: %1$s</string>
+    <string name="gestures_command_title">Linux’ta çalışacak komut</string>
+    <string name="gestures_prompt_title">ajana ne sorulacak</string>
+    <string name="gestures_set">ayarla</string>
+    <string name="gestures_pick_app">hangi uygulama açılsın?</string>
+    <string name="gestures_search_apps">uygulama ara</string>
 </resources>

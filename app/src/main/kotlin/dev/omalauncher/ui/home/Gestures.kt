@@ -39,6 +39,12 @@ import dev.omalauncher.widgets.WidgetEngine
 import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.editWidgetCommand
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import dev.omalauncher.ui.settings.SettingsPage
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -55,6 +61,12 @@ import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.Symbol
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
+import dev.omalauncher.ui.PanelSearchField
+import dev.omalauncher.ui.DialogFrame
+import dev.omalauncher.ui.TextDialog
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 /** Kept in style.toml, so agents can set them too. */
 class Gestures(
@@ -73,12 +85,27 @@ class Gestures(
         get() = LauncherStyle.style[Style.DOUBLE_TAP]
         set(choice) = style.update { it.with(Style.DOUBLE_TAP, choice) }
 
+    var twoFingerUp: String
+        get() = LauncherStyle.style[Style.TWO_FINGER_UP]
+        set(choice) = style.update { it.with(Style.TWO_FINGER_UP, choice) }
+
+    var twoFingerDown: String
+        get() = LauncherStyle.style[Style.TWO_FINGER_DOWN]
+        set(choice) = style.update { it.with(Style.TWO_FINGER_DOWN, choice) }
+
+    var pinch: String
+        get() = LauncherStyle.style[Style.PINCH]
+        set(choice) = style.update { it.with(Style.PINCH, choice) }
+
     val canLock: Boolean get() = ScreenLock.declared(context)
 
     fun forget(panel: String) {
         if (swipeUp == panel) swipeUp = Style.SWIPE_UP.default
         if (swipeDown == panel) swipeDown = Style.SWIPE_DOWN.default
         if (doubleTap == panel) doubleTap = Style.DOUBLE_TAP.default
+        if (twoFingerUp == panel) twoFingerUp = Style.TWO_FINGER_UP.default
+        if (twoFingerDown == panel) twoFingerDown = Style.TWO_FINGER_DOWN.default
+        if (pinch == panel) pinch = Style.PINCH.default
     }
 
     init {
@@ -100,24 +127,25 @@ class Gestures(
 
 internal fun Runtime.panelOf(choice: String) = choice.takeIf { it != Gestures.NONE }?.takeIf { widgets.panelInstance(it) != null }
 
-internal fun Runtime.gestureLabel(choice: String) =
-    when {
-        choice == Gestures.NONE -> gestures.context.getString(R.string.gestures_nothing)
-        choice == Gestures.LOCK && gestures.canLock -> gestures.context.getString(R.string.gestures_lock)
-        else -> widgets.panels().firstOrNull { it.file.name == choice }?.name ?: choice.removeSuffix(".owl")
+internal fun Runtime.gestureLabel(choice: String): String {
+    val context = gestures.context
+    return when (val action = GestureAction.parse(choice)) {
+        GestureAction.Nothing -> context.getString(R.string.gestures_nothing)
+        GestureAction.Lock -> if (gestures.canLock) context.getString(R.string.gestures_lock) else choice
+        GestureAction.Drawer -> context.getString(R.string.gestures_drawer)
+        GestureAction.Voice -> context.getString(R.string.gestures_voice)
+        GestureAction.Settings -> context.getString(R.string.gestures_settings)
+        is GestureAction.App -> context.getString(R.string.gestures_open_label, findApp(action.app)?.label ?: action.app)
+        is GestureAction.Command -> context.getString(R.string.gestures_run_label, action.command)
+        is GestureAction.Prompt -> context.getString(R.string.gestures_ask_label, action.prompt)
+        is GestureAction.Panel -> widgets.panels().firstOrNull { it.file.name == choice }?.name ?: choice.removeSuffix(".owl")
     }
+}
 
 internal fun Runtime.doubleTapAction(
     state: LauncherState,
     onLockOff: () -> Unit,
-): (() -> Unit)? {
-    val choice = gestures.doubleTap
-    return when {
-        choice == Gestures.NONE -> null
-        choice == Gestures.LOCK -> if (gestures.canLock) ({ if (!ScreenLock.lock()) onLockOff() }) else null
-        else -> ({ panelOf(choice)?.let(state::openPull) })
-    }
-}
+): (() -> Unit)? = gestureAction(gestures.doubleTap, state, onLockOff)
 
 internal fun Runtime.gestureProblems(): List<Pair<String, List<String>>> {
     val context = gestures.context
@@ -210,6 +238,79 @@ internal fun Modifier.homeSwipe(
 }
 
 @Composable
+internal fun Modifier.fingerGestures(
+    runtime: Runtime,
+    state: LauncherState,
+    enabled: Boolean,
+): Modifier {
+    val gestures = runtime.gestures
+    val choices = listOf(gestures.twoFingerUp, gestures.twoFingerDown, gestures.pinch)
+    if (!enabled || choices.all { it == Gestures.NONE }) return this
+    val travel = with(LocalDensity.current) { TwoFingerTravel.toPx() }
+    val latest by rememberUpdatedState(choices)
+    return pointerInput(runtime, state) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var start: FingerSpread? = null
+            var fired = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val pressed = event.changes.filter { it.pressed }
+                if (pressed.isEmpty()) break
+                val begun = start
+                if (fired || begun != null) event.changes.forEach { it.consume() }
+                if (fired) continue
+                if (pressed.size < 2) {
+                    if (begun != null) break
+                    continue
+                }
+                val now = FingerSpread.of(pressed.map { it.position })
+                if (begun == null) {
+                    start = now
+                    event.changes.forEach { it.consume() }
+                    continue
+                }
+                val slot = FingerSpread.slot(begun, now, travel) ?: continue
+                fired = true
+                runtime.gestureAction(latest[slot], state) { state.show(SettingsPage.Gestures) }?.invoke()
+            }
+        }
+    }
+}
+
+internal data class FingerSpread(
+    val center: Offset,
+    val span: Float,
+) {
+    companion object {
+        const val UP = 0
+        const val DOWN = 1
+        const val PINCH = 2
+
+        fun of(points: List<Offset>): FingerSpread {
+            val center = Offset(points.map { it.x }.average().toFloat(), points.map { it.y }.average().toFloat())
+            return FingerSpread(center, points.map { (it - center).getDistance() }.average().toFloat())
+        }
+
+        fun slot(
+            from: FingerSpread,
+            to: FingerSpread,
+            travel: Float,
+        ): Int? {
+            val dy = to.center.y - from.center.y
+            val ds = to.span - from.span
+            return when {
+                ds < -travel / 2 && ds < -0.35f * from.span -> PINCH
+                kotlin.math.abs(dy) > travel && kotlin.math.abs(ds) < 0.25f * from.span + travel / 4 -> if (dy < 0) UP else DOWN
+                else -> null
+            }
+        }
+    }
+}
+
+private val TwoFingerTravel = 72.dp
+
+@Composable
 internal fun Modifier.pullSwipe(state: LauncherState): Modifier {
     val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
     val pushToClose =
@@ -268,10 +369,28 @@ fun GesturesScreen(
         EditPanel(runtime, gestures.swipeDown, onAgent)
         Spacer(Modifier.height(8.dp))
         val lock = if (gestures.canLock) listOf(Gestures.LOCK to stringResource(R.string.gestures_lock)) else emptyList()
-        GestureRow(stringResource(R.string.gestures_double_tap), listOf(nothing) + lock + panels, gestures.doubleTap) { gestures.doubleTap = it }
-        if (gestures.doubleTap == Gestures.LOCK && gestures.canLock) ScreenLockRow(gestures.context)
-        EditPanel(runtime, gestures.doubleTap, onAgent)
-        Spacer(Modifier.height(8.dp))
+        val actions =
+            listOf(nothing) + lock +
+                listOf(
+                    GestureAction.DRAWER to stringResource(R.string.gestures_drawer),
+                    GestureAction.VOICE to stringResource(R.string.gestures_voice),
+                    GestureAction.SETTINGS to stringResource(R.string.gestures_settings),
+                    GestureAction.APP to stringResource(R.string.gestures_open_app),
+                    GestureAction.RUN to stringResource(R.string.gestures_run_command),
+                    GestureAction.ASK to stringResource(R.string.gestures_ask_agent),
+                ) + panels
+        for ((label, current, set) in
+            listOf(
+                Triple(R.string.gestures_double_tap, gestures.doubleTap) { c: String -> gestures.doubleTap = c },
+                Triple(R.string.gestures_two_finger_up, gestures.twoFingerUp) { c: String -> gestures.twoFingerUp = c },
+                Triple(R.string.gestures_two_finger_down, gestures.twoFingerDown) { c: String -> gestures.twoFingerDown = c },
+                Triple(R.string.gestures_pinch, gestures.pinch) { c: String -> gestures.pinch = c },
+            )) {
+            ActionRow(runtime, stringResource(label), actions, current, set)
+            if (current == Gestures.LOCK && gestures.canLock) ScreenLockRow(gestures.context)
+            EditPanel(runtime, current, onAgent)
+            Spacer(Modifier.height(8.dp))
+        }
         BracketAction(stringResource(R.string.gestures_store), Palette.accent, Modifier.padding(start = 6.dp), onStore)
         BasicText(
             stringResource(R.string.gestures_hint),
@@ -340,6 +459,66 @@ private fun EditFile(
     ) {
         BasicText("[ ${stringResource(R.string.gestures_edit)} ]", Modifier.padding(end = 8.dp), style = Mono.copy(color = Palette.accent))
         BasicText(spec.file.name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+    }
+}
+
+@Composable
+private fun ActionRow(
+    runtime: Runtime,
+    label: String,
+    choices: List<Pair<String, String>>,
+    current: String,
+    onSet: (String) -> Unit,
+) {
+    var asking by remember { mutableStateOf<String?>(null) }
+    val shown = if (choices.any { it.first == current }) choices else choices + (current to runtime.gestureLabel(current))
+    GestureRow(label, shown, current) { picked ->
+        if (picked == GestureAction.APP || picked == GestureAction.RUN || picked == GestureAction.ASK) asking = picked else onSet(picked)
+    }
+    when (asking) {
+        GestureAction.APP ->
+            AppChoiceDialog(runtime, onDismiss = { asking = null }) { key ->
+                asking = null
+                onSet(GestureAction.write(GestureAction.App(key)))
+            }
+        GestureAction.RUN, GestureAction.ASK -> {
+            val run = asking == GestureAction.RUN
+            val action = GestureAction.parse(current)
+            TextDialog(
+                title = stringResource(if (run) R.string.gestures_command_title else R.string.gestures_prompt_title),
+                initial = (if (run) (action as? GestureAction.Command)?.command else (action as? GestureAction.Prompt)?.prompt).orEmpty(),
+                confirm = stringResource(R.string.gestures_set),
+                onDismiss = { asking = null },
+            ) { text ->
+                asking = null
+                if (text.isNotBlank()) onSet(GestureAction.write(if (run) GestureAction.Command(text.trim()) else GestureAction.Prompt(text.trim())))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppChoiceDialog(
+    runtime: Runtime,
+    onDismiss: () -> Unit,
+    onPick: (String) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val apps = runtime.androidApps.apps.sortedBy { it.label.lowercase() }
+    DialogFrame(onDismiss) {
+        BasicText(stringResource(R.string.gestures_pick_app), style = Mono.copy(fontSize = TextSize.Title))
+        PanelSearchField(query, { query = it }, stringResource(R.string.gestures_search_apps), autoFocus = false)
+        val q = query.trim()
+        LazyColumn(Modifier.heightIn(max = 360.dp)) {
+            items(apps.filter { q.isEmpty() || it.label.contains(q, ignoreCase = true) }, key = { it.key }) { app ->
+                BasicText(
+                    app.spoken,
+                    Modifier.fillMaxWidth().clickable { onPick(app.key) }.padding(vertical = 10.dp),
+                    style = Mono.copy(fontSize = TextSize.Item),
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

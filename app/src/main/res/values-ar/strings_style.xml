@@ -213,4 +213,21 @@
     <string name="agents_install">تثبيت</string>
     <string name="style_parallax">تأثير اختلاف المنظر للخلفية</string>
     <string name="gestures_store">المزيد من اللوحات في المتجر</string>
+    <string name="gestures_two_finger_up">السحب لأعلى بإصبعين</string>
+    <string name="gestures_two_finger_down">السحب لأسفل بإصبعين</string>
+    <string name="gestures_pinch">قرص</string>
+    <string name="gestures_drawer">درج التطبيقات</string>
+    <string name="gestures_voice">الصوت</string>
+    <string name="gestures_settings">الإعدادات</string>
+    <string name="gestures_open_app">فتح تطبيق…</string>
+    <string name="gestures_run_command">تشغيل أمر…</string>
+    <string name="gestures_ask_agent">اسأل الوكيل…</string>
+    <string name="gestures_open_label">فتح %1$s</string>
+    <string name="gestures_run_label">تشغيل %1$s</string>
+    <string name="gestures_ask_label">اسأل: %1$s</string>
+    <string name="gestures_command_title">الأمر المراد تشغيله في Linux</string>
+    <string name="gestures_prompt_title">ماذا تسأل الوكيل</string>
+    <string name="gestures_set">تعيين</string>
+    <string name="gestures_pick_app">أي تطبيق تفتح؟</string>
+    <string name="gestures_search_apps">ابحث في التطبيقات</string>
 </resources>

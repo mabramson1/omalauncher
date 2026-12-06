@@ -172,4 +172,21 @@
     <string name="agents_install">установить</string>
     <string name="style_parallax">параллакс обоев</string>
     <string name="gestures_store">больше панелей в магазине</string>
+    <string name="gestures_two_finger_up">смахнуть вверх двумя пальцами</string>
+    <string name="gestures_two_finger_down">смахнуть вниз двумя пальцами</string>
+    <string name="gestures_pinch">щипок</string>
+    <string name="gestures_drawer">список приложений</string>
+    <string name="gestures_voice">голос</string>
+    <string name="gestures_settings">настройки</string>
+    <string name="gestures_open_app">открыть приложение…</string>
+    <string name="gestures_run_command">выполнить команду…</string>
+    <string name="gestures_ask_agent">спросить агента…</string>
+    <string name="gestures_open_label">открыть %1$s</string>
+    <string name="gestures_run_label">выполнить %1$s</string>
+    <string name="gestures_ask_label">спросить: %1$s</string>
+    <string name="gestures_command_title">команда для запуска в Linux</string>
+    <string name="gestures_prompt_title">что спросить у агента</string>
+    <string name="gestures_set">задать</string>
+    <string name="gestures_pick_app">какое приложение открыть?</string>
+    <string name="gestures_search_apps">искать приложения</string>
 </resources>

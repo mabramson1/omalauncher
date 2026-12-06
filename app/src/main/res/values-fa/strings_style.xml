@@ -205,4 +205,21 @@
     <string name="agents_install">نصب</string>
     <string name="style_parallax">پارالاکس پس‌زمینه</string>
     <string name="gestures_store">پنل‌های بیشتر در فروشگاه</string>
+    <string name="gestures_two_finger_up">کشیدن دوانگشتی به بالا</string>
+    <string name="gestures_two_finger_down">کشیدن دوانگشتی به پایین</string>
+    <string name="gestures_pinch">نیشگون</string>
+    <string name="gestures_drawer">کشوی برنامه‌ها</string>
+    <string name="gestures_voice">صدا</string>
+    <string name="gestures_settings">تنظیمات</string>
+    <string name="gestures_open_app">باز کردن برنامه…</string>
+    <string name="gestures_run_command">اجرای فرمان…</string>
+    <string name="gestures_ask_agent">پرسیدن از عامل…</string>
+    <string name="gestures_open_label">باز کردن %1$s</string>
+    <string name="gestures_run_label">اجرای %1$s</string>
+    <string name="gestures_ask_label">پرسیدن: %1$s</string>
+    <string name="gestures_command_title">فرمانی برای اجرا در Linux</string>
+    <string name="gestures_prompt_title">از عامل چه بپرسی</string>
+    <string name="gestures_set">تنظیم</string>
+    <string name="gestures_pick_app">کدام برنامه باز شود؟</string>
+    <string name="gestures_search_apps">جستجوی برنامه‌ها</string>
 </resources>

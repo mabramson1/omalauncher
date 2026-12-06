@@ -63,6 +63,16 @@ sealed class Setting<T>(
         override fun decode(value: Any): String = nonBlank(value, "takes text in quotes")
     }
 
+    class Texts(
+        key: String,
+        doc: String,
+    ) : Setting<List<String>>(key, emptyList(), doc) {
+        override fun decode(value: Any): List<String> {
+            val list = value as? List<*> ?: throw IllegalArgumentException("takes a list of texts in quotes, [\"…\", \"…\"]")
+            return list.map { (it as? String)?.trim()?.takeIf(String::isNotEmpty) ?: throw IllegalArgumentException("takes a list of texts in quotes, [\"…\", \"…\"]") }
+        }
+    }
+
     protected fun nonBlank(
         value: Any,
         takes: String,
@@ -238,7 +248,20 @@ class Style(
             Setting.Text(
                 "gestures.double-tap",
                 "none",
-                "What a double tap on home does where no tile or face takes the taps: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; one that's gone or doesn't compile does nothing.",
+                "What a double tap on home does where no tile or face takes the taps: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.",
+            )
+        val TWO_FINGER_UP = Setting.Text("gestures.two-finger-up", "none", "What swiping up with two fingers on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
+        val TWO_FINGER_DOWN = Setting.Text("gestures.two-finger-down", "none", "What swiping down with two fingers on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
+        val PINCH = Setting.Text("gestures.pinch", "none", "What pinching two fingers together on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
+        val QUICK_PROMPTS =
+            Setting.Texts(
+                "prompts.quick",
+                "Prompts pinned above the bar while you type, each sent to the default agent with a tap: [\"summarize my day\", \"what's on my calendar\"]. + in that row pins what's typed; a long press on one takes it off.",
+            )
+        val HOME_SCHEDULE =
+            Setting.Texts(
+                "home.schedule",
+                "Which page home opens on, by day, time and place; the first rule that matches wins, else home.home-page. Each is \"<days> <from>-<to> page <n>\" (\"mon-fri 08:00-17:30 page 2\", days mon…sun, a range or a comma list, or \"daily\"), or \"near <lat>,<lon> <metres>m page <n>\" (\"near 40.7900,-73.9526 400m page 3\", from the phone's approximate location, where the launcher was allowed it); both can be in one rule.",
             )
     }
 
@@ -274,9 +297,9 @@ object StyleFile {
 
     val ALL: List<Setting<*>> =
         with(Style) {
-            listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
+            listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, QUICK_PROMPTS)
         }
 
     private val byKey = ALL.associateBy { it.key }

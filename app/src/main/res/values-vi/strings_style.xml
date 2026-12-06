@@ -203,4 +203,21 @@
     <string name="agents_install">cài đặt</string>
     <string name="style_parallax">hiệu ứng thị sai hình nền</string>
     <string name="gestures_store">thêm bảng trong cửa hàng</string>
+    <string name="gestures_two_finger_up">vuốt lên bằng hai ngón</string>
+    <string name="gestures_two_finger_down">vuốt xuống bằng hai ngón</string>
+    <string name="gestures_pinch">chụm</string>
+    <string name="gestures_drawer">ngăn ứng dụng</string>
+    <string name="gestures_voice">giọng nói</string>
+    <string name="gestures_settings">cài đặt</string>
+    <string name="gestures_open_app">mở ứng dụng…</string>
+    <string name="gestures_run_command">chạy lệnh…</string>
+    <string name="gestures_ask_agent">hỏi tác nhân…</string>
+    <string name="gestures_open_label">mở %1$s</string>
+    <string name="gestures_run_label">chạy %1$s</string>
+    <string name="gestures_ask_label">hỏi: %1$s</string>
+    <string name="gestures_command_title">lệnh chạy trong Linux</string>
+    <string name="gestures_prompt_title">hỏi tác nhân điều gì</string>
+    <string name="gestures_set">đặt</string>
+    <string name="gestures_pick_app">mở ứng dụng nào?</string>
+    <string name="gestures_search_apps">tìm ứng dụng</string>
 </resources>
