@@ -95,6 +95,7 @@ import dev.omalauncher.apps.AppUsage
 import dev.omalauncher.apps.androidAppKey
 import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.LinuxAppCatalog
+import dev.omalauncher.storage.LauncherBackups
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
 
@@ -184,6 +185,7 @@ class Runtime(
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
     val terminalWindows = TerminalWindows(proot, scope)
+    val backups = LauncherBackups(context, proot, bootstrap, scope) { installLinux(emptyList()) }
     private var started = false
     private var prepared = false
 

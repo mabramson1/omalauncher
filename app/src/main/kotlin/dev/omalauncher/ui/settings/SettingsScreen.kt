@@ -172,6 +172,7 @@ fun SettingsScreen(
             UpdatesBox(runtime, installed)
             if (installed) SetupUpdates(runtime)
             SettingsRows(rows)
+            BackupBox(runtime, installed)
             CommunityChips(runtime, onHallOfFame)
         }
     }

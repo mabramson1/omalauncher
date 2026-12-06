@@ -103,4 +103,21 @@
     <string name="settings_minutes_ago">%1$d 分钟前</string>
     <string name="settings_hours_ago">%1$d 小时前</string>
     <string name="settings_days_ago">%1$d 天前</string>
+    <string name="settings_backup">备份</string>
+    <string name="settings_backup_subtitle">主屏幕、小部件、主题和样式打包成一个文件，也可包含 Linux，用于迁移到另一个 omalauncher</string>
+    <string name="settings_backup_export">导出</string>
+    <string name="settings_backup_export_linux">连同 Linux 导出</string>
+    <string name="settings_backup_import">导入</string>
+    <string name="settings_backup_exporting">正在导出…</string>
+    <string name="settings_backup_importing">正在导入…</string>
+    <string name="settings_backup_exported">已保存</string>
+    <string name="settings_backup_not_a_backup">该文件中没有 omalauncher 的内容</string>
+    <string name="settings_backup_failed">失败：%1$s</string>
+    <string name="settings_backup_imported">已导入 %1$d 个文件；重启后全部生效</string>
+    <string name="settings_backup_imported_linux">已导入 %1$d 个文件；正在用备份设置 Linux（设置 › linux）</string>
+    <string name="settings_backup_imported_linux_kept">已导入 %1$d 个文件；此处已设置 Linux，因此跳过了备份中的 Linux。要迁移它，请先移除 Linux</string>
+    <string name="settings_backup_restart">重启</string>
+    <string name="settings_backup_from_older">来自旧版 omalauncher</string>
+    <string name="settings_backup_from_older_text">没有导出功能的 omalauncher（或它的另一份副本）也能生成文件：在它的终端运行以下任一命令，然后在这里从 Download 导入该文件。第二条还包含 Linux。</string>
+    <string name="settings_backup_copy">复制</string>
 </resources>

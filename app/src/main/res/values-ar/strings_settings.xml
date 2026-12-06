@@ -123,4 +123,21 @@
     <string name="settings_minutes_ago">منذ %1$d د</string>
     <string name="settings_hours_ago">منذ %1$d س</string>
     <string name="settings_days_ago">منذ %1$d ي</string>
+    <string name="settings_backup">النسخ الاحتياطي</string>
+    <string name="settings_backup_subtitle">الشاشة الرئيسية والأدوات والسمة والنمط في ملف واحد، وLinux إن أردت، لنقلها إلى omalauncher آخر</string>
+    <string name="settings_backup_export">تصدير</string>
+    <string name="settings_backup_export_linux">تصدير مع linux</string>
+    <string name="settings_backup_import">استيراد</string>
+    <string name="settings_backup_exporting">جارٍ التصدير…</string>
+    <string name="settings_backup_importing">جارٍ الاستيراد…</string>
+    <string name="settings_backup_exported">تم الحفظ</string>
+    <string name="settings_backup_not_a_backup">لا شيء في هذا الملف من omalauncher</string>
+    <string name="settings_backup_failed">فشل: %1$s</string>
+    <string name="settings_backup_imported">تم استيراد %1$d ملفًا؛ أعد التشغيل لرؤية كل شيء</string>
+    <string name="settings_backup_imported_linux">تم استيراد %1$d ملفًا؛ يجري إعداد Linux من النسخة الاحتياطية (الإعدادات › linux)</string>
+    <string name="settings_backup_imported_linux_kept">تم استيراد %1$d ملفًا؛ Linux مُعدّ هنا مسبقًا فلم يُستورد Linux من النسخة. أزل Linux أولًا لنقله</string>
+    <string name="settings_backup_restart">إعادة التشغيل</string>
+    <string name="settings_backup_from_older">من omalauncher أقدم</string>
+    <string name="settings_backup_from_older_text">يمكن لـ omalauncher بلا تصدير (أو نسخة أخرى منه) إنشاء الملف: شغّل أحد هذين الأمرين في طرفيته، ثم استورد الملف من Download هنا. الثاني يأخذ Linux أيضًا.</string>
+    <string name="settings_backup_copy">نسخ</string>
 </resources>

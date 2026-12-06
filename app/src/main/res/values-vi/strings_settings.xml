@@ -118,4 +118,21 @@
     <string name="settings_minutes_ago">%1$d phút trước</string>
     <string name="settings_hours_ago">%1$d giờ trước</string>
     <string name="settings_days_ago">%1$d ngày trước</string>
+    <string name="settings_backup">sao lưu</string>
+    <string name="settings_backup_subtitle">màn hình chính, tiện ích, chủ đề và kiểu trong một tệp, kèm Linux nếu muốn, để chuyển sang omalauncher khác</string>
+    <string name="settings_backup_export">xuất</string>
+    <string name="settings_backup_export_linux">xuất kèm linux</string>
+    <string name="settings_backup_import">nhập</string>
+    <string name="settings_backup_exporting">đang xuất…</string>
+    <string name="settings_backup_importing">đang nhập…</string>
+    <string name="settings_backup_exported">đã lưu</string>
+    <string name="settings_backup_not_a_backup">tệp đó không có gì từ omalauncher</string>
+    <string name="settings_backup_failed">thất bại: %1$s</string>
+    <string name="settings_backup_imported">đã nhập %1$d tệp; khởi động lại để thấy tất cả</string>
+    <string name="settings_backup_imported_linux">đã nhập %1$d tệp; Linux đang được thiết lập từ bản sao lưu (cài đặt › linux)</string>
+    <string name="settings_backup_imported_linux_kept">đã nhập %1$d tệp; Linux đã được thiết lập ở đây nên Linux trong bản sao lưu bị bỏ qua. Hãy gỡ Linux trước để chuyển sang</string>
+    <string name="settings_backup_restart">khởi động lại</string>
+    <string name="settings_backup_from_older">từ omalauncher cũ hơn</string>
+    <string name="settings_backup_from_older_text">omalauncher không có xuất (hoặc một bản khác của nó) vẫn tạo được tệp: chạy một trong các lệnh này trong terminal của nó, rồi nhập tệp từ Download ở đây. Lệnh thứ hai lấy cả Linux.</string>
+    <string name="settings_backup_copy">sao chép</string>
 </resources>

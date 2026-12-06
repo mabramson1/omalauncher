@@ -104,4 +104,21 @@
     <string name="settings_minutes_ago">%1$d dk önce</string>
     <string name="settings_hours_ago">%1$d sa önce</string>
     <string name="settings_days_ago">%1$d gün önce</string>
+    <string name="settings_backup">yedek</string>
+    <string name="settings_backup_subtitle">ana ekran, widget’lar, tema ve stil tek dosyada, istersen Linux da, başka bir omalauncher’a taşımak için</string>
+    <string name="settings_backup_export">dışa aktar</string>
+    <string name="settings_backup_export_linux">linux ile dışa aktar</string>
+    <string name="settings_backup_import">içe aktar</string>
+    <string name="settings_backup_exporting">dışa aktarılıyor…</string>
+    <string name="settings_backup_importing">içe aktarılıyor…</string>
+    <string name="settings_backup_exported">kaydedildi</string>
+    <string name="settings_backup_not_a_backup">bu dosyada omalauncher’a ait bir şey yok</string>
+    <string name="settings_backup_failed">başarısız: %1$s</string>
+    <string name="settings_backup_imported">%1$d dosya içe aktarıldı; hepsini görmek için yeniden başlat</string>
+    <string name="settings_backup_imported_linux">%1$d dosya içe aktarıldı; Linux yedekten kuruluyor (ayarlar › linux)</string>
+    <string name="settings_backup_imported_linux_kept">%1$d dosya içe aktarıldı; Linux burada zaten kurulu, bu yüzden yedekteki Linux atlandı. Taşımak için önce Linux’u kaldır</string>
+    <string name="settings_backup_restart">yeniden başlat</string>
+    <string name="settings_backup_from_older">eski bir omalauncher’dan</string>
+    <string name="settings_backup_from_older_text">Dışa aktarması olmayan bir omalauncher (ya da başka bir kopyası) yine de dosyayı oluşturabilir: terminalinde bunlardan birini çalıştır, sonra dosyayı burada Download’dan içe aktar. İkincisi Linux’u da alır.</string>
+    <string name="settings_backup_copy">kopyala</string>
 </resources>

@@ -105,4 +105,21 @@
     <string name="settings_minutes_ago">%1$d min fa</string>
     <string name="settings_hours_ago">%1$d h fa</string>
     <string name="settings_days_ago">%1$d g fa</string>
+    <string name="settings_backup">backup</string>
+    <string name="settings_backup_subtitle">home, widget, tema e stile in un file, e Linux se vuoi, da portare in un altro omalauncher</string>
+    <string name="settings_backup_export">esporta</string>
+    <string name="settings_backup_export_linux">esporta con linux</string>
+    <string name="settings_backup_import">importa</string>
+    <string name="settings_backup_exporting">esportazione…</string>
+    <string name="settings_backup_importing">importazione…</string>
+    <string name="settings_backup_exported">salvato</string>
+    <string name="settings_backup_not_a_backup">niente in quel file viene da omalauncher</string>
+    <string name="settings_backup_failed">non riuscito: %1$s</string>
+    <string name="settings_backup_imported">%1$d file importati; riavvia per vedere tutto</string>
+    <string name="settings_backup_imported_linux">%1$d file importati; Linux viene configurato dal backup (impostazioni › linux)</string>
+    <string name="settings_backup_imported_linux_kept">%1$d file importati; Linux è già configurato qui, quindi il Linux del backup è stato escluso. Rimuovi prima Linux per portarlo</string>
+    <string name="settings_backup_restart">riavvia</string>
+    <string name="settings_backup_from_older">da un omalauncher precedente</string>
+    <string name="settings_backup_from_older_text">Un omalauncher senza esportazione (o un’altra copia) può comunque creare il file: esegui uno di questi nel suo terminale, poi importa qui il file da Download. Il secondo include anche Linux.</string>
+    <string name="settings_backup_copy">copia</string>
 </resources>

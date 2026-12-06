@@ -246,6 +246,13 @@ class Bootstrap(
         if (cancelled) throw CancellationException("cancelled")
     }
 
+    fun useTarball(file: File): Boolean {
+        if (journal.setupComplete) return false
+        val target = File(context.cacheDir, TARBALL)
+        target.delete()
+        return file.renameTo(target) || runCatching { file.copyTo(target, overwrite = true).also { file.delete() } }.isSuccess
+    }
+
     suspend fun install(picked: List<Agent>) {
         choose(picked)
         run()

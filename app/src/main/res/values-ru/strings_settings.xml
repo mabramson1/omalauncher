@@ -106,4 +106,21 @@
     <string name="settings_minutes_ago">%1$d мин назад</string>
     <string name="settings_hours_ago">%1$d ч назад</string>
     <string name="settings_days_ago">%1$d дн. назад</string>
+    <string name="settings_backup">резервная копия</string>
+    <string name="settings_backup_subtitle">главный экран, виджеты, тема и стиль в одном файле, по желанию с Linux, для переноса в другой omalauncher</string>
+    <string name="settings_backup_export">экспорт</string>
+    <string name="settings_backup_export_linux">экспорт с linux</string>
+    <string name="settings_backup_import">импорт</string>
+    <string name="settings_backup_exporting">экспорт…</string>
+    <string name="settings_backup_importing">импорт…</string>
+    <string name="settings_backup_exported">сохранено</string>
+    <string name="settings_backup_not_a_backup">в этом файле нет данных omalauncher</string>
+    <string name="settings_backup_failed">ошибка: %1$s</string>
+    <string name="settings_backup_imported">импортировано файлов: %1$d; перезапусти, чтобы увидеть всё</string>
+    <string name="settings_backup_imported_linux">импортировано файлов: %1$d; Linux настраивается из копии (настройки › linux)</string>
+    <string name="settings_backup_imported_linux_kept">импортировано файлов: %1$d; Linux здесь уже настроен, поэтому Linux из копии пропущен. Сначала удали Linux, чтобы перенести его</string>
+    <string name="settings_backup_restart">перезапустить</string>
+    <string name="settings_backup_from_older">из старого omalauncher</string>
+    <string name="settings_backup_from_older_text">omalauncher без экспорта (или другая его копия) всё равно может создать файл: выполни одну из команд в его терминале, затем импортируй здесь файл из Download. Вторая включает и Linux.</string>
+    <string name="settings_backup_copy">копировать</string>
 </resources>

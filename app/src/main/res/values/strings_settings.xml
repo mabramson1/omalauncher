@@ -120,4 +120,21 @@
     <string name="settings_minutes_ago">%1$dm ago</string>
     <string name="settings_hours_ago">%1$dh ago</string>
     <string name="settings_days_ago">%1$dd ago</string>
+    <string name="settings_backup">backup</string>
+    <string name="settings_backup_subtitle">home, widgets, theme and style in one file, and Linux if you like, to bring to another omalauncher</string>
+    <string name="settings_backup_export">export</string>
+    <string name="settings_backup_export_linux">export with linux</string>
+    <string name="settings_backup_import">import</string>
+    <string name="settings_backup_exporting">exporting…</string>
+    <string name="settings_backup_importing">importing…</string>
+    <string name="settings_backup_exported">saved</string>
+    <string name="settings_backup_not_a_backup">nothing in that file is from omalauncher</string>
+    <string name="settings_backup_failed">failed: %1$s</string>
+    <string name="settings_backup_imported">imported %1$d files; restart to see all of it</string>
+    <string name="settings_backup_imported_linux">imported %1$d files; Linux is being set up from the backup (settings › linux)</string>
+    <string name="settings_backup_imported_linux_kept">imported %1$d files; Linux is already set up here, so the backup’s Linux was left out. Remove Linux first to bring it over</string>
+    <string name="settings_backup_restart">restart</string>
+    <string name="settings_backup_from_older">from an older omalauncher</string>
+    <string name="settings_backup_from_older_text">An omalauncher without export (or another copy of it) can still make the file: run one of these in its terminal, then import the file from Download here. The second takes Linux too.</string>
+    <string name="settings_backup_copy">copy</string>
 </resources>

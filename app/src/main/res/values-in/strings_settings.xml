@@ -103,4 +103,21 @@
     <string name="settings_minutes_ago">%1$d mnt lalu</string>
     <string name="settings_hours_ago">%1$d jam lalu</string>
     <string name="settings_days_ago">%1$d hr lalu</string>
+    <string name="settings_backup">cadangan</string>
+    <string name="settings_backup_subtitle">beranda, widget, tema dan gaya dalam satu file, dan Linux jika mau, untuk dibawa ke omalauncher lain</string>
+    <string name="settings_backup_export">ekspor</string>
+    <string name="settings_backup_export_linux">ekspor dengan linux</string>
+    <string name="settings_backup_import">impor</string>
+    <string name="settings_backup_exporting">mengekspor…</string>
+    <string name="settings_backup_importing">mengimpor…</string>
+    <string name="settings_backup_exported">tersimpan</string>
+    <string name="settings_backup_not_a_backup">tidak ada isi file itu dari omalauncher</string>
+    <string name="settings_backup_failed">gagal: %1$s</string>
+    <string name="settings_backup_imported">%1$d file diimpor; mulai ulang untuk melihat semuanya</string>
+    <string name="settings_backup_imported_linux">%1$d file diimpor; Linux sedang disiapkan dari cadangan (setelan › linux)</string>
+    <string name="settings_backup_imported_linux_kept">%1$d file diimpor; Linux sudah terpasang di sini, jadi Linux dari cadangan dilewati. Hapus Linux dulu untuk memindahkannya</string>
+    <string name="settings_backup_restart">mulai ulang</string>
+    <string name="settings_backup_from_older">dari omalauncher lama</string>
+    <string name="settings_backup_from_older_text">omalauncher tanpa ekspor (atau salinan lainnya) tetap bisa membuat file: jalankan salah satu perintah ini di terminalnya, lalu impor file dari Download di sini. Yang kedua juga membawa Linux.</string>
+    <string name="settings_backup_copy">salin</string>
 </resources>

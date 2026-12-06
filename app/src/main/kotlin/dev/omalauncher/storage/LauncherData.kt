@@ -28,6 +28,16 @@ object LauncherData {
 
     fun homeDir(context: Context) = File(context.filesDir, "home")
 
+    fun guestDataDirs(context: Context): List<Pair<String, File>> =
+        listOf(
+            ".local/share/omarchy" to omarchyDir(context),
+            ".config/omalauncher/widgets" to widgetsDir(context),
+            ".config/omalauncher/style" to styleDir(context),
+            ".config/omalauncher/home" to homeDir(context),
+            ".config/omarchy/themes" to userThemesDir(context),
+            ".config/omarchy/backgrounds" to userBackgroundsDir(context),
+        )
+
     /** Keys carry their owner's prefix. */
     fun prefs(context: Context): SharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
 

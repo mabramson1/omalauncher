@@ -29,6 +29,11 @@ android {
         versionCode = 53
         versionName = "1.17.0"
         ndk { abiFilters += "arm64-v8a" }
+        providers.gradleProperty("appIdSuffix").orNull?.let { applicationIdSuffix = it }
+        providers.gradleProperty("versionNameSuffix").orNull?.let { versionNameSuffix = it }
+        providers.gradleProperty("versionCode").orNull?.let { versionCode = it.toInt() }
+        manifestPlaceholders["appLabel"] = providers.gradleProperty("appLabel").getOrElse("@string/app_name")
+        buildConfigField("String", "UPDATES_REPO", "\"${providers.gradleProperty("updatesRepo").getOrElse("SimonSchubert/omalauncher")}\"")
     }
 
     buildFeatures { buildConfig = true }

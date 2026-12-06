@@ -119,4 +119,21 @@
     <string name="settings_minutes_ago">%1$d دقیقه پیش</string>
     <string name="settings_hours_ago">%1$d ساعت پیش</string>
     <string name="settings_days_ago">%1$d روز پیش</string>
+    <string name="settings_backup">پشتیبان</string>
+    <string name="settings_backup_subtitle">خانه، ویجت‌ها، تم و سبک در یک فایل، و در صورت تمایل Linux، برای بردن به omalauncher دیگر</string>
+    <string name="settings_backup_export">خروجی گرفتن</string>
+    <string name="settings_backup_export_linux">خروجی با linux</string>
+    <string name="settings_backup_import">وارد کردن</string>
+    <string name="settings_backup_exporting">در حال خروجی گرفتن…</string>
+    <string name="settings_backup_importing">در حال وارد کردن…</string>
+    <string name="settings_backup_exported">ذخیره شد</string>
+    <string name="settings_backup_not_a_backup">چیزی در این فایل از omalauncher نیست</string>
+    <string name="settings_backup_failed">ناموفق: %1$s</string>
+    <string name="settings_backup_imported">%1$d فایل وارد شد؛ برای دیدن همه، دوباره راه‌اندازی کن</string>
+    <string name="settings_backup_imported_linux">%1$d فایل وارد شد؛ Linux از پشتیبان راه‌اندازی می‌شود (تنظیمات › linux)</string>
+    <string name="settings_backup_imported_linux_kept">%1$d فایل وارد شد؛ Linux از قبل اینجا راه‌اندازی شده، پس Linux پشتیبان کنار گذاشته شد. برای آوردنش اول Linux را حذف کن</string>
+    <string name="settings_backup_restart">راه‌اندازی دوباره</string>
+    <string name="settings_backup_from_older">از omalauncher قدیمی‌تر</string>
+    <string name="settings_backup_from_older_text">omalauncher بدون خروجی (یا نسخهٔ دیگری از آن) هم می‌تواند فایل را بسازد: یکی از این‌ها را در ترمینالش اجرا کن، بعد فایل را از Download اینجا وارد کن. دومی Linux را هم می‌برد.</string>
+    <string name="settings_backup_copy">کپی</string>
 </resources>

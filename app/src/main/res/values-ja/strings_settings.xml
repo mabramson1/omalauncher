@@ -103,4 +103,21 @@
     <string name="settings_minutes_ago">%1$d 分前</string>
     <string name="settings_hours_ago">%1$d 時間前</string>
     <string name="settings_days_ago">%1$d 日前</string>
+    <string name="settings_backup">バックアップ</string>
+    <string name="settings_backup_subtitle">ホーム、ウィジェット、テーマ、スタイルを1つのファイルに（必要ならLinuxも）。別のomalauncherへ移せます</string>
+    <string name="settings_backup_export">書き出す</string>
+    <string name="settings_backup_export_linux">Linuxごと書き出す</string>
+    <string name="settings_backup_import">読み込む</string>
+    <string name="settings_backup_exporting">書き出し中…</string>
+    <string name="settings_backup_importing">読み込み中…</string>
+    <string name="settings_backup_exported">保存しました</string>
+    <string name="settings_backup_not_a_backup">そのファイルにomalauncherのデータはありません</string>
+    <string name="settings_backup_failed">失敗しました: %1$s</string>
+    <string name="settings_backup_imported">%1$d 個のファイルを読み込みました。すべて反映するには再起動してください</string>
+    <string name="settings_backup_imported_linux">%1$d 個のファイルを読み込みました。バックアップからLinuxを設定しています（設定 › linux）</string>
+    <string name="settings_backup_imported_linux_kept">%1$d 個のファイルを読み込みました。ここには既にLinuxがあるため、バックアップのLinuxは省きました。移すには先にLinuxを削除してください</string>
+    <string name="settings_backup_restart">再起動</string>
+    <string name="settings_backup_from_older">古いomalauncherから</string>
+    <string name="settings_backup_from_older_text">書き出し機能のないomalauncher（または別のコピー）でもファイルは作れます。そのターミナルでどちらかを実行し、ここでDownloadのファイルを読み込んでください。2つ目はLinuxも含みます。</string>
+    <string name="settings_backup_copy">コピー</string>
 </resources>
