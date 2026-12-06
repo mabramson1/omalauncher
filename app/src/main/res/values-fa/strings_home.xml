@@ -110,4 +110,9 @@
     <string name="home_android_widget_settings">تنظیمات</string>
     <string name="prompts_pin">+ سنجاق</string>
     <string name="prompts_unpin">%1$s؛ برای برداشتن سنجاق نگه دار</string>
+    <string name="home_stack">روی هم</string>
+    <string name="home_unstack">جدا کردن</string>
+    <string name="home_stack_with">روی هم با</string>
+    <string name="home_stack_none">ویجت دیگری در این صفحه برای روی هم گذاشتن نیست</string>
+    <string name="home_stack_next">ویجت بعدی در دسته</string>
 </resources>

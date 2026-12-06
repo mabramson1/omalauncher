@@ -81,4 +81,9 @@
     <string name="home_android_widget_settings">设置</string>
     <string name="prompts_pin">+ 固定</string>
     <string name="prompts_unpin">%1$s；长按取消固定</string>
+    <string name="home_stack">堆叠</string>
+    <string name="home_unstack">取消堆叠</string>
+    <string name="home_stack_with">与之堆叠</string>
+    <string name="home_stack_none">此页面上没有可堆叠的其他小组件</string>
+    <string name="home_stack_next">堆叠中的下一个小组件</string>
 </resources>

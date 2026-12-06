@@ -118,4 +118,9 @@
     <string name="home_android_widget_settings">الإعدادات</string>
     <string name="prompts_pin">+ تثبيت</string>
     <string name="prompts_unpin">%1$s؛ اضغط مطولًا لإلغاء التثبيت</string>
+    <string name="home_stack">تكديس</string>
+    <string name="home_unstack">فك التكديس</string>
+    <string name="home_stack_with">تكديس مع</string>
+    <string name="home_stack_none">لا توجد أداة أخرى في هذه الصفحة للتكديس معها</string>
+    <string name="home_stack_next">الأداة التالية في المكدس</string>
 </resources>

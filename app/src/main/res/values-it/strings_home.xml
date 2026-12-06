@@ -84,4 +84,9 @@
     <string name="home_android_widget_settings">impostazioni</string>
     <string name="prompts_pin">+ fissa</string>
     <string name="prompts_unpin">%1$s; tieni premuto per togliere</string>
+    <string name="home_stack">impila</string>
+    <string name="home_unstack">separa</string>
+    <string name="home_stack_with">impila con</string>
+    <string name="home_stack_none">nessun altro widget in questa pagina con cui impilare</string>
+    <string name="home_stack_next">widget successivo nella pila</string>
 </resources>

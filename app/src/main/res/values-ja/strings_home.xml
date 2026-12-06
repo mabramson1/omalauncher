@@ -80,4 +80,9 @@
     <string name="home_android_widget_settings">設定</string>
     <string name="prompts_pin">+ ピン留め</string>
     <string name="prompts_unpin">%1$s。長押しで固定解除</string>
+    <string name="home_stack">重ねる</string>
+    <string name="home_unstack">重ねを解除</string>
+    <string name="home_stack_with">重ねる相手</string>
+    <string name="home_stack_none">このページに重ねられるウィジェットはありません</string>
+    <string name="home_stack_next">スタックの次のウィジェット</string>
 </resources>

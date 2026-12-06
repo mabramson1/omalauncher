@@ -82,4 +82,9 @@
     <string name="home_android_widget_settings">ayarlar</string>
     <string name="prompts_pin">+ sabitle</string>
     <string name="prompts_unpin">%1$s; kaldırmak için uzun bas</string>
+    <string name="home_stack">yığ</string>
+    <string name="home_unstack">yığını aç</string>
+    <string name="home_stack_with">şununla yığ</string>
+    <string name="home_stack_none">bu sayfada yığılacak başka widget yok</string>
+    <string name="home_stack_next">yığındaki sonraki widget</string>
 </resources>

@@ -86,4 +86,9 @@
     <string name="home_android_widget_settings">налаштування</string>
     <string name="prompts_pin">+ закріпити</string>
     <string name="prompts_unpin">%1$s; довге натискання відкріплює</string>
+    <string name="home_stack">у стос</string>
+    <string name="home_unstack">розібрати стос</string>
+    <string name="home_stack_with">у стос із</string>
+    <string name="home_stack_none">на цій сторінці немає іншого віджета для стосу</string>
+    <string name="home_stack_next">наступний віджет у стосі</string>
 </resources>

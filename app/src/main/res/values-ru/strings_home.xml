@@ -86,4 +86,9 @@
     <string name="home_android_widget_settings">настройки</string>
     <string name="prompts_pin">+ закрепить</string>
     <string name="prompts_unpin">%1$s; долгое нажатие открепляет</string>
+    <string name="home_stack">в стопку</string>
+    <string name="home_unstack">разобрать стопку</string>
+    <string name="home_stack_with">в стопку с</string>
+    <string name="home_stack_none">на этой странице нет другого виджета для стопки</string>
+    <string name="home_stack_next">следующий виджет в стопке</string>
 </resources>

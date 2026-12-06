@@ -108,4 +108,9 @@
     <string name="home_android_widget_settings">cài đặt</string>
     <string name="prompts_pin">+ ghim</string>
     <string name="prompts_unpin">%1$s; nhấn giữ để bỏ ghim</string>
+    <string name="home_stack">xếp chồng</string>
+    <string name="home_unstack">bỏ xếp chồng</string>
+    <string name="home_stack_with">xếp chồng với</string>
+    <string name="home_stack_none">không có tiện ích nào khác trên trang này để xếp chồng</string>
+    <string name="home_stack_next">tiện ích tiếp theo trong ngăn xếp</string>
 </resources>

@@ -83,4 +83,9 @@
     <string name="home_android_widget_settings">einstellungen</string>
     <string name="prompts_pin">+ anheften</string>
     <string name="prompts_unpin">%1$s; lange drücken zum lösen</string>
+    <string name="home_stack">stapeln</string>
+    <string name="home_unstack">entstapeln</string>
+    <string name="home_stack_with">stapeln mit</string>
+    <string name="home_stack_none">kein anderes widget auf dieser seite zum stapeln</string>
+    <string name="home_stack_next">nächstes widget im stapel</string>
 </resources>

@@ -21,6 +21,8 @@ import dev.omalauncher.widgets.isFacePage
 import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.widgets.Folder
 import dev.omalauncher.widgets.AppWidgetItem
+import dev.omalauncher.widgets.StackItem
+import dev.omalauncher.widgets.Stacks
 import dev.omalauncher.widgets.HomeItem
 import dev.omalauncher.widgets.Screen
 import dev.omalauncher.widgets.Shortcut
@@ -300,12 +302,16 @@ fun HomeScreen(
 
     fun remove(item: HomeItem) {
         state.editing = null
-        when (item) {
-            is WidgetItem -> engine.removeWidget(item.spec)
-            is Shortcut, is Folder -> engine.shortcuts.remove(item.key)
-            is AppWidgetItem -> engine.appWidgets.remove(item.key)
+        engine.removeItem(item)
+    }
+
+    var stacking by remember { mutableStateOf<HomeItem?>(null) }
+    stacking?.let { from ->
+        StackChooser(runtime, from, onDismiss = { stacking = null }) { onto ->
+            stacking = null
+            state.editing = null
+            engine.stack(onto, from)
         }
-        engine.layout.remove(item.key)
     }
 
     fun edit(spec: WidgetSpec) {
@@ -450,7 +456,8 @@ fun HomeScreen(
                         Spacer(Modifier.height(6.dp))
                     }
                     EditBar {
-                        val spec = if (item is WidgetItem) item.spec else (item as? Shortcut)?.owl?.let(engine.specs::app)
+                        val subject = (item as? StackItem)?.top ?: item
+                        val spec = if (subject is WidgetItem) subject.spec else (subject as? Shortcut)?.owl?.let(engine.specs::app)
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
                         if (spec != null && runtime.voice.canTalk) VoiceEditAction { editByVoice(spec) }
                         if (spec != null && !engine.isAgentWidget(spec)) {
@@ -459,10 +466,17 @@ fun HomeScreen(
                                 state.sharing = spec
                             }
                         }
-                        if (item is AppWidgetItem && engine.appWidgets.reconfigurable(item)) {
+                        if (subject is AppWidgetItem && engine.appWidgets.reconfigurable(subject)) {
                             EditAction(stringResource(R.string.home_android_widget_settings)) {
                                 state.editing = null
-                                AppWidgetActivity.reconfigure(context, item.id)
+                                AppWidgetActivity.reconfigure(context, subject.id)
+                            }
+                        }
+                        if (Stacks.stackable(item) && item !is StackItem) EditAction(stringResource(R.string.home_stack)) { stacking = item }
+                        if (item is StackItem) {
+                            EditAction(stringResource(R.string.home_unstack)) {
+                                state.editing = null
+                                engine.stacks.unstack(item.key)
                             }
                         }
                         EditAction(stringResource(R.string.home_remove), Palette.red) { remove(item) }
@@ -647,6 +661,7 @@ private fun HomeTile(
     arrange: Arrange,
     turned: Boolean,
     linuxState: LinuxPhase,
+    cellKey: String = item.key,
 ) {
     val engine = runtime.widgets
     val terminals = runtime.terminals
@@ -659,7 +674,7 @@ private fun HomeTile(
                 runtime.open(item)
             }
             is Folder -> { -> arrange.folder = item.key }
-            is AppWidgetItem -> { -> }
+            is AppWidgetItem, is StackItem -> { -> }
         }
     var keyed by remember(item.key) { mutableStateOf(false) }
     val inside = remember(item.key) { FocusRequester() }
@@ -673,7 +688,7 @@ private fun HomeTile(
             WidgetTile(
                 spec = item.spec,
                 instance = engine.instance(item.spec),
-                cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(item.key)?.let { it.w to it.h })?.let { (w, h) -> if (turned) h to w else w to h },
+                cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(cellKey)?.let { it.w to it.h })?.let { (w, h) -> if (turned) h to w else w to h },
                 focused = highlighted || (typing && !item.isFace),
                 keyboard = if (typing && item.isFace) terminals.cut else 0f,
                 modifier =
@@ -724,6 +739,10 @@ private fun HomeTile(
                 focused = highlighted,
                 modifier = tile,
             )
+        is StackItem ->
+            StackTile(item, tile, onShow = { engine.stacks.show(item.key, it) }) { member, fill ->
+                HomeTile(member, fill, selected, runtime, state, arrange, turned, linuxState, cellKey = item.key)
+            }
     }
 }
 

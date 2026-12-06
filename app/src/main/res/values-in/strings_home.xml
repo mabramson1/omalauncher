@@ -81,4 +81,9 @@
     <string name="home_android_widget_settings">setelan</string>
     <string name="prompts_pin">+ sematkan</string>
     <string name="prompts_unpin">%1$s; tekan lama untuk lepas</string>
+    <string name="home_stack">tumpuk</string>
+    <string name="home_unstack">pisahkan</string>
+    <string name="home_stack_with">tumpuk dengan</string>
+    <string name="home_stack_none">tidak ada widget lain di halaman ini untuk ditumpuk</string>
+    <string name="home_stack_next">widget berikutnya di tumpukan</string>
 </resources>

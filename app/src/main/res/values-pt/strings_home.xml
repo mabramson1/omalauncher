@@ -85,4 +85,9 @@
     <string name="home_android_widget_settings">configurações</string>
     <string name="prompts_pin">+ fixar</string>
     <string name="prompts_unpin">%1$s; toque longo para desafixar</string>
+    <string name="home_stack">empilhar</string>
+    <string name="home_unstack">desempilhar</string>
+    <string name="home_stack_with">empilhar com</string>
+    <string name="home_stack_none">nenhum outro widget nesta página para empilhar</string>
+    <string name="home_stack_next">próximo widget da pilha</string>
 </resources>

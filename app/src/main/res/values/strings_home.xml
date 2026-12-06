@@ -110,4 +110,9 @@
     <string name="home_android_widget_settings">settings</string>
     <string name="prompts_pin">+ pin</string>
     <string name="prompts_unpin">%1$s; long press to unpin</string>
+    <string name="home_stack">stack</string>
+    <string name="home_unstack">unstack</string>
+    <string name="home_stack_with">stack with</string>
+    <string name="home_stack_none">no other widget on this page to stack with</string>
+    <string name="home_stack_next">next widget in the stack</string>
 </resources>

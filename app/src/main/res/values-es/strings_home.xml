@@ -85,4 +85,9 @@
     <string name="home_android_widget_settings">ajustes</string>
     <string name="prompts_pin">+ fijar</string>
     <string name="prompts_unpin">%1$s; mantén pulsado para quitar</string>
+    <string name="home_stack">apilar</string>
+    <string name="home_unstack">desapilar</string>
+    <string name="home_stack_with">apilar con</string>
+    <string name="home_stack_none">no hay otro widget en esta página para apilar</string>
+    <string name="home_stack_next">siguiente widget de la pila</string>
 </resources>

@@ -108,12 +108,14 @@ class WidgetEngine(
     val layout = WidgetLayout(context)
     val shortcuts = Shortcuts(context, layout)
     val appWidgets = AppWidgets(context, layout)
+    val stacks = Stacks(context, layout)
 
     val home =
         HomeStore(context, this, runtime).also { home ->
             layout.onSave = home::changed
             shortcuts.onSave = home::changed
             appWidgets.onSave = home::changed
+            stacks.onSave = home::changed
         }
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e("widgets", "a widget's job failed", e) })
@@ -365,14 +367,7 @@ class WidgetEngine(
 
     fun removePage(page: Int) {
         if (!loaded) return
-        for (item in itemsOn(page)) {
-            when (item) {
-                is WidgetItem -> removeWidget(item.spec)
-                is Shortcut, is Folder -> shortcuts.remove(item.key)
-                is AppWidgetItem -> appWidgets.remove(item.key)
-            }
-            layout.remove(item.key)
-        }
+        for (item in itemsOn(page)) removeItem(item)
         arrangePages(pages)
     }
 
@@ -385,7 +380,33 @@ class WidgetEngine(
             is WidgetItem -> if (screen == layout.screen) placeOnPage(item.key, page) else layout.setPage(item.key, page, screen)
             is Shortcut, is Folder -> shortcuts.move(item.key, page, screen)
             is AppWidgetItem -> appWidgets.move(item.key, page, screen)
+            is StackItem -> {
+                stacks.move(item.key, page, screen)
+                for (member in item.members) moveToPage(member, page, screen)
+            }
         }
+    }
+
+    fun removeItem(item: HomeItem) {
+        when (item) {
+            is WidgetItem -> removeWidget(item.spec)
+            is Shortcut, is Folder -> shortcuts.remove(item.key)
+            is AppWidgetItem -> appWidgets.remove(item.key)
+            is StackItem -> {
+                removeItem(item.top)
+                return
+            }
+        }
+        stacks.leave(item.key)
+        layout.remove(item.key)
+    }
+
+    fun stack(
+        target: HomeItem,
+        item: HomeItem,
+    ) {
+        if (item.page != target.page) moveToPage(item, target.page)
+        stacks.stack(target, item)
     }
 
     fun placeOnPage(
@@ -493,15 +514,15 @@ class WidgetEngine(
     fun itemsByPageOn(screen: Screen): Map<Int, List<HomeItem>> {
         if (screen == layout.screen) return itemsByPage
         val widgets = specs.filter(::onHome).map { spec -> WidgetItem(spec.onPage(layout.pageOn(spec.file.name, spec.program?.page ?: if (spec.isFace) FACE_PAGE else 1, screen))) }
-        return (widgets + shortcuts.onGrid(screen) + appWidgets.onGrid(screen)).groupBy { it.page }
+        return stacks.onGrid(widgets + shortcuts.onGrid(screen) + appWidgets.onGrid(screen), screen).groupBy { it.page }
     }
 
     private val itemsByPage by derivedStateOf {
-        (specs.filter(::onHome).map(::WidgetItem) + shortcuts.onGrid() + appWidgets.onGrid()).groupBy { it.page }
+        stacks.onGrid(specs.filter(::onHome).map(::WidgetItem) + shortcuts.onGrid() + appWidgets.onGrid()).groupBy { it.page }
     }
 
     private val pageList by derivedStateOf {
-        (specs.filter(::onHome).map { it.page } + shortcuts.onGrid().map { it.page } + appWidgets.onGrid().map { it.page }).distinct().sorted().ifEmpty { listOf(1) }
+        itemsByPage.keys.sorted().ifEmpty { listOf(1) }
     }
 
     val pages: List<Int> get() = pageList

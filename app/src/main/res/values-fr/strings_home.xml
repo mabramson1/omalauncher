@@ -84,4 +84,9 @@
     <string name="home_android_widget_settings">réglages</string>
     <string name="prompts_pin">+ épingler</string>
     <string name="prompts_unpin">%1$s ; appui long pour détacher</string>
+    <string name="home_stack">empiler</string>
+    <string name="home_unstack">désempiler</string>
+    <string name="home_stack_with">empiler avec</string>
+    <string name="home_stack_none">aucun autre widget sur cette page avec lequel empiler</string>
+    <string name="home_stack_next">widget suivant de la pile</string>
 </resources>
