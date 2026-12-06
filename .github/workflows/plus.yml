@@ -1,9 +1,9 @@
 name: plus
 
-# Omalauncher+ : upstream's latest release (SimonSchubert/omalauncher) with this fork's android-app-widgets branch
+# Omalauncher+ : upstream's latest release (SimonSchubert/omalauncher) with this fork's plus branch
 # merged in, built as its own app (dev.omalauncher.plus) that installs next to the original and whose
 # "update available" check looks at this fork's releases. Runs every 6 hours and on demand; it only builds
-# when upstream has a new release or the widgets branch changed.
+# when upstream has a new release or the plus branch changed.
 #
 # Needs these repository secrets (Settings › Secrets and variables › Actions), the same key every time,
 # or Android won't install an update over the last build:
@@ -29,7 +29,7 @@ concurrency:
 
 env:
   UPSTREAM: SimonSchubert/omalauncher
-  BRANCH: android-app-widgets
+  BRANCH: plus
 
 jobs:
   apk:
