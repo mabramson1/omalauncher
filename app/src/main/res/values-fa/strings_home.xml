@@ -107,4 +107,5 @@
     <string name="home_android_widgets_work">%1$s (کاری)</string>
     <string name="home_android_widget_gone">ویجت در دسترس نیست</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
+    <string name="home_android_widget_settings">تنظیمات</string>
 </resources>

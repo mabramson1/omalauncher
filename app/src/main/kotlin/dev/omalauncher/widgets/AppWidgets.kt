@@ -12,6 +12,9 @@ import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import android.util.Log
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import androidx.compose.runtime.mutableStateListOf
 import androidx.core.content.edit
 import dev.omalauncher.upgrade.Versioned
@@ -28,11 +31,9 @@ data class AppWidgetItem(
     val profile: Long?,
     val cells: Pair<Int, Int>,
     val minCells: Pair<Int, Int>,
-    val resizes: Boolean,
 ) : HomeItem {
     override val size get() = cells
     override val minSize get() = minCells
-    override val resizable get() = resizes
 }
 
 fun cellsFor(
@@ -51,6 +52,43 @@ fun needsConfiguring(info: AppWidgetProviderInfo): Boolean {
     return true
 }
 
+private class HomeAppWidgetHost(
+    context: Context,
+    id: Int,
+) : AppWidgetHost(context, id) {
+    override fun onCreateView(
+        context: Context,
+        appWidgetId: Int,
+        appWidget: AppWidgetProviderInfo?,
+    ): AppWidgetHostView = ScrollingAppWidgetHostView(context)
+}
+
+private class ScrollingAppWidgetHostView(
+    context: Context,
+) : AppWidgetHostView(context) {
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN && scrollsAt(this, ev.x, ev.y)) parent?.requestDisallowInterceptTouchEvent(true)
+        return super.onInterceptTouchEvent(ev)
+    }
+}
+
+private fun scrollsAt(
+    view: View,
+    x: Float,
+    y: Float,
+): Boolean {
+    if (view.canScrollVertically(1) || view.canScrollVertically(-1)) return true
+    if (view !is ViewGroup) return false
+    for (i in view.childCount - 1 downTo 0) {
+        val child = view.getChildAt(i)
+        if (child.visibility != View.VISIBLE) continue
+        val cx = x + view.scrollX - child.left
+        val cy = y + view.scrollY - child.top
+        if (cx >= 0 && cy >= 0 && cx < child.width && cy < child.height && scrollsAt(child, cx, cy)) return true
+    }
+    return false
+}
+
 class AppWidgets(
     context: Context,
     private val layout: WidgetLayout,
@@ -59,7 +97,7 @@ class AppWidgets(
     private val prefs = app.getSharedPreferences("appwidgets", Context.MODE_PRIVATE)
     private val manager = AppWidgetManager.getInstance(app)
     private val users = app.getSystemService(UserManager::class.java)
-    private val host = AppWidgetHost(app, HOST_ID)
+    private val host = HomeAppWidgetHost(app, HOST_ID)
     val items = mutableStateListOf<AppWidgetItem>()
 
     init {
@@ -92,7 +130,12 @@ class AppWidgets(
     ): Boolean = runCatching { manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null) }.getOrDefault(false)
 
     fun discard(id: Int) {
-        runCatching { host.deleteAppWidgetId(id) }
+        if (items.none { it.id == id }) runCatching { host.deleteAppWidgetId(id) }
+    }
+
+    fun reconfigurable(item: AppWidgetItem): Boolean {
+        val info = info(item.id) ?: return false
+        return info.configure != null && info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
     }
 
     fun configure(
@@ -131,7 +174,7 @@ class AppWidgets(
             } else {
                 cells
             }
-        val item = AppWidgetItem(keyOf(id), page, id, info.provider, serialOf(info.profile), cells, minCells, resizes)
+        val item = AppWidgetItem(keyOf(id), page, id, info.provider, serialOf(info.profile), cells, minCells)
         items.removeAll { it.id == id }
         if (layout.screen == Screen.MAIN) {
             items += item
@@ -192,7 +235,6 @@ class AppWidgets(
             profile = if (o.has("profile")) o.getLong("profile") else null,
             cells = o.optInt("w", 2) to o.optInt("h", 2),
             minCells = o.optInt("minW", 1) to o.optInt("minH", 1),
-            resizes = o.optBoolean("resizes", true),
         )
     }
 
@@ -208,8 +250,7 @@ class AppWidgets(
                     .put("w", item.cells.first)
                     .put("h", item.cells.second)
                     .put("minW", item.minCells.first)
-                    .put("minH", item.minCells.second)
-                    .put("resizes", item.resizes),
+                    .put("minH", item.minCells.second),
             )
         }
         prefs.edit { putString(ITEMS, Versioned.write(VERSION, array)) }

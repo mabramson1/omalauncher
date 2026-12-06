@@ -83,4 +83,5 @@
     <string name="home_android_widgets_work">%1$s (робочий)</string>
     <string name="home_android_widget_gone">віджет недоступний</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
+    <string name="home_android_widget_settings">налаштування</string>
 </resources>

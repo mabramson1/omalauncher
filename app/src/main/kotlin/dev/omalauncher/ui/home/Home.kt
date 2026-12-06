@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.padding
@@ -84,6 +85,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.res.stringResource
 import dev.omalauncher.R
 import dev.omalauncher.system.ScreenLock
+import dev.omalauncher.AppWidgetActivity
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxState
 import androidx.compose.foundation.layout.Arrangement
@@ -120,6 +122,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val engine = runtime.widgets
+    val context = LocalContext.current
     val linuxState = linuxPhase(runtime)
     val arrange = remember { Arrange() }
     val screen =
@@ -434,6 +437,12 @@ fun HomeScreen(
                             EditAction(stringResource(R.string.home_share)) {
                                 state.editing = null
                                 state.sharing = spec
+                            }
+                        }
+                        if (item is AppWidgetItem && engine.appWidgets.reconfigurable(item)) {
+                            EditAction(stringResource(R.string.home_android_widget_settings)) {
+                                state.editing = null
+                                AppWidgetActivity.reconfigure(context, item.id)
                             }
                         }
                         EditAction(stringResource(R.string.home_remove), Palette.red) { remove(item) }

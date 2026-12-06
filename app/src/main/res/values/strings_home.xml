@@ -107,4 +107,5 @@
     <string name="home_android_widgets_work">%1$s (work)</string>
     <string name="home_android_widget_gone">widget unavailable</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
+    <string name="home_android_widget_settings">settings</string>
 </resources>

@@ -17,6 +17,7 @@ class HomeFileTest {
                         AppTile("org.mozilla.firefox", Cell(3, 0, 1, 1)),
                         FolderTile("Work", listOf("com.slack", "linux:foot"), Cell(4, 0, 1, 1)),
                         FolderTile(null, listOf("a", "b"), Cell(5, 0, 1, 1)),
+                        AndroidWidgetTile(12, "com.google.android.deskclock/com.android.alarmclock.AnalogAppWidgetProvider", Cell(0, 4, 2, 2)),
                     ),
                 ),
                 TilePage(listOf(WidgetTile("60-owl.owl", Cell(0, 0, 6, 3)))),
@@ -35,6 +36,7 @@ class HomeFileTest {
             is WidgetTile -> t
             is AppTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
             is FolderTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
+            is AndroidWidgetTile -> t
         }
 
     @Test fun keepsKeysItDoesntKnow() {
@@ -89,6 +91,14 @@ class HomeFileTest {
         val decoded = HomeFile.decode(Toml.parse("[[page]]\ntiles = [ { widget = \"a.owl\" }, { app = \"b\", x = 2, y = 1 } ]\n"), 6)
         assertEquals(emptyList<String>(), decoded.problems)
         assertEquals(TilePage(listOf(WidgetTile("a.owl", null), AppTile("b", Cell(2, 1, 0, 0)))), decoded.layout.pages.single())
+    }
+
+    @Test fun anAndroidWidgetNeedsTheIdTheLauncherWrote() {
+        val decoded = HomeFile.decode(Toml.parse("[[page]]\ntiles = [ { android = \"a/.B\", id = 3, x = 1, y = 0, w = 2, h = 1 }, { android = \"c/.D\" }, { android = \"e/.F\", id = 1, size = 2 } ]\n"), 6)
+        assertEquals(TilePage(listOf(AndroidWidgetTile(3, "a/.B", Cell(1, 0, 2, 1)), AndroidWidgetTile(1, "e/.F", null))), decoded.layout.pages.single())
+        val problems = decoded.problems.joinToString("\n")
+        assertTrue(problems, "tile 2: id takes the number" in problems)
+        assertTrue(problems, "tile 3: size isn't an android tile's" in problems)
     }
 
     @Test fun saysWhatItCouldntRead() {

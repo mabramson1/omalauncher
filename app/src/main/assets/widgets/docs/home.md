@@ -22,6 +22,7 @@ tiles = [
   { app = "org.mozilla.firefox", x = 3, y = 0 },
   { folder = "Work", x = 4, y = 0, apps = ["com.slack", "linux:foot"] },
   { widget = "20-fetch.owl" },   # no x and y: the first free spot, at its size:
+  { android = "com.google.android.deskclock/com.android.alarmclock.AnalogAppWidgetProvider", id = 12, x = 0, y = 4, w = 2, h = 2 },
 ]
 ```
 
@@ -41,6 +42,11 @@ tiles = [
 - A widget file left out of the file stays where it is, and a new file goes by
   its `page:`, `order:` and `size:`. To take a widget off home, move its file to
   `.removed/`.
+- `android` is an Android app's widget, put on home from home's long-press menu
+  (add android widget): Android has to allow it there, so it can't be added
+  here. `id` is the number the launcher gave it; keep it as written. Move and
+  size it like a widget file; one left out stays where it is, and it comes off
+  home from its long-press menu on the phone.
 - What couldn't be read is in `errors.txt` next to it, and on the phone's home.
   A file that doesn't parse changes nothing, and isn't saved over until it's fixed.
 

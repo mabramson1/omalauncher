@@ -17,6 +17,7 @@ class AppWidgetActivity : ComponentActivity() {
     private val appWidgets get() = (application as App).runtime.widgets.appWidgets
     private val id get() = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
     private val page get() = intent.getIntExtra(PAGE, 1)
+    private val reconfiguring get() = intent.getBooleanExtra(RECONFIGURE, false)
     private var settled = false
 
     private val bind =
@@ -28,6 +29,10 @@ class AppWidgetActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (application !is App || id == AppWidgetManager.INVALID_APPWIDGET_ID) return finish()
         if (savedInstanceState != null) return
+        if (reconfiguring) {
+            settled = true
+            return runCatching { appWidgets.configure(this, id, CONFIGURE) }.getOrElse { finish() }
+        }
         if (appWidgets.info(id) != null) return configure()
         val provider = IntentCompat.getParcelableExtra(intent, AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, ComponentName::class.java) ?: return cancel()
         val user = IntentCompat.getParcelableExtra(intent, AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, UserHandle::class.java)
@@ -54,7 +59,11 @@ class AppWidgetActivity : ComponentActivity() {
     ) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != CONFIGURE) return
-        if (resultCode == RESULT_OK) done() else cancel()
+        when {
+            reconfiguring -> finish()
+            resultCode == RESULT_OK -> done()
+            else -> cancel()
+        }
     }
 
     private fun done() {
@@ -76,7 +85,19 @@ class AppWidgetActivity : ComponentActivity() {
 
     companion object {
         private const val PAGE = "page"
+        private const val RECONFIGURE = "reconfigure"
         private const val CONFIGURE = 1
+
+        fun reconfigure(
+            context: Context,
+            id: Int,
+        ) {
+            val start =
+                Intent(context, AppWidgetActivity::class.java)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                    .putExtra(RECONFIGURE, true)
+            runCatching { context.startActivity(start) }
+        }
 
         fun add(
             context: Context,
