@@ -1,0 +1,78 @@
+widget "digest" {
+  meta { owl: 16; description: "What came in, grouped by app, and an agent's summary of it in one tap"; version: "1.0"; license: "MIT"; category: "productivity" }
+  page: 2
+  order: 5
+  size: 6x3
+  minSize: 3x2
+
+  source n = android.notifications
+  // When the summary was last asked for: what came after it is "new".
+  state since = 0 persist
+
+  strings {
+    en { title: "digest"; allow: "allow"; needs: "needs notification access"; quiet: "all quiet"; fresh: k => "${k} new"; summarize: "summarize"; seen: "mark seen"; prompt: "Summarize these phone notifications in a few short lines, most important first, and say what needs a reply or action:" }
+    id { title: "ringkasan"; allow: "izinkan"; needs: "perlu akses notifikasi"; quiet: "semua tenang"; fresh: k => "${k} baru"; summarize: "ringkas"; seen: "tandai dibaca"; prompt: "Ringkas notifikasi ponsel ini dalam beberapa baris singkat, yang terpenting dulu, dan sebutkan yang perlu dibalas atau ditindaklanjuti:" }
+    es { title: "resumen"; allow: "permitir"; needs: "necesita acceso a notificaciones"; quiet: "todo tranquilo"; fresh: k => k == 1 ? "1 nueva" : "${k} nuevas"; summarize: "resumir"; seen: "marcar vistas"; prompt: "Resume estas notificaciones del teléfono en pocas líneas, lo más importante primero, y di qué necesita respuesta o acción:" }
+    pt { title: "resumo"; allow: "permitir"; needs: "precisa de acesso às notificações"; quiet: "tudo tranquilo"; fresh: k => k == 1 ? "1 nova" : "${k} novas"; summarize: "resumir"; seen: "marcar vistas"; prompt: "Resuma estas notificações do celular em poucas linhas, o mais importante primeiro, e diga o que precisa de resposta ou ação:" }
+    de { title: "überblick"; allow: "erlauben"; needs: "braucht zugriff auf benachrichtigungen"; quiet: "alles ruhig"; fresh: k => "${k} neu"; summarize: "zusammenfassen"; seen: "als gesehen markieren"; prompt: "Fasse diese Benachrichtigungen vom Handy in wenigen kurzen Zeilen zusammen, das Wichtigste zuerst, und sag, was eine Antwort oder Aktion braucht:" }
+    zh { title: "摘要"; allow: "允许"; needs: "需要通知访问权限"; quiet: "一切安静"; fresh: k => "${k} 条新"; summarize: "总结"; seen: "标为已读"; prompt: "用几行简短的话总结这些手机通知，最重要的放前面，并指出哪些需要回复或处理：" }
+    ru { title: "сводка"; allow: "разрешить"; needs: "нужен доступ к уведомлениям"; quiet: "всё тихо"; fresh: k => "новых: ${k}"; summarize: "кратко"; seen: "прочитано"; prompt: "Кратко перескажи эти уведомления с телефона в нескольких строках, самое важное первым, и скажи, что требует ответа или действия:" }
+    ja { title: "ダイジェスト"; allow: "許可"; needs: "通知へのアクセスが必要です"; quiet: "静かです"; fresh: k => "新着 ${k}"; summarize: "要約"; seen: "既読にする"; prompt: "これらのスマホの通知を、重要なものから数行で短く要約し、返信や対応が必要なものを挙げてください:" }
+    uk { title: "зведення"; allow: "дозволити"; needs: "потрібен доступ до сповіщень"; quiet: "усе тихо"; fresh: k => "нових: ${k}"; summarize: "стисло"; seen: "прочитано"; prompt: "Стисло перекажи ці сповіщення з телефона кількома рядками, найважливіше першим, і скажи, що потребує відповіді чи дії:" }
+    fr { title: "résumé"; allow: "autoriser"; needs: "nécessite l’accès aux notifications"; quiet: "tout est calme"; fresh: k => k == 1 ? "1 nouvelle" : "${k} nouvelles"; summarize: "résumer"; seen: "marquer vues"; prompt: "Résume ces notifications du téléphone en quelques lignes courtes, le plus important d’abord, et dis ce qui demande une réponse ou une action :" }
+    tr { title: "özet"; allow: "izin ver"; needs: "bildirim erişimi gerekiyor"; quiet: "her şey sakin"; fresh: k => "${k} yeni"; summarize: "özetle"; seen: "görüldü say"; prompt: "Bu telefon bildirimlerini en önemlisi başta olacak şekilde birkaç kısa satırda özetle ve hangilerinin yanıt ya da işlem gerektirdiğini söyle:" }
+    it { title: "riepilogo"; allow: "consenti"; needs: "serve l’accesso alle notifiche"; quiet: "tutto tranquillo"; fresh: k => k == 1 ? "1 nuova" : "${k} nuove"; summarize: "riassumi"; seen: "segna come viste"; prompt: "Riassumi queste notifiche del telefono in poche righe brevi, prima le più importanti, e di’ cosa richiede una risposta o un’azione:" }
+    vi { title: "tóm tắt"; allow: "cho phép"; needs: "cần quyền truy cập thông báo"; quiet: "mọi thứ yên ắng"; fresh: k => "${k} mới"; summarize: "tóm tắt"; seen: "đánh dấu đã xem"; prompt: "Tóm tắt các thông báo điện thoại này trong vài dòng ngắn, quan trọng nhất trước, và nói cái nào cần trả lời hoặc xử lý:" }
+    ar { title: "ملخص"; allow: "سماح"; needs: "يحتاج إلى الوصول إلى الإشعارات"; quiet: "كل شيء هادئ"; fresh: k => "${k} جديد"; summarize: "تلخيص"; seen: "تمييز كمقروء"; prompt: "لخّص إشعارات الهاتف هذه في بضعة أسطر قصيرة، الأهم أولًا، واذكر ما يحتاج إلى رد أو إجراء:" }
+    fa { title: "خلاصه"; allow: "اجازه"; needs: "به دسترسی اعلان‌ها نیاز دارد"; quiet: "همه‌چیز آرام است"; fresh: k => "${k} تازه"; summarize: "خلاصه کن"; seen: "دیده‌شده"; prompt: "این اعلان‌های گوشی را در چند خط کوتاه خلاصه کن، مهم‌ترین اول، و بگو کدام‌ها پاسخ یا اقدام لازم دارند:" }
+  }
+
+  let fresh = filter(n.items, i => i.time > since)
+  let newest = reduce(fresh, (m, i) => max(m, i.time), since)
+  let apps = unique(map(fresh, i => i.app))
+
+  if !n.available {
+    Column {
+      justify: center
+      fill: true
+      Text { text: str.title; color: muted }
+      Text { text: str.needs; style: small }
+      Button { text: str.allow; onTap: notification("open", "") }
+    }
+  } else {
+    Column {
+      gap: 6
+      fill: true
+      Row {
+        Text { text: str.title; color: muted; weight: 1 }
+        Text { text: len(fresh) == 0 ? str.quiet : str.fresh(len(fresh)); style: small; color: muted }
+      }
+      Column {
+        gap: 4
+        weight: 1
+        scroll: true
+        for app in apps key app {
+          Row {
+            gap: 8
+            Text { text: app; bold: true; maxLines: 1; weight: 1 }
+            Text { text: count(fresh, i => i.app == app); color: accent; width: 32; align: end }
+          }
+          Text { text: join(take(map(filter(fresh, i => i.app == app), i => i.title), 3), " · "); style: small; maxLines: 1 }
+        }
+      }
+      if len(fresh) > 0 {
+        Row {
+          gap: 8
+          Button {
+            text: str.summarize
+            onTap: {
+              ask(str.prompt + "\n" + join(map(fresh, i => "- [${i.app}] ${i.title}: ${i.text}"), "\n"))
+              since = newest
+            }
+          }
+          Button { text: str.seen; color: muted; onTap: since = newest }
+        }
+      }
+    }
+  }
+}
