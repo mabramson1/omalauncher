@@ -96,6 +96,7 @@ import dev.omalauncher.apps.androidAppKey
 import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.LinuxAppCatalog
 import dev.omalauncher.storage.LauncherBackups
+import dev.omalauncher.system.Routines
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
 
@@ -186,6 +187,7 @@ class Runtime(
 
     val terminalWindows = TerminalWindows(proot, scope)
     val backups = LauncherBackups(context, proot, bootstrap, scope) { installLinux(emptyList()) }
+    val routines = Routines(context, style, location, scope)
     private var started = false
     private var prepared = false
 
@@ -291,6 +293,7 @@ class Runtime(
             widgets.start()
             themes.load()
             style.start()
+            routines.start()
             if (launcherReady) scope.launch { themes.ensureRelease() }
             when {
                 !bootstrap.wanted -> bootstrap.run()

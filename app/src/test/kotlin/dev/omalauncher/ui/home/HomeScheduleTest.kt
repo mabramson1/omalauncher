@@ -38,6 +38,16 @@ class HomeScheduleTest {
         assertNull(HomeSchedule.page(weekend, wednesdayNoon, null))
     }
 
+    @Test fun aRuleCanQuietThePhoneAndHideApps() {
+        val clinic = HomeSchedule.parse(listOf("weekdays 08:00-17:30 dnd hide com.instagram.android,com.reddit.frontpage", "daily page 1")).rules
+        val now = clinic.filter { it.matches(wednesdayNoon, null) }
+        assertEquals(2, now.size)
+        assertTrue(now[0].dnd)
+        assertEquals(setOf("com.instagram.android", "com.reddit.frontpage"), now[0].hide)
+        assertEquals("a rule without a page leaves the page to the next", 1, HomeSchedule.page(clinic, wednesdayNoon, null))
+        assertNotNull(HomeSchedule.problem("weekdays hide"))
+    }
+
     @Test fun saysWhatItCouldntRead() {
         assertNull(HomeSchedule.problem("daily 07:00-09:00 page 1"))
         assertNull(HomeSchedule.problem("weekdays near 40.79,-73.95 2km page 2"))

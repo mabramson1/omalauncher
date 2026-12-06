@@ -1,0 +1,257 @@
+package dev.omalauncher.ui.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.omalauncher.R
+import dev.omalauncher.Runtime
+import dev.omalauncher.theme.Style
+import dev.omalauncher.ui.BracketAction
+import dev.omalauncher.ui.DialogFrame
+import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.ui.Mono
+import dev.omalauncher.ui.OverlayPanel
+import dev.omalauncher.ui.Palette
+import dev.omalauncher.ui.PanelSearchField
+import dev.omalauncher.ui.ReadingWidth
+import dev.omalauncher.ui.TextDialog
+import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.card
+import dev.omalauncher.ui.home.HomeSchedule
+import java.util.Locale
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun RoutinesScreen(
+    runtime: Runtime,
+    onDismiss: () -> Unit,
+) {
+    val style = runtime.style
+    val rules = LauncherStyle.style[Style.HOME_SCHEDULE]
+    val prompts = LauncherStyle.style[Style.QUICK_PROMPTS]
+    val scrub = LauncherStyle.style[Style.SCRUB_PHI]
+    var addingRule by remember { mutableStateOf(false) }
+    var addingPrompt by remember { mutableStateOf(false) }
+
+    fun saveRules(list: List<String>) {
+        style.update { it.with(Style.HOME_SCHEDULE, list) }
+        runtime.routines.tick()
+    }
+
+    fun savePrompts(list: List<String>) = style.update { it.with(Style.QUICK_PROMPTS, list) }
+
+    OverlayPanel(stringResource(R.string.routines_title), onDismiss, contentWidth = ReadingWidth) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Heading(stringResource(R.string.routines_schedule))
+            Note(stringResource(R.string.routines_schedule_hint))
+            val active = runtime.routines.active
+            for ((i, rule) in rules.withIndex()) {
+                val parsed = HomeSchedule.parse(listOf(rule)).rules.firstOrNull()
+                val now = parsed != null && active.any { it == parsed }
+                ListRow(rule, if (now) stringResource(R.string.routines_active) else null, up = if (i > 0) ({ saveRules(rules.moved(i, -1)) }) else null) {
+                    saveRules(rules - rule)
+                }
+            }
+            if (rules.any { "dnd" in it.lowercase().split(' ') } && !runtime.routines.dndAllowed) Note(stringResource(R.string.routines_dnd_needs_access))
+            BracketAction(stringResource(R.string.routines_add_rule), Palette.accent, Modifier.offset(x = (-8).dp)) { addingRule = true }
+
+            Spacer(Modifier.height(8.dp))
+            Heading(stringResource(R.string.routines_prompts))
+            Note(stringResource(R.string.routines_prompts_hint))
+            for ((i, prompt) in prompts.withIndex()) {
+                ListRow(prompt, null, up = if (i > 0) ({ savePrompts(prompts.moved(i, -1)) }) else null) { savePrompts(prompts - prompt) }
+            }
+            BracketAction(stringResource(R.string.routines_add_prompt), Palette.accent, Modifier.offset(x = (-8).dp)) { addingPrompt = true }
+
+            Spacer(Modifier.height(8.dp))
+            SwitchRow(
+                stringResource(R.string.routines_scrub),
+                stringResource(if (scrub) R.string.routines_scrub_on else R.string.routines_scrub_off),
+                scrub,
+                turnOn = { style.update { it.with(Style.SCRUB_PHI, true) } },
+                turnOff = { style.update { it.with(Style.SCRUB_PHI, false) } },
+            )
+        }
+    }
+    if (addingRule) {
+        RuleDialog(runtime, onDismiss = { addingRule = false }) { rule ->
+            addingRule = false
+            saveRules(rules + rule)
+        }
+    }
+    if (addingPrompt) {
+        TextDialog(stringResource(R.string.routines_add_prompt), "", stringResource(R.string.gestures_set), onDismiss = { addingPrompt = false }) { text ->
+            addingPrompt = false
+            text.trim().takeIf { it.isNotEmpty() && it !in prompts }?.let { savePrompts(prompts + it) }
+        }
+    }
+}
+
+private fun List<String>.moved(
+    i: Int,
+    by: Int,
+): List<String> {
+    val out = toMutableList()
+    val item = out.removeAt(i)
+    out.add((i + by).coerceIn(0, out.size), item)
+    return out
+}
+
+@Composable
+private fun Heading(text: String) = BasicText(text, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+
+@Composable
+private fun Note(text: String) = BasicText(text, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+
+@Composable
+private fun ListRow(
+    text: String,
+    badge: String?,
+    up: (() -> Unit)?,
+    onRemove: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().card(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            BasicText(text, style = Mono.copy(fontSize = TextSize.Body))
+            badge?.let { BasicText(it, style = Mono.copy(color = Palette.green, fontSize = TextSize.Small)) }
+        }
+        if (up != null) BracketAction("↑", Palette.muted, onClick = up)
+        BracketAction(stringResource(R.string.routines_remove), Palette.red, onClick = onRemove)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RuleDialog(
+    runtime: Runtime,
+    onDismiss: () -> Unit,
+    onAdd: (String) -> Unit,
+) {
+    var days by remember { mutableStateOf("weekdays") }
+    var hours by remember { mutableStateOf("08:00-17:30") }
+    var page by remember { mutableStateOf("") }
+    var near by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var radius by remember { mutableStateOf("400m") }
+    var dnd by remember { mutableStateOf(false) }
+    var hide by remember { mutableStateOf(emptySet<String>()) }
+    var picking by remember { mutableStateOf(false) }
+    var noPlace by remember { mutableStateOf(false) }
+    val rule =
+        listOfNotNull(
+            days.trim().takeIf { it.isNotEmpty() },
+            hours.trim().takeIf { it.isNotEmpty() },
+            near?.let { (lat, lon) -> "near " + String.format(Locale.US, "%.4f,%.4f", lat, lon) + " " + radius.trim() },
+            page.trim().takeIf { it.isNotEmpty() }?.let { "page $it" },
+            if (dnd) "dnd" else null,
+            hide.takeIf { it.isNotEmpty() }?.let { "hide " + it.joinToString(",") },
+        ).joinToString(" ")
+    val problem = HomeSchedule.problem(rule)
+    DialogFrame(onDismiss) {
+        BasicText(stringResource(R.string.routines_add_rule), style = Mono.copy(fontSize = TextSize.Title))
+        Field(stringResource(R.string.routines_days), days) { days = it }
+        Field(stringResource(R.string.routines_hours), hours) { hours = it }
+        Field(stringResource(R.string.routines_page), page) { page = it.filter(Char::isDigit).take(2) }
+        FlowRow(Modifier.offset(x = (-8).dp)) {
+            BracketAction(stringResource(if (near == null) R.string.routines_near_here else R.string.routines_anywhere), Palette.accent) {
+                if (near != null) {
+                    near = null
+                } else {
+                    near = runtime.location.lastPlace()
+                    noPlace = near == null
+                    if (near == null) runtime.location.request()
+                }
+            }
+            BracketAction(stringResource(if (dnd) R.string.routines_dnd_on else R.string.routines_dnd_off), if (dnd) Palette.green else Palette.accent) { dnd = !dnd }
+            BracketAction(
+                if (hide.isEmpty()) stringResource(R.string.routines_hide_apps) else stringResource(R.string.routines_hiding, hide.size),
+                if (hide.isEmpty()) Palette.accent else Palette.green,
+            ) { picking = true }
+        }
+        if (near != null) Field(stringResource(R.string.routines_radius), radius) { radius = it }
+        if (noPlace) Note(stringResource(R.string.routines_no_place))
+        BasicText(rule, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        problem?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            BracketAction(stringResource(R.string.store_cancel), Palette.muted, onClick = onDismiss)
+            BracketAction(stringResource(R.string.store_add), if (problem == null) Palette.accent else Palette.muted) { if (problem == null) onAdd(rule) }
+        }
+    }
+    if (picking) {
+        AppsPick(runtime, hide, onDismiss = { picking = false }) { hide = it }
+    }
+}
+
+@Composable
+private fun Field(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+) {
+    Column {
+        BasicText(label, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            singleLine = true,
+            textStyle = Mono.copy(fontSize = TextSize.Item),
+            cursorBrush = SolidColor(Palette.accent),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun AppsPick(
+    runtime: Runtime,
+    picked: Set<String>,
+    onDismiss: () -> Unit,
+    onPick: (Set<String>) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val apps = runtime.androidApps.apps.filter { it.profile == null }.distinctBy { it.component.packageName }.sortedBy { it.label.lowercase() }
+    DialogFrame(onDismiss) {
+        BasicText(stringResource(R.string.routines_hide_apps), style = Mono.copy(fontSize = TextSize.Title))
+        PanelSearchField(query, { query = it }, stringResource(R.string.gestures_search_apps), autoFocus = false)
+        val q = query.trim()
+        LazyColumn(Modifier.heightIn(max = 360.dp)) {
+            items(apps.filter { q.isEmpty() || it.label.contains(q, ignoreCase = true) }, key = { it.component.packageName }) { app ->
+                val pkg = app.component.packageName
+                val on = pkg in picked
+                BasicText(
+                    (if (on) "■ " else "□ ") + app.label,
+                    Modifier.fillMaxWidth().clickable { onPick(if (on) picked - pkg else picked + pkg) }.padding(vertical = 10.dp),
+                    style = Mono.copy(fontSize = TextSize.Item, color = if (on) Palette.accent else Palette.foreground),
+                    maxLines = 1,
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            BracketAction(stringResource(R.string.routines_done), Palette.accent, onClick = onDismiss)
+        }
+    }
+}

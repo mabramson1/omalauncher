@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         away = false
+        runtime.routines.tick()
         runtime.wm.focus(null)
         runtime.keyboard.imagePicker = imagePicker
         asks.resumed(runtime)

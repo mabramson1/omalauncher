@@ -256,6 +256,12 @@ class Style(
         val TWO_FINGER_UP = Setting.Text("gestures.two-finger-up", "none", "What swiping up with two fingers on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
         val TWO_FINGER_DOWN = Setting.Text("gestures.two-finger-down", "none", "What swiping down with two fingers on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
         val PINCH = Setting.Text("gestures.pinch", "none", "What pinching two fingers together on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
+        val SCRUB_PHI =
+            Setting.Flag(
+                "agents.scrub-phi",
+                true,
+                "Takes patient details out of what the bar, quick prompts, gestures and widgets send to an agent: medical record and account numbers, dates of birth and other full dates, phone numbers, emails, SSNs, street addresses, names after Mr/Mrs/Ms/pt/patient, and ages over 89. A prompt that starts with \"!raw \" goes as typed. The agent's own terminal and voice mode aren't covered.",
+            )
         val QUICK_PROMPTS =
             Setting.Texts(
                 "prompts.quick",
@@ -264,7 +270,7 @@ class Style(
         val HOME_SCHEDULE =
             Setting.Texts(
                 "home.schedule",
-                "Which page home opens on, by day, time and place; the first rule that matches wins, else home.home-page. Each is \"<days> <from>-<to> page <n>\" (\"mon-fri 08:00-17:30 page 2\", days mon…sun, a range or a comma list, or \"daily\"), or \"near <lat>,<lon> <metres>m page <n>\" (\"near 40.7900,-73.9526 400m page 3\", from the phone's approximate location, where the launcher was allowed it); both can be in one rule.",
+                "Routines by day, time and place: which page home opens on, quiet hours and apps to hide. A rule is words in any order: days (mon…sun, a range like mon-fri or a list like sat,sun, or daily, weekdays, weekends), a time range (08:00-17:30, may cross midnight), \"near <lat>,<lon> <distance>\" (400m or 2km, from the phone's approximate location where the launcher was allowed it), then what to do: \"page <n>\", \"dnd\" (do not disturb while it matches; needs notification access) and/or \"hide <package>,<package>\" (left out of the drawer while it matches). The first matching rule with a page picks the page, else home.home-page; every matching rule's dnd and hide apply. [\"weekdays 08:00-17:30 page 2 dnd hide com.instagram.android\", \"near 40.7900,-73.9526 400m page 3\"]",
                 dev.omalauncher.ui.home.HomeSchedule::problem,
             )
     }
@@ -303,7 +309,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, QUICK_PROMPTS)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, QUICK_PROMPTS, SCRUB_PHI)
         }
 
     private val byKey = ALL.associateBy { it.key }

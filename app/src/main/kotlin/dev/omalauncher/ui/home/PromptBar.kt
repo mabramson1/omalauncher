@@ -145,7 +145,7 @@ internal fun PromptBar(
             state.show(SettingsPage.Agents)
             return
         }
-        runtime.terminal("${agentInvocation(target.bin, p)}; exec bash", target.name, target)
+        runtime.terminal("${agentInvocation(target.bin, runtime.agentPrompt(p))}; exec bash", target.name, target)
         state.query = ""
         focusManager.clearFocus()
         keyboard?.hide()

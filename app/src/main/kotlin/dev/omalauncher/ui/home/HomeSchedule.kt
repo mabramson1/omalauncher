@@ -10,11 +10,13 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 data class HomeRule(
-    val page: Int,
+    val page: Int?,
     val days: Set<DayOfWeek>? = null,
     val from: LocalTime? = null,
     val to: LocalTime? = null,
     val near: Place? = null,
+    val dnd: Boolean = false,
+    val hide: Set<String> = emptySet(),
 ) {
     data class Place(
         val lat: Double,
@@ -65,27 +67,39 @@ object HomeSchedule {
         rules: List<HomeRule>,
         now: LocalDateTime,
         location: Pair<Double, Double>?,
-    ): Int? = rules.firstOrNull { it.matches(now, location) }?.page
+    ): Int? = rules.firstOrNull { it.page != null && it.matches(now, location) }?.page
 
     private fun parseRule(line: String): Result<HomeRule>? {
-        val words = line.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (words.isEmpty()) return null
+        val head = line.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (head.isEmpty()) return null
         return runCatching {
-            val at = words.indexOf("page")
-            require(at >= 0 && at == words.size - 2) { "ends with page <n>" }
-            val page = words[at + 1].toIntOrNull() ?: throw IllegalArgumentException("page takes a whole number")
+            var page: Int? = null
+            var dnd = false
+            var hide = emptySet<String>()
             var days: Set<DayOfWeek>? = null
             var from: LocalTime? = null
             var to: LocalTime? = null
             var near: HomeRule.Place? = null
             var i = 0
-            val head = words.subList(0, at)
             while (i < head.size) {
-                val w = head[i]
+                val w = head[i].lowercase()
                 when {
+                    w == "page" -> {
+                        page = head.getOrNull(i + 1)?.toIntOrNull() ?: throw IllegalArgumentException("page takes a whole number")
+                        i += 2
+                    }
+                    w == "dnd" -> {
+                        dnd = true
+                        i++
+                    }
+                    w == "hide" -> {
+                        hide = head.getOrNull(i + 1)?.split(',')?.map(String::trim)?.filter(String::isNotEmpty)?.toSet()?.takeIf { it.isNotEmpty() }
+                            ?: throw IllegalArgumentException("hide takes apps' package names, comma-separated")
+                        i += 2
+                    }
                     w == "near" -> {
                         val (lat, lon) = head.getOrNull(i + 1)?.split(',')?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 2 } ?: throw IllegalArgumentException("near takes <lat>,<lon> and a distance, like near 40.79,-73.95 400m")
-                        val m = head.getOrNull(i + 2)?.let(METRES::matchEntire) ?: throw IllegalArgumentException("near takes a distance after the place, like 400m or 2km")
+                        val m = head.getOrNull(i + 2)?.lowercase()?.let(METRES::matchEntire) ?: throw IllegalArgumentException("near takes a distance after the place, like 400m or 2km")
                         val metres = m.groupValues[1].toDouble() * if (m.groupValues[2] == "km") 1000 else 1
                         require(lat in -90.0..90.0 && lon in -180.0..180.0) { "near: $lat,$lon isn't a place on Earth" }
                         near = HomeRule.Place(lat, lon, metres)
@@ -103,7 +117,8 @@ object HomeSchedule {
                     }
                 }
             }
-            HomeRule(page, days, from, to, near)
+            require(page != null || dnd || hide.isNotEmpty()) { "says what to do: page <n>, dnd or hide <packages>" }
+            HomeRule(page, days, from, to, near, dnd, hide)
         }
     }
 

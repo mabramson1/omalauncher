@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import dev.omalauncher.theme.Style
+import dev.omalauncher.ui.LauncherStyle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,6 +89,7 @@ fun SettingsScreen(
     onLinux: () -> Unit,
     onLicenses: () -> Unit,
     onGestures: () -> Unit,
+    onRoutines: () -> Unit,
     onPermissions: () -> Unit,
     onComputers: () -> Unit,
     onHallOfFame: () -> Unit,
@@ -135,6 +138,7 @@ fun SettingsScreen(
                     stringResource(R.string.settings_gestures_subtitle, runtime.gestureLabel(runtime.gestures.swipeUp), runtime.gestureLabel(runtime.gestures.swipeDown)),
                     onGestures,
                 ),
+                SettingsRow(R.string.routines_title, routinesStatus(runtime), onRoutines),
                 languageRow(),
                 SettingsRow(R.string.settings_linux, linuxStatus, onLinux),
                 if (installed) {
@@ -424,5 +428,16 @@ private fun CommunityChip(
         Image(icon, null, Modifier.size(14.dp), colorFilter = ColorFilter.tint(Palette.foreground))
         Spacer(Modifier.width(8.dp))
         BasicText(label.trim(), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small))
+    }
+}
+
+@Composable
+private fun routinesStatus(runtime: Runtime): String {
+    val rules = LauncherStyle.style[Style.HOME_SCHEDULE].size
+    val active = runtime.routines.active.size
+    return when {
+        rules == 0 -> stringResource(R.string.routines_subtitle)
+        active > 0 -> stringResource(R.string.routines_active_count, active)
+        else -> stringResource(R.string.routines_rule_count, rules)
     }
 }

@@ -34,6 +34,7 @@ import android.os.UserManager
 import android.util.Log
 import android.widget.Toast
 import dev.omalauncher.R
+import dev.omalauncher.ui.home.agentPrompt
 import dev.omalauncher.system.postNotification
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.Agent
@@ -526,10 +527,12 @@ class WidgetServices(
 
     private fun drawer(): Value {
         val apps = runtime.androidApps
+        val hidden = runtime.routines.hidden
+        val shown = apps.apps.filter { it.component.packageName !in hidden }
         val hits =
             runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + runtime.linuxApps.apps.map { AppHit.Linux(it) } +
-                apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { !it.work }.map { AppHit.Android(it) } +
-                apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + apps.apps.filter { it.work }.map { AppHit.Android(it) }
+                apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + shown.filter { !it.work }.map { AppHit.Android(it) } +
+                apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + shown.filter { it.work }.map { AppHit.Android(it) }
         val voice = runtime.voice.canTalk
         val list = hits.take(Builtins.MAX_LIST).map { appValue(it, voice) }
         val work = if (apps.workProfiles.isEmpty()) Null else Obj(mapOf("paused" to bool(apps.workProfiles.any { apps.paused(it) })))
@@ -957,7 +960,7 @@ class WidgetServices(
         val agents = runtime.agents
         val agent = bin?.let { b -> agents.installed.firstOrNull { it.bin == b } } ?: agents.default
         if (agent == null) return launcherAction?.invoke("agents") ?: runtime.openSettings(SettingsPage.Agents)
-        runtime.terminal("${agentInvocation(agent.bin, p)}; exec bash", agent.name, agent)
+        runtime.terminal("${agentInvocation(agent.bin, runtime.agentPrompt(p))}; exec bash", agent.name, agent)
     }
 
     override fun clipboardText(): String = context.clipboardText(MAX_TEXT)
