@@ -106,4 +106,6 @@
     <string name="home_android_widget_gone">tiện ích không khả dụng</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
     <string name="home_android_widget_settings">cài đặt</string>
+    <string name="prompts_pin">+ ghim</string>
+    <string name="prompts_unpin">%1$s; nhấn giữ để bỏ ghim</string>
 </resources>

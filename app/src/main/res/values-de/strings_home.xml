@@ -81,4 +81,6 @@
     <string name="home_android_widget_gone">widget nicht verfügbar</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
     <string name="home_android_widget_settings">einstellungen</string>
+    <string name="prompts_pin">+ anheften</string>
+    <string name="prompts_unpin">%1$s; lange drücken zum lösen</string>
 </resources>

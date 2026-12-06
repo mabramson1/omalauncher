@@ -108,4 +108,6 @@
     <string name="home_android_widget_gone">ویجت در دسترس نیست</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
     <string name="home_android_widget_settings">تنظیمات</string>
+    <string name="prompts_pin">+ سنجاق</string>
+    <string name="prompts_unpin">%1$s؛ برای برداشتن سنجاق نگه دار</string>
 </resources>

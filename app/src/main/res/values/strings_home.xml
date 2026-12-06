@@ -108,4 +108,6 @@
     <string name="home_android_widget_gone">widget unavailable</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
     <string name="home_android_widget_settings">settings</string>
+    <string name="prompts_pin">+ pin</string>
+    <string name="prompts_unpin">%1$s; long press to unpin</string>
 </resources>

@@ -83,4 +83,6 @@
     <string name="home_android_widget_gone">widget no disponible</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
     <string name="home_android_widget_settings">ajustes</string>
+    <string name="prompts_pin">+ fijar</string>
+    <string name="prompts_unpin">%1$s; mantén pulsado para quitar</string>
 </resources>

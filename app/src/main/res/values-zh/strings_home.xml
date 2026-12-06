@@ -79,4 +79,6 @@
     <string name="home_android_widget_gone">小部件不可用</string>
     <string name="home_android_widget_cells">%1$d×%2$d</string>
     <string name="home_android_widget_settings">设置</string>
+    <string name="prompts_pin">+ 固定</string>
+    <string name="prompts_unpin">%1$s；长按取消固定</string>
 </resources>

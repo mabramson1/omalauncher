@@ -1,5 +1,12 @@
 package dev.omalauncher.ui.home
 
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import dev.omalauncher.theme.Style
+import dev.omalauncher.ui.BracketAction
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.Manifest
@@ -254,6 +261,7 @@ internal fun PromptBar(
                 style = Mono.copy(color = Palette.red, fontSize = TextSize.Small),
             )
         }
+        if (focused && !listening && linux && agent != null) QuickPrompts(runtime, text, onSend = ::send)
         Box(Modifier.onSizeChanged { frame = it.height }) {
             Row(
                 Modifier
@@ -541,4 +549,45 @@ internal fun rememberOpensVoice(
         onPauseOrDispose {}
     }
     return remember(agent, linux, resumes) { linux && runtime.voice.opensFor(agent) }
+}
+
+@Composable
+private fun QuickPrompts(
+    runtime: Runtime,
+    typed: String,
+    onSend: (String) -> Unit,
+) {
+    val pinned = LauncherStyle.style[Style.QUICK_PROMPTS]
+    val candidate = typed.trim().takeIf { it.isNotEmpty() && it !in pinned }
+    if (pinned.isEmpty() && candidate == null) return
+    val haptics = LocalHapticFeedback.current
+    fun save(prompts: List<String>) = runtime.style.update { it.with(Style.QUICK_PROMPTS, prompts) }
+    LazyRow(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (candidate != null) {
+            item(key = "+") {
+                BracketAction(stringResource(R.string.prompts_pin), Palette.accent) { save(pinned + candidate) }
+            }
+        }
+        items(pinned, key = { it }) { prompt ->
+            val unpin = stringResource(R.string.prompts_unpin, prompt)
+            BasicText(
+                prompt,
+                Modifier
+                    .tile()
+                    .semantics { contentDescription = unpin }
+                    .pointerInput(prompt) {
+                        detectTapGestures(
+                            onTap = { onSend(prompt) },
+                            onLongPress = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                save(pinned - prompt)
+                            },
+                        )
+                    }.padding(horizontal = 12.dp, vertical = 8.dp),
+                style = Mono.copy(fontSize = TextSize.Small),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
