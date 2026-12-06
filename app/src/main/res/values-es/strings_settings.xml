@@ -150,4 +150,11 @@
     <string name="routines_radius">radio, como 400m o 2km</string>
     <string name="routines_no_place">aún no hay ubicación: permite la ubicación y toca de nuevo</string>
     <string name="routines_done">listo</string>
+    <string name="settings_backup_daily_off">copia diaria: desactivada</string>
+    <string name="settings_backup_daily_on">copia diaria en %1$s, se guardan las últimas %2$d</string>
+    <string name="settings_backup_daily_last">última: %1$s</string>
+    <string name="settings_backup_daily_failed">la última copia diaria falló: %1$s</string>
+    <string name="settings_backup_daily_start">copiar a diario</string>
+    <string name="settings_backup_daily_folder">cambiar carpeta</string>
+    <string name="settings_backup_daily_stop">detener</string>
 </resources>

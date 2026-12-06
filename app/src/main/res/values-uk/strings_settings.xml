@@ -151,4 +151,11 @@
     <string name="routines_radius">радіус, наприклад 400m або 2km</string>
     <string name="routines_no_place">місцезнаходження ще немає: дозвольте доступ і торкніться ще раз</string>
     <string name="routines_done">готово</string>
+    <string name="settings_backup_daily_off">щоденна копія: вимк.</string>
+    <string name="settings_backup_daily_on">щоденна копія в %1$s, зберігаються останні %2$d</string>
+    <string name="settings_backup_daily_last">остання: %1$s</string>
+    <string name="settings_backup_daily_failed">остання щоденна копія не вдалася: %1$s</string>
+    <string name="settings_backup_daily_start">копіювати щодня</string>
+    <string name="settings_backup_daily_folder">змінити теку</string>
+    <string name="settings_backup_daily_stop">зупинити</string>
 </resources>

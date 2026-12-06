@@ -157,4 +157,11 @@
     <string name="routines_radius">radius, etwa 400m oder 2km</string>
     <string name="routines_no_place">noch kein standort: erlaube den standort und tippe noch mal</string>
     <string name="routines_done">fertig</string>
+    <string name="settings_backup_daily_off">tägliches backup: aus</string>
+    <string name="settings_backup_daily_on">tägliches backup nach %1$s, die letzten %2$d bleiben</string>
+    <string name="settings_backup_daily_last">zuletzt: %1$s</string>
+    <string name="settings_backup_daily_failed">das letzte tägliche backup ist fehlgeschlagen: %1$s</string>
+    <string name="settings_backup_daily_start">täglich sichern</string>
+    <string name="settings_backup_daily_folder">ordner ändern</string>
+    <string name="settings_backup_daily_stop">stoppen</string>
 </resources>

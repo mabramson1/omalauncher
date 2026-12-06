@@ -165,4 +165,11 @@
     <string name="routines_radius">radius, like 400m or 2km</string>
     <string name="routines_no_place">no location yet: allow location and tap again</string>
     <string name="routines_done">done</string>
+    <string name="settings_backup_daily_off">daily backup: off</string>
+    <string name="settings_backup_daily_on">daily backup to %1$s, keeping the last %2$d</string>
+    <string name="settings_backup_daily_last">last: %1$s</string>
+    <string name="settings_backup_daily_failed">the last daily backup failed: %1$s</string>
+    <string name="settings_backup_daily_start">back up daily</string>
+    <string name="settings_backup_daily_folder">change folder</string>
+    <string name="settings_backup_daily_stop">stop</string>
 </resources>

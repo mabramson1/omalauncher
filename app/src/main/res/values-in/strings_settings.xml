@@ -148,4 +148,11 @@
     <string name="routines_radius">radius, misalnya 400m atau 2km</string>
     <string name="routines_no_place">belum ada lokasi: izinkan lokasi lalu ketuk lagi</string>
     <string name="routines_done">selesai</string>
+    <string name="settings_backup_daily_off">cadangan harian: mati</string>
+    <string name="settings_backup_daily_on">cadangan harian ke %1$s, menyimpan %2$d terakhir</string>
+    <string name="settings_backup_daily_last">terakhir: %1$s</string>
+    <string name="settings_backup_daily_failed">cadangan harian terakhir gagal: %1$s</string>
+    <string name="settings_backup_daily_start">cadangkan tiap hari</string>
+    <string name="settings_backup_daily_folder">ganti folder</string>
+    <string name="settings_backup_daily_stop">hentikan</string>
 </resources>

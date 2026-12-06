@@ -150,4 +150,11 @@
     <string name="routines_radius">raggio, ad esempio 400m o 2km</string>
     <string name="routines_no_place">nessuna posizione ancora: consenti la posizione e tocca di nuovo</string>
     <string name="routines_done">fatto</string>
+    <string name="settings_backup_daily_off">backup giornaliero: disattivo</string>
+    <string name="settings_backup_daily_on">backup giornaliero in %1$s, si tengono gli ultimi %2$d</string>
+    <string name="settings_backup_daily_last">ultimo: %1$s</string>
+    <string name="settings_backup_daily_failed">l\'ultimo backup giornaliero non è riuscito: %1$s</string>
+    <string name="settings_backup_daily_start">backup ogni giorno</string>
+    <string name="settings_backup_daily_folder">cambia cartella</string>
+    <string name="settings_backup_daily_stop">interrompi</string>
 </resources>

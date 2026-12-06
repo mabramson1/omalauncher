@@ -148,4 +148,11 @@
     <string name="routines_radius">半径，例如 400m 或 2km</string>
     <string name="routines_no_place">尚无位置：请允许定位后再点一次</string>
     <string name="routines_done">完成</string>
+    <string name="settings_backup_daily_off">每日备份：关</string>
+    <string name="settings_backup_daily_on">每日备份到 %1$s，保留最近 %2$d 份</string>
+    <string name="settings_backup_daily_last">上次：%1$s</string>
+    <string name="settings_backup_daily_failed">上次每日备份失败：%1$s</string>
+    <string name="settings_backup_daily_start">每日备份</string>
+    <string name="settings_backup_daily_folder">更改文件夹</string>
+    <string name="settings_backup_daily_stop">停止</string>
 </resources>

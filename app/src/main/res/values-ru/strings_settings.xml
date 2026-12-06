@@ -151,4 +151,11 @@
     <string name="routines_radius">радиус, например 400m или 2km</string>
     <string name="routines_no_place">местоположения пока нет: разрешите доступ и нажмите ещё раз</string>
     <string name="routines_done">готово</string>
+    <string name="settings_backup_daily_off">ежедневная копия: выкл.</string>
+    <string name="settings_backup_daily_on">ежедневная копия в %1$s, хранятся последние %2$d</string>
+    <string name="settings_backup_daily_last">последняя: %1$s</string>
+    <string name="settings_backup_daily_failed">последняя ежедневная копия не удалась: %1$s</string>
+    <string name="settings_backup_daily_start">копировать ежедневно</string>
+    <string name="settings_backup_daily_folder">сменить папку</string>
+    <string name="settings_backup_daily_stop">остановить</string>
 </resources>

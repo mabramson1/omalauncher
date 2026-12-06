@@ -6,6 +6,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +31,7 @@ import dev.omalauncher.MainActivity
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.storage.BackupState
+import dev.omalauncher.storage.LauncherBackups
 import dev.omalauncher.storage.LinuxImport
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.CodeBlock
@@ -49,6 +52,7 @@ internal fun BackupBox(
     var showCommands by remember { mutableStateOf(false) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri -> uri?.let { backups.export(it, withLinux) } }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(backups::import) }
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(backups::autoTo) }
     Column(Modifier.padding(top = 8.dp).card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BasicText(stringResource(R.string.settings_backup), style = Mono.copy(fontSize = TextSize.Item))
         BasicText(stringResource(R.string.settings_backup_subtitle), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
@@ -89,6 +93,18 @@ internal fun BackupBox(
             }
             BracketAction(stringResource(R.string.settings_backup_from_older), Palette.muted) { showCommands = !showCommands }
         }
+        val folder = backups.autoFolder
+        if (folder == null) {
+            Status(stringResource(R.string.settings_backup_daily_off), Palette.muted)
+        } else {
+            Status(stringResource(R.string.settings_backup_daily_on, folderName(folder), LauncherBackups.AUTO_KEEP), Palette.foreground)
+            backups.lastAuto?.let { Status(stringResource(R.string.settings_backup_daily_last, it.toString()), Palette.muted) }
+            backups.autoFailed?.let { Status(stringResource(R.string.settings_backup_daily_failed, it), Palette.red) }
+        }
+        FlowRow(Modifier.offset(x = (-8).dp)) {
+            BracketAction(stringResource(if (folder == null) R.string.settings_backup_daily_start else R.string.settings_backup_daily_folder), Palette.accent) { pickFolder.launch(folder) }
+            if (folder != null) BracketAction(stringResource(R.string.settings_backup_daily_stop), Palette.muted) { backups.autoTo(null) }
+        }
         if (showCommands) {
             BasicText(stringResource(R.string.settings_backup_from_older_text), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
             for (command in listOf(backups.dataCommand, backups.linuxCommand)) {
@@ -106,6 +122,8 @@ private fun Status(
     text: String,
     color: androidx.compose.ui.graphics.Color,
 ) = BasicText(text, style = Mono.copy(color = color, fontSize = TextSize.Small))
+
+private fun folderName(tree: Uri): String = runCatching { DocumentsContract.getTreeDocumentId(tree).substringAfter(':').ifEmpty { "/" } }.getOrDefault(tree.toString())
 
 private fun restart(context: Context) {
     val start = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

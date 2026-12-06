@@ -168,4 +168,11 @@
     <string name="routines_radius">نصف القطر، مثل 400m أو 2km</string>
     <string name="routines_no_place">لا يوجد موقع بعد: اسمح بالموقع وانقر مرة أخرى</string>
     <string name="routines_done">تم</string>
+    <string name="settings_backup_daily_off">النسخ الاحتياطي اليومي: معطّل</string>
+    <string name="settings_backup_daily_on">نسخ احتياطي يومي إلى %1$s، مع الاحتفاظ بآخر %2$d</string>
+    <string name="settings_backup_daily_last">الأخير: %1$s</string>
+    <string name="settings_backup_daily_failed">فشل آخر نسخ احتياطي يومي: %1$s</string>
+    <string name="settings_backup_daily_start">نسخ احتياطي يومي</string>
+    <string name="settings_backup_daily_folder">تغيير المجلد</string>
+    <string name="settings_backup_daily_stop">إيقاف</string>
 </resources>

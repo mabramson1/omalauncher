@@ -150,4 +150,11 @@
     <string name="routines_radius">raio, como 400m ou 2km</string>
     <string name="routines_no_place">ainda sem localização: permita a localização e toque de novo</string>
     <string name="routines_done">concluído</string>
+    <string name="settings_backup_daily_off">backup diário: desativado</string>
+    <string name="settings_backup_daily_on">backup diário em %1$s, mantendo os últimos %2$d</string>
+    <string name="settings_backup_daily_last">último: %1$s</string>
+    <string name="settings_backup_daily_failed">o último backup diário falhou: %1$s</string>
+    <string name="settings_backup_daily_start">fazer backup diário</string>
+    <string name="settings_backup_daily_folder">mudar pasta</string>
+    <string name="settings_backup_daily_stop">parar</string>
 </resources>

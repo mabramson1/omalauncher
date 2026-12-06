@@ -148,4 +148,11 @@
     <string name="routines_radius">半径（例: 400m、2km）</string>
     <string name="routines_no_place">まだ位置情報がありません。位置情報を許可してもう一度タップしてください</string>
     <string name="routines_done">完了</string>
+    <string name="settings_backup_daily_off">毎日のバックアップ: オフ</string>
+    <string name="settings_backup_daily_on">%1$s に毎日バックアップ（最新 %2$d 件を保持）</string>
+    <string name="settings_backup_daily_last">前回: %1$s</string>
+    <string name="settings_backup_daily_failed">前回の毎日のバックアップに失敗しました: %1$s</string>
+    <string name="settings_backup_daily_start">毎日バックアップ</string>
+    <string name="settings_backup_daily_folder">フォルダを変更</string>
+    <string name="settings_backup_daily_stop">停止</string>
 </resources>

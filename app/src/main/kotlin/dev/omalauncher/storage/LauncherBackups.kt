@@ -1,8 +1,12 @@
 package dev.omalauncher.storage
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.util.Log
+import androidx.annotation.WorkerThread
+import androidx.core.content.edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.LocalDate
 
 sealed interface BackupState {
     data object Idle : BackupState
@@ -48,7 +53,81 @@ class LauncherBackups(
     var state by mutableStateOf<BackupState>(BackupState.Idle)
         private set
 
-    val busy get() = state == BackupState.Exporting || state == BackupState.Importing
+    val busy get() = state == BackupState.Exporting || state == BackupState.Importing || autoRunning
+
+    private val prefs = context.getSharedPreferences("backups", Context.MODE_PRIVATE)
+
+    var autoFolder by mutableStateOf(prefs.getString(AUTO_FOLDER, null)?.let(Uri::parse))
+        private set
+
+    var lastAuto by mutableStateOf(prefs.getString(AUTO_LAST, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() })
+        private set
+
+    var autoFailed by mutableStateOf<String?>(null)
+        private set
+
+    private var autoRunning by mutableStateOf(false)
+
+    fun autoTo(tree: Uri?) {
+        val resolver = context.contentResolver
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        autoFolder?.takeIf { it != tree }?.let { old -> runCatching { resolver.releasePersistableUriPermission(old, flags) } }
+        tree?.let { resolver.takePersistableUriPermission(it, flags) }
+        autoFolder = tree
+        autoFailed = null
+        prefs.edit {
+            putString(AUTO_FOLDER, tree?.toString())
+            remove(AUTO_LAST)
+        }
+        lastAuto = null
+        backUpIfDue()
+    }
+
+    fun backUpIfDue(today: LocalDate = LocalDate.now()) {
+        val tree = autoFolder ?: return
+        if (busy || lastAuto == today) return
+        autoRunning = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { autoBackUp(tree, today) }
+                lastAuto = today
+                autoFailed = null
+                prefs.edit { putString(AUTO_LAST, today.toString()) }
+            } catch (e: Exception) {
+                Log.w(TAG, "daily backup failed", e)
+                autoFailed = e.message ?: e.toString()
+            } finally {
+                autoRunning = false
+            }
+        }
+    }
+
+    @WorkerThread
+    private fun autoBackUp(
+        tree: Uri,
+        today: LocalDate,
+    ) {
+        val resolver = context.contentResolver
+        val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val existing = children(tree)
+        existing[autoName(today)]?.let { DocumentsContract.deleteDocument(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, it)) }
+        val file = DocumentsContract.createDocument(resolver, root, "application/gzip", autoName(today)) ?: error("can't create a file in $tree")
+        (resolver.openOutputStream(file, "wt") ?: error("can't write $file")).use { backup.export(it) }
+        val after = children(tree)
+        for (name in stale(after.keys, AUTO_KEEP)) {
+            after[name]?.let { runCatching { DocumentsContract.deleteDocument(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, it)) } }
+        }
+    }
+
+    @WorkerThread
+    private fun children(tree: Uri): Map<String, String> {
+        val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val out = HashMap<String, String>()
+        context.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
+            while (c.moveToNext()) out[c.getString(1)] = c.getString(0)
+        }
+        return out
+    }
 
     private val backup get() = Backup(LauncherData.guestDataDirs(context), Proot.GUEST_HOME.removePrefix("/"))
 
@@ -125,6 +204,18 @@ class LauncherBackups(
 
     companion object {
         private const val TAG = "backup"
+        private const val AUTO_FOLDER = "auto_folder"
+        private const val AUTO_LAST = "auto_last"
+        const val AUTO_KEEP = 7
+        private val AUTO = Regex("""omalauncher-auto-(\d{4}-\d{2}-\d{2})\.tar\.gz""")
+
+        fun autoName(day: LocalDate) = "omalauncher-auto-$day.tar.gz"
+
+        fun stale(
+            names: Collection<String>,
+            keep: Int,
+        ): List<String> = names.filter(AUTO::matches).sortedDescending().drop(keep)
+
         const val DOWNLOAD_DATA = "/sdcard/Download/omalauncher-backup.tar.gz"
         const val DOWNLOAD_LINUX = "/sdcard/Download/omalauncher-linux.tar.gz"
     }

@@ -163,4 +163,11 @@
     <string name="routines_radius">bán kính, ví dụ 400m hoặc 2km</string>
     <string name="routines_no_place">chưa có vị trí: cho phép vị trí rồi chạm lại</string>
     <string name="routines_done">xong</string>
+    <string name="settings_backup_daily_off">sao lưu hằng ngày: tắt</string>
+    <string name="settings_backup_daily_on">sao lưu hằng ngày vào %1$s, giữ %2$d bản gần nhất</string>
+    <string name="settings_backup_daily_last">lần cuối: %1$s</string>
+    <string name="settings_backup_daily_failed">lần sao lưu hằng ngày gần nhất thất bại: %1$s</string>
+    <string name="settings_backup_daily_start">sao lưu hằng ngày</string>
+    <string name="settings_backup_daily_folder">đổi thư mục</string>
+    <string name="settings_backup_daily_stop">dừng</string>
 </resources>

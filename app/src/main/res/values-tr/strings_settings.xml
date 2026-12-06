@@ -149,4 +149,11 @@
     <string name="routines_radius">yarıçap, örneğin 400m veya 2km</string>
     <string name="routines_no_place">henüz konum yok: konuma izin ver ve tekrar dokun</string>
     <string name="routines_done">tamam</string>
+    <string name="settings_backup_daily_off">günlük yedek: kapalı</string>
+    <string name="settings_backup_daily_on">%1$s klasörüne günlük yedek, son %2$d tanesi tutulur</string>
+    <string name="settings_backup_daily_last">son: %1$s</string>
+    <string name="settings_backup_daily_failed">son günlük yedek başarısız oldu: %1$s</string>
+    <string name="settings_backup_daily_start">her gün yedekle</string>
+    <string name="settings_backup_daily_folder">klasörü değiştir</string>
+    <string name="settings_backup_daily_stop">durdur</string>
 </resources>

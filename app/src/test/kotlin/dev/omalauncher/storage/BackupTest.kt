@@ -97,4 +97,11 @@ class BackupTest {
         val linux = Backup.linuxCommand("/sdcard/Download/l.tar.gz")
         for (skip in listOf("proc", "sys", "dev", "sdcard", "var/lib/proot")) assertTrue(linux, "--exclude=./$skip " in linux)
     }
+
+    @Test fun dailyBackupsKeepTheNewestAndLeaveOtherFilesAlone() {
+        val days = (1..10).map { LauncherBackups.autoName(java.time.LocalDate.of(2026, 12, it)) }
+        val names = days.shuffled() + listOf("omalauncher-backup.tar.gz", "notes.txt", "omalauncher-auto-junk.tar.gz")
+        assertEquals(days.take(3).sortedDescending(), LauncherBackups.stale(names, 7))
+        assertEquals("omalauncher-auto-2026-12-06.tar.gz", LauncherBackups.autoName(java.time.LocalDate.of(2026, 12, 6)))
+    }
 }

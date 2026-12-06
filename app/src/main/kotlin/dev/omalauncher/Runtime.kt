@@ -83,6 +83,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -294,6 +295,12 @@ class Runtime(
             themes.load()
             style.start()
             routines.start()
+            scope.launch {
+                while (true) {
+                    backups.backUpIfDue()
+                    delay(60 * 60_000L)
+                }
+            }
             if (launcherReady) scope.launch { themes.ensureRelease() }
             when {
                 !bootstrap.wanted -> bootstrap.run()

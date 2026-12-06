@@ -164,4 +164,11 @@
     <string name="routines_radius">شعاع، مثل 400m یا 2km</string>
     <string name="routines_no_place">هنوز موقعیتی نیست: دسترسی موقعیت را بدهید و دوباره بزنید</string>
     <string name="routines_done">انجام شد</string>
+    <string name="settings_backup_daily_off">پشتیبان روزانه: خاموش</string>
+    <string name="settings_backup_daily_on">پشتیبان روزانه در %1$s، %2$d نسخه آخر نگه داشته می‌شود</string>
+    <string name="settings_backup_daily_last">آخرین: %1$s</string>
+    <string name="settings_backup_daily_failed">آخرین پشتیبان روزانه ناموفق بود: %1$s</string>
+    <string name="settings_backup_daily_start">پشتیبان‌گیری روزانه</string>
+    <string name="settings_backup_daily_folder">تغییر پوشه</string>
+    <string name="settings_backup_daily_stop">توقف</string>
 </resources>

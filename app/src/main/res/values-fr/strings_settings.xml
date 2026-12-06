@@ -150,4 +150,11 @@
     <string name="routines_radius">rayon, par exemple 400m ou 2km</string>
     <string name="routines_no_place">pas encore de position : autorise la localisation et appuie à nouveau</string>
     <string name="routines_done">terminé</string>
+    <string name="settings_backup_daily_off">sauvegarde quotidienne : désactivée</string>
+    <string name="settings_backup_daily_on">sauvegarde quotidienne dans %1$s, les %2$d dernières sont gardées</string>
+    <string name="settings_backup_daily_last">dernière : %1$s</string>
+    <string name="settings_backup_daily_failed">la dernière sauvegarde quotidienne a échoué : %1$s</string>
+    <string name="settings_backup_daily_start">sauvegarder chaque jour</string>
+    <string name="settings_backup_daily_folder">changer de dossier</string>
+    <string name="settings_backup_daily_stop">arrêter</string>
 </resources>
