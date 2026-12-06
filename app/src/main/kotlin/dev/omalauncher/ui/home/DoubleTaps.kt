@@ -36,6 +36,8 @@ internal class DoubleTaps(
 internal sealed interface Press {
     data object Held : Press
 
+    data object SwipedUp : Press
+
     class Tapped(
         val at: Offset,
         val upAt: Long,

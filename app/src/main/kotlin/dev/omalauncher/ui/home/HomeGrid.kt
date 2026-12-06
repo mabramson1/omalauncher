@@ -274,6 +274,7 @@ internal fun HomeGrid(
     onReorder: (Shortcut, String?) -> Unit,
     onRenameFolder: (Folder, String) -> Unit,
     modifier: Modifier = Modifier,
+    swipesUp: (HomeItem) -> Boolean = { false },
     room: Dp = 0.dp,
     turned: Boolean = false,
     side: HomeSide? = null,
@@ -282,6 +283,7 @@ internal fun HomeGrid(
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val claims = remember { LongPressClaim() }
+    val latestSwipesUp by rememberUpdatedState(swipesUp)
     val latestRender by rememberUpdatedState(render)
     val tiles = remember { HashMap<String, MovableTile>() }
     val tile: @Composable (HomeItem, Modifier, Boolean) -> Unit =
@@ -505,6 +507,31 @@ internal fun HomeGrid(
                         }
                     } == null
 
+                    suspend fun AwaitPointerEventScope.awaitHoldOrSwipeUp(
+                        downId: PointerId,
+                        start: Offset,
+                    ): Press {
+                        var swiped = false
+                        val held =
+                            withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                                while (true) {
+                                    val c = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == downId } ?: return@withTimeoutOrNull
+                                    if (!c.pressed) return@withTimeoutOrNull
+                                    val d = c.position - start
+                                    if (d.getDistance() > viewConfiguration.touchSlop) {
+                                        swiped = isSwipeUp(d.x, d.y)
+                                        if (swiped) c.consume()
+                                        return@withTimeoutOrNull
+                                    }
+                                }
+                            } == null
+                        return when {
+                            held -> Press.Held
+                            swiped -> Press.SwipedUp
+                            else -> Press.Other
+                        }
+                    }
+
                     suspend fun AwaitPointerEventScope.trackUntilUp(
                         downId: PointerId,
                         onMove: (Offset) -> Unit = {},
@@ -647,7 +674,7 @@ internal fun HomeGrid(
                                     if (doubleTaps.tap(down.uptimeMillis, press.upAt, press.at)) doubleTapNow?.invoke()
                                     return@awaitEachGesture
                                 }
-                                Press.Other -> {
+                                Press.Other, Press.SwipedUp -> {
                                     doubleTaps.reset()
                                     return@awaitEachGesture
                                 }
@@ -667,7 +694,20 @@ internal fun HomeGrid(
                             return@awaitEachGesture
                         }
                         doubleTaps.reset()
-                        if (!awaitLongPress(down.id, start)) return@awaitEachGesture
+                        if (latestSwipesUp(hit.first)) {
+                            when (awaitHoldOrSwipeUp(down.id, start)) {
+                                Press.Held -> {}
+                                Press.SwipedUp -> {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onSelect(hit.first.key)
+                                    trackUntilUp(down.id)
+                                    return@awaitEachGesture
+                                }
+                                else -> return@awaitEachGesture
+                            }
+                        } else if (!awaitLongPress(down.id, start)) {
+                            return@awaitEachGesture
+                        }
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         onSelect(hit.first.key)
                         arrange.holding = true
@@ -929,3 +969,8 @@ private class TileAttached(
 
     override fun hashCode() = System.identityHashCode(tile)
 }
+
+internal fun isSwipeUp(
+    dx: Float,
+    dy: Float,
+) = dy < 0 && -dy > 2 * kotlin.math.abs(dx)

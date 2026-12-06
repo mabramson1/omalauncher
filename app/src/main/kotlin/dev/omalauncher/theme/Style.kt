@@ -262,6 +262,12 @@ class Style(
                 true,
                 "Takes patient details out of what the bar, quick prompts, gestures and widgets send to an agent: medical record and account numbers, dates of birth and other full dates, phone numbers, emails, SSNs, street addresses, names after Mr/Mrs/Ms/pt/patient, and ages over 89. A prompt that starts with \"!raw \" goes as typed. The agent's own terminal and voice mode aren't covered.",
             )
+        val APP_SWIPE_UP =
+            Setting.Flag(
+                "home.app-swipe-up",
+                true,
+                "Swiping up from an app on home shows its shortcuts and menu, as a long press does, instead of the home swipe-up gesture.",
+            )
         val QUICK_PROMPTS =
             Setting.Texts(
                 "prompts.quick",
@@ -309,7 +315,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, QUICK_PROMPTS, SCRUB_PHI)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, QUICK_PROMPTS, SCRUB_PHI)
         }
 
     private val byKey = ALL.associateBy { it.key }

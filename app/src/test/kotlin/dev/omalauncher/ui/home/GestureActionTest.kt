@@ -38,4 +38,12 @@ class GestureActionTest {
         assertEquals(FingerSpread.PINCH, FingerSpread.slot(wide, FingerSpread.of(listOf(Offset(350f, 1000f), Offset(450f, 1000f))), travel))
         assertNull("a small move is nothing yet", FingerSpread.slot(start, FingerSpread.of(listOf(Offset(300f, 950f), Offset(500f, 950f))), travel))
     }
+
+    @Test fun onlyAMostlyUpwardDragOnAnAppIsASwipeUp() {
+        assertEquals(true, isSwipeUp(0f, -40f))
+        assertEquals(true, isSwipeUp(15f, -40f))
+        assertEquals(false, isSwipeUp(30f, -40f))
+        assertEquals(false, isSwipeUp(0f, 40f))
+        assertEquals(false, isSwipeUp(-60f, -10f))
+    }
 }

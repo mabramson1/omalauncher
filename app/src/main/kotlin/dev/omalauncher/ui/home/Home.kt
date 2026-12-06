@@ -435,6 +435,7 @@ fun HomeScreen(
             selected = state.editing,
             locked = terminals.locked,
             onSelect = { state.editing = it },
+            swipesUp = { item -> LauncherStyle.style[Style.APP_SWIPE_UP] && (item as? Shortcut)?.component != null },
             actions = { item ->
                 val app = (item as? Shortcut)?.component?.let { runtime.androidApps.pinned(it, item.profile) }
                 val (menu, offered) =
