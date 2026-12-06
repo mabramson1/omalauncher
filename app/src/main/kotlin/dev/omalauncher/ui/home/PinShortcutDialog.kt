@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
 import kotlinx.coroutines.Dispatchers
@@ -34,13 +35,14 @@ internal fun PinShortcutDialog(
     loadIcon: () -> ImageBitmap?,
     onAdd: () -> Unit,
     onDismiss: () -> Unit,
+    iconSize: Dp = 52.dp,
 ) {
     val icon by produceState<ImageBitmap?>(null) { value = withContext(Dispatchers.IO) { loadIcon() } }
     DialogFrame(onDismiss) {
         BasicText(stringResource(R.string.store_pin_title), style = Mono.copy(fontSize = TextSize.Title))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            icon?.let { Image(it, label, Modifier.size(52.dp)) }
-                ?: IconBadge(52.dp, Palette.background) {
+            icon?.let { Image(it, label, Modifier.size(iconSize)) }
+                ?: IconBadge(iconSize, Palette.background) {
                     BasicText(initials(label), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
                 }
             Column {

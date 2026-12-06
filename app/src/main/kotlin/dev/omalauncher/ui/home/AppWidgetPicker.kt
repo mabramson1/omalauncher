@@ -106,7 +106,7 @@ private fun WidgetRow(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val preview by produceState<ImageBitmap?>(null, widget.info) { value = withContext(Dispatchers.IO) { preview(context, widget.info) } }
+    val preview by produceState<ImageBitmap?>(null, widget.info) { value = withContext(Dispatchers.IO) { appWidgetPreview(context, widget.info) } }
     Row(
         Modifier
             .fillMaxWidth()
@@ -148,7 +148,7 @@ private fun offered(
     }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, OfferedWidget::app).thenBy(OfferedWidget::work).thenBy(String.CASE_INSENSITIVE_ORDER, OfferedWidget::label))
 }
 
-private fun preview(
+internal fun appWidgetPreview(
     context: Context,
     info: AppWidgetProviderInfo,
 ): ImageBitmap? =

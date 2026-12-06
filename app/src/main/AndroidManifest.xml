@@ -124,6 +124,18 @@
             android:exported="false"
             android:taskAffinity=""
             android:theme="@style/Theme.Omalauncher.Dialog" />
+        <!-- Asks before an app pins its widget to home (AppWidgetManager.requestPinAppWidget). -->
+        <activity
+            android:name=".PinWidgetActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" />
+            </intent-filter>
+        </activity>
         <!-- Asks Android to let home show an app's widget, then opens the widget's own setup; shows nothing itself. -->
         <activity
             android:name=".AppWidgetActivity"
