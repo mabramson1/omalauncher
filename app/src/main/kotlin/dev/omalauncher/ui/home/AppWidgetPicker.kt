@@ -71,7 +71,7 @@ internal fun AppWidgetPicker(
     val offered by produceState<List<OfferedWidget>?>(null) { value = withContext(Dispatchers.IO) { offered(context, appWidgets) } }
     var query by remember { mutableStateOf("") }
     OverlayPanel(stringResource(R.string.home_android_widgets_title), onDismiss, contentWidth = ReadingWidth) {
-        PanelSearchField(query, { query = it }, stringResource(R.string.home_android_widgets_search))
+        PanelSearchField(query, { query = it }, stringResource(R.string.home_android_widgets_search), autoFocus = false)
         Spacer(Modifier.height(8.dp))
         val all = offered ?: return@OverlayPanel
         val q = query.trim()

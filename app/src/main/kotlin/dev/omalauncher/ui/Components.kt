@@ -162,9 +162,10 @@ fun PanelSearchField(
     hint: String,
     onSearch: () -> Unit = {},
     autoCorrect: Boolean? = null,
+    autoFocus: Boolean = true,
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
