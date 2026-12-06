@@ -88,9 +88,19 @@ jobs:
           [ -d "$ANDROID_HOME/ndk/$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" >/dev/null
           scripts/fetch-proot.sh
 
+      # ziglang.org turns away some CI downloads; without libghostty-vt the APK still builds, with foot as its only terminal.
       - name: Build libghostty-vt
         if: steps.what.outputs.build == 'true'
-        run: scripts/fetch-ghostty-vt.sh
+        id: ghostty
+        run: |
+          for try in 1 2 3; do
+            if scripts/fetch-ghostty-vt.sh; then echo "built=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "::warning::libghostty-vt failed (try $try of 3)"
+            sleep $((try * 60))
+          done
+          rm -rf app/src/main/cpp/ghostty-vt
+          echo "built=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::building without libghostty-vt: no built-in terminal in this release"
 
       - name: Build sherpa-onnx
         if: steps.what.outputs.build == 'true'
@@ -144,6 +154,7 @@ jobs:
           version="${{ steps.build.outputs.version }}"
           cat > notes.md <<EOF
           Omalauncher ${{ steps.what.outputs.tag }} with Android widgets and backup import, as its own app (Omalauncher+) next to the original.
+          ${{ steps.ghostty.outputs.built == 'false' && 'This build has no built-in terminal (libghostty-vt failed to build); foot still works.' || '' }}
 
           ${{ steps.what.outputs.marker }}
           EOF
