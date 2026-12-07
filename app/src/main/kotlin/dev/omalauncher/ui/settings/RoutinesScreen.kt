@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -70,10 +72,11 @@ fun RoutinesScreen(
             Heading(stringResource(R.string.routines_schedule))
             Note(stringResource(R.string.routines_schedule_hint))
             val active = runtime.routines.active
+            val labels = runtime.androidApps.apps.associate { it.component.packageName to it.label }
             for ((i, rule) in rules.withIndex()) {
                 val parsed = HomeSchedule.parse(listOf(rule)).rules.firstOrNull()
                 val now = parsed != null && active.any { it == parsed }
-                ListRow(rule, if (now) stringResource(R.string.routines_active) else null, up = if (i > 0) ({ saveRules(rules.moved(i, -1)) }) else null) {
+                ListRow(readable(rule, labels), if (now) stringResource(R.string.routines_active) else null, up = if (i > 0) ({ saveRules(rules.moved(i, -1)) }) else null) {
                     saveRules(rules - rule)
                 }
             }
@@ -110,6 +113,17 @@ fun RoutinesScreen(
             text.trim().takeIf { it.isNotEmpty() && it !in prompts }?.let { savePrompts(prompts + it) }
         }
     }
+}
+
+internal fun readable(
+    rule: String,
+    labels: Map<String, String>,
+): String {
+    val words = rule.trim().split(Regex("\\s+"))
+    val i = words.indexOfFirst { it.equals("hide", ignoreCase = true) }
+    if (i < 0 || i + 1 >= words.size) return rule
+    val apps = words[i + 1].split(',').joinToString(", ") { labels[it] ?: it }
+    return (words.take(i + 1) + apps + words.drop(i + 2)).joinToString(" ")
 }
 
 private fun List<String>.moved(
@@ -220,7 +234,13 @@ private fun Field(
             singleLine = true,
             textStyle = Mono.copy(fontSize = TextSize.Item),
             cursorBrush = SolidColor(Palette.accent),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier =
+                Modifier
+                    .padding(top = 4.dp)
+                    .fillMaxWidth()
+                    .clip(LauncherStyle.shape(8.dp))
+                    .background(Palette.background)
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
         )
     }
 }
