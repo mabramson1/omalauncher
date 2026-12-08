@@ -185,4 +185,6 @@
     <string name="gestures_set">ayarla</string>
     <string name="gestures_pick_app">hangi uygulama açılsın?</string>
     <string name="gestures_search_apps">uygulama ara</string>
+    <string name="style_app_animation">uygulama açılış animasyonu</string>
+    <string name="gestures_share">paylaş</string>
 </resources>

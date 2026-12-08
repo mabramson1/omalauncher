@@ -153,8 +153,10 @@ private fun DesktopScreen(
     LaunchedEffect(panelShown) { if (!panelShown) state.query = "" }
 
     fun launch(hit: AppHit) {
-        state.query = ""
-        state.closeNow()
+        if (!hit.opensAnimated) {
+            state.query = ""
+            state.closeNow()
+        }
         hit.open(runtime)
     }
 

@@ -220,4 +220,6 @@
     <string name="gestures_set">đặt</string>
     <string name="gestures_pick_app">mở ứng dụng nào?</string>
     <string name="gestures_search_apps">tìm ứng dụng</string>
+    <string name="style_app_animation">hiệu ứng mở ứng dụng</string>
+    <string name="gestures_share">chia sẻ</string>
 </resources>

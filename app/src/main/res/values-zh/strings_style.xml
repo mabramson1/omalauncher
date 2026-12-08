@@ -183,4 +183,6 @@
     <string name="gestures_set">设定</string>
     <string name="gestures_pick_app">打开哪个应用？</string>
     <string name="gestures_search_apps">搜索应用</string>
+    <string name="style_app_animation">打开应用动画</string>
+    <string name="gestures_share">分享</string>
 </resources>

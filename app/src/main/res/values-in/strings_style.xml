@@ -183,4 +183,6 @@
     <string name="gestures_set">atur</string>
     <string name="gestures_pick_app">buka aplikasi mana?</string>
     <string name="gestures_search_apps">cari aplikasi</string>
+    <string name="style_app_animation">animasi membuka aplikasi</string>
+    <string name="gestures_share">bagikan</string>
 </resources>

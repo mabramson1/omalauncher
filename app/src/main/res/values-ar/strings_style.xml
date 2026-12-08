@@ -230,4 +230,6 @@
     <string name="gestures_set">تعيين</string>
     <string name="gestures_pick_app">أي تطبيق تفتح؟</string>
     <string name="gestures_search_apps">ابحث في التطبيقات</string>
+    <string name="style_app_animation">حركة فتح التطبيقات</string>
+    <string name="gestures_share">مشاركة</string>
 </resources>

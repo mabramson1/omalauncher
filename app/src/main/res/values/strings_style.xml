@@ -225,4 +225,6 @@
     <string name="gestures_set">set</string>
     <string name="gestures_pick_app">open which app?</string>
     <string name="gestures_search_apps">search apps</string>
+    <string name="style_app_animation">app opening animation</string>
+    <string name="gestures_share">share</string>
 </resources>

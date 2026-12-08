@@ -183,4 +183,6 @@
     <string name="gestures_set">設定</string>
     <string name="gestures_pick_app">どのアプリを開く？</string>
     <string name="gestures_search_apps">アプリを検索</string>
+    <string name="style_app_animation">アプリを開くときのアニメーション</string>
+    <string name="gestures_share">共有</string>
 </resources>

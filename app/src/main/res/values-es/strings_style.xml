@@ -187,4 +187,6 @@
     <string name="gestures_set">fijar</string>
     <string name="gestures_pick_app">¿qué app abrir?</string>
     <string name="gestures_search_apps">buscar apps</string>
+    <string name="style_app_animation">animación al abrir apps</string>
+    <string name="gestures_share">compartir</string>
 </resources>

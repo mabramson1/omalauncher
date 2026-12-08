@@ -222,4 +222,6 @@
     <string name="gestures_set">تنظیم</string>
     <string name="gestures_pick_app">کدام برنامه باز شود؟</string>
     <string name="gestures_search_apps">جستجوی برنامه‌ها</string>
+    <string name="style_app_animation">انیمیشن باز شدن برنامه‌ها</string>
+    <string name="gestures_share">هم‌رسانی</string>
 </resources>

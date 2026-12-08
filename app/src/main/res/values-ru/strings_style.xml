@@ -189,4 +189,6 @@
     <string name="gestures_set">задать</string>
     <string name="gestures_pick_app">какое приложение открыть?</string>
     <string name="gestures_search_apps">искать приложения</string>
+    <string name="style_app_animation">анимация открытия приложений</string>
+    <string name="gestures_share">поделиться</string>
 </resources>
