@@ -1,0 +1,81 @@
+widget "morning" {
+  meta { owl: 18; description: "Your day at a glance: the first thing on the calendar and when to leave for it, whether you're on call (an Amion event), what came in overnight, and a brief from your agent in a tap"; version: "1.0"; license: "MIT"; category: "productivity" }
+  page: 2
+  order: 5
+  size: 6x2
+  minSize: 4x2
+
+  source c = android.calendar
+  source n = android.notifications
+  source now = clock every 1m
+
+  state commute = 35 persist
+
+  strings {
+    en { title: "today"; allow: "allow"; needs: "your calendar"; first: "first"; leave: t => "leave by ${t}"; nothing: "nothing left on the calendar today"; oncall: t => "on call: ${t}"; overnight: k => "${k} notifications since last night"; brief: "brief me"; commute: k => "${k} min away"; prompt: "Brief me on today. Read my calendar with omalauncher android calendar and what came in overnight with omalauncher android notifications, then tell me in a few short lines what's first, what needs a reply, and anything I'm likely to miss." }
+    id { title: "hari ini"; allow: "izinkan"; needs: "kalendermu"; first: "pertama"; leave: t => "berangkat pukul ${t}"; nothing: "tidak ada lagi di kalender hari ini"; oncall: t => "jaga: ${t}"; overnight: k => "${k} notifikasi sejak semalam"; brief: "ringkas hariku"; commute: k => "${k} mnt perjalanan"; prompt: "Ringkas hariku. Baca kalenderku dengan omalauncher android calendar dan yang masuk semalam dengan omalauncher android notifications, lalu sebutkan dalam beberapa baris apa yang pertama, apa yang perlu dibalas, dan yang mungkin terlewat." }
+    es { title: "hoy"; allow: "permitir"; needs: "tu calendario"; first: "primero"; leave: t => "sal a las ${t}"; nothing: "no queda nada en el calendario hoy"; oncall: t => "de guardia: ${t}"; overnight: k => "${k} notificaciones desde anoche"; brief: "resúmeme el día"; commute: k => "a ${k} min"; prompt: "Resúmeme el día. Lee mi calendario con omalauncher android calendar y lo que llegó anoche con omalauncher android notifications, y dime en pocas líneas qué va primero, qué necesita respuesta y qué podría pasar por alto." }
+    pt { title: "hoje"; allow: "permitir"; needs: "seu calendário"; first: "primeiro"; leave: t => "saia às ${t}"; nothing: "nada mais no calendário hoje"; oncall: t => "de plantão: ${t}"; overnight: k => "${k} notificações desde ontem à noite"; brief: "resuma meu dia"; commute: k => "a ${k} min"; prompt: "Resuma meu dia. Leia meu calendário com omalauncher android calendar e o que chegou durante a noite com omalauncher android notifications, e diga em poucas linhas o que vem primeiro, o que precisa de resposta e o que eu posso esquecer." }
+    de { title: "heute"; allow: "erlauben"; needs: "dein kalender"; first: "zuerst"; leave: t => "los um ${t}"; nothing: "heute steht nichts mehr im kalender"; oncall: t => "dienst: ${t}"; overnight: k => "${k} benachrichtigungen seit gestern abend"; brief: "fass meinen tag zusammen"; commute: k => "${k} min weg"; prompt: "Fass meinen Tag zusammen. Lies meinen Kalender mit omalauncher android calendar und was über Nacht kam mit omalauncher android notifications, und sag mir in ein paar kurzen Zeilen, was zuerst ansteht, was eine Antwort braucht und was ich leicht übersehe." }
+    zh { title: "今天"; allow: "允许"; needs: "你的日历"; first: "首个"; leave: t => "${t} 前出发"; nothing: "今天日历上没有其他安排"; oncall: t => "值班：${t}"; overnight: k => "昨晚以来 ${k} 条通知"; brief: "简报今天"; commute: k => "路程 ${k} 分钟"; prompt: "给我今天的简报。用 omalauncher android calendar 读我的日历，用 omalauncher android notifications 看昨晚收到的内容，然后用几行告诉我先做什么、哪些需要回复、哪些容易漏掉。" }
+    ru { title: "сегодня"; allow: "разрешить"; needs: "ваш календарь"; first: "первое"; leave: t => "выйти в ${t}"; nothing: "на сегодня в календаре больше ничего"; oncall: t => "дежурство: ${t}"; overnight: k => "уведомлений с вечера: ${k}"; brief: "сводка дня"; commute: k => "${k} мин в пути"; prompt: "Сделай сводку моего дня. Прочитай календарь через omalauncher android calendar и то, что пришло за ночь, через omalauncher android notifications, и в нескольких строках скажи, что первым, что требует ответа и что я могу упустить." }
+    ja { title: "今日"; allow: "許可"; needs: "カレンダー"; first: "最初"; leave: t => "${t} までに出発"; nothing: "今日の予定はもうありません"; oncall: t => "オンコール: ${t}"; overnight: k => "昨夜から通知 ${k} 件"; brief: "今日の要約"; commute: k => "移動 ${k} 分"; prompt: "今日の要約をお願いします。omalauncher android calendar でカレンダーを、omalauncher android notifications で夜間の通知を読んで、最初にやること、返信が必要なこと、見落としそうなことを短く教えてください。" }
+    uk { title: "сьогодні"; allow: "дозволити"; needs: "ваш календар"; first: "перше"; leave: t => "вийти о ${t}"; nothing: "на сьогодні в календарі більше нічого"; oncall: t => "чергування: ${t}"; overnight: k => "сповіщень з вечора: ${k}"; brief: "зведення дня"; commute: k => "${k} хв у дорозі"; prompt: "Зроби зведення мого дня. Прочитай календар через omalauncher android calendar і те, що прийшло за ніч, через omalauncher android notifications, і в кількох рядках скажи, що першим, що потребує відповіді і що я можу пропустити." }
+    fr { title: "aujourd’hui"; allow: "autoriser"; needs: "ton agenda"; first: "d’abord"; leave: t => "pars à ${t}"; nothing: "plus rien à l’agenda aujourd’hui"; oncall: t => "de garde : ${t}"; overnight: k => "${k} notifications depuis hier soir"; brief: "résume ma journée"; commute: k => "à ${k} min"; prompt: "Résume ma journée. Lis mon agenda avec omalauncher android calendar et ce qui est arrivé cette nuit avec omalauncher android notifications, puis dis-moi en quelques lignes ce qui vient d’abord, ce qui attend une réponse et ce que je risque d’oublier." }
+    tr { title: "bugün"; allow: "izin ver"; needs: "takvimin"; first: "ilk"; leave: t => "${t} çık"; nothing: "bugün takvimde başka bir şey yok"; oncall: t => "nöbet: ${t}"; overnight: k => "dün geceden beri ${k} bildirim"; brief: "günümü özetle"; commute: k => "${k} dk uzakta"; prompt: "Günümü özetle. Takvimimi omalauncher android calendar ile, gece gelenleri omalauncher android notifications ile oku; birkaç kısa satırda önce ne var, neye yanıt gerekiyor ve neyi kaçırabilirim söyle." }
+    it { title: "oggi"; allow: "consenti"; needs: "il tuo calendario"; first: "per primo"; leave: t => "esci alle ${t}"; nothing: "niente altro in calendario oggi"; oncall: t => "di guardia: ${t}"; overnight: k => "${k} notifiche da ieri sera"; brief: "riassumi la giornata"; commute: k => "a ${k} min"; prompt: "Riassumi la mia giornata. Leggi il calendario con omalauncher android calendar e cosa è arrivato stanotte con omalauncher android notifications, poi dimmi in poche righe cosa viene prima, cosa richiede una risposta e cosa rischio di perdere." }
+    vi { title: "hôm nay"; allow: "cho phép"; needs: "lịch của bạn"; first: "đầu tiên"; leave: t => "đi lúc ${t}"; nothing: "hôm nay lịch không còn gì"; oncall: t => "trực: ${t}"; overnight: k => "${k} thông báo từ tối qua"; brief: "tóm tắt hôm nay"; commute: k => "cách ${k} phút"; prompt: "Tóm tắt ngày của tôi. Đọc lịch bằng omalauncher android calendar và những gì đến trong đêm bằng omalauncher android notifications, rồi cho tôi biết trong vài dòng việc gì trước, việc gì cần trả lời và việc gì dễ bỏ sót." }
+    ar { title: "اليوم"; allow: "سماح"; needs: "تقويمك"; first: "أولًا"; leave: t => "انطلق قبل ${t}"; nothing: "لا شيء آخر في التقويم اليوم"; oncall: t => "مناوبة: ${t}"; overnight: k => "${k} إشعارات منذ الليلة الماضية"; brief: "لخّص يومي"; commute: k => "على بعد ${k} دقيقة"; prompt: "لخّص يومي. اقرأ تقويمي عبر omalauncher android calendar وما وصل ليلًا عبر omalauncher android notifications، ثم أخبرني في أسطر قليلة بما يأتي أولًا وما يحتاج ردًا وما قد يفوتني." }
+    fa { title: "امروز"; allow: "اجازه"; needs: "تقویم شما"; first: "اول"; leave: t => "تا ${t} راه بیفتید"; nothing: "امروز چیز دیگری در تقویم نیست"; oncall: t => "آنکال: ${t}"; overnight: k => "${k} اعلان از دیشب"; brief: "خلاصه امروز"; commute: k => "${k} دقیقه راه"; prompt: "روزم را خلاصه کن. تقویمم را با omalauncher android calendar و آنچه دیشب رسیده را با omalauncher android notifications بخوان، سپس در چند خط کوتاه بگو اول چه دارم، چه چیزی پاسخ می‌خواهد و چه چیزی ممکن است از دستم برود." }
+    pl { title: "dziś"; allow: "zezwól"; needs: "twój kalendarz"; first: "najpierw"; leave: t => "wyjdź o ${t}"; nothing: "dziś w kalendarzu nic więcej"; oncall: t => "dyżur: ${t}"; overnight: k => "powiadomienia od wczoraj wieczorem: ${k}"; brief: "podsumuj mój dzień"; commute: k => "${k} min drogi"; prompt: "Podsumuj mój dzień. Przeczytaj kalendarz przez omalauncher android calendar i to, co przyszło w nocy, przez omalauncher android notifications, a potem w kilku krótkich wierszach powiedz, co jest pierwsze, co wymaga odpowiedzi i co mogę przegapić." }
+    ko { title: "오늘"; allow: "허용"; needs: "캘린더"; first: "첫 일정"; leave: t => "${t}까지 출발"; nothing: "오늘 남은 일정 없음"; oncall: t => "당직: ${t}"; overnight: k => "어젯밤부터 알림 ${k}개"; brief: "오늘 요약"; commute: k => "이동 ${k}분"; prompt: "오늘을 요약해 줘. omalauncher android calendar로 캘린더를, omalauncher android notifications로 밤사이 온 알림을 읽고, 먼저 할 일, 답장이 필요한 것, 놓치기 쉬운 것을 몇 줄로 알려 줘." }
+  }
+
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let mine = filter(c.events ?? [], e => fmtTime(e.start, "yyyy-MM-dd") == today || (e.start <= now && e.end > now))
+  let calls = filter(mine, e => contains(lower(e.calendar), "amion"))
+  let next = first(filter(mine, e => !e.allDay && e.start > now && !contains(lower(e.calendar), "amion")))
+  let since = (parseTime(today) ?? now - 86400) - 6 * 3600
+  let overnight = count(n.items ?? [], i => i.time >= since)
+
+  if !c.granted {
+    Row {
+      gap: 8
+      align: center
+      Text { text: str.title; color: muted }
+      Text { text: str.needs; style: small; weight: 1 }
+      Button { text: str.allow; onTap: calendar("request") }
+    }
+  } else {
+    Column {
+      gap: 4
+      fill: true
+      Row {
+        gap: 8
+        Text { text: str.title + " · " + fmtTime(now, "EEE d MMM"); color: muted; weight: 1 }
+        Text { text: str.commute(commute); style: small; color: muted; onTap: commute = commute >= 60 ? 15 : commute + 15 }
+      }
+      if next != null {
+        Row {
+          gap: 8
+          onTap: calendar("open", next)
+          Text { text: fmtTime(next.start, "HH:mm"); bold: true }
+          Text { text: next.title; maxLines: 1; weight: 1 }
+          Text { text: str.leave(fmtTime(next.start - commute * 60, "HH:mm")); style: small; color: next.start - commute * 60 - now < 900 ? red : accent }
+        }
+      } else {
+        Text { text: str.nothing; style: small; color: muted }
+      }
+      Row {
+        gap: 8
+        Text { text: len(calls) > 0 ? str.oncall(calls[0].title) : ""; style: small; color: accent; maxLines: 1; weight: 1 }
+        Text { text: overnight > 0 ? str.overnight(overnight) : ""; style: small; color: muted; maxLines: 1 }
+      }
+      Spacer { weight: 1 }
+      Row {
+        gap: 8
+        Button { text: str.brief; onTap: ask(str.prompt) }
+      }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+widget "renal" {
+  meta { owl: 24; description: "Kidney calculators on the phone, nothing sent anywhere: CKD-EPI 2021 eGFR, the 4-variable kidney failure risk equation (2 and 5 years, North American calibration), FENa and FEUrea, albumin-corrected calcium, free water deficit and single-pool Kt/V (Daugirdas II)"; version: "1.0"; license: "MIT"; category: "productivity" }
+  page: 2
+  order: 7
+  size: 6x4
+  minSize: 4x3
+
+  state tab = "egfr" persist
+  state age = "60" persist
+  state female = false persist
+  state scr = "1.0" persist
+  state acr = "300" persist
+  state una = "" persist
+  state ucr = "" persist
+  state pna = "140" persist
+  state uurea = "" persist
+  state purea = "" persist
+  state ca = "" persist
+  state alb = "" persist
+  state na = "" persist
+  state kg = "70" persist
+  state pre = "" persist
+  state post = "" persist
+  state hours = "4" persist
+  state uf = "" persist
+
+  strings {
+    en { title: "renal"; age: "age"; female: "female"; male: "male"; weight: "weight kg"; fill: "fill in the fields"; note: "estimates: check them against your own references" }
+    id { title: "ginjal"; age: "usia"; female: "perempuan"; male: "laki-laki"; weight: "berat kg"; fill: "isi kolomnya"; note: "perkiraan: cocokkan dengan rujukanmu sendiri" }
+    es { title: "renal"; age: "edad"; female: "mujer"; male: "hombre"; weight: "peso kg"; fill: "completa los campos"; note: "estimaciones: compruébalas con tus propias referencias" }
+    pt { title: "renal"; age: "idade"; female: "mulher"; male: "homem"; weight: "peso kg"; fill: "preencha os campos"; note: "estimativas: confira com suas próprias referências" }
+    de { title: "niere"; age: "alter"; female: "weiblich"; male: "männlich"; weight: "gewicht kg"; fill: "füll die felder aus"; note: "schätzungen: prüf sie mit deinen eigenen quellen" }
+    zh { title: "肾脏"; age: "年龄"; female: "女"; male: "男"; weight: "体重 kg"; fill: "请填写各项"; note: "估算值：请对照你自己的参考资料核对" }
+    ru { title: "почки"; age: "возраст"; female: "жен."; male: "муж."; weight: "вес кг"; fill: "заполните поля"; note: "оценки: сверяйте с собственными источниками" }
+    ja { title: "腎臓"; age: "年齢"; female: "女性"; male: "男性"; weight: "体重 kg"; fill: "欄を入力してください"; note: "推定値です。手元の資料で確認してください" }
+    uk { title: "нирки"; age: "вік"; female: "жін."; male: "чол."; weight: "вага кг"; fill: "заповніть поля"; note: "оцінки: звіряйте з власними джерелами" }
+    fr { title: "rein"; age: "âge"; female: "femme"; male: "homme"; weight: "poids kg"; fill: "remplis les champs"; note: "estimations : vérifie-les avec tes propres références" }
+    tr { title: "böbrek"; age: "yaş"; female: "kadın"; male: "erkek"; weight: "kilo kg"; fill: "alanları doldur"; note: "tahminlerdir: kendi kaynaklarınla karşılaştır" }
+    it { title: "rene"; age: "età"; female: "donna"; male: "uomo"; weight: "peso kg"; fill: "compila i campi"; note: "stime: verificale con i tuoi riferimenti" }
+    vi { title: "thận"; age: "tuổi"; female: "nữ"; male: "nam"; weight: "cân nặng kg"; fill: "điền các ô"; note: "ước tính: hãy đối chiếu với tài liệu của bạn" }
+    ar { title: "الكلى"; age: "العمر"; female: "أنثى"; male: "ذكر"; weight: "الوزن كغ"; fill: "املأ الحقول"; note: "تقديرات: راجعها مع مراجعك الخاصة" }
+    fa { title: "کلیه"; age: "سن"; female: "زن"; male: "مرد"; weight: "وزن kg"; fill: "فیلدها را پر کنید"; note: "برآوردها: با منابع خودتان مقایسه کنید" }
+    pl { title: "nerki"; age: "wiek"; female: "kobieta"; male: "mężczyzna"; weight: "waga kg"; fill: "wypełnij pola"; note: "szacunki: sprawdź je we własnych źródłach" }
+    ko { title: "신장"; age: "나이"; female: "여성"; male: "남성"; weight: "체중 kg"; fill: "칸을 채우세요"; note: "추정치입니다. 직접 참고 자료와 대조하세요" }
+  }
+
+  let a = num(age, 0)
+  let s = num(scr, 0)
+  let k = female ? 0.7 : 0.9
+  let egfr = a > 0 && s > 0 ? 142 * pow(min(s / k, 1), female ? -0.241 : -0.302) * pow(max(s / k, 1), -1.2) * pow(0.9938, a) * (female ? 1.012 : 1) : 0
+
+  // ln(x) from pow alone: x = m·2^n with m in [1, 2), then ln m = 2·atanh((m − 1)/(m + 1)) by its series.
+  let ac = num(acr, 0)
+  let n2 = ac > 0 ? count(range(1, 40), j => pow(2, j) <= ac) - count(range(1, 40), j => pow(2, 0 - j) > ac) : 0
+  let m2 = ac > 0 ? ac / pow(2, n2) : 1
+  let y2 = (m2 - 1) / (m2 + 1)
+  let lnAcr = n2 * 0.6931471805599453 + 2 * sum(range(0, 14), j => pow(y2, 2 * j + 1) / (2 * j + 1))
+  let kfreSum = 0 - 0.2201 * (a / 10 - 7.036) + 0.2467 * ((female ? 0 : 1) - 0.5642) - 0.5567 * (egfr / 5 - 7.222) + 0.4510 * (lnAcr - 5.137)
+  let kfreExp = pow(2.718281828459045, kfreSum)
+  let risk2 = 1 - pow(0.9750, kfreExp)
+  let risk5 = 1 - pow(0.9240, kfreExp)
+
+  let pcr = s
+  let fena = num(una, 0) > 0 && num(ucr, 0) > 0 && num(pna, 0) > 0 && pcr > 0 ? num(una, 0) * pcr / (num(pna, 0) * num(ucr, 0)) * 100 : 0 - 1
+  let feurea = num(uurea, 0) > 0 && num(ucr, 0) > 0 && num(purea, 0) > 0 && pcr > 0 ? num(uurea, 0) * pcr / (num(purea, 0) * num(ucr, 0)) * 100 : 0 - 1
+
+  let cca = num(ca, 0) > 0 && num(alb, 0) > 0 ? num(ca, 0) + 0.8 * (4 - num(alb, 0)) : 0
+  let tbw = num(kg, 0) * (female ? (a >= 65 ? 0.45 : 0.5) : (a >= 65 ? 0.5 : 0.6))
+  let fwd = num(na, 0) > 0 ? tbw * (num(na, 0) / 140 - 1) : 0
+
+  let r = num(pre, 0) > 0 ? num(post, 0) / num(pre, 0) : 0
+  let inner = r - 0.008 * num(hours, 0)
+  let n3 = inner > 0 ? count(range(1, 40), j => pow(2, j) <= inner) - count(range(1, 40), j => pow(2, 0 - j) > inner) : 0
+  let m3 = inner > 0 ? inner / pow(2, n3) : 1
+  let y3 = (m3 - 1) / (m3 + 1)
+  let lnInner = n3 * 0.6931471805599453 + 2 * sum(range(0, 14), j => pow(y3, 2 * j + 1) / (2 * j + 1))
+  let ktv = r > 0 && inner > 0 && num(kg, 0) > 0 ? 0 - lnInner + (4 - 3.5 * r) * num(uf, 0) / num(kg, 0) : 0
+
+  let tabs = [["egfr", "eGFR"], ["kfre", "KFRE"], ["fe", "FENa"], ["ca", "Ca"], ["fwd", "FWD"], ["ktv", "Kt/V"]]
+
+  Column {
+    gap: 6
+    fill: true
+    Row {
+      gap: 10
+      Text { text: str.title; color: muted }
+      Row {
+        gap: 8
+        weight: 1
+        scroll: true
+        for t in tabs key t[0] {
+          Text { text: t[1]; style: small; bold: tab == t[0]; color: tab == t[0] ? accent : muted; onTap: tab = t[0] }
+        }
+      }
+    }
+    if tab == "egfr" || tab == "kfre" || tab == "fwd" {
+      Row {
+        gap: 8
+        Input { text: age; placeholder: str.age; onChange: age = value; weight: 1 }
+        Text { text: female ? str.female : str.male; color: accent; onTap: female = !female }
+      }
+    }
+    if tab == "egfr" || tab == "kfre" || tab == "fe" {
+      Input { text: scr; placeholder: "Scr mg/dL"; onChange: scr = value }
+    }
+    if tab == "egfr" {
+      Text { text: egfr > 0 ? "${round(egfr)} mL/min/1.73m²" : str.fill; style: title; bold: true }
+      Text { text: "CKD-EPI 2021 (creatinine, no race term)"; style: small; color: muted }
+    }
+    if tab == "kfre" {
+      Input { text: acr; placeholder: "UACR mg/g"; onChange: acr = value }
+      Text { text: egfr > 0 && ac > 0 ? "2y ${round(risk2 * 100, 1)}%  ·  5y ${round(risk5 * 100, 1)}%" : str.fill; style: title; bold: true }
+      Text { text: egfr > 0 ? "eGFR ${round(egfr)} · KFRE 4-var, North America" : "KFRE 4-var, North America"; style: small; color: muted }
+    }
+    if tab == "fe" {
+      Row {
+        gap: 8
+        Input { text: una; placeholder: "UNa"; onChange: una = value; weight: 1 }
+        Input { text: pna; placeholder: "PNa"; onChange: pna = value; weight: 1 }
+        Input { text: ucr; placeholder: "UCr"; onChange: ucr = value; weight: 1 }
+      }
+      Row {
+        gap: 8
+        Input { text: uurea; placeholder: "UUN"; onChange: uurea = value; weight: 1 }
+        Input { text: purea; placeholder: "BUN"; onChange: purea = value; weight: 1 }
+      }
+      Text { text: fena >= 0 ? "FENa ${round(fena, 2)}%" : "FENa —"; style: title; bold: true }
+      Text { text: feurea >= 0 ? "FEUrea ${round(feurea, 1)}%" : "FEUrea —"; color: muted }
+    }
+    if tab == "ca" {
+      Row {
+        gap: 8
+        Input { text: ca; placeholder: "Ca mg/dL"; onChange: ca = value; weight: 1 }
+        Input { text: alb; placeholder: "alb g/dL"; onChange: alb = value; weight: 1 }
+      }
+      Text { text: cca > 0 ? "${round(cca, 1)} mg/dL" : str.fill; style: title; bold: true }
+      Text { text: "Ca + 0.8 × (4 − albumin)"; style: small; color: muted }
+    }
+    if tab == "fwd" {
+      Row {
+        gap: 8
+        Input { text: kg; placeholder: str.weight; onChange: kg = value; weight: 1 }
+        Input { text: na; placeholder: "Na mEq/L"; onChange: na = value; weight: 1 }
+      }
+      Text { text: num(na, 0) > 0 ? "${round(fwd, 1)} L" : str.fill; style: title; bold: true }
+      Text { text: "TBW ${round(tbw, 1)} L × (Na/140 − 1)"; style: small; color: muted }
+    }
+    if tab == "ktv" {
+      Row {
+        gap: 8
+        Input { text: pre; placeholder: "pre BUN"; onChange: pre = value; weight: 1 }
+        Input { text: post; placeholder: "post BUN"; onChange: post = value; weight: 1 }
+      }
+      Row {
+        gap: 8
+        Input { text: hours; placeholder: "h"; onChange: hours = value; weight: 1 }
+        Input { text: uf; placeholder: "UF L"; onChange: uf = value; weight: 1 }
+        Input { text: kg; placeholder: "post kg"; onChange: kg = value; weight: 1 }
+      }
+      Text { text: ktv > 0 ? "spKt/V ${round(ktv, 2)}  ·  URR ${round((1 - r) * 100)}%" : str.fill; style: title; bold: true }
+      Text { text: "Daugirdas II"; style: small; color: muted }
+    }
+    Spacer { weight: 1 }
+    Text { text: str.note; style: small; color: muted }
+  }
+}
