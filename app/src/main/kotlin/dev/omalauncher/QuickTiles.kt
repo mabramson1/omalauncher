@@ -1,5 +1,6 @@
 package dev.omalauncher
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -27,6 +28,7 @@ abstract class QuickTile(
     private fun label(action: String) =
         if (action.startsWith(SH) || action.startsWith(NOTIFY)) action.substringAfter(':').trim() else runtime?.gestureLabel(action) ?: action
 
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         val action = action()
         if (action != null && (action.startsWith(SH) || action.startsWith(NOTIFY))) {
