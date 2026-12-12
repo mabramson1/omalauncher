@@ -14,4 +14,5 @@ android.permission.READ_CALENDAR
 android.permission.READ_CONTACTS
 android.permission.RECORD_AUDIO
 android.permission.REQUEST_DELETE_PACKAGES
+android.permission.VIBRATE
 dev.omalauncher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

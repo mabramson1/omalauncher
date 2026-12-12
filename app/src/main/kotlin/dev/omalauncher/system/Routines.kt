@@ -15,6 +15,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.service.notification.NotificationListenerService
 import android.util.Log
 import androidx.annotation.MainThread
@@ -147,10 +149,28 @@ class Routines(
         quiet(matching.any { it.dnd })
         val on = matching.mapTo(HashSet()) { it.toString() }
         for (rule in matching) if (rule.toString() !in started) rule.then?.let(::fire)
+        if (style.style[Style.ROUTINE_CUES] && cueWorthy(matching, on)) cue(on.size >= started.size)
         if (on != started) {
             started = on
             prefs.edit { putStringSet(STARTED, on) }
         }
+    }
+
+    private fun cueWorthy(
+        matching: List<HomeRule>,
+        on: Set<String>,
+    ): Boolean {
+        val changed = (on - started) + (started - on)
+        if (changed.isEmpty()) return false
+        val rules = HomeSchedule.parse(style.style[Style.HOME_SCHEDULE]).rules.associateBy { it.toString() }
+        return changed.any { key -> (rules[key] ?: matching.firstOrNull { it.toString() == key })?.let { it.dnd || it.page != null || it.hide.isNotEmpty() } ?: true }
+    }
+
+    private fun cue(starting: Boolean) {
+        val vibrator = context.getSystemService(Vibrator::class.java) ?: return
+        if (!vibrator.hasVibrator()) return
+        val effect = if (starting) VibrationEffect.createWaveform(longArrayOf(0, 40, 90, 40), -1) else VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE)
+        runCatching { vibrator.vibrate(effect) }
     }
 
     private fun hear(
