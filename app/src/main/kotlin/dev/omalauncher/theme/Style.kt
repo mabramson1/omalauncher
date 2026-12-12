@@ -316,6 +316,13 @@ class Style(
                 "prompts.quick",
                 "Prompts pinned above the bar while you type, each sent to the default agent with a tap: [\"summarize my day\", \"what's on my calendar\"]. + in that row pins what's typed; a long press on one takes it off.",
             )
+        val STACK_ROTATE =
+            Setting.Count(
+                "home.stack-rotate",
+                0,
+                0..3600,
+                "Seconds before a widget stack shows its next widget on its own; 0 leaves it on the one you picked. A swipe up or down on a stack, or a tap on its dots, turns it by hand.",
+            )
         val QUICK_TILES =
             Setting.Texts(
                 "quick-settings.tiles",
@@ -363,7 +370,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, STACK_ROTATE, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE)
         }
 
     private val byKey = ALL.associateBy { it.key }

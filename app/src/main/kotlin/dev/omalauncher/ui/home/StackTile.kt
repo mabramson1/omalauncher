@@ -5,7 +5,21 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import dev.omalauncher.theme.Style
+import dev.omalauncher.ui.LauncherStyle
+import kotlinx.coroutines.delay
+import kotlin.math.abs
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,28 +65,58 @@ internal fun StackTile(
     member: @Composable (HomeItem, Modifier) -> Unit,
 ) {
     val next = stringResource(R.string.home_stack_next)
-    Box(modifier) {
+    val size = item.members.size
+    var turned by remember(item.key, item.shown) { mutableIntStateOf(0) }
+    val showing = (item.shown + turned).mod(size)
+    val rotate = LauncherStyle.style[Style.STACK_ROTATE]
+    if (rotate > 0) {
+        LaunchedEffect(item.key, item.shown, turned, rotate) {
+            delay(rotate * 1000L)
+            turned++
+        }
+    }
+    val swipe = with(LocalDensity.current) { SWIPE.toPx() }
+    var dragged by remember { mutableFloatStateOf(0f) }
+    Box(
+        modifier.pointerInput(item.key, size) {
+            detectVerticalDragGestures(
+                onDragStart = { dragged = 0f },
+                onDragEnd = {
+                    if (abs(dragged) > swipe) onShow((showing + if (dragged < 0) 1 else -1).mod(size))
+                    dragged = 0f
+                },
+                onDragCancel = { dragged = 0f },
+            ) { change, amount ->
+                change.consume()
+                dragged += amount
+            }
+        },
+    ) {
         AnimatedContent(
-            targetState = item.top,
-            transitionSpec = { (fadeIn(tween(260)) + scaleIn(tween(260), initialScale = 0.96f)) togetherWith fadeOut(tween(180)) },
+            targetState = item.members[showing],
+            transitionSpec = {
+                val up = dragged <= 0f
+                (fadeIn(tween(260)) + slideInVertically(tween(260)) { h -> if (up) h / 6 else -h / 6 }) togetherWith
+                    (fadeOut(tween(180)) + slideOutVertically(tween(180)) { h -> if (up) -h / 6 else h / 6 })
+            },
             contentKey = { it.key },
             label = "stack",
         ) { top -> member(top, Modifier.fillMaxSize()) }
-        Row(
+        Column(
             Modifier
-                .align(Alignment.BottomCenter)
+                .align(Alignment.CenterEnd)
                 .clip(CircleShape)
-                .clickable { onShow((item.shown + 1) % item.members.size) }
+                .clickable { onShow((showing + 1) % size) }
                 .semantics { contentDescription = next }
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 3.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             item.members.indices.forEach { i ->
-                val on = i == item.shown
+                val on = i == showing
                 Box(
                     Modifier
-                        .size(if (on) 7.dp else 5.dp)
+                        .size(if (on) 6.dp else 4.dp)
                         .clip(CircleShape)
                         .background(if (on) Palette.accent else Palette.muted.copy(alpha = 0.6f)),
                 )
@@ -80,6 +124,8 @@ internal fun StackTile(
         }
     }
 }
+
+private val SWIPE = 36.dp
 
 @Composable
 internal fun StackChooser(
