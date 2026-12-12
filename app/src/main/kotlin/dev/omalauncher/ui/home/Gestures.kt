@@ -509,7 +509,7 @@ private fun ActionRow(
 }
 
 @Composable
-private fun AppChoiceDialog(
+internal fun AppChoiceDialog(
     runtime: Runtime,
     onDismiss: () -> Unit,
     onPick: (String) -> Unit,

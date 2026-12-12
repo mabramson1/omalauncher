@@ -3,6 +3,7 @@ package dev.omalauncher.ui.home
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow
@@ -17,6 +18,11 @@ data class HomeRule(
     val near: Place? = null,
     val dnd: Boolean = false,
     val hide: Set<String> = emptySet(),
+    val during: String? = null,
+    val charging: Boolean = false,
+    val bluetooth: String? = null,
+    val notified: String? = null,
+    val then: String? = null,
 ) {
     data class Place(
         val lat: Double,
@@ -29,7 +35,24 @@ data class HomeRule(
     fun matches(
         now: LocalDateTime,
         location: Pair<Double, Double>?,
-    ): Boolean {
+    ): Boolean = matches(Situation(now, location))
+
+    fun matches(situation: Situation): Boolean = notified == null && holds(situation)
+
+    fun hears(
+        notification: Heard,
+        situation: Situation,
+    ): Boolean = notified != null && listOf(notification.app, notification.pkg, notification.title, notification.text).any { it.contains(notified, ignoreCase = true) } && holds(situation)
+
+    private fun holds(situation: Situation): Boolean {
+        val now = situation.now
+        val location = situation.location
+        if (charging && !situation.charging) return false
+        if (bluetooth != null && situation.bluetooth.none { it.contains(bluetooth, ignoreCase = true) }) return false
+        if (during != null) {
+            val t = now.atZone(ZoneId.systemDefault()).toEpochSecond()
+            if (situation.events.none { t >= it.start && t < it.end && (it.title.contains(during, ignoreCase = true) || it.calendar.contains(during, ignoreCase = true)) }) return false
+        }
         if (days != null && now.dayOfWeek !in days) return false
         if (from != null && to != null) {
             val t = now.toLocalTime()
@@ -43,6 +66,28 @@ data class HomeRule(
         return true
     }
 }
+
+data class Situation(
+    val now: LocalDateTime,
+    val location: Pair<Double, Double>?,
+    val events: List<Happening> = emptyList(),
+    val charging: Boolean = false,
+    val bluetooth: List<String> = emptyList(),
+)
+
+data class Happening(
+    val title: String,
+    val calendar: String,
+    val start: Long,
+    val end: Long,
+)
+
+data class Heard(
+    val app: String,
+    val pkg: String,
+    val title: String,
+    val text: String,
+)
 
 object HomeSchedule {
     private val DAYS = listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -67,12 +112,38 @@ object HomeSchedule {
         rules: List<HomeRule>,
         now: LocalDateTime,
         location: Pair<Double, Double>?,
-    ): Int? = rules.firstOrNull { it.page != null && it.matches(now, location) }?.page
+    ): Int? = page(rules, Situation(now, location))
+
+    fun page(
+        rules: List<HomeRule>,
+        situation: Situation,
+    ): Int? = rules.firstOrNull { it.page != null && it.matches(situation) }?.page
+
+    private val WORD = Regex(""""[^"]*"|\S+""")
+    private val ACTIONS = listOf("app:", "run:", "ask:", "sh:", "notify:")
+    private val PLAIN_ACTIONS = setOf("drawer", "voice", "settings", "lock")
+
+    fun actionProblem(action: String): String? {
+        val a = action.trim()
+        val prefix = ACTIONS.firstOrNull { a.startsWith(it) }
+        return when {
+            prefix != null -> if (a.removePrefix(prefix).isBlank()) "$prefix needs something after it" else null
+            a in PLAIN_ACTIONS || a.endsWith(".owl") -> null
+            else -> "do takes app:<package>, run:<command>, sh:<command>, ask:<prompt>, notify:<text>, drawer, voice, settings, lock or a panel's .owl file"
+        }
+    }
 
     private fun parseRule(line: String): Result<HomeRule>? {
-        val head = line.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (head.isEmpty()) return null
+        val found = WORD.findAll(line).toList()
+        if (found.isEmpty()) return null
+        val doAt = found.indexOfFirst { it.value.equals("do", ignoreCase = true) }
+        val then = if (doAt < 0) null else line.substring(found[doAt].range.last + 1).trim()
+        val head = (if (doAt < 0) found else found.take(doAt)).map { it.value.removeSurrounding("\"") }.filter { it.isNotEmpty() }
         return runCatching {
+            var during: String? = null
+            var charging = false
+            var bluetooth: String? = null
+            var notified: String? = null
             var page: Int? = null
             var dnd = false
             var hide = emptySet<String>()
@@ -91,6 +162,19 @@ object HomeSchedule {
                     w == "dnd" -> {
                         dnd = true
                         i++
+                    }
+                    w == "charging" -> {
+                        charging = true
+                        i++
+                    }
+                    w == "during" || w == "bluetooth" || w == "notified" -> {
+                        val what = head.getOrNull(i + 1)?.takeIf { it.isNotBlank() } ?: throw IllegalArgumentException("$w takes a word, or words in quotes, to look for")
+                        when (w) {
+                            "during" -> during = what
+                            "bluetooth" -> bluetooth = what
+                            else -> notified = what
+                        }
+                        i += 2
                     }
                     w == "hide" -> {
                         hide = head.getOrNull(i + 1)?.split(',')?.map(String::trim)?.filter(String::isNotEmpty)?.toSet()?.takeIf { it.isNotEmpty() }
@@ -117,8 +201,13 @@ object HomeSchedule {
                     }
                 }
             }
-            require(page != null || dnd || hide.isNotEmpty()) { "says what to do: page <n>, dnd or hide <packages>" }
-            HomeRule(page, days, from, to, near, dnd, hide)
+            if (then != null) actionProblem(then)?.let { throw IllegalArgumentException(it) }
+            if (notified != null) {
+                require(then != null) { "notified takes do <action>, to run for each notification it hears" }
+                require(page == null && !dnd && hide.isEmpty()) { "notified is a moment, not a while: it takes do <action>, not page, dnd or hide" }
+            }
+            require(page != null || dnd || hide.isNotEmpty() || then != null) { "says what to do: page <n>, dnd, hide <packages> or do <action>" }
+            HomeRule(page, days, from, to, near, dnd, hide, during, charging, bluetooth, notified, then)
         }
     }
 

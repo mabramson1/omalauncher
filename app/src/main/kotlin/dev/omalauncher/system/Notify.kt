@@ -14,6 +14,7 @@ fun Context.postNotification(
     channelName: String,
     title: String,
     text: String?,
+    tap: PendingIntent? = null,
 ): Boolean {
     val nm = getSystemService(NotificationManager::class.java)
     if (!nm.areNotificationsEnabled()) return false
@@ -27,7 +28,7 @@ fun Context.postNotification(
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(text?.let { Notification.BigTextStyle().bigText(it) })
-            .setContentIntent(open)
+            .setContentIntent(tap ?: open)
             .setAutoCancel(true)
             .build()
     nm.notify(channel, NotificationIds.next(), n)

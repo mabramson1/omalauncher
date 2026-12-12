@@ -158,4 +158,13 @@
     <string name="settings_backup_daily_start">копіювати щодня</string>
     <string name="settings_backup_daily_folder">змінити теку</string>
     <string name="settings_backup_daily_stop">зупинити</string>
+    <string name="routines_channel">Режими</string>
+    <string name="routines_tap_to">Режим: %1$s. Торкніться, щоб виконати</string>
+    <string name="routines_during">поки триває подія календаря з цими словами (amion, clinic…)</string>
+    <string name="routines_bluetooth">поки під’єднано пристрій bluetooth з назвою</string>
+    <string name="routines_notified">коли сповіщення містить ці слова або надходить від цього застосунку</string>
+    <string name="routines_charging_on">лише під час заряджання: так</string>
+    <string name="routines_charging_off">лише під час заряджання: ні</string>
+    <string name="routines_then">коли почнеться, виконати</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (без термінала), notify: &lt;text&gt;, drawer, voice або .owl панелі</string>
 </resources>

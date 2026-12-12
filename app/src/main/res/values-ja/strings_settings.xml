@@ -155,4 +155,13 @@
     <string name="settings_backup_daily_start">毎日バックアップ</string>
     <string name="settings_backup_daily_folder">フォルダを変更</string>
     <string name="settings_backup_daily_stop">停止</string>
+    <string name="routines_channel">ルーティン</string>
+    <string name="routines_tap_to">ルーティン: %1$s。タップして実行</string>
+    <string name="routines_during">この語を含む予定の間 (amion、clinic…)</string>
+    <string name="routines_bluetooth">この名前の Bluetooth 機器に接続中</string>
+    <string name="routines_notified">通知にこの語が含まれるか、このアプリから届いたとき</string>
+    <string name="routines_charging_on">充電中のみ: はい</string>
+    <string name="routines_charging_off">充電中のみ: いいえ</string>
+    <string name="routines_then">始まったら実行</string>
+    <string name="routines_then_hint">app:&lt;package&gt;、ask: &lt;prompt&gt;、run: &lt;command&gt;、sh: &lt;command&gt;（ターミナルなし）、notify: &lt;text&gt;、drawer、voice、またはパネルの .owl</string>
 </resources>

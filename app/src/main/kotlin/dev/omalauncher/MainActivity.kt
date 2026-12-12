@@ -1,5 +1,9 @@
 package dev.omalauncher
 
+import kotlinx.coroutines.delay
+import dev.omalauncher.ui.settings.SettingsPage
+import dev.omalauncher.ui.home.gestureAction
+import dev.omalauncher.system.Routines
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.role.RoleManager
@@ -77,6 +81,7 @@ class MainActivity : ComponentActivity() {
         }
         handleDebugExec(intent)
         handleSharedWidget(intent)
+        handleRoutine(intent)
         lifecycleScope.launch {
             snapshotFlow { runtime.launcherReady }.first { it }
             withResumed { requestHomeRole() }
@@ -106,6 +111,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun handleRoutine(intent: Intent) {
+        val action = intent.getStringExtra(Routines.EXTRA_ACTION) ?: return
+        intent.removeExtra(Routines.EXTRA_ACTION)
+        lifecycleScope.launch {
+            delay(ROUTINE_SETTLE_MS)
+            runtime.gestureAction(action, state) { state.show(SettingsPage.Gestures) }?.invoke()
+        }
+    }
+
     /** The store page's "open in Omalauncher" button can't keep a widget link's fragment: it passes the data as the `widget` extra. */
     private fun handleSharedWidget(intent: Intent) {
         if (intent.action != Intent.ACTION_VIEW) return
@@ -120,6 +134,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         away = false
+        runtime.routines.foreground = true
         runtime.routines.tick()
         runtime.wm.focus(null)
         runtime.keyboard.imagePicker = imagePicker
@@ -169,6 +184,7 @@ class MainActivity : ComponentActivity() {
         state.editing = null
         handleDebugExec(intent)
         handleSharedWidget(intent)
+        handleRoutine(intent)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -198,6 +214,7 @@ class MainActivity : ComponentActivity() {
     /** Android sends the lift of keys held as home goes, like Super, elsewhere. */
     override fun onPause() {
         super.onPause()
+        runtime.routines.foreground = false
         runtime.keyboard.releaseHeld()
         if (runtime.keyboard.imagePicker === imagePicker) runtime.keyboard.imagePicker = null
         asks.paused(runtime)
@@ -230,5 +247,9 @@ class MainActivity : ComponentActivity() {
             else -> return false
         }
         return true
+    }
+
+    private companion object {
+        const val ROUTINE_SETTLE_MS = 300L
     }
 }

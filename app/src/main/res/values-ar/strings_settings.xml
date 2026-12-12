@@ -175,4 +175,13 @@
     <string name="settings_backup_daily_start">نسخ احتياطي يومي</string>
     <string name="settings_backup_daily_folder">تغيير المجلد</string>
     <string name="settings_backup_daily_stop">إيقاف</string>
+    <string name="routines_channel">الروتينات</string>
+    <string name="routines_tap_to">روتين: %1$s. انقر لتنفيذه</string>
+    <string name="routines_during">أثناء حدث في التقويم يحوي هذه الكلمات (amion، clinic…)</string>
+    <string name="routines_bluetooth">أثناء الاتصال بجهاز بلوتوث اسمه</string>
+    <string name="routines_notified">عندما يحوي إشعار هذه الكلمات أو يأتي من هذا التطبيق</string>
+    <string name="routines_charging_on">أثناء الشحن فقط: نعم</string>
+    <string name="routines_charging_off">أثناء الشحن فقط: لا</string>
+    <string name="routines_then">عند بدئه، نفّذ</string>
+    <string name="routines_then_hint">app:&lt;package&gt; أو ask: &lt;prompt&gt; أو run: &lt;command&gt; أو sh: &lt;command&gt; (دون طرفية) أو notify: &lt;text&gt; أو drawer أو voice أو ملف .owl للوحة</string>
 </resources>

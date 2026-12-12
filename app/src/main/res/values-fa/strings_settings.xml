@@ -171,4 +171,13 @@
     <string name="settings_backup_daily_start">پشتیبان‌گیری روزانه</string>
     <string name="settings_backup_daily_folder">تغییر پوشه</string>
     <string name="settings_backup_daily_stop">توقف</string>
+    <string name="routines_channel">روال‌ها</string>
+    <string name="routines_tap_to">روال: %1$s. برای انجام بزنید</string>
+    <string name="routines_during">وقتی رویدادی در تقویم این کلمات را دارد (amion، clinic…)</string>
+    <string name="routines_bluetooth">وقتی به دستگاه بلوتوثی با این نام وصل است</string>
+    <string name="routines_notified">وقتی اعلانی این کلمات را دارد یا از این برنامه است</string>
+    <string name="routines_charging_on">فقط هنگام شارژ: بله</string>
+    <string name="routines_charging_off">فقط هنگام شارژ: خیر</string>
+    <string name="routines_then">وقتی شروع شد، انجام بده</string>
+    <string name="routines_then_hint">app:&lt;package&gt;، ask: &lt;prompt&gt;، run: &lt;command&gt;، sh: &lt;command&gt; (بدون ترمینال)، notify: &lt;text&gt;، drawer، voice یا فایل .owl یک پنل</string>
 </resources>

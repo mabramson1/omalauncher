@@ -157,4 +157,13 @@
     <string name="settings_backup_daily_start">fazer backup diário</string>
     <string name="settings_backup_daily_folder">mudar pasta</string>
     <string name="settings_backup_daily_stop">parar</string>
+    <string name="routines_channel">Rotinas</string>
+    <string name="routines_tap_to">Rotina: %1$s. Toque para fazer</string>
+    <string name="routines_during">durante um evento do calendário com estas palavras (amion, clinic…)</string>
+    <string name="routines_bluetooth">enquanto conectado a um dispositivo bluetooth chamado</string>
+    <string name="routines_notified">quando uma notificação tiver estas palavras ou vier deste app</string>
+    <string name="routines_charging_on">só carregando: sim</string>
+    <string name="routines_charging_off">só carregando: não</string>
+    <string name="routines_then">quando começar, faça</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (sem terminal), notify: &lt;text&gt;, drawer, voice ou o .owl de um painel</string>
 </resources>

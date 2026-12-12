@@ -158,4 +158,13 @@
     <string name="settings_backup_daily_start">копировать ежедневно</string>
     <string name="settings_backup_daily_folder">сменить папку</string>
     <string name="settings_backup_daily_stop">остановить</string>
+    <string name="routines_channel">Режимы</string>
+    <string name="routines_tap_to">Режим: %1$s. Нажмите, чтобы выполнить</string>
+    <string name="routines_during">пока идёт событие календаря с этими словами (amion, clinic…)</string>
+    <string name="routines_bluetooth">пока подключено устройство bluetooth с именем</string>
+    <string name="routines_notified">когда уведомление содержит эти слова или пришло от этого приложения</string>
+    <string name="routines_charging_on">только при зарядке: да</string>
+    <string name="routines_charging_off">только при зарядке: нет</string>
+    <string name="routines_then">когда начнётся, выполнить</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (без терминала), notify: &lt;text&gt;, drawer, voice или .owl панели</string>
 </resources>

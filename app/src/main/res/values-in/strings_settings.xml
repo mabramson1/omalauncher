@@ -155,4 +155,13 @@
     <string name="settings_backup_daily_start">cadangkan tiap hari</string>
     <string name="settings_backup_daily_folder">ganti folder</string>
     <string name="settings_backup_daily_stop">hentikan</string>
+    <string name="routines_channel">Rutinitas</string>
+    <string name="routines_tap_to">Rutinitas: %1$s. Ketuk untuk menjalankan</string>
+    <string name="routines_during">selama acara kalender berisi kata ini (amion, clinic…)</string>
+    <string name="routines_bluetooth">selama terhubung ke perangkat bluetooth bernama</string>
+    <string name="routines_notified">saat notifikasi berisi kata ini atau dari aplikasi ini</string>
+    <string name="routines_charging_on">hanya saat mengisi daya: ya</string>
+    <string name="routines_charging_off">hanya saat mengisi daya: tidak</string>
+    <string name="routines_then">saat dimulai, lakukan</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (tanpa terminal), notify: &lt;text&gt;, drawer, voice, atau .owl sebuah panel</string>
 </resources>

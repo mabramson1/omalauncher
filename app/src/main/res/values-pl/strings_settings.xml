@@ -174,4 +174,13 @@
     <string name="settings_backup_not_a_backup">nic w tym pliku nie pochodzi z omalaunchera</string>
     <string name="settings_backup_restart">uruchom ponownie</string>
     <string name="settings_backup_subtitle">ekran główny, widżety, motyw i styl w jednym pliku, a jeśli chcesz, także Linux, do przeniesienia na inny omalauncher</string>
+    <string name="routines_channel">Rutyny</string>
+    <string name="routines_tap_to">Rutyna: %1$s. Stuknij, aby wykonać</string>
+    <string name="routines_during">podczas wydarzenia w kalendarzu z tymi słowami (amion, clinic…)</string>
+    <string name="routines_bluetooth">podczas połączenia z urządzeniem bluetooth o nazwie</string>
+    <string name="routines_notified">gdy powiadomienie zawiera te słowa lub pochodzi z tej aplikacji</string>
+    <string name="routines_charging_on">tylko podczas ładowania: tak</string>
+    <string name="routines_charging_off">tylko podczas ładowania: nie</string>
+    <string name="routines_then">gdy się zacznie, zrób</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (bez terminala), notify: &lt;text&gt;, drawer, voice lub plik .owl panelu</string>
 </resources>

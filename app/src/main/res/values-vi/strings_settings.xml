@@ -170,4 +170,13 @@
     <string name="settings_backup_daily_start">sao lưu hằng ngày</string>
     <string name="settings_backup_daily_folder">đổi thư mục</string>
     <string name="settings_backup_daily_stop">dừng</string>
+    <string name="routines_channel">Thói quen</string>
+    <string name="routines_tap_to">Thói quen: %1$s. Chạm để thực hiện</string>
+    <string name="routines_during">trong khi có sự kiện lịch chứa các từ này (amion, clinic…)</string>
+    <string name="routines_bluetooth">trong khi kết nối với thiết bị bluetooth tên</string>
+    <string name="routines_notified">khi thông báo chứa các từ này hoặc đến từ ứng dụng này</string>
+    <string name="routines_charging_on">chỉ khi đang sạc: có</string>
+    <string name="routines_charging_off">chỉ khi đang sạc: không</string>
+    <string name="routines_then">khi bắt đầu, thực hiện</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (không cần terminal), notify: &lt;text&gt;, drawer, voice hoặc tệp .owl của bảng</string>
 </resources>

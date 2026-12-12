@@ -156,4 +156,13 @@
     <string name="settings_backup_daily_start">her gün yedekle</string>
     <string name="settings_backup_daily_folder">klasörü değiştir</string>
     <string name="settings_backup_daily_stop">durdur</string>
+    <string name="routines_channel">Rutinler</string>
+    <string name="routines_tap_to">Rutin: %1$s. Yapmak için dokun</string>
+    <string name="routines_during">bu kelimeleri içeren bir takvim etkinliği sürerken (amion, clinic…)</string>
+    <string name="routines_bluetooth">şu adlı bir bluetooth cihazına bağlıyken</string>
+    <string name="routines_notified">bir bildirim bu kelimeleri içerdiğinde ya da bu uygulamadan geldiğinde</string>
+    <string name="routines_charging_on">yalnızca şarj olurken: evet</string>
+    <string name="routines_charging_off">yalnızca şarj olurken: hayır</string>
+    <string name="routines_then">başladığında şunu yap</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (terminalsiz), notify: &lt;text&gt;, drawer, voice ya da bir panelin .owl dosyası</string>
 </resources>

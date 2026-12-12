@@ -44,6 +44,7 @@ import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextDialog
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
+import dev.omalauncher.ui.home.AppChoiceDialog
 import dev.omalauncher.ui.home.HomeSchedule
 import java.util.Locale
 
@@ -175,17 +176,29 @@ private fun RuleDialog(
     var hide by remember { mutableStateOf(emptySet<String>()) }
     var picking by remember { mutableStateOf(false) }
     var noPlace by remember { mutableStateOf(false) }
+    var during by remember { mutableStateOf("") }
+    var bluetooth by remember { mutableStateOf("") }
+    var notified by remember { mutableStateOf("") }
+    var charging by remember { mutableStateOf(false) }
+    var then by remember { mutableStateOf("") }
+    var pickingApp by remember { mutableStateOf(false) }
     val rule =
         listOfNotNull(
             days.trim().takeIf { it.isNotEmpty() },
             hours.trim().takeIf { it.isNotEmpty() },
             near?.let { (lat, lon) -> "near " + String.format(Locale.US, "%.4f,%.4f", lat, lon) + " " + radius.trim() },
+            during.trim().takeIf { it.isNotEmpty() }?.let { "during " + quoted(it) },
+            bluetooth.trim().takeIf { it.isNotEmpty() }?.let { "bluetooth " + quoted(it) },
+            notified.trim().takeIf { it.isNotEmpty() }?.let { "notified " + quoted(it) },
+            if (charging) "charging" else null,
             page.trim().takeIf { it.isNotEmpty() }?.let { "page $it" },
             if (dnd) "dnd" else null,
             hide.takeIf { it.isNotEmpty() }?.let { "hide " + it.joinToString(",") },
+            then.trim().takeIf { it.isNotEmpty() }?.let { "do $it" },
         ).joinToString(" ")
     val problem = HomeSchedule.problem(rule)
     DialogFrame(onDismiss) {
+        Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(stringResource(R.string.routines_add_rule), style = Mono.copy(fontSize = TextSize.Title))
         Field(stringResource(R.string.routines_days), days) { days = it }
         Field(stringResource(R.string.routines_hours), hours) { hours = it }
@@ -208,17 +221,33 @@ private fun RuleDialog(
         }
         if (near != null) Field(stringResource(R.string.routines_radius), radius) { radius = it }
         if (noPlace) Note(stringResource(R.string.routines_no_place))
+        Field(stringResource(R.string.routines_during), during) { during = it }
+        Field(stringResource(R.string.routines_bluetooth), bluetooth) { bluetooth = it }
+        Field(stringResource(R.string.routines_notified), notified) { notified = it }
+        BracketAction(stringResource(if (charging) R.string.routines_charging_on else R.string.routines_charging_off), if (charging) Palette.green else Palette.accent, Modifier.offset(x = (-8).dp)) { charging = !charging }
+        Field(stringResource(R.string.routines_then), then) { then = it }
+        Note(stringResource(R.string.routines_then_hint))
+        BracketAction(stringResource(R.string.gestures_open_app), Palette.accent, Modifier.offset(x = (-8).dp)) { pickingApp = true }
         BasicText(rule, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         problem?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             BracketAction(stringResource(R.string.store_cancel), Palette.muted, onClick = onDismiss)
             BracketAction(stringResource(R.string.store_add), if (problem == null) Palette.accent else Palette.muted) { if (problem == null) onAdd(rule) }
         }
+        }
     }
     if (picking) {
         AppsPick(runtime, hide, onDismiss = { picking = false }) { hide = it }
     }
+    if (pickingApp) {
+        AppChoiceDialog(runtime, onDismiss = { pickingApp = false }) { app ->
+            pickingApp = false
+            then = "app:" + app
+        }
+    }
 }
+
+private fun quoted(text: String) = if (text.any(Char::isWhitespace)) "\"" + text.replace("\"", "") + "\"" else text
 
 @Composable
 private fun Field(

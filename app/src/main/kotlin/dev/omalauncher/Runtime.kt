@@ -188,7 +188,7 @@ class Runtime(
 
     val terminalWindows = TerminalWindows(proot, scope)
     val backups = LauncherBackups(context, proot, bootstrap, scope) { installLinux(emptyList()) }
-    val routines = Routines(context, style, location, scope)
+    val routines = Routines(context, style, location, scope, { calendar.updates() }, { widgets.services.androidUpdates("notifications") }, { command -> widgets.services.cmd(command, ROUTINE_SHELL_SECONDS) })
     private var started = false
     private var prepared = false
 
@@ -747,6 +747,7 @@ class Runtime(
 
     companion object {
         private const val TAG = "runtime"
+        private const val ROUTINE_SHELL_SECONDS = 120
         private const val SETUP_DONE = "setup_done"
         private const val LINUX_STOPPED = "linux_stopped"
     }

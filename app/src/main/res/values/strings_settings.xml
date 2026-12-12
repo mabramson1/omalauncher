@@ -172,4 +172,13 @@
     <string name="settings_backup_daily_start">back up daily</string>
     <string name="settings_backup_daily_folder">change folder</string>
     <string name="settings_backup_daily_stop">stop</string>
+    <string name="routines_channel">Routines</string>
+    <string name="routines_tap_to">Routine: %1$s. Tap to do it</string>
+    <string name="routines_during">while a calendar event has these words (amion, clinic…)</string>
+    <string name="routines_bluetooth">while connected to a bluetooth device named</string>
+    <string name="routines_notified">when a notification has these words or comes from this app</string>
+    <string name="routines_charging_on">only while charging: yes</string>
+    <string name="routines_charging_off">only while charging: no</string>
+    <string name="routines_then">when it starts, do</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (no terminal), notify: &lt;text&gt;, drawer, voice or a panel\'s .owl</string>
 </resources>

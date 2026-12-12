@@ -57,4 +57,39 @@ class HomeScheduleTest {
         assertTrue(HomeSchedule.metresBetween(40.7900, -73.9526, 40.7900, -73.9526) < 1)
         assertEquals(111_195.0, HomeSchedule.metresBetween(0.0, 0.0, 1.0, 0.0), 50.0)
     }
+
+    @Test fun rulesFollowWhatThePhoneIsDoing() {
+        val rules =
+            HomeSchedule.parse(
+                listOf(
+                    "during amion page 3 hide com.instagram.android",
+                    "bluetooth \"Matt's car\" do app:com.google.android.apps.maps",
+                    "weekdays charging dnd",
+                    "notified STAT do ask: what does this page need from me?",
+                ),
+            ).rules
+        assertEquals(4, rules.size)
+        val noon = wednesdayNoon.atZone(java.time.ZoneId.systemDefault()).toEpochSecond()
+        val onCall = Situation(wednesdayNoon, null, events = listOf(Happening("Renal Consult", "Amion msrenal import", noon - 3600, noon + 3600)))
+        assertEquals(3, HomeSchedule.page(rules, onCall))
+        assertNull(HomeSchedule.page(rules, onCall.copy(events = listOf(Happening("Renal Consult", "Amion msrenal import", noon + 60, noon + 3600)))))
+        assertTrue(rules[1].matches(Situation(wednesdayNoon, null, bluetooth = listOf("Matt's car audio"))))
+        assertEquals("app:com.google.android.apps.maps", rules[1].then)
+        assertTrue(rules[2].matches(Situation(wednesdayNoon, null, charging = true)))
+        assertTrue(!rules[2].matches(Situation(wednesdayNoon, null, charging = false)))
+        val stat = rules[3]
+        assertTrue("a moment never holds", !stat.matches(onCall))
+        assertTrue(stat.hears(Heard("TigerConnect", "com.tigertext", "STAT page", "bed 12"), onCall))
+        assertTrue(!stat.hears(Heard("Gmail", "com.google.android.gm", "newsletter", "hi"), onCall))
+        assertEquals("ask: what does this page need from me?", stat.then)
+    }
+
+    @Test fun saysWhatAnEventRuleIsMissing() {
+        assertNull(HomeSchedule.problem("during clinic do notify: clinic started"))
+        assertNotNull(HomeSchedule.problem("notified STAT page 2"))
+        assertNotNull(HomeSchedule.problem("notified STAT"))
+        assertNotNull(HomeSchedule.problem("during"))
+        assertNotNull(HomeSchedule.problem("charging do launch-rockets"))
+        assertNotNull(HomeSchedule.problem("charging do sh:"))
+    }
 }

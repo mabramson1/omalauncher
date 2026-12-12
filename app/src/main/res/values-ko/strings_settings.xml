@@ -171,4 +171,13 @@
     <string name="settings_backup_not_a_backup">이 파일에는 omalauncher의 내용이 없습니다</string>
     <string name="settings_backup_restart">다시 시작</string>
     <string name="settings_backup_subtitle">홈, 위젯, 테마, 스타일을 하나의 파일로, 원하면 Linux까지 담아 다른 omalauncher로 옮깁니다</string>
+    <string name="routines_channel">루틴</string>
+    <string name="routines_tap_to">루틴: %1$s. 눌러서 실행</string>
+    <string name="routines_during">이 단어가 든 캘린더 일정 동안 (amion, clinic…)</string>
+    <string name="routines_bluetooth">이 이름의 블루투스 기기에 연결된 동안</string>
+    <string name="routines_notified">알림에 이 단어가 있거나 이 앱에서 왔을 때</string>
+    <string name="routines_charging_on">충전 중일 때만: 예</string>
+    <string name="routines_charging_off">충전 중일 때만: 아니요</string>
+    <string name="routines_then">시작되면 실행</string>
+    <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt;(터미널 없이), notify: &lt;text&gt;, drawer, voice 또는 패널의 .owl</string>
 </resources>
