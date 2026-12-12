@@ -104,4 +104,9 @@ class BackupTest {
         assertEquals(days.take(3).sortedDescending(), LauncherBackups.stale(names, 7))
         assertEquals("omalauncher-auto-2026-12-06.tar.gz", LauncherBackups.autoName(java.time.LocalDate.of(2026, 12, 6)))
     }
+
+    @Test fun aSharedBackupIsKnownByItsName() {
+        for (n in listOf("omalauncher-backup.tar.gz", "omalauncher-linux.tar.gz", "omalauncher-auto-2026-12-12.tar.gz", "omalauncher.tgz")) assertTrue(n, LauncherBackups.looksLikeBackup(n))
+        for (n in listOf("paper.pdf", "photos.tar.gz", "omalauncher.txt")) assertTrue(n, !LauncherBackups.looksLikeBackup(n))
+    }
 }

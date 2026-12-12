@@ -127,7 +127,7 @@
     <string name="settings_backup_imported_linux_kept">%1$d dateien importiert; linux ist hier schon eingerichtet, das linux aus dem backup blieb draußen. entferne linux zuerst, um es zu übernehmen</string>
     <string name="settings_backup_restart">neu starten</string>
     <string name="settings_backup_from_older">aus einem älteren omalauncher</string>
-    <string name="settings_backup_from_older_text">ein omalauncher ohne export (oder eine andere kopie davon) kann die datei trotzdem machen: führe einen dieser befehle in seinem terminal aus und importiere die datei dann hier aus Download. der zweite nimmt linux mit.</string>
+    <string name="settings_backup_from_older_text">Ein Omalauncher ohne Export (oder eine andere Kopie davon) kann auch eins schicken: Führ einen dieser Befehle in seinem Terminal aus, wähl dann Omalauncher+ im Teilen-Menü, das sich öffnet, und importier. Der zweite enthält Linux.</string>
     <string name="settings_backup_copy">kopieren</string>
     <string name="routines_title">routinen</string>
     <string name="routines_subtitle">seiten, ruhezeiten und schnelle prompts nach zeit und ort</string>

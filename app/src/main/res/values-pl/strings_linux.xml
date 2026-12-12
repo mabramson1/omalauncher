@@ -315,4 +315,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Kafelek %1$d: nieustawiony</string>
+    <string name="share_import_title">zaimportować tę kopię?</string>
+    <string name="share_import_body">ekran główny, widżety, motyw i ustawienia z pliku zastąpią obecne, a także Linux, jeśli jest w pliku i nie został tu jeszcze skonfigurowany</string>
+    <string name="share_import">importuj</string>
+    <string name="share_ask_instead">zapytaj raczej agenta</string>
 </resources>

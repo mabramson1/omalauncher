@@ -162,7 +162,7 @@
     <string name="settings_backup_exporting">내보내는 중…</string>
     <string name="settings_backup_failed">실패: %1$s</string>
     <string name="settings_backup_from_older">이전 omalauncher에서</string>
-    <string name="settings_backup_from_older_text">내보내기가 없는 omalauncher(또는 다른 사본)도 파일을 만들 수 있습니다. 그 터미널에서 다음 중 하나를 실행한 뒤 여기서 Download의 파일을 가져오세요. 두 번째는 Linux도 포함합니다.</string>
+    <string name="settings_backup_from_older_text">내보내기가 없는 Omalauncher(또는 다른 사본)도 보낼 수 있습니다. 그 터미널에서 다음 중 하나를 실행한 뒤 열리는 공유 시트에서 Omalauncher+를 골라 가져오세요. 두 번째는 Linux도 포함합니다.</string>
     <string name="settings_backup_import">가져오기</string>
     <string name="settings_backup_imported">파일 %1$d개를 가져왔습니다. 모두 보려면 다시 시작하세요</string>
     <string name="settings_backup_imported_linux">파일 %1$d개를 가져왔습니다. 백업에서 Linux를 설정하는 중입니다 (설정 › linux)</string>

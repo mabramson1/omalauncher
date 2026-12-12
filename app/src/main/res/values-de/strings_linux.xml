@@ -251,4 +251,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Kachel %1$d: nicht belegt</string>
+    <string name="share_import_title">dieses backup importieren?</string>
+    <string name="share_import_body">startseite, widgets, theme und einstellungen daraus ersetzen, was hier ist, und linux auch, wenn es in der datei ist und hier noch keins eingerichtet ist</string>
+    <string name="share_import">importieren</string>
+    <string name="share_ask_instead">lieber den agenten fragen</string>
 </resources>

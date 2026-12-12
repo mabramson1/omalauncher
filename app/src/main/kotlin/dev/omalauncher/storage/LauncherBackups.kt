@@ -131,9 +131,9 @@ class LauncherBackups(
 
     private val backup get() = Backup(LauncherData.guestDataDirs(context), Proot.GUEST_HOME.removePrefix("/"))
 
-    val dataCommand get() = Backup.dataCommand(DOWNLOAD_DATA, LauncherData.guestDataDirs(context).map { it.first })
+    val dataCommand get() = Backup.dataCommand(SHARED_DATA, LauncherData.guestDataDirs(context).map { it.first }) + " && omalauncher share $SHARED_DATA"
 
-    val linuxCommand get() = Backup.linuxCommand(DOWNLOAD_LINUX)
+    val linuxCommand get() = Backup.linuxCommand(SHARED_LINUX) + "; omalauncher share $SHARED_LINUX"
 
     fun dismiss() {
         if (!busy) state = BackupState.Idle
@@ -170,20 +170,33 @@ class LauncherBackups(
                 (context.contentResolver.openInputStream(uri) ?: error("can't read $uri")).use { input ->
                     archive.outputStream().use { input.copyTo(it, 1 shl 16) }
                 }
-                val imported = backup.import(archive, File(context.filesDir, "import-staging"))
-                if (imported.dirs.isEmpty() && !imported.linux) return@job BackupState.NotABackup
-                val linux =
-                    when {
-                        !imported.linux -> LinuxImport.None
-                        bootstrap.useTarball(archive) -> LinuxImport.Installing
-                        else -> LinuxImport.AlreadySetUp
-                    }
-                if (linux == LinuxImport.Installing) withContext(Dispatchers.Main) { installLinux() }
-                BackupState.Imported(imported.files, linux)
+                restore(archive)
             } finally {
                 archive.delete()
             }
         }
+
+    fun importCopied(archive: File) =
+        job(BackupState.Importing) {
+            try {
+                restore(archive)
+            } finally {
+                archive.delete()
+            }
+        }
+
+    private suspend fun restore(archive: File): BackupState {
+        val imported = backup.import(archive, File(context.filesDir, "import-staging"))
+        if (imported.dirs.isEmpty() && !imported.linux) return BackupState.NotABackup
+        val linux =
+            when {
+                !imported.linux -> LinuxImport.None
+                bootstrap.useTarball(archive) -> LinuxImport.Installing
+                else -> LinuxImport.AlreadySetUp
+            }
+        if (linux == LinuxImport.Installing) withContext(Dispatchers.Main) { installLinux() }
+        return BackupState.Imported(imported.files, linux)
+    }
 
     private fun job(
         working: BackupState,
@@ -216,7 +229,9 @@ class LauncherBackups(
             keep: Int,
         ): List<String> = names.filter(AUTO::matches).sortedDescending().drop(keep)
 
-        const val DOWNLOAD_DATA = "/sdcard/Download/omalauncher-backup.tar.gz"
-        const val DOWNLOAD_LINUX = "/sdcard/Download/omalauncher-linux.tar.gz"
+        const val SHARED_DATA = "/tmp/omalauncher-backup.tar.gz"
+        const val SHARED_LINUX = "/tmp/omalauncher-linux.tar.gz"
+
+        fun looksLikeBackup(name: String) = name.startsWith("omalauncher") && (name.endsWith(".tar.gz") || name.endsWith(".tgz"))
     }
 }

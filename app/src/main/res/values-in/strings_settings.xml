@@ -118,7 +118,7 @@
     <string name="settings_backup_imported_linux_kept">%1$d file diimpor; Linux sudah terpasang di sini, jadi Linux dari cadangan dilewati. Hapus Linux dulu untuk memindahkannya</string>
     <string name="settings_backup_restart">mulai ulang</string>
     <string name="settings_backup_from_older">dari omalauncher lama</string>
-    <string name="settings_backup_from_older_text">omalauncher tanpa ekspor (atau salinan lainnya) tetap bisa membuat file: jalankan salah satu perintah ini di terminalnya, lalu impor file dari Download di sini. Yang kedua juga membawa Linux.</string>
+    <string name="settings_backup_from_older_text">Omalauncher tanpa ekspor (atau salinan lain) juga bisa mengirimnya: jalankan salah satu perintah ini di terminalnya, lalu pilih Omalauncher+ di lembar berbagi yang terbuka dan impor. Yang kedua menyertakan Linux.</string>
     <string name="settings_backup_copy">salin</string>
     <string name="routines_title">rutinitas</string>
     <string name="routines_subtitle">halaman, jam tenang, dan prompt cepat menurut waktu dan tempat</string>

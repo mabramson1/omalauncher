@@ -260,4 +260,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Ô %1$d: chưa đặt</string>
+    <string name="share_import_title">nhập bản sao lưu này?</string>
+    <string name="share_import_body">màn hình chính, tiện ích, giao diện và cài đặt trong tệp sẽ thay thế những gì ở đây, cả Linux nếu có trong tệp và chưa được cài ở đây</string>
+    <string name="share_import">nhập</string>
+    <string name="share_ask_instead">hỏi tác tử thay vào đó</string>
 </resources>

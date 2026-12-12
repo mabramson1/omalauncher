@@ -256,4 +256,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Bloco %1$d: não definido</string>
+    <string name="share_import_title">importar este backup?</string>
+    <string name="share_import_body">a tela inicial, widgets, tema e configurações do arquivo substituem os daqui, e o Linux também se estiver no arquivo e ainda não estiver configurado aqui</string>
+    <string name="share_import">importar</string>
+    <string name="share_ask_instead">perguntar ao agente</string>
 </resources>

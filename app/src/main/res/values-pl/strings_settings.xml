@@ -165,7 +165,7 @@
     <string name="settings_backup_exporting">eksportowanie…</string>
     <string name="settings_backup_failed">błąd: %1$s</string>
     <string name="settings_backup_from_older">ze starszego omalaunchera</string>
-    <string name="settings_backup_from_older_text">Omalauncher bez eksportu (lub inna jego kopia) też może utworzyć plik: uruchom jedno z tych poleceń w jego terminalu, a potem zaimportuj tutaj plik z folderu Download. Drugie obejmuje też Linuksa.</string>
+    <string name="settings_backup_from_older_text">Omalauncher bez eksportu (lub inna jego kopia) też może go wysłać: uruchom jedno z tych poleceń w jego terminalu, a potem wybierz Omalauncher+ w otwartym menu udostępniania i zaimportuj. Drugie obejmuje też Linuksa.</string>
     <string name="settings_backup_import">importuj</string>
     <string name="settings_backup_imported">zaimportowano plików: %1$d; uruchom ponownie, aby zobaczyć wszystko</string>
     <string name="settings_backup_imported_linux">zaimportowano plików: %1$d; Linux jest konfigurowany z kopii (ustawienia › linux)</string>

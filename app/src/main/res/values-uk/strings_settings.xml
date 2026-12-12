@@ -121,7 +121,7 @@
     <string name="settings_backup_imported_linux_kept">імпортовано файлів: %1$d; Linux тут уже налаштовано, тож Linux із копії пропущено. Спершу видали Linux, щоб перенести його</string>
     <string name="settings_backup_restart">перезапустити</string>
     <string name="settings_backup_from_older">зі старішого omalauncher</string>
-    <string name="settings_backup_from_older_text">omalauncher без експорту (або інша його копія) все одно може створити файл: виконай одну з команд у його терміналі, а потім імпортуй тут файл із Download. Друга бере й Linux.</string>
+    <string name="settings_backup_from_older_text">Omalauncher без експорту (або інша його копія) теж може надіслати файл: виконайте одну з цих команд у його терміналі, потім виберіть Omalauncher+ у меню «Поділитися», що відкриється, та імпортуйте. Друга містить Linux.</string>
     <string name="settings_backup_copy">копіювати</string>
     <string name="routines_title">режими</string>
     <string name="routines_subtitle">сторінки, тихі години й швидкі промпти за часом і місцем</string>

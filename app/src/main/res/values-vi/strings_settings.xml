@@ -133,7 +133,7 @@
     <string name="settings_backup_imported_linux_kept">đã nhập %1$d tệp; Linux đã được thiết lập ở đây nên Linux trong bản sao lưu bị bỏ qua. Hãy gỡ Linux trước để chuyển sang</string>
     <string name="settings_backup_restart">khởi động lại</string>
     <string name="settings_backup_from_older">từ omalauncher cũ hơn</string>
-    <string name="settings_backup_from_older_text">omalauncher không có xuất (hoặc một bản khác của nó) vẫn tạo được tệp: chạy một trong các lệnh này trong terminal của nó, rồi nhập tệp từ Download ở đây. Lệnh thứ hai lấy cả Linux.</string>
+    <string name="settings_backup_from_older_text">Một Omalauncher không có xuất (hoặc bản sao khác) cũng có thể gửi: chạy một trong các lệnh này trong terminal của nó, rồi chọn Omalauncher+ trong bảng chia sẻ mở ra và nhập. Lệnh thứ hai có cả Linux.</string>
     <string name="settings_backup_copy">sao chép</string>
     <string name="routines_title">thói quen</string>
     <string name="routines_subtitle">trang, giờ yên lặng và lời nhắc nhanh theo thời gian và địa điểm</string>

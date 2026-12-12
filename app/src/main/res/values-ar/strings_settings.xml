@@ -138,7 +138,7 @@
     <string name="settings_backup_imported_linux_kept">تم استيراد %1$d ملفًا؛ Linux مُعدّ هنا مسبقًا فلم يُستورد Linux من النسخة. أزل Linux أولًا لنقله</string>
     <string name="settings_backup_restart">إعادة التشغيل</string>
     <string name="settings_backup_from_older">من omalauncher أقدم</string>
-    <string name="settings_backup_from_older_text">يمكن لـ omalauncher بلا تصدير (أو نسخة أخرى منه) إنشاء الملف: شغّل أحد هذين الأمرين في طرفيته، ثم استورد الملف من Download هنا. الثاني يأخذ Linux أيضًا.</string>
+    <string name="settings_backup_from_older_text">يمكن لـ Omalauncher بلا تصدير (أو نسخة أخرى منه) إرسال ملف أيضًا: شغّل أحد هذين الأمرين في طرفيته، ثم اختر Omalauncher+ في قائمة المشاركة التي تظهر واستورد. الثاني يشمل لينكس.</string>
     <string name="settings_backup_copy">نسخ</string>
     <string name="routines_title">الروتينات</string>
     <string name="routines_subtitle">الصفحات وساعات الهدوء والأوامر السريعة حسب الوقت والمكان</string>

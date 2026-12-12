@@ -325,4 +325,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">البلاطة %1$d: غير معيّنة</string>
+    <string name="share_import_title">استيراد هذه النسخة الاحتياطية؟</string>
+    <string name="share_import_body">الشاشة الرئيسية والأدوات والسمة والإعدادات منه تحل محل ما هنا، ولينكس أيضًا إن كان في الملف ولم يُعدّ هنا بعد</string>
+    <string name="share_import">استيراد</string>
+    <string name="share_ask_instead">اسأل الوكيل بدلًا من ذلك</string>
 </resources>

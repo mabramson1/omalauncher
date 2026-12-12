@@ -255,4 +255,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Tuile %1$d : non définie</string>
+    <string name="share_import_title">importer cette sauvegarde ?</string>
+    <string name="share_import_body">l’accueil, les widgets, le thème et les réglages du fichier remplacent ceux d’ici, et Linux aussi s’il est dans le fichier et pas encore installé ici</string>
+    <string name="share_import">importer</string>
+    <string name="share_ask_instead">demander plutôt à l’agent</string>
 </resources>

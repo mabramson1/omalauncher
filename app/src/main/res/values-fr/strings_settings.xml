@@ -120,7 +120,7 @@
     <string name="settings_backup_imported_linux_kept">%1$d fichiers importés ; Linux est déjà installé ici, le Linux de la sauvegarde a été laissé de côté. Supprime Linux d’abord pour le récupérer</string>
     <string name="settings_backup_restart">redémarrer</string>
     <string name="settings_backup_from_older">depuis un omalauncher plus ancien</string>
-    <string name="settings_backup_from_older_text">Un omalauncher sans export (ou une autre copie) peut quand même créer le fichier : lance l’une de ces commandes dans son terminal, puis importe ici le fichier depuis Download. La seconde prend aussi Linux.</string>
+    <string name="settings_backup_from_older_text">Un Omalauncher sans export (ou une autre copie) peut aussi en envoyer une : lance l’une de ces commandes dans son terminal, puis choisis Omalauncher+ dans le menu de partage qui s’ouvre et importe. La seconde inclut Linux.</string>
     <string name="settings_backup_copy">copier</string>
     <string name="routines_title">routines</string>
     <string name="routines_subtitle">pages, heures calmes et prompts rapides selon l\'heure et le lieu</string>

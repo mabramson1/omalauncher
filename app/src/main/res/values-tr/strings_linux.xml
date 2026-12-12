@@ -250,4 +250,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Kutucuk %1$d: ayarlanmadı</string>
+    <string name="share_import_title">bu yedek içe aktarılsın mı?</string>
+    <string name="share_import_body">dosyadaki ana ekran, widget\'lar, tema ve ayarlar buradakilerin yerine geçer; dosyada Linux varsa ve burada henüz kurulmadıysa o da</string>
+    <string name="share_import">içe aktar</string>
+    <string name="share_ask_instead">bunun yerine ajana sor</string>
 </resources>

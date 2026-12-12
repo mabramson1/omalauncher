@@ -134,7 +134,7 @@
     <string name="settings_backup_imported_linux_kept">%1$d فایل وارد شد؛ Linux از قبل اینجا راه‌اندازی شده، پس Linux پشتیبان کنار گذاشته شد. برای آوردنش اول Linux را حذف کن</string>
     <string name="settings_backup_restart">راه‌اندازی دوباره</string>
     <string name="settings_backup_from_older">از omalauncher قدیمی‌تر</string>
-    <string name="settings_backup_from_older_text">omalauncher بدون خروجی (یا نسخهٔ دیگری از آن) هم می‌تواند فایل را بسازد: یکی از این‌ها را در ترمینالش اجرا کن، بعد فایل را از Download اینجا وارد کن. دومی Linux را هم می‌برد.</string>
+    <string name="settings_backup_from_older_text">یک Omalauncher بدون خروجی (یا نسخه دیگری از آن) هم می‌تواند فایل بفرستد: یکی از این دستورها را در ترمینال آن اجرا کنید، سپس در برگه اشتراک‌گذاری Omalauncher+ را انتخاب و وارد کنید. دومی لینوکس را هم دارد.</string>
     <string name="settings_backup_copy">کپی</string>
     <string name="routines_title">روال‌ها</string>
     <string name="routines_subtitle">صفحه‌ها، ساعت‌های سکوت و پرامپت‌های سریع بر اساس زمان و مکان</string>

@@ -305,4 +305,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">کاشی %1$d: تنظیم نشده</string>
+    <string name="share_import_title">این پشتیبان وارد شود؟</string>
+    <string name="share_import_body">صفحه خانه، ویجت‌ها، تم و تنظیمات آن جایگزین موارد اینجا می‌شوند و اگر لینوکس در فایل باشد و اینجا هنوز نصب نشده باشد، آن هم</string>
+    <string name="share_import">وارد کردن</string>
+    <string name="share_ask_instead">به جای آن از عامل بپرس</string>
 </resources>

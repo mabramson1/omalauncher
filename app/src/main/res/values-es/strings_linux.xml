@@ -256,4 +256,8 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Mosaico %1$d: sin asignar</string>
+    <string name="share_import_title">¿importar esta copia?</string>
+    <string name="share_import_body">la pantalla de inicio, widgets, tema y ajustes del archivo reemplazan los de aquí, y también Linux si viene en el archivo y aquí aún no está</string>
+    <string name="share_import">importar</string>
+    <string name="share_ask_instead">preguntar al agente</string>
 </resources>

@@ -33,6 +33,7 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.agentInvocation
+import dev.omalauncher.storage.LauncherBackups
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.BracketAction
@@ -65,12 +66,35 @@ class ShareActivity : ComponentActivity() {
         if (application !is App) return finish()
         val shared = Shared.from(intent) ?: return finish()
         val names = shared.uris.map(::nameOf)
+        val backup = shared.uris.singleOrNull()?.takeIf { LauncherBackups.looksLikeBackup(names.single()) }
         setContent {
             KeyIndicated {
                 LauncherDirection {
-                    ShareDialog(shared, names, scrubbed = runtime.style.style[Style.SCRUB_PHI], onDismiss = ::finish) { ask -> send(shared, names, ask) }
+                    var asking by remember { mutableStateOf(backup == null) }
+                    if (asking) {
+                        ShareDialog(shared, names, scrubbed = runtime.style.style[Style.SCRUB_PHI], onDismiss = ::finish) { ask -> send(shared, names, ask) }
+                    } else if (backup != null) {
+                        ImportDialog(names.single(), onDismiss = ::finish, onAsk = { asking = true }) { importBackup(backup) }
+                    }
                 }
             }
+        }
+    }
+
+    private fun importBackup(uri: Uri) {
+        lifecycleScope.launch {
+            val copy = File(cacheDir, "shared-backup.tar.gz")
+            val ok =
+                withContext(Dispatchers.IO) {
+                    runCatching { (contentResolver.openInputStream(uri) ?: error("can't read $uri")).use { input -> copy.outputStream().use { input.copyTo(it, 1 shl 16) } } }
+                        .onFailure { Log.w("share", "couldn't read the backup", it) }
+                        .isSuccess
+                }
+            if (ok) {
+                runtime.backups.importCopied(copy)
+                runtime.openSettings()
+            }
+            finish()
         }
     }
 
@@ -199,6 +223,24 @@ private fun ShareDialog(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             BracketAction(stringResource(R.string.store_cancel), Palette.muted, onClick = onDismiss)
             BracketAction(stringResource(R.string.share_send), Palette.accent) { onSend(ask) }
+        }
+    }
+}
+
+@Composable
+private fun ImportDialog(
+    name: String,
+    onDismiss: () -> Unit,
+    onAsk: () -> Unit,
+    onImport: () -> Unit,
+) {
+    DialogFrame(onDismiss) {
+        BasicText(stringResource(R.string.share_import_title), style = Mono.copy(fontSize = TextSize.Title))
+        BasicText(name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(stringResource(R.string.share_import_body), style = Mono.copy(fontSize = TextSize.Body))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            BracketAction(stringResource(R.string.share_ask_instead), Palette.muted, onClick = onAsk)
+            BracketAction(stringResource(R.string.share_import), Palette.accent, onClick = onImport)
         }
     }
 }
