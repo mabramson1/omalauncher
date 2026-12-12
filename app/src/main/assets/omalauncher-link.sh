@@ -12,6 +12,7 @@ themefile=${OMALAUNCHER_LINK_THEME:-/var/lib/omalauncher-link/theme}
 # The most a widget may be, and a background; the launcher refuses bigger ones too.
 max=1572864
 bgmax=33554432
+textmax=262144
 
 usage() {
   cat >&2 <<USAGE
@@ -42,8 +43,30 @@ omalauncher-link: one of
   synced             the synced widgets: [{name, sha256, modified, savedAt}]
   state get <name>   a synced widget's persist values: {savedAt, values}
   state put <name>   the same, sent on stdin; kept if newer: {taken}
+  notifications      the phone's notifications, if it shares them (link.phone)
+  events [key]       waits until its notifications or clip are no longer key,
+                     up to 90 s: {key, notifications, clip}
+  reply <key>        answers a notification with the text on stdin, once the
+                     phone's user allows it
+  sms <number>       texts the text on stdin from the phone, the same way
+  clip               puts the text on stdin on the phone's clipboard
+  clipget            what the phone last sent: {at, text} or null
 USAGE
   exit 2
+}
+
+stdin_to() {
+  tmp=$(mktemp "$tmpdir/omalauncher-link.XXXXXX") || exit 1
+  head -c $((textmax + 1)) >"$tmp"
+  if [ "$(wc -c <"$tmp")" -gt $textmax ]; then
+    rm -f "$tmp"
+    echo "omalauncher-link: text is at most $((textmax / 1024)) KB" >&2
+    exit 2
+  fi
+  "$omalauncher" link "$@" "$tmp"
+  code=$?
+  rm -f "$tmp"
+  exit $code
 }
 
 [ -n "$id" ] || usage
@@ -51,7 +74,16 @@ read -r -a words <<<"${SSH_ORIGINAL_COMMAND-}"
 [ ${#words[@]} -ge 1 ] || usage
 verb=${words[0]}
 case $verb in
-  hello | widgets | themes) [ ${#words[@]} -eq 1 ] || usage ;;
+  hello | widgets | themes | notifications | clipget) [ ${#words[@]} -eq 1 ] || usage ;;
+  events) [ ${#words[@]} -le 2 ] || usage ;;
+  reply | sms)
+    [ ${#words[@]} -eq 2 ] || usage
+    stdin_to "$verb" "$id" "${words[1]}"
+    ;;
+  clip)
+    [ ${#words[@]} -eq 1 ] || usage
+    stdin_to clip "$id"
+    ;;
   get | remove) [ ${#words[@]} -eq 2 ] || usage ;;
   theme) [ ${#words[@]} -eq 2 ] || [ ${#words[@]} -eq 3 ] || usage ;;
   background) [ ${#words[@]} -eq 3 ] || usage ;;

@@ -270,4 +270,6 @@
     <string name="agent_failed">Агент не запустився: %1$s</string>
     <string name="agent_reply">Відповісти</string>
     <string name="agent_reply_hint">Поставити ще питання</string>
+    <string name="share_to_computer">на комп’ютер</string>
+    <string name="share_to_computer_sent">Надіслано в буфер обміну комп’ютера</string>
 </resources>

@@ -37,6 +37,7 @@ class SharedValuesTest {
         assertEquals("omalauncher-sync.sh's INVITE_SECONDS", ComputerLink.INVITE_SECONDS.toString(), shellValue("app/src/main/assets/omalauncher-sync.sh", "INVITE_SECONDS"))
         assertEquals("omalauncher-link.sh's max", ComputerLink.MAX_BYTES.toString(), shellValue("app/src/main/assets/omalauncher-link.sh", "max"))
         assertEquals("omalauncher-link.sh's bgmax", ComputerLink.MAX_IMAGE_BYTES.toString(), shellValue("app/src/main/assets/omalauncher-link.sh", "bgmax"))
+        assertEquals("omalauncher-link.sh's textmax", ComputerLink.MAX_TEXT_BYTES.toString(), shellValue("app/src/main/assets/omalauncher-link.sh", "textmax"))
     }
 
     @Test

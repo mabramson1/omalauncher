@@ -335,4 +335,6 @@
     <string name="agent_failed">تعذّر تشغيل الوكيل: %1$s</string>
     <string name="agent_reply">رد</string>
     <string name="agent_reply_hint">اطرح سؤالًا آخر</string>
+    <string name="share_to_computer">إلى الحاسوب</string>
+    <string name="share_to_computer_sent">أُرسل إلى حافظة حاسوبك</string>
 </resources>

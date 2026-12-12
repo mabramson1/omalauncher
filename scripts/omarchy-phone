@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+me=omarchy-phone
+
+usage() {
+  cat >&2 <<USAGE
+$me: your phone's notifications, texts and clipboard on this Omarchy computer,
+through Omalauncher+ (turn on settings › routines › agents & devices ›
+computers see notifications on the phone). Connect the phone once with
+\`omarchy-widgets devices connect\` (or \`omalauncher-sync connect\`).
+
+  $me watch               shows the phone's notifications here as they come,
+                          with reply where the app takes one, and puts what
+                          the phone sends (share › to computer) on this
+                          clipboard; until killed
+  $me notifications       the phone's notifications now
+  $me reply <key> [text]  answers one (the text, or stdin); the phone asks first
+  $me text <number> [text]
+                          texts from the phone; the phone asks first
+  $me clip [text]         the text, or this clipboard, onto the phone's
+  $me paste               what the phone last sent, onto this clipboard
+  $me install             runs watch whenever you log in (systemd --user)
+
+OMARCHY_PHONE=<name> picks the phone when several are connected;
+OMARCHY_PHONE_ASK=<command> asks for a reply's text (walker, zenity or rofi).
+USAGE
+  exit 2
+}
+
+die() {
+  echo "$me: $*" >&2
+  exit 1
+}
+
+need() { command -v "$1" >/dev/null 2>&1 || die "needs $1 (sudo pacman -S ${2:-$1})"; }
+
+call() {
+  local device=()
+  [[ -z ${OMARCHY_PHONE-} ]] || device=("--device=$OMARCHY_PHONE")
+  if command -v omalauncher-sync >/dev/null 2>&1; then
+    omalauncher-sync "${device[@]}" call "$@"
+  elif command -v omarchy-widgets >/dev/null 2>&1; then
+    omarchy-widgets devices "${device[@]}" call "$@"
+  else
+    die "needs the Omalauncher plugin for Omarchy (omarchy-widgets) to reach the phone"
+  fi
+}
+
+ask() {
+  local prompt=$1
+  if [[ -n ${OMARCHY_PHONE_ASK-} ]]; then
+    $OMARCHY_PHONE_ASK "$prompt" </dev/null
+  elif command -v walker >/dev/null 2>&1; then
+    walker --dmenu -p "$prompt" </dev/null
+  elif command -v zenity >/dev/null 2>&1; then
+    zenity --entry --title="$me" --text="$prompt"
+  elif command -v rofi >/dev/null 2>&1; then
+    rofi -dmenu -p "$prompt" </dev/null
+  else
+    return 1
+  fi
+}
+
+show() {
+  local item=$1 key app title text replies action answer
+  key=$(jq -r .key <<<"$item")
+  app=$(jq -r '.app // "phone"' <<<"$item")
+  title=$(jq -r '.title // ""' <<<"$item")
+  text=$(jq -r '.text // ""' <<<"$item")
+  replies=$(jq -r '[.actions[]? | select(.reply)] | length' <<<"$item")
+  if ((replies == 0)); then
+    notify-send -a "$app" "$title" "$text"
+    return
+  fi
+  action=$(notify-send -a "$app" -A reply=Reply --wait "$title" "$text" || true)
+  [[ $action == reply ]] || return 0
+  answer=$(ask "Reply to $title") || return 0
+  [[ -n $answer ]] || return 0
+  if printf '%s' "$answer" | call reply "$key" >/dev/null; then
+    notify-send -a "$app" "Replied" "$answer"
+  else
+    notify-send -u critical -a "$app" "Not sent" "The phone didn't send it"
+  fi
+}
+
+watch() {
+  need jq
+  need notify-send libnotify
+  need wl-copy wl-clipboard
+  local key="" answer first=1 clip=0 at seen=" " now k
+  while :; do
+    if ! answer=$(call events "$key" </dev/null 2>/dev/null); then
+      sleep 20
+      continue
+    fi
+    key=$(jq -r '.key // ""' <<<"$answer")
+    at=$(jq -r '.clip.at // 0' <<<"$answer")
+    if [[ $at != "$clip" ]]; then
+      if ((!first)); then
+        jq -j '.clip.text' <<<"$answer" | wl-copy
+        notify-send -a phone "Copied from your phone" "$(jq -r '.clip.text' <<<"$answer" | head -c 200)"
+      fi
+      clip=$at
+    fi
+    now=" "
+    while IFS= read -r k; do
+      [[ -n $k ]] || continue
+      now+="$k "
+      if ((!first)) && [[ $seen != *" $k "* ]]; then
+        show "$(jq -c --arg k "$k" '.notifications.items[] | select(.key == $k)' <<<"$answer")" &
+      fi
+    done < <(jq -r '.notifications.items[]?.key' <<<"$answer")
+    seen=$now
+    first=0
+  done
+}
+
+install_unit() {
+  local dir=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user path
+  path=$(readlink -f "$0")
+  mkdir -p "$dir"
+  cat >"$dir/$me.service" <<UNIT
+[Unit]
+Description=Your phone's notifications on this computer (Omalauncher+)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=$path watch
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=graphical-session.target
+UNIT
+  systemctl --user daemon-reload
+  systemctl --user enable --now "$me.service"
+  echo "$me: watching; systemctl --user disable --now $me stops it"
+}
+
+text_arg() {
+  if (($#)); then printf '%s' "$*"; else cat; fi
+}
+
+sub=${1-}
+(($#)) && shift
+case $sub in
+  watch) watch ;;
+  notifications)
+    need jq
+    call notifications </dev/null | jq -r '.items[]? | "\(.app): \(.title) — \(.text)\n  key \(.key)"'
+    ;;
+  reply)
+    (($# >= 1)) || usage
+    key=$1
+    shift
+    text_arg "$@" | call reply "$key" >/dev/null
+    ;;
+  text)
+    (($# >= 1)) || usage
+    number=$1
+    shift
+    text_arg "$@" | call sms "$number" >/dev/null
+    ;;
+  clip)
+    if (($#)); then
+      printf '%s' "$*" | call clip >/dev/null
+    else
+      need wl-paste wl-clipboard
+      wl-paste --no-newline | call clip >/dev/null
+    fi
+    ;;
+  paste)
+    need jq
+    need wl-copy wl-clipboard
+    answer=$(call clipget </dev/null)
+    [[ $answer != null ]] || die "the phone hasn't sent anything yet (share › to computer)"
+    jq -j .text <<<"$answer" | wl-copy
+    jq -r .text <<<"$answer"
+    ;;
+  install) install_unit ;;
+  *) usage ;;
+esac

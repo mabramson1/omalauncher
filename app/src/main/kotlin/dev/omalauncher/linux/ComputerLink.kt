@@ -1,5 +1,7 @@
 package dev.omalauncher.linux
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
@@ -29,18 +31,23 @@ import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Str
+import dev.omalauncher.widgets.lang.Value
 import dev.omalauncher.widgets.lang.hex
 import dev.omalauncher.widgets.lang.sha256Hex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -71,7 +78,32 @@ class ComputerLink(
     private val themes: ThemeStore,
     private val scope: CoroutineScope,
     private val following: () -> Boolean = { false },
+    private val phoneOn: () -> Boolean = { false },
 ) {
+    internal interface Phone {
+        suspend fun read(source: String): Value?
+
+        fun updates(source: String): Flow<Value>?
+
+        suspend fun act(
+            who: String,
+            words: List<String>,
+        ): PhoneBridge.Answer
+    }
+
+    data class Clip(
+        val at: Long,
+        val text: String,
+    )
+
+    private val clips = MutableStateFlow<Clip?>(null)
+
+    val sharesPhone get() = phoneOn() && !paused && computers.isNotEmpty()
+
+    fun sendClip(text: String) {
+        clips.value = Clip(System.currentTimeMillis(), text.take(MAX_CLIP))
+    }
+
     data class Computer(
         val id: String,
         val name: String,
@@ -330,9 +362,10 @@ class ComputerLink(
     internal suspend fun handle(
         args: List<String>,
         following: DeviceSync,
+        phone: Phone? = null,
     ): PhoneBridge.Answer {
         if (paused) return pausedAnswer()
-        val answer = request(args, following)
+        val answer = request(args, following, phone)
         if (answer is PhoneBridge.Answer.Denied && args.getOrNull(0) != "watch") {
             computers.firstOrNull { it.id == args.getOrNull(1) }?.let { note(it.name, "refused: ${args.getOrNull(0).orEmpty()}") }
         }
@@ -344,6 +377,7 @@ class ComputerLink(
     private suspend fun request(
         args: List<String>,
         following: DeviceSync,
+        phone: Phone?,
     ): PhoneBridge.Answer {
         val verb = args.getOrNull(0).orEmpty()
         val id = args.getOrNull(1)
@@ -357,6 +391,7 @@ class ComputerLink(
                 computers.firstOrNull { it.id == id } ?: return PhoneBridge.Answer.Denied("this device isn't connected to it (anymore); connect it again")
             }
         val rest = args.drop(2)
+        if (verb in PHONE_VERBS) return phoneRequest(verb, computer, rest, phone)
         return when (verb) {
             "hello" -> hello(computer)
             "widgets" -> withContext(Dispatchers.IO) { widgets() }
@@ -385,6 +420,45 @@ class ComputerLink(
             else -> PhoneBridge.Answer.Usage("link: unknown request '$verb'")
         }
     }
+
+    private suspend fun phoneRequest(
+        verb: String,
+        computer: Computer,
+        rest: List<String>,
+        phone: Phone?,
+    ): PhoneBridge.Answer {
+        if (computer.id == SELF || phone == null) return PhoneBridge.Answer.Usage("link: '$verb' isn't for self")
+        if (!phoneOn()) return PhoneBridge.Answer.Denied(PHONE_OFF)
+        return when (verb) {
+            "notifications" -> phone.read("notifications")?.let { PhoneBridge.Answer.Ok(it) } ?: PhoneBridge.Answer.Error("the phone's notifications said nothing")
+            "events" -> events(phone, rest.getOrNull(0).orEmpty())
+            "reply", "sms" -> {
+                val text = withContext(Dispatchers.IO) { stdin(rest.getOrNull(1).orEmpty()) }?.trim()
+                if (rest.getOrNull(0).isNullOrBlank() || text.isNullOrEmpty()) return PhoneBridge.Answer.Usage("$verb <${if (verb == "sms") "number" else "key"}>, the text on stdin")
+                note(computer.name, verb)
+                phone.act(computer.name, if (verb == "sms") listOf("sms", "send", rest[0], text) else listOf("notification", "reply", rest[0], text))
+            }
+            "clip" -> {
+                val text = withContext(Dispatchers.IO) { stdin(rest.getOrNull(0).orEmpty()) } ?: return PhoneBridge.Answer.Usage("clip: the text on stdin, at most ${MAX_TEXT_BYTES / 1024} KB")
+                val cm = context.getSystemService(ClipboardManager::class.java) ?: return PhoneBridge.Answer.Error("no clipboard")
+                cm.setPrimaryClip(ClipData.newPlainText("", text))
+                PhoneBridge.Answer.Ok(null)
+            }
+            else -> clips.value?.let { PhoneBridge.Answer.Ok(clipValue(it)) } ?: PhoneBridge.Answer.Ok(Null)
+        }
+    }
+
+    private suspend fun events(
+        phone: Phone,
+        seen: String,
+    ): PhoneBridge.Answer {
+        val now = phone.read("notifications")
+        val notes = phone.updates("notifications")?.onStart { now?.let { emit(it) } } ?: flowOf(now ?: Null)
+        val (n, c) = withTimeoutOrNull(EVENTS_MS) { combine(notes, clips) { n, c -> n to c }.first { (n, c) -> eventKey(n, c) != seen } } ?: (now to clips.value)
+        return PhoneBridge.Answer.Ok(Obj(mapOf("key" to Str(eventKey(n, c)), "notifications" to (n ?: Null), "clip" to (c?.let(::clipValue) ?: Null))))
+    }
+
+    private fun stdin(path: String): String? = proot.guestFile(path)?.takeIf { it.isFile && it.length() <= MAX_TEXT_BYTES }?.readText()
 
     private suspend fun hello(computer: Computer): PhoneBridge.Answer {
         val hostKey = withContext(Dispatchers.IO) { hostKey() } ?: return PhoneBridge.Answer.Error("no host key yet")
@@ -803,6 +877,22 @@ class ComputerLink(
 
         const val SELF = "self"
         private val SELF_VERBS = setOf("themes", "theme", "background", "state")
+        private val PHONE_VERBS = setOf("notifications", "events", "reply", "sms", "clip", "clipget")
+        private const val PHONE_OFF = "link.phone is off on the phone, so connected computers can't see its notifications or text from it; turn on settings › routines › agents & devices › computers see notifications"
+        private const val EVENTS_MS = 90_000L
+        private const val MAX_CLIP = 100_000
+        const val MAX_TEXT_BYTES = 262_144L
+
+        fun eventKey(
+            notifications: Value?,
+            clip: Clip?,
+        ): String {
+            val items = ((notifications as? Obj)?.fields?.get("items") as? Lst)?.items.orEmpty()
+            val keys = items.joinToString("\n") { i -> val f = (i as? Obj)?.fields.orEmpty(); "${(f["key"] as? Str)?.v}@${(f["time"] as? Num)?.v}" }
+            return sha256Hex("$keys|${clip?.at ?: 0}".toByteArray()).take(16)
+        }
+
+        fun clipValue(c: Clip) = Obj(mapOf("at" to Num(c.at.toDouble()), "text" to Str(c.text)))
         const val SERVICE_TYPE = "_omalauncher._tcp"
         const val COMMAND = "omalauncher-link"
         private const val SCRIPT = "$COMMAND.sh"

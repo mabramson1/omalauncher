@@ -315,4 +315,6 @@
     <string name="agent_failed">The agent couldn’t run: %1$s</string>
     <string name="agent_reply">Reply</string>
     <string name="agent_reply_hint">Ask a follow-up</string>
+    <string name="share_to_computer">to computer</string>
+    <string name="share_to_computer_sent">Sent to your computer\'s clipboard</string>
 </resources>

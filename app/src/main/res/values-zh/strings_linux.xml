@@ -256,4 +256,6 @@
     <string name="agent_failed">智能体无法运行：%1$s</string>
     <string name="agent_reply">回复</string>
     <string name="agent_reply_hint">继续追问</string>
+    <string name="share_to_computer">发到电脑</string>
+    <string name="share_to_computer_sent">已发送到电脑剪贴板</string>
 </resources>

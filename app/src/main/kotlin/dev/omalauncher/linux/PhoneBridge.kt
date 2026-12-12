@@ -125,7 +125,7 @@ class PhoneBridge(
                     "get" -> withContext(Dispatchers.IO) { get(args.drop(1)) }
                     "put" -> withContext(Dispatchers.IO) { put(args.drop(1)) }
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
-                    "link" -> link().handle(args.drop(1), deviceSync())
+                    "link" -> link().handle(args.drop(1), deviceSync(), linkPhone)
                     "devices" -> link().devices(args.drop(1), deviceSync())
                     "appwidgets" -> androidWidgets(args.drop(1).filter { it.isNotEmpty() })
                     "android" -> android(args.getOrNull(1).orEmpty())
@@ -234,19 +234,41 @@ class PhoneBridge(
         if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
         val name = source.removePrefix("android.")
         if (name !in PhoneGate.SOURCES) return Answer.Usage("android: one of ${PhoneGate.SOURCES.joinToString(", ")}")
+        return read(name)?.let { Answer.Ok(it) } ?: Answer.Error("android.$name said nothing in ${SOURCE_MS / 1000} s")
+    }
+
+    private suspend fun read(name: String): Value? {
         val s = services()
         val now = withContext(Dispatchers.Main) { runCatching { s.android(name) }.getOrNull() }
-        val value = now ?: s.androidUpdates(name)?.let { flow -> withTimeoutOrNull(SOURCE_MS) { flow.first() } } ?: return Answer.Error("android.$name said nothing in ${SOURCE_MS / 1000} s")
-        return Answer.Ok(value)
+        return now ?: s.androidUpdates(name)?.let { flow -> withTimeoutOrNull(SOURCE_MS) { flow.first() } }
     }
+
+    private val linkPhone =
+        object : ComputerLink.Phone {
+            override suspend fun read(source: String) = this@PhoneBridge.read(source)
+
+            override fun updates(source: String) = services().androidUpdates(source)
+
+            override suspend fun act(
+                who: String,
+                words: List<String>,
+            ) = perform("$who: ", words)
+        }
 
     private suspend fun act(words: List<String>): Answer {
         if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
+        return perform("", words)
+    }
+
+    private suspend fun perform(
+        who: String,
+        words: List<String>,
+    ): Answer {
         val name = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return Answer.Usage("do: an action and its arguments, as a widget writes them")
         val args = words.drop(1).map(::argument)
         val gate = PhoneGate.gate(name, (args.firstOrNull() as? Str)?.v) ?: return Answer.Usage("do: $name${(args.firstOrNull() as? Str)?.let { " ${it.v}" }.orEmpty()} isn't one an agent may do; see omalauncher --help")
         if (gate == PhoneGate.Gate.Ask) {
-            when (AgentAsk.ask(context, name + "(" + args.joinToString(", ") { Json.write(it) ?: it.toString() } + ")", ASK_MS)) {
+            when (AgentAsk.ask(context, who + name + "(" + args.joinToString(", ") { Json.write(it) ?: it.toString() } + ")", ASK_MS)) {
                 null -> return Answer.Denied(NO_NOTIFICATIONS)
                 false -> return Answer.Error("the user didn't allow it")
                 true -> Unit

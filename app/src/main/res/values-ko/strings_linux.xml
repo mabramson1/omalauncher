@@ -310,4 +310,6 @@
     <string name="agent_failed">에이전트를 실행하지 못했습니다: %1$s</string>
     <string name="agent_reply">답장</string>
     <string name="agent_reply_hint">이어서 질문하기</string>
+    <string name="share_to_computer">컴퓨터로</string>
+    <string name="share_to_computer_sent">컴퓨터 클립보드로 보냈습니다</string>
 </resources>

@@ -255,4 +255,6 @@
     <string name="agent_failed">エージェントを実行できませんでした: %1$s</string>
     <string name="agent_reply">返信</string>
     <string name="agent_reply_hint">続けて質問</string>
+    <string name="share_to_computer">パソコンへ</string>
+    <string name="share_to_computer_sent">パソコンのクリップボードに送りました</string>
 </resources>

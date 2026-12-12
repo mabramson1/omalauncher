@@ -266,4 +266,6 @@
     <string name="agent_failed">O agente não pôde rodar: %1$s</string>
     <string name="agent_reply">Responder</string>
     <string name="agent_reply_hint">Faça outra pergunta</string>
+    <string name="share_to_computer">para o computador</string>
+    <string name="share_to_computer_sent">Enviado para a área de transferência do computador</string>
 </resources>

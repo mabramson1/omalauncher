@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -72,7 +73,13 @@ class ShareActivity : ComponentActivity() {
                 LauncherDirection {
                     var asking by remember { mutableStateOf(backup == null) }
                     if (asking) {
-                        ShareDialog(shared, names, scrubbed = runtime.style.style[Style.SCRUB_PHI], onDismiss = ::finish) { ask -> send(shared, names, ask) }
+                        ShareDialog(
+                            shared,
+                            names,
+                            scrubbed = runtime.style.style[Style.SCRUB_PHI],
+                            onDismiss = ::finish,
+                            onComputer = shared.text?.takeIf { runtime.computerLink.sharesPhone }?.let { text -> { toComputer(text) } },
+                        ) { ask -> send(shared, names, ask) }
                     } else if (backup != null) {
                         ImportDialog(names.single(), onDismiss = ::finish, onAsk = { asking = true }) { importBackup(backup) }
                     }
@@ -96,6 +103,12 @@ class ShareActivity : ComponentActivity() {
             }
             finish()
         }
+    }
+
+    private fun toComputer(text: String) {
+        runtime.computerLink.sendClip(listOfNotNull(Shared.from(intent)?.subject, text).joinToString("\n"))
+        Toast.makeText(this, R.string.share_to_computer_sent, Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     private fun send(
@@ -197,6 +210,7 @@ private fun ShareDialog(
     names: List<String>,
     scrubbed: Boolean,
     onDismiss: () -> Unit,
+    onComputer: (() -> Unit)?,
     onSend: (String) -> Unit,
 ) {
     var ask by remember { mutableStateOf("") }
@@ -222,6 +236,7 @@ private fun ShareDialog(
         if (scrubbed) BasicText(stringResource(R.string.share_scrubbed), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             BracketAction(stringResource(R.string.store_cancel), Palette.muted, onClick = onDismiss)
+            if (onComputer != null) BracketAction(stringResource(R.string.share_to_computer), Palette.muted, onClick = onComputer)
             BracketAction(stringResource(R.string.share_send), Palette.accent) { onSend(ask) }
         }
     }

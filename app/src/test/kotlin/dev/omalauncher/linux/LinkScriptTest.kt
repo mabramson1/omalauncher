@@ -21,7 +21,7 @@ class LinkScriptTest {
         dir = createTempDirectory("link").toFile().canonicalFile
         fake =
             File(dir, "omalauncher").apply {
-                writeText("#!/bin/sh\nprintf '%s|' \"\$@\"\n[ \"\$2\" = put ] && cat \"\$5\"\nexit 0\n")
+                writeText("#!/bin/sh\nprintf '%s|' \"\$@\"\n[ \"\$2\" = put ] && cat \"\$5\"\ncase \$2 in reply | sms | clip) eval \"cat \\\"\\\${\$#}\\\"\" ;; esac\nexit 0\n")
                 setExecutable(true)
             }
     }
@@ -76,6 +76,21 @@ class LinkScriptTest {
         assertTrue(r.out, r.out.startsWith("link|put|abc123|clock.owl|${dir.path}/omalauncher-link."))
         assertTrue(r.out.endsWith("|widget \"clock\" {}\n"))
         assertEquals(listOf("omalauncher"), dir.list()!!.toList())
+    }
+
+    @Test fun phoneRequestsTakeTheirTextOnStdin() {
+        assertEquals("link|notifications|abc123|", run("notifications").out)
+        assertEquals("link|events|abc123|", run("events").out)
+        assertEquals("link|events|abc123|k1|", run("events k1").out)
+        assertEquals("link|clipget|abc123|", run("clipget").out)
+        val r = run("reply 0|com.x|1", "on my way\nsee you".toByteArray())
+        assertEquals(0, r.code)
+        assertTrue(r.out, r.out.startsWith("link|reply|abc123|0|com.x|1|${dir.path}/omalauncher-link."))
+        assertTrue(r.out, r.out.endsWith("|on my way\nsee you"))
+        assertTrue(run("sms +15551234", "hi".toByteArray()).out.endsWith("|hi"))
+        assertTrue(run("clip", "copied".toByteArray()).out.endsWith("|copied"))
+        assertEquals(listOf("omalauncher"), dir.list()!!.toList())
+        for (bad in listOf("reply", "reply k extra", "sms", "clip x", "events a b", "notifications x")) assertEquals(bad, 2, run(bad).code)
     }
 
     @Test fun refusesTheRest() {

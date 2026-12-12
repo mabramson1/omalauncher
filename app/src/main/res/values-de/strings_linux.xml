@@ -261,4 +261,6 @@
     <string name="agent_failed">Der Agent konnte nicht laufen: %1$s</string>
     <string name="agent_reply">Antworten</string>
     <string name="agent_reply_hint">Frag nach</string>
+    <string name="share_to_computer">an computer</string>
+    <string name="share_to_computer_sent">An die Zwischenablage deines Computers geschickt</string>
 </resources>

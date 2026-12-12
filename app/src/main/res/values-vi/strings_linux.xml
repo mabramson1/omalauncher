@@ -270,4 +270,6 @@
     <string name="agent_failed">Không chạy được tác tử: %1$s</string>
     <string name="agent_reply">Trả lời</string>
     <string name="agent_reply_hint">Hỏi tiếp</string>
+    <string name="share_to_computer">sang máy tính</string>
+    <string name="share_to_computer_sent">Đã gửi tới bộ nhớ tạm của máy tính</string>
 </resources>

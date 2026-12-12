@@ -1,5 +1,9 @@
 package dev.omalauncher.linux
 
+import dev.omalauncher.widgets.lang.Lst
+import dev.omalauncher.widgets.lang.Num
+import dev.omalauncher.widgets.lang.Obj
+import dev.omalauncher.widgets.lang.Str
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -119,5 +123,20 @@ class ComputerLinkTest {
     @Test fun takesOnlyUtf8() {
         assertTrue(ComputerLink.isText("widget \"ü\" {}".toByteArray()))
         assertFalse(ComputerLink.isText(byteArrayOf(0xff.toByte(), 0xfe.toByte())))
+    }
+
+    @Test fun eventsWakeForANewNotificationOrClipOnly() {
+        fun note(
+            key: String,
+            time: Double,
+            text: String = "",
+        ) = Obj(mapOf("key" to Str(key), "time" to Num(time), "text" to Str(text)))
+
+        fun notes(vararg items: Obj) = Obj(mapOf("count" to Num(items.size.toDouble()), "items" to Lst(items.toList())))
+        val one = ComputerLink.eventKey(notes(note("a", 1.0)), null)
+        assertEquals(one, ComputerLink.eventKey(notes(note("a", 1.0, "same, retold")), null))
+        assertFalse(one == ComputerLink.eventKey(notes(note("b", 2.0), note("a", 1.0)), null))
+        assertFalse(one == ComputerLink.eventKey(notes(note("a", 1.0)), ComputerLink.Clip(5, "copied")))
+        assertEquals(ComputerLink.eventKey(null, null), ComputerLink.eventKey(notes(), null))
     }
 }

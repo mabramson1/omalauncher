@@ -256,4 +256,6 @@
     <string name="agent_failed">Agen tidak bisa berjalan: %1$s</string>
     <string name="agent_reply">Balas</string>
     <string name="agent_reply_hint">Ajukan pertanyaan lanjutan</string>
+    <string name="share_to_computer">ke komputer</string>
+    <string name="share_to_computer_sent">Terkirim ke papan klip komputermu</string>
 </resources>

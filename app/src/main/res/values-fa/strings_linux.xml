@@ -315,4 +315,6 @@
     <string name="agent_failed">عامل اجرا نشد: %1$s</string>
     <string name="agent_reply">پاسخ</string>
     <string name="agent_reply_hint">سؤال بعدی بپرسید</string>
+    <string name="share_to_computer">به رایانه</string>
+    <string name="share_to_computer_sent">به کلیپ‌بورد رایانه‌تان فرستاده شد</string>
 </resources>

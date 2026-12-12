@@ -265,4 +265,6 @@
     <string name="agent_failed">L’agente non è riuscito a partire: %1$s</string>
     <string name="agent_reply">Rispondi</string>
     <string name="agent_reply_hint">Fai un’altra domanda</string>
+    <string name="share_to_computer">al computer</string>
+    <string name="share_to_computer_sent">Inviato agli appunti del tuo computer</string>
 </resources>

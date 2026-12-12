@@ -140,7 +140,7 @@ class Runtime(
     private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope, { widgets.appWidgets }, { widgets.activePage }, { widgets.services }, { style.style[Style.AGENTS_PHONE] }, { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
-    val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
+    val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }, { style.style[Style.LINK_PHONE] }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
 
     val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
 

@@ -325,4 +325,6 @@
     <string name="agent_failed">Agent nie mógł się uruchomić: %1$s</string>
     <string name="agent_reply">Odpowiedz</string>
     <string name="agent_reply_hint">Zadaj kolejne pytanie</string>
+    <string name="share_to_computer">do komputera</string>
+    <string name="share_to_computer_sent">Wysłano do schowka komputera</string>
 </resources>
