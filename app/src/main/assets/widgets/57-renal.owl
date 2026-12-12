@@ -109,7 +109,7 @@ widget "renal" {
     }
     if tab == "kfre" {
       Input { text: acr; placeholder: "UACR mg/g"; onChange: acr = value }
-      Text { text: egfr > 0 && ac > 0 ? "2y ${round(risk2 * 100, 1)}%  ·  5y ${round(risk5 * 100, 1)}%" : str.fill; style: title; bold: true }
+      Text { text: egfr > 0 && ac > 0 ? "2y ${risk2 < 0.001 ? "<0.1" : round(risk2 * 100, 1)}%  ·  5y ${risk5 < 0.001 ? "<0.1" : round(risk5 * 100, 1)}%" : str.fill; style: title; bold: true }
       Text { text: egfr > 0 ? "eGFR ${round(egfr)} · KFRE 4-var, North America" : "KFRE 4-var, North America"; style: small; color: muted }
     }
     if tab == "fe" {
