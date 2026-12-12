@@ -1,5 +1,5 @@
 widget "digest" {
-  meta { owl: 16; description: "What came in, grouped by app, and an agent's summary of it in one tap"; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 24; description: "What came in, sorted: urgent first (STAT, pages, clinical messaging apps), then what needs an answer with one-tap replies, then the rest by app, and an agent's summary in one tap"; version: "1.1"; license: "MIT"; category: "productivity" }
   page: 2
   order: 5
   size: 6x3
@@ -10,28 +10,36 @@ widget "digest" {
   state since = 0 persist
 
   strings {
-    en { title: "digest"; allow: "allow"; needs: "needs notification access"; quiet: "all quiet"; fresh: k => "${k} new"; summarize: "summarize"; seen: "mark seen"; prompt: "Summarize these phone notifications in a few short lines, most important first, and say what needs a reply or action:" }
-    id { title: "ringkasan"; allow: "izinkan"; needs: "perlu akses notifikasi"; quiet: "semua tenang"; fresh: k => "${k} baru"; summarize: "ringkas"; seen: "tandai dibaca"; prompt: "Ringkas notifikasi ponsel ini dalam beberapa baris singkat, yang terpenting dulu, dan sebutkan yang perlu dibalas atau ditindaklanjuti:" }
-    es { title: "resumen"; allow: "permitir"; needs: "necesita acceso a notificaciones"; quiet: "todo tranquilo"; fresh: k => k == 1 ? "1 nueva" : "${k} nuevas"; summarize: "resumir"; seen: "marcar vistas"; prompt: "Resume estas notificaciones del teléfono en pocas líneas, lo más importante primero, y di qué necesita respuesta o acción:" }
-    pt { title: "resumo"; allow: "permitir"; needs: "precisa de acesso às notificações"; quiet: "tudo tranquilo"; fresh: k => k == 1 ? "1 nova" : "${k} novas"; summarize: "resumir"; seen: "marcar vistas"; prompt: "Resuma estas notificações do celular em poucas linhas, o mais importante primeiro, e diga o que precisa de resposta ou ação:" }
-    de { title: "überblick"; allow: "erlauben"; needs: "braucht zugriff auf benachrichtigungen"; quiet: "alles ruhig"; fresh: k => "${k} neu"; summarize: "zusammenfassen"; seen: "als gesehen markieren"; prompt: "Fasse diese Benachrichtigungen vom Handy in wenigen kurzen Zeilen zusammen, das Wichtigste zuerst, und sag, was eine Antwort oder Aktion braucht:" }
-    zh { title: "摘要"; allow: "允许"; needs: "需要通知访问权限"; quiet: "一切安静"; fresh: k => "${k} 条新"; summarize: "总结"; seen: "标为已读"; prompt: "用几行简短的话总结这些手机通知，最重要的放前面，并指出哪些需要回复或处理：" }
-    ru { title: "сводка"; allow: "разрешить"; needs: "нужен доступ к уведомлениям"; quiet: "всё тихо"; fresh: k => "новых: ${k}"; summarize: "кратко"; seen: "прочитано"; prompt: "Кратко перескажи эти уведомления с телефона в нескольких строках, самое важное первым, и скажи, что требует ответа или действия:" }
-    ja { title: "ダイジェスト"; allow: "許可"; needs: "通知へのアクセスが必要です"; quiet: "静かです"; fresh: k => "新着 ${k}"; summarize: "要約"; seen: "既読にする"; prompt: "これらのスマホの通知を、重要なものから数行で短く要約し、返信や対応が必要なものを挙げてください:" }
-    uk { title: "зведення"; allow: "дозволити"; needs: "потрібен доступ до сповіщень"; quiet: "усе тихо"; fresh: k => "нових: ${k}"; summarize: "стисло"; seen: "прочитано"; prompt: "Стисло перекажи ці сповіщення з телефона кількома рядками, найважливіше першим, і скажи, що потребує відповіді чи дії:" }
-    fr { title: "résumé"; allow: "autoriser"; needs: "nécessite l’accès aux notifications"; quiet: "tout est calme"; fresh: k => k == 1 ? "1 nouvelle" : "${k} nouvelles"; summarize: "résumer"; seen: "marquer vues"; prompt: "Résume ces notifications du téléphone en quelques lignes courtes, le plus important d’abord, et dis ce qui demande une réponse ou une action :" }
-    tr { title: "özet"; allow: "izin ver"; needs: "bildirim erişimi gerekiyor"; quiet: "her şey sakin"; fresh: k => "${k} yeni"; summarize: "özetle"; seen: "görüldü say"; prompt: "Bu telefon bildirimlerini en önemlisi başta olacak şekilde birkaç kısa satırda özetle ve hangilerinin yanıt ya da işlem gerektirdiğini söyle:" }
-    it { title: "riepilogo"; allow: "consenti"; needs: "serve l’accesso alle notifiche"; quiet: "tutto tranquillo"; fresh: k => k == 1 ? "1 nuova" : "${k} nuove"; summarize: "riassumi"; seen: "segna come viste"; prompt: "Riassumi queste notifiche del telefono in poche righe brevi, prima le più importanti, e di’ cosa richiede una risposta o un’azione:" }
-    vi { title: "tóm tắt"; allow: "cho phép"; needs: "cần quyền truy cập thông báo"; quiet: "mọi thứ yên ắng"; fresh: k => "${k} mới"; summarize: "tóm tắt"; seen: "đánh dấu đã xem"; prompt: "Tóm tắt các thông báo điện thoại này trong vài dòng ngắn, quan trọng nhất trước, và nói cái nào cần trả lời hoặc xử lý:" }
-    ar { title: "ملخص"; allow: "سماح"; needs: "يحتاج إلى الوصول إلى الإشعارات"; quiet: "كل شيء هادئ"; fresh: k => "${k} جديد"; summarize: "تلخيص"; seen: "تمييز كمقروء"; prompt: "لخّص إشعارات الهاتف هذه في بضعة أسطر قصيرة، الأهم أولًا، واذكر ما يحتاج إلى رد أو إجراء:" }
-    fa { title: "خلاصه"; allow: "اجازه"; needs: "به دسترسی اعلان‌ها نیاز دارد"; quiet: "همه‌چیز آرام است"; fresh: k => "${k} تازه"; summarize: "خلاصه کن"; seen: "دیده‌شده"; prompt: "این اعلان‌های گوشی را در چند خط کوتاه خلاصه کن، مهم‌ترین اول، و بگو کدام‌ها پاسخ یا اقدام لازم دارند:" }
-    pl { title: "podsumowanie"; allow: "zezwól"; needs: "wymaga dostępu do powiadomień"; quiet: "cisza"; fresh: k => "nowe: ${k}"; summarize: "podsumuj"; seen: "oznacz jako przeczytane"; prompt: "Podsumuj te powiadomienia z telefonu w kilku krótkich wierszach, najważniejsze najpierw, i powiedz, co wymaga odpowiedzi lub działania:" }
-    ko { title: "요약"; allow: "허용"; needs: "알림 접근 권한 필요"; quiet: "조용함"; fresh: k => "새 알림 ${k}개"; summarize: "요약"; seen: "읽음 표시"; prompt: "이 휴대전화 알림을 중요한 것부터 몇 줄로 짧게 요약하고, 답장이나 조치가 필요한 것을 알려 주세요:" }
+    en { title: "digest"; allow: "allow"; needs: "needs notification access"; quiet: "all quiet"; fresh: k => "${k} new"; summarize: "summarize"; seen: "mark seen"; prompt: "Summarize these phone notifications in a few short lines, most important first, and say what needs a reply or action:"; urgent: "urgent"; reply: "to answer"; fyi: "fyi"; r1: "on my way"; r2: "calling in 5"; r3: "looking now" }
+    id { title: "ringkasan"; allow: "izinkan"; needs: "perlu akses notifikasi"; quiet: "semua tenang"; fresh: k => "${k} baru"; summarize: "ringkas"; seen: "tandai dibaca"; prompt: "Ringkas notifikasi ponsel ini dalam beberapa baris singkat, yang terpenting dulu, dan sebutkan yang perlu dibalas atau ditindaklanjuti:"; urgent: "mendesak"; reply: "perlu dibalas"; fyi: "info"; r1: "sedang ke sana"; r2: "telepon 5 menit lagi"; r3: "sedang kulihat" }
+    es { title: "resumen"; allow: "permitir"; needs: "necesita acceso a notificaciones"; quiet: "todo tranquilo"; fresh: k => k == 1 ? "1 nueva" : "${k} nuevas"; summarize: "resumir"; seen: "marcar vistas"; prompt: "Resume estas notificaciones del teléfono en pocas líneas, lo más importante primero, y di qué necesita respuesta o acción:"; urgent: "urgente"; reply: "por responder"; fyi: "para saber"; r1: "voy para allá"; r2: "llamo en 5"; r3: "lo miro ahora" }
+    pt { title: "resumo"; allow: "permitir"; needs: "precisa de acesso às notificações"; quiet: "tudo tranquilo"; fresh: k => k == 1 ? "1 nova" : "${k} novas"; summarize: "resumir"; seen: "marcar vistas"; prompt: "Resuma estas notificações do celular em poucas linhas, o mais importante primeiro, e diga o que precisa de resposta ou ação:"; urgent: "urgente"; reply: "a responder"; fyi: "para saber"; r1: "a caminho"; r2: "ligo em 5"; r3: "olhando agora" }
+    de { title: "überblick"; allow: "erlauben"; needs: "braucht zugriff auf benachrichtigungen"; quiet: "alles ruhig"; fresh: k => "${k} neu"; summarize: "zusammenfassen"; seen: "als gesehen markieren"; prompt: "Fasse diese Benachrichtigungen vom Handy in wenigen kurzen Zeilen zusammen, das Wichtigste zuerst, und sag, was eine Antwort oder Aktion braucht:"; urgent: "dringend"; reply: "zu beantworten"; fyi: "zur info"; r1: "bin unterwegs"; r2: "rufe in 5 an"; r3: "schau es mir an" }
+    zh { title: "摘要"; allow: "允许"; needs: "需要通知访问权限"; quiet: "一切安静"; fresh: k => "${k} 条新"; summarize: "总结"; seen: "标为已读"; prompt: "用几行简短的话总结这些手机通知，最重要的放前面，并指出哪些需要回复或处理："; urgent: "紧急"; reply: "待回复"; fyi: "知悉"; r1: "马上到"; r2: "5 分钟后打给你"; r3: "正在看" }
+    ru { title: "сводка"; allow: "разрешить"; needs: "нужен доступ к уведомлениям"; quiet: "всё тихо"; fresh: k => "новых: ${k}"; summarize: "кратко"; seen: "прочитано"; prompt: "Кратко перескажи эти уведомления с телефона в нескольких строках, самое важное первым, и скажи, что требует ответа или действия:"; urgent: "срочно"; reply: "ответить"; fyi: "к сведению"; r1: "уже иду"; r2: "перезвоню через 5"; r3: "смотрю" }
+    ja { title: "ダイジェスト"; allow: "許可"; needs: "通知へのアクセスが必要です"; quiet: "静かです"; fresh: k => "新着 ${k}"; summarize: "要約"; seen: "既読にする"; prompt: "これらのスマホの通知を、重要なものから数行で短く要約し、返信や対応が必要なものを挙げてください:"; urgent: "緊急"; reply: "要返信"; fyi: "お知らせ"; r1: "向かっています"; r2: "5分後に電話します"; r3: "今見ています" }
+    uk { title: "зведення"; allow: "дозволити"; needs: "потрібен доступ до сповіщень"; quiet: "усе тихо"; fresh: k => "нових: ${k}"; summarize: "стисло"; seen: "прочитано"; prompt: "Стисло перекажи ці сповіщення з телефона кількома рядками, найважливіше першим, і скажи, що потребує відповіді чи дії:"; urgent: "терміново"; reply: "відповісти"; fyi: "до відома"; r1: "уже йду"; r2: "передзвоню за 5"; r3: "дивлюся" }
+    fr { title: "résumé"; allow: "autoriser"; needs: "nécessite l’accès aux notifications"; quiet: "tout est calme"; fresh: k => k == 1 ? "1 nouvelle" : "${k} nouvelles"; summarize: "résumer"; seen: "marquer vues"; prompt: "Résume ces notifications du téléphone en quelques lignes courtes, le plus important d’abord, et dis ce qui demande une réponse ou une action :"; urgent: "urgent"; reply: "à répondre"; fyi: "pour info"; r1: "j’arrive"; r2: "j’appelle dans 5"; r3: "je regarde" }
+    tr { title: "özet"; allow: "izin ver"; needs: "bildirim erişimi gerekiyor"; quiet: "her şey sakin"; fresh: k => "${k} yeni"; summarize: "özetle"; seen: "görüldü say"; prompt: "Bu telefon bildirimlerini en önemlisi başta olacak şekilde birkaç kısa satırda özetle ve hangilerinin yanıt ya da işlem gerektirdiğini söyle:"; urgent: "acil"; reply: "yanıtlanacak"; fyi: "bilgi"; r1: "geliyorum"; r2: "5 dk içinde ararım"; r3: "bakıyorum" }
+    it { title: "riepilogo"; allow: "consenti"; needs: "serve l’accesso alle notifiche"; quiet: "tutto tranquillo"; fresh: k => k == 1 ? "1 nuova" : "${k} nuove"; summarize: "riassumi"; seen: "segna come viste"; prompt: "Riassumi queste notifiche del telefono in poche righe brevi, prima le più importanti, e di’ cosa richiede una risposta o un’azione:"; urgent: "urgente"; reply: "da rispondere"; fyi: "per info"; r1: "sto arrivando"; r2: "chiamo tra 5"; r3: "sto guardando" }
+    vi { title: "tóm tắt"; allow: "cho phép"; needs: "cần quyền truy cập thông báo"; quiet: "mọi thứ yên ắng"; fresh: k => "${k} mới"; summarize: "tóm tắt"; seen: "đánh dấu đã xem"; prompt: "Tóm tắt các thông báo điện thoại này trong vài dòng ngắn, quan trọng nhất trước, và nói cái nào cần trả lời hoặc xử lý:"; urgent: "khẩn"; reply: "cần trả lời"; fyi: "để biết"; r1: "đang tới"; r2: "5 phút nữa gọi"; r3: "đang xem" }
+    ar { title: "ملخص"; allow: "سماح"; needs: "يحتاج إلى الوصول إلى الإشعارات"; quiet: "كل شيء هادئ"; fresh: k => "${k} جديد"; summarize: "تلخيص"; seen: "تمييز كمقروء"; prompt: "لخّص إشعارات الهاتف هذه في بضعة أسطر قصيرة، الأهم أولًا، واذكر ما يحتاج إلى رد أو إجراء:"; urgent: "عاجل"; reply: "للرد"; fyi: "للعلم"; r1: "في الطريق"; r2: "سأتصل بعد 5 دقائق"; r3: "أنظر الآن" }
+    fa { title: "خلاصه"; allow: "اجازه"; needs: "به دسترسی اعلان‌ها نیاز دارد"; quiet: "همه‌چیز آرام است"; fresh: k => "${k} تازه"; summarize: "خلاصه کن"; seen: "دیده‌شده"; prompt: "این اعلان‌های گوشی را در چند خط کوتاه خلاصه کن، مهم‌ترین اول، و بگو کدام‌ها پاسخ یا اقدام لازم دارند:"; urgent: "فوری"; reply: "برای پاسخ"; fyi: "برای اطلاع"; r1: "در راهم"; r2: "۵ دقیقه دیگر زنگ می‌زنم"; r3: "دارم نگاه می‌کنم" }
+    pl { title: "podsumowanie"; allow: "zezwól"; needs: "wymaga dostępu do powiadomień"; quiet: "cisza"; fresh: k => "nowe: ${k}"; summarize: "podsumuj"; seen: "oznacz jako przeczytane"; prompt: "Podsumuj te powiadomienia z telefonu w kilku krótkich wierszach, najważniejsze najpierw, i powiedz, co wymaga odpowiedzi lub działania:"; urgent: "pilne"; reply: "do odpowiedzi"; fyi: "do wiadomości"; r1: "już idę"; r2: "zadzwonię za 5"; r3: "już patrzę" }
+    ko { title: "요약"; allow: "허용"; needs: "알림 접근 권한 필요"; quiet: "조용함"; fresh: k => "새 알림 ${k}개"; summarize: "요약"; seen: "읽음 표시"; prompt: "이 휴대전화 알림을 중요한 것부터 몇 줄로 짧게 요약하고, 답장이나 조치가 필요한 것을 알려 주세요:"; urgent: "긴급"; reply: "답장 필요"; fyi: "참고"; r1: "가는 중"; r2: "5분 뒤 전화할게요"; r3: "지금 볼게요" }
   }
 
   let fresh = filter(n.items, i => i.time > since)
   let newest = reduce(fresh, (m, i) => max(m, i.time), since)
-  let apps = unique(map(fresh, i => i.app))
+  // A word in the title or text, or a clinical messaging app, makes one urgent.
+  let words = ["stat", "urgent", "critical", "asap", "emergency", "rapid response", "code blue", "page from", "paged"]
+  let senders = ["tigertext", "com.epic", "spok", "vocera", "imprivata", "doximity", "halo"]
+  let urgent = filter(fresh, i => count(words, w => contains(lower(i.title + " " + i.text), w)) > 0 || count(senders, p => contains(lower(i.package), p)) > 0)
+  let calm = filter(fresh, i => count(urgent, u => u.key == i.key) == 0)
+  let answer = filter(calm, i => count(i.actions ?? [], a => a.reply) > 0)
+  let fyi = filter(calm, i => count(i.actions ?? [], a => a.reply) == 0)
+  let apps = unique(map(fyi, i => i.app))
+  let quick = [str.r1, str.r2, str.r3]
 
   if !n.available {
     Column {
@@ -46,20 +54,48 @@ widget "digest" {
       gap: 6
       fill: true
       Row {
+        gap: 8
         Text { text: str.title; color: muted; weight: 1 }
-        Text { text: len(fresh) == 0 ? str.quiet : str.fresh(len(fresh)); style: small; color: muted }
+        if len(urgent) > 0 {
+          Text { text: "${len(urgent)} ${str.urgent}"; style: small; color: red }
+        }
+        if len(answer) > 0 {
+          Text { text: "${len(answer)} ${str.reply}"; style: small; color: accent }
+        }
+        Text { text: len(fresh) == 0 ? str.quiet : (len(fyi) > 0 ? "${len(fyi)} ${str.fyi}" : ""); style: small; color: muted }
       }
       Column {
         gap: 4
         weight: 1
         scroll: true
-        for app in apps key app {
+        for i in flatten([urgent, answer]) key i.key {
+          Column {
+            gap: 2
+            Row {
+              gap: 8
+              onTap: notification("open", i.key)
+              Text { text: "●"; color: count(urgent, u => u.key == i.key) > 0 ? red : accent; width: 12 }
+              Text { text: i.app; style: small; color: muted }
+              Text { text: i.title; bold: true; maxLines: 1; weight: 1 }
+            }
+            Text { text: i.text; style: small; maxLines: 2 }
+            if count(i.actions ?? [], a => a.reply) > 0 {
+              Row {
+                gap: 6
+                scroll: true
+                for q in quick key q {
+                  Text { text: "[" + q + "]"; style: small; color: accent; onTap: notification("reply", i.key, q) }
+                }
+              }
+            }
+          }
+        }
+        for app in apps key "fyi:" + app {
           Row {
             gap: 8
-            Text { text: app; bold: true; maxLines: 1; weight: 1 }
-            Text { text: count(fresh, i => i.app == app); color: accent; width: 32; align: end }
+            Text { text: app; maxLines: 1; weight: 1; color: muted }
+            Text { text: count(fyi, i => i.app == app); color: muted; width: 32; align: end }
           }
-          Text { text: join(take(map(filter(fresh, i => i.app == app), i => i.title), 3), " · "); style: small; maxLines: 1 }
         }
       }
       if len(fresh) > 0 {
