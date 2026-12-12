@@ -312,4 +312,13 @@
     <string name="linux_ask_title">وكيل يطلب التصرف باسمك</string>
     <string name="linux_ask_allow">سماح</string>
     <string name="linux_ask_deny">رفض</string>
+    <string name="share_label">اسأل الوكيل</string>
+    <string name="share_title">اسأل الوكيل عن هذا</string>
+    <string name="share_hint">ماذا يفعل به؟</string>
+    <string name="share_summarize">لخّصه</string>
+    <string name="share_points">استخرج النقاط الرئيسية</string>
+    <string name="share_explain">اشرحه</string>
+    <string name="share_reply">اكتب مسودة رد</string>
+    <string name="share_send">إرسال</string>
+    <string name="share_scrubbed">تُزال بيانات المرضى من النص؛ الملفات تُرسل كما هي</string>
 </resources>

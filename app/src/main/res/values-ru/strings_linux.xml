@@ -248,4 +248,13 @@
     <string name="linux_ask_title">Агент просит действовать от вашего имени</string>
     <string name="linux_ask_allow">Разрешить</string>
     <string name="linux_ask_deny">Запретить</string>
+    <string name="share_label">Спросить агента</string>
+    <string name="share_title">спросить агента об этом</string>
+    <string name="share_hint">что с этим сделать?</string>
+    <string name="share_summarize">кратко перескажи</string>
+    <string name="share_points">выдели главное</string>
+    <string name="share_explain">объясни</string>
+    <string name="share_reply">набросай ответ</string>
+    <string name="share_send">отправить</string>
+    <string name="share_scrubbed">данные пациентов в тексте скрываются; файлы уходят как есть</string>
 </resources>

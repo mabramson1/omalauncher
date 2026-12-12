@@ -232,4 +232,13 @@
     <string name="linux_ask_title">エージェントがあなたとして操作しようとしています</string>
     <string name="linux_ask_allow">許可</string>
     <string name="linux_ask_deny">拒否</string>
+    <string name="share_label">エージェントに聞く</string>
+    <string name="share_title">これについてエージェントに聞く</string>
+    <string name="share_hint">どうしてほしいですか？</string>
+    <string name="share_summarize">要約して</string>
+    <string name="share_points">要点を抜き出して</string>
+    <string name="share_explain">説明して</string>
+    <string name="share_reply">返信の下書きを作って</string>
+    <string name="share_send">送信</string>
+    <string name="share_scrubbed">テキスト中の患者情報は除去され、ファイルはそのまま送られます</string>
 </resources>

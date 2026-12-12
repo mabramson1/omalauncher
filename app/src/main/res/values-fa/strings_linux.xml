@@ -292,4 +292,13 @@
     <string name="linux_ask_title">یک عامل می‌خواهد به جای شما عمل کند</string>
     <string name="linux_ask_allow">اجازه</string>
     <string name="linux_ask_deny">رد</string>
+    <string name="share_label">پرسیدن از عامل</string>
+    <string name="share_title">درباره این از عامل بپرسید</string>
+    <string name="share_hint">با آن چه کند؟</string>
+    <string name="share_summarize">خلاصه‌اش کن</string>
+    <string name="share_points">نکات کلیدی را بیرون بکش</string>
+    <string name="share_explain">توضیحش بده</string>
+    <string name="share_reply">پیش‌نویس پاسخ بنویس</string>
+    <string name="share_send">ارسال</string>
+    <string name="share_scrubbed">مشخصات بیمار در متن حذف می‌شود؛ فایل‌ها همان‌طور می‌روند</string>
 </resources>

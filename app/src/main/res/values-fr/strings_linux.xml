@@ -242,4 +242,13 @@
     <string name="linux_ask_title">Un agent demande à agir en ton nom</string>
     <string name="linux_ask_allow">Autoriser</string>
     <string name="linux_ask_deny">Refuser</string>
+    <string name="share_label">Demander à l’agent</string>
+    <string name="share_title">demande à l’agent à ce sujet</string>
+    <string name="share_hint">que doit-il en faire ?</string>
+    <string name="share_summarize">résume-le</string>
+    <string name="share_points">dégage les points clés</string>
+    <string name="share_explain">explique-le</string>
+    <string name="share_reply">rédige une réponse</string>
+    <string name="share_send">envoyer</string>
+    <string name="share_scrubbed">les données patient du texte sont masquées ; les fichiers partent tels quels</string>
 </resources>

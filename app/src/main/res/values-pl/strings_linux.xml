@@ -302,4 +302,13 @@
     <string name="linux_ask_title">Agent prosi o działanie w twoim imieniu</string>
     <string name="linux_ask_allow">Zezwól</string>
     <string name="linux_ask_deny">Odmów</string>
+    <string name="share_label">Zapytaj agenta</string>
+    <string name="share_title">zapytaj agenta o to</string>
+    <string name="share_hint">co ma z tym zrobić?</string>
+    <string name="share_summarize">podsumuj to</string>
+    <string name="share_points">wypisz najważniejsze punkty</string>
+    <string name="share_explain">wyjaśnij to</string>
+    <string name="share_reply">napisz szkic odpowiedzi</string>
+    <string name="share_send">wyślij</string>
+    <string name="share_scrubbed">dane pacjentów w tekście są usuwane; pliki idą bez zmian</string>
 </resources>

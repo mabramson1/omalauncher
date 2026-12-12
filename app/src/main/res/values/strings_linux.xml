@@ -292,4 +292,13 @@
     <string name="linux_ask_title">An agent asks to act as you</string>
     <string name="linux_ask_allow">Allow</string>
     <string name="linux_ask_deny">Deny</string>
+    <string name="share_label">Ask agent</string>
+    <string name="share_title">ask the agent about this</string>
+    <string name="share_hint">what should it do with it?</string>
+    <string name="share_summarize">summarize it</string>
+    <string name="share_points">pull out the key points</string>
+    <string name="share_explain">explain it</string>
+    <string name="share_reply">draft a reply</string>
+    <string name="share_send">send</string>
+    <string name="share_scrubbed">patient details in the text are scrubbed; files go as they are</string>
 </resources>

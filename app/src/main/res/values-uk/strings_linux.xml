@@ -247,4 +247,13 @@
     <string name="linux_ask_title">Агент просить діяти від вашого імені</string>
     <string name="linux_ask_allow">Дозволити</string>
     <string name="linux_ask_deny">Заборонити</string>
+    <string name="share_label">Запитати агента</string>
+    <string name="share_title">запитати агента про це</string>
+    <string name="share_hint">що з цим зробити?</string>
+    <string name="share_summarize">стисло перекажи</string>
+    <string name="share_points">виділи головне</string>
+    <string name="share_explain">поясни</string>
+    <string name="share_reply">напиши чернетку відповіді</string>
+    <string name="share_send">надіслати</string>
+    <string name="share_scrubbed">дані пацієнтів у тексті приховуються; файли йдуть як є</string>
 </resources>

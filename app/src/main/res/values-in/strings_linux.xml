@@ -233,4 +233,13 @@
     <string name="linux_ask_title">Agen meminta bertindak atas namamu</string>
     <string name="linux_ask_allow">Izinkan</string>
     <string name="linux_ask_deny">Tolak</string>
+    <string name="share_label">Tanya agen</string>
+    <string name="share_title">tanya agen tentang ini</string>
+    <string name="share_hint">apa yang harus dilakukan?</string>
+    <string name="share_summarize">ringkas</string>
+    <string name="share_points">ambil poin pentingnya</string>
+    <string name="share_explain">jelaskan</string>
+    <string name="share_reply">buat draf balasan</string>
+    <string name="share_send">kirim</string>
+    <string name="share_scrubbed">data pasien di teks dihapus; file dikirim apa adanya</string>
 </resources>

@@ -233,4 +233,13 @@
     <string name="linux_ask_title">智能体请求以你的身份操作</string>
     <string name="linux_ask_allow">允许</string>
     <string name="linux_ask_deny">拒绝</string>
+    <string name="share_label">问智能体</string>
+    <string name="share_title">就此询问智能体</string>
+    <string name="share_hint">要它做什么？</string>
+    <string name="share_summarize">总结一下</string>
+    <string name="share_points">提炼要点</string>
+    <string name="share_explain">解释一下</string>
+    <string name="share_reply">起草回复</string>
+    <string name="share_send">发送</string>
+    <string name="share_scrubbed">文字中的患者信息会被清除；文件按原样发送</string>
 </resources>

@@ -287,4 +287,13 @@
     <string name="linux_ask_title">에이전트가 사용자 대신 실행하려고 합니다</string>
     <string name="linux_ask_allow">허용</string>
     <string name="linux_ask_deny">거부</string>
+    <string name="share_label">에이전트에게 묻기</string>
+    <string name="share_title">이것에 대해 에이전트에게 묻기</string>
+    <string name="share_hint">무엇을 할까요?</string>
+    <string name="share_summarize">요약해 줘</string>
+    <string name="share_points">핵심만 뽑아 줘</string>
+    <string name="share_explain">설명해 줘</string>
+    <string name="share_reply">답장 초안을 써 줘</string>
+    <string name="share_send">보내기</string>
+    <string name="share_scrubbed">텍스트의 환자 정보는 제거되고 파일은 그대로 보냅니다</string>
 </resources>

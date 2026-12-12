@@ -243,4 +243,13 @@
     <string name="linux_ask_title">Um agente pede para agir por você</string>
     <string name="linux_ask_allow">Permitir</string>
     <string name="linux_ask_deny">Negar</string>
+    <string name="share_label">Perguntar ao agente</string>
+    <string name="share_title">pergunte ao agente sobre isto</string>
+    <string name="share_hint">o que ele deve fazer com isso?</string>
+    <string name="share_summarize">resuma</string>
+    <string name="share_points">tire os pontos principais</string>
+    <string name="share_explain">explique</string>
+    <string name="share_reply">rascunhe uma resposta</string>
+    <string name="share_send">enviar</string>
+    <string name="share_scrubbed">dados de pacientes no texto são removidos; arquivos vão como estão</string>
 </resources>

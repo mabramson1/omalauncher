@@ -237,4 +237,13 @@
     <string name="linux_ask_title">Bir ajan senin adına işlem yapmak istiyor</string>
     <string name="linux_ask_allow">İzin ver</string>
     <string name="linux_ask_deny">Reddet</string>
+    <string name="share_label">Ajana sor</string>
+    <string name="share_title">bunu ajana sor</string>
+    <string name="share_hint">bununla ne yapsın?</string>
+    <string name="share_summarize">özetle</string>
+    <string name="share_points">ana noktaları çıkar</string>
+    <string name="share_explain">açıkla</string>
+    <string name="share_reply">bir yanıt taslağı yaz</string>
+    <string name="share_send">gönder</string>
+    <string name="share_scrubbed">metindeki hasta bilgileri temizlenir; dosyalar olduğu gibi gider</string>
 </resources>

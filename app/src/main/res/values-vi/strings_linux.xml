@@ -247,4 +247,13 @@
     <string name="linux_ask_title">Một tác tử muốn thay bạn thực hiện</string>
     <string name="linux_ask_allow">Cho phép</string>
     <string name="linux_ask_deny">Từ chối</string>
+    <string name="share_label">Hỏi tác tử</string>
+    <string name="share_title">hỏi tác tử về điều này</string>
+    <string name="share_hint">nên làm gì với nó?</string>
+    <string name="share_summarize">tóm tắt</string>
+    <string name="share_points">rút ra các ý chính</string>
+    <string name="share_explain">giải thích</string>
+    <string name="share_reply">soạn bản nháp trả lời</string>
+    <string name="share_send">gửi</string>
+    <string name="share_scrubbed">thông tin bệnh nhân trong văn bản được xóa; tệp được gửi nguyên vẹn</string>
 </resources>
