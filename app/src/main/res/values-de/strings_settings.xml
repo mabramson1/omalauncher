@@ -176,4 +176,11 @@
     <string name="routines_tiles">schnelleinstellungs-kacheln</string>
     <string name="routines_tiles_hint">füg die omalauncher-kacheln hinzu, indem du androids schnelleinstellungen bearbeitest, und wähl dann, was jede tut</string>
     <string name="routines_tile">kachel %1$d</string>
+    <string name="settings_backup_bring">aus omalauncher übernehmen</string>
+    <string name="settings_backup_bring_pick">Wähl den Ordner, in dem du den Export von Omalauncher speicherst (Download passt); dann in Omalauncher: Einstellungen › Backup › mit Linux exportieren. Komm zurück, dann taucht er hier auf.</string>
+    <string name="settings_backup_bring_steps">In Omalauncher: Einstellungen › Backup › mit Linux exportieren, gespeichert in %1$s. Komm zurück, dann taucht er hier auf.</string>
+    <string name="settings_backup_found">gefunden: %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">importieren</string>
+    <string name="settings_backup_open_original">omalauncher öffnen</string>
+    <string name="settings_backup_bring_folder">anderer ordner</string>
 </resources>

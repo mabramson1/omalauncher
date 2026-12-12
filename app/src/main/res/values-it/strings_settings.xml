@@ -169,4 +169,11 @@
     <string name="routines_tiles">riquadri delle impostazioni rapide</string>
     <string name="routines_tiles_hint">aggiungi i riquadri di omalauncher modificando le impostazioni rapide di android, poi scegli cosa fa ognuno</string>
     <string name="routines_tile">riquadro %1$d</string>
+    <string name="settings_backup_bring">porta da omalauncher</string>
+    <string name="settings_backup_bring_pick">Scegli la cartella in cui salverai l’esportazione di Omalauncher (va bene Download); poi in Omalauncher: impostazioni › backup › esporta con linux. Torna qui e la trovi.</string>
+    <string name="settings_backup_bring_steps">In Omalauncher: impostazioni › backup › esporta con linux, salvato in %1$s. Torna qui e la trovi.</string>
+    <string name="settings_backup_found">trovato %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">importalo</string>
+    <string name="settings_backup_open_original">apri omalauncher</string>
+    <string name="settings_backup_bring_folder">altra cartella</string>
 </resources>

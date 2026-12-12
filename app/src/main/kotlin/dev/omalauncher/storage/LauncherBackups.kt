@@ -68,6 +68,56 @@ class LauncherBackups(
 
     private var autoRunning by mutableStateOf(false)
 
+    data class Found(
+        val uri: String,
+        val name: String,
+        val modified: Long,
+        val size: Long,
+    )
+
+    var importFolder by mutableStateOf(prefs.getString(IMPORT_FOLDER, null)?.let(Uri::parse))
+        private set
+
+    val watchedFolder get() = importFolder ?: autoFolder
+
+    var found by mutableStateOf<Found?>(null)
+        private set
+
+    fun watchImports(tree: Uri) {
+        val resolver = context.contentResolver
+        importFolder?.takeIf { it != tree && it != autoFolder }?.let { old -> runCatching { resolver.releasePersistableUriPermission(old, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
+        resolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        importFolder = tree
+        prefs.edit { putString(IMPORT_FOLDER, tree.toString()) }
+        lookForImport()
+    }
+
+    fun lookForImport() {
+        val tree = watchedFolder ?: return
+        scope.launch {
+            found =
+                withContext(Dispatchers.IO) { runCatching { listed(tree) }.onFailure { Log.w(TAG, "can't list $tree", it) }.getOrDefault(emptyList()) }
+                    .let { newestToImport(it, prefs.getString(IMPORTED, null)) }
+        }
+    }
+
+    fun importFound(f: Found) {
+        prefs.edit { putString(IMPORTED, importedKey(f)) }
+        found = null
+        import(Uri.parse(f.uri))
+    }
+
+    @WorkerThread
+    private fun listed(tree: Uri): List<Found> {
+        val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_LAST_MODIFIED, DocumentsContract.Document.COLUMN_SIZE)
+        val out = ArrayList<Found>()
+        context.contentResolver.query(uri, columns, null, null, null)?.use { c ->
+            while (c.moveToNext()) out += Found(DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0)).toString(), c.getString(1), c.getLong(2), c.getLong(3))
+        }
+        return out
+    }
+
     fun autoTo(tree: Uri?) {
         val resolver = context.contentResolver
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -219,6 +269,8 @@ class LauncherBackups(
         private const val TAG = "backup"
         private const val AUTO_FOLDER = "auto_folder"
         private const val AUTO_LAST = "auto_last"
+        private const val IMPORT_FOLDER = "import_folder"
+        private const val IMPORTED = "imported"
         const val AUTO_KEEP = 7
         private val AUTO = Regex("""omalauncher-auto-(\d{4}-\d{2}-\d{2})\.tar\.gz""")
 
@@ -231,6 +283,13 @@ class LauncherBackups(
 
         const val SHARED_DATA = "/tmp/omalauncher-backup.tar.gz"
         const val SHARED_LINUX = "/tmp/omalauncher-linux.tar.gz"
+
+        fun importedKey(f: Found) = "${f.name}@${f.modified}"
+
+        fun newestToImport(
+            files: List<Found>,
+            imported: String?,
+        ): Found? = files.filter { looksLikeBackup(it.name) && !AUTO.matches(it.name) && it.size > 0 }.maxByOrNull { it.modified }?.takeIf { importedKey(it) != imported }
 
         fun looksLikeBackup(name: String) = name.startsWith("omalauncher") && (name.endsWith(".tar.gz") || name.endsWith(".tgz"))
     }

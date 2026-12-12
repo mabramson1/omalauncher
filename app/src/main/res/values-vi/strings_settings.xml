@@ -182,4 +182,11 @@
     <string name="routines_tiles">ô cài đặt nhanh</string>
     <string name="routines_tiles_hint">thêm các ô omalauncher bằng cách sửa cài đặt nhanh của android, rồi chọn việc mỗi ô làm</string>
     <string name="routines_tile">ô %1$d</string>
+    <string name="settings_backup_bring">chuyển từ omalauncher</string>
+    <string name="settings_backup_bring_pick">Chọn thư mục bạn sẽ lưu bản xuất của Omalauncher (Download là được); rồi trong Omalauncher: cài đặt › sao lưu › xuất kèm linux. Quay lại đây là thấy.</string>
+    <string name="settings_backup_bring_steps">Trong Omalauncher: cài đặt › sao lưu › xuất kèm linux, lưu vào %1$s. Quay lại đây là thấy.</string>
+    <string name="settings_backup_found">đã thấy %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">nhập</string>
+    <string name="settings_backup_open_original">mở omalauncher</string>
+    <string name="settings_backup_bring_folder">thư mục khác</string>
 </resources>

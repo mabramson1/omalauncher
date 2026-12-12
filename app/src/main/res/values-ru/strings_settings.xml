@@ -170,4 +170,11 @@
     <string name="routines_tiles">плитки быстрых настроек</string>
     <string name="routines_tiles_hint">добавьте плитки omalauncher в быстрые настройки android, затем выберите, что делает каждая</string>
     <string name="routines_tile">плитка %1$d</string>
+    <string name="settings_backup_bring">перенести из omalauncher</string>
+    <string name="settings_backup_bring_pick">Выберите папку, куда сохраните экспорт Omalauncher (подойдёт Download); затем в Omalauncher: настройки › резервная копия › экспорт с linux. Вернитесь — файл найдётся здесь.</string>
+    <string name="settings_backup_bring_steps">В Omalauncher: настройки › резервная копия › экспорт с linux, сохранить в %1$s. Вернитесь — файл найдётся здесь.</string>
+    <string name="settings_backup_found">найдено %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">импортировать</string>
+    <string name="settings_backup_open_original">открыть omalauncher</string>
+    <string name="settings_backup_bring_folder">другая папка</string>
 </resources>

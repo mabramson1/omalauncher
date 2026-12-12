@@ -169,4 +169,11 @@
     <string name="routines_tiles">blocos de configurações rápidas</string>
     <string name="routines_tiles_hint">adicione os blocos do omalauncher editando as configurações rápidas do android e escolha o que cada um faz</string>
     <string name="routines_tile">bloco %1$d</string>
+    <string name="settings_backup_bring">trazer do omalauncher</string>
+    <string name="settings_backup_bring_pick">Escolha a pasta onde vai salvar a exportação do Omalauncher (Download serve); depois no Omalauncher: configurações › backup › exportar com linux. Volte e ela aparece aqui.</string>
+    <string name="settings_backup_bring_steps">No Omalauncher: configurações › backup › exportar com linux, salvo em %1$s. Volte e ela aparece aqui.</string>
+    <string name="settings_backup_found">encontrado %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">importar</string>
+    <string name="settings_backup_open_original">abrir omalauncher</string>
+    <string name="settings_backup_bring_folder">outra pasta</string>
 </resources>

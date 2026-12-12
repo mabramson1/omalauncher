@@ -169,4 +169,11 @@
     <string name="routines_tiles">mosaicos de ajustes rápidos</string>
     <string name="routines_tiles_hint">añade los mosaicos de omalauncher editando los ajustes rápidos de android y elige qué hace cada uno</string>
     <string name="routines_tile">mosaico %1$d</string>
+    <string name="settings_backup_bring">traer desde omalauncher</string>
+    <string name="settings_backup_bring_pick">Elige la carpeta donde guardarás la exportación de Omalauncher (Download sirve); luego en Omalauncher: ajustes › copia › exportar con linux. Vuelve y aparecerá aquí.</string>
+    <string name="settings_backup_bring_steps">En Omalauncher: ajustes › copia › exportar con linux, guardado en %1$s. Vuelve y aparecerá aquí.</string>
+    <string name="settings_backup_found">encontrado %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">importarlo</string>
+    <string name="settings_backup_open_original">abrir omalauncher</string>
+    <string name="settings_backup_bring_folder">otra carpeta</string>
 </resources>

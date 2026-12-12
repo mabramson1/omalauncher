@@ -167,4 +167,11 @@
     <string name="routines_tiles">クイック設定タイル</string>
     <string name="routines_tiles_hint">Android のクイック設定を編集して omalauncher タイルを追加し、それぞれの動作を選びます</string>
     <string name="routines_tile">タイル %1$d</string>
+    <string name="settings_backup_bring">omalauncherから移行</string>
+    <string name="settings_backup_bring_pick">Omalauncherのエクスポートを保存するフォルダを選びます（Downloadで可）。次にOmalauncherで 設定 › バックアップ › linuxごとエクスポート。戻るとここに表示されます。</string>
+    <string name="settings_backup_bring_steps">Omalauncherで 設定 › バックアップ › linuxごとエクスポートし、%1$s に保存。戻るとここに表示されます。</string>
+    <string name="settings_backup_found">見つかりました %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">インポート</string>
+    <string name="settings_backup_open_original">omalauncherを開く</string>
+    <string name="settings_backup_bring_folder">別のフォルダ</string>
 </resources>

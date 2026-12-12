@@ -109,4 +109,17 @@ class BackupTest {
         for (n in listOf("omalauncher-backup.tar.gz", "omalauncher-linux.tar.gz", "omalauncher-auto-2026-12-12.tar.gz", "omalauncher.tgz")) assertTrue(n, LauncherBackups.looksLikeBackup(n))
         for (n in listOf("paper.pdf", "photos.tar.gz", "omalauncher.txt")) assertTrue(n, !LauncherBackups.looksLikeBackup(n))
     }
+
+    @Test fun bringsOverTheNewestExportOnce() {
+        fun f(
+            name: String,
+            modified: Long,
+            size: Long = 10,
+        ) = LauncherBackups.Found("content://x/$name", name, modified, size)
+        val export = f("omalauncher-linux.tar.gz", 300)
+        val files = listOf(f("omalauncher-backup.tar.gz", 100), export, f("omalauncher-auto-2026-12-12.tar.gz", 900), f("photos.tar.gz", 950), f("omalauncher-empty.tar.gz", 999, 0))
+        assertEquals(export, LauncherBackups.newestToImport(files, null))
+        assertEquals(null, LauncherBackups.newestToImport(files, LauncherBackups.importedKey(export)))
+        assertEquals(export, LauncherBackups.newestToImport(files, LauncherBackups.importedKey(f("omalauncher-linux.tar.gz", 200))))
+    }
 }

@@ -167,4 +167,11 @@
     <string name="routines_tiles">快捷设置图块</string>
     <string name="routines_tiles_hint">编辑 Android 快捷设置添加 omalauncher 图块，再选择每个图块的功能</string>
     <string name="routines_tile">图块 %1$d</string>
+    <string name="settings_backup_bring">从 omalauncher 迁移</string>
+    <string name="settings_backup_bring_pick">选一个用来保存 Omalauncher 导出文件的文件夹（Download 即可）；然后在 Omalauncher 里：设置 › 备份 › 连同 linux 导出。回到这里就会找到它。</string>
+    <string name="settings_backup_bring_steps">在 Omalauncher 里：设置 › 备份 › 连同 linux 导出，保存到 %1$s。回到这里就会找到它。</string>
+    <string name="settings_backup_found">找到 %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">导入</string>
+    <string name="settings_backup_open_original">打开 omalauncher</string>
+    <string name="settings_backup_bring_folder">换个文件夹</string>
 </resources>

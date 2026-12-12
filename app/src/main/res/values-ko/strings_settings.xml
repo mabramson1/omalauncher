@@ -183,4 +183,11 @@
     <string name="routines_tiles">빠른 설정 타일</string>
     <string name="routines_tiles_hint">Android 빠른 설정을 편집해 omalauncher 타일을 추가한 뒤 각 타일의 동작을 고르세요</string>
     <string name="routines_tile">타일 %1$d</string>
+    <string name="settings_backup_bring">omalauncher에서 가져오기</string>
+    <string name="settings_backup_bring_pick">Omalauncher 내보내기를 저장할 폴더를 고르세요(Download도 괜찮음). 그다음 Omalauncher에서 설정 › 백업 › linux 포함 내보내기. 돌아오면 여기 나타납니다.</string>
+    <string name="settings_backup_bring_steps">Omalauncher에서 설정 › 백업 › linux 포함 내보내기를 %1$s에 저장하세요. 돌아오면 여기 나타납니다.</string>
+    <string name="settings_backup_found">찾음 %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">가져오기</string>
+    <string name="settings_backup_open_original">omalauncher 열기</string>
+    <string name="settings_backup_bring_folder">다른 폴더</string>
 </resources>

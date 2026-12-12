@@ -184,4 +184,11 @@
     <string name="routines_tiles">quick settings tiles</string>
     <string name="routines_tiles_hint">add the omalauncher tiles by editing android\'s quick settings, then pick what each does</string>
     <string name="routines_tile">tile %1$d</string>
+    <string name="settings_backup_bring">bring over from omalauncher</string>
+    <string name="settings_backup_bring_pick">Pick the folder you\'ll save Omalauncher\'s export in (Download is fine); then in Omalauncher: settings › backup › export with linux. Come back and it\'s found here.</string>
+    <string name="settings_backup_bring_steps">In Omalauncher: settings › backup › export with linux, saved in %1$s. Come back and it\'s found here.</string>
+    <string name="settings_backup_found">found %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">import it</string>
+    <string name="settings_backup_open_original">open omalauncher</string>
+    <string name="settings_backup_bring_folder">another folder</string>
 </resources>

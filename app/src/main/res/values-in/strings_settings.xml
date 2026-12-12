@@ -167,4 +167,11 @@
     <string name="routines_tiles">ubin setelan cepat</string>
     <string name="routines_tiles_hint">tambahkan ubin omalauncher dengan mengedit setelan cepat android, lalu pilih fungsi masing-masing</string>
     <string name="routines_tile">ubin %1$d</string>
+    <string name="settings_backup_bring">bawa dari omalauncher</string>
+    <string name="settings_backup_bring_pick">Pilih folder tempat kamu menyimpan ekspor Omalauncher (Download boleh); lalu di Omalauncher: setelan › cadangan › ekspor dengan linux. Kembali ke sini dan file itu akan ditemukan.</string>
+    <string name="settings_backup_bring_steps">Di Omalauncher: setelan › cadangan › ekspor dengan linux, disimpan di %1$s. Kembali ke sini dan file itu akan ditemukan.</string>
+    <string name="settings_backup_found">ditemukan %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">impor</string>
+    <string name="settings_backup_open_original">buka omalauncher</string>
+    <string name="settings_backup_bring_folder">folder lain</string>
 </resources>

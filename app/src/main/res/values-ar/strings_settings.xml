@@ -187,4 +187,11 @@
     <string name="routines_tiles">بلاطات الإعدادات السريعة</string>
     <string name="routines_tiles_hint">أضف بلاطات omalauncher بتعديل الإعدادات السريعة في أندرويد، ثم اختر عمل كل منها</string>
     <string name="routines_tile">البلاطة %1$d</string>
+    <string name="settings_backup_bring">انقل من omalauncher</string>
+    <string name="settings_backup_bring_pick">اختر المجلد الذي ستحفظ فيه تصدير Omalauncher (مجلد Download مناسب)؛ ثم في Omalauncher: الإعدادات › النسخ الاحتياطي › تصدير مع linux. عد إلى هنا وستجده.</string>
+    <string name="settings_backup_bring_steps">في Omalauncher: الإعدادات › النسخ الاحتياطي › تصدير مع linux، محفوظ في %1$s. عد إلى هنا وستجده.</string>
+    <string name="settings_backup_found">وُجد %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">استورده</string>
+    <string name="settings_backup_open_original">افتح omalauncher</string>
+    <string name="settings_backup_bring_folder">مجلد آخر</string>
 </resources>

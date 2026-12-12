@@ -186,4 +186,11 @@
     <string name="routines_tiles">kafelki szybkich ustawień</string>
     <string name="routines_tiles_hint">dodaj kafelki omalaunchera, edytując szybkie ustawienia androida, a potem wybierz, co robi każdy</string>
     <string name="routines_tile">kafelek %1$d</string>
+    <string name="settings_backup_bring">przenieś z omalauncher</string>
+    <string name="settings_backup_bring_pick">Wybierz folder, w którym zapiszesz eksport Omalauncher (Download wystarczy); potem w Omalauncher: ustawienia › kopia › eksportuj z linuxem. Wróć, a pojawi się tutaj.</string>
+    <string name="settings_backup_bring_steps">W Omalauncher: ustawienia › kopia › eksportuj z linuxem, zapisz w %1$s. Wróć, a pojawi się tutaj.</string>
+    <string name="settings_backup_found">znaleziono %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">importuj</string>
+    <string name="settings_backup_open_original">otwórz omalauncher</string>
+    <string name="settings_backup_bring_folder">inny folder</string>
 </resources>

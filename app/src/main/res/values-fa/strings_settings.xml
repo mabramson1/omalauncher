@@ -183,4 +183,11 @@
     <string name="routines_tiles">کاشی‌های تنظیمات سریع</string>
     <string name="routines_tiles_hint">کاشی‌های omalauncher را با ویرایش تنظیمات سریع اندروید اضافه کنید، سپس کار هرکدام را انتخاب کنید</string>
     <string name="routines_tile">کاشی %1$d</string>
+    <string name="settings_backup_bring">انتقال از omalauncher</string>
+    <string name="settings_backup_bring_pick">پوشه‌ای را که خروجی Omalauncher را در آن ذخیره می‌کنید انتخاب کنید (Download خوب است)؛ سپس در Omalauncher: تنظیمات › پشتیبان › خروجی با linux. برگردید تا اینجا پیدا شود.</string>
+    <string name="settings_backup_bring_steps">در Omalauncher: تنظیمات › پشتیبان › خروجی با linux، ذخیره در %1$s. برگردید تا اینجا پیدا شود.</string>
+    <string name="settings_backup_found">پیدا شد %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">وارد کن</string>
+    <string name="settings_backup_open_original">باز کردن omalauncher</string>
+    <string name="settings_backup_bring_folder">پوشه‌ای دیگر</string>
 </resources>

@@ -168,4 +168,11 @@
     <string name="routines_tiles">hızlı ayarlar kutucukları</string>
     <string name="routines_tiles_hint">android hızlı ayarlarını düzenleyerek omalauncher kutucuklarını ekle, sonra her birinin ne yapacağını seç</string>
     <string name="routines_tile">kutucuk %1$d</string>
+    <string name="settings_backup_bring">omalauncher\'dan aktar</string>
+    <string name="settings_backup_bring_pick">Omalauncher dışa aktarımını kaydedeceğin klasörü seç (Download olur); sonra Omalauncher\'da: ayarlar › yedek › linux ile dışa aktar. Geri dön, burada bulunur.</string>
+    <string name="settings_backup_bring_steps">Omalauncher\'da: ayarlar › yedek › linux ile dışa aktar, %1$s içine kaydet. Geri dön, burada bulunur.</string>
+    <string name="settings_backup_found">bulundu %1$s · %2$s · %3$s</string>
+    <string name="settings_backup_import_found">içe aktar</string>
+    <string name="settings_backup_open_original">omalauncher\'ı aç</string>
+    <string name="settings_backup_bring_folder">başka klasör</string>
 </resources>

@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.text.format.DateUtils
+import android.text.format.Formatter
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.MainActivity
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
@@ -53,9 +56,42 @@ internal fun BackupBox(
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri -> uri?.let { backups.export(it, withLinux) } }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(backups::import) }
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> uri?.let(backups::autoTo) }
+    val original = remember { context.packageManager.getLaunchIntentForPackage(ORIGINAL)?.takeIf { context.packageName != ORIGINAL } }
+    var openAfterPick by remember { mutableStateOf(false) }
+    val watchFolder =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            uri?.let(backups::watchImports)
+            if (uri != null && openAfterPick) original?.let { runCatching { context.startActivity(it) } }
+            openAfterPick = false
+        }
+    LifecycleResumeEffect(Unit) {
+        backups.lookForImport()
+        onPauseOrDispose {}
+    }
     Column(Modifier.padding(top = 8.dp).card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BasicText(stringResource(R.string.settings_backup), style = Mono.copy(fontSize = TextSize.Item))
         BasicText(stringResource(R.string.settings_backup_subtitle), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        if (original != null) {
+            BasicText(stringResource(R.string.settings_backup_bring), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Body))
+            val found = backups.found
+            if (found != null && !backups.busy) {
+                Status(stringResource(R.string.settings_backup_found, found.name, DateUtils.getRelativeTimeSpanString(found.modified).toString(), Formatter.formatShortFileSize(context, found.size)), Palette.foreground)
+            }
+            val folder = backups.watchedFolder
+            Status(if (folder == null) stringResource(R.string.settings_backup_bring_pick) else stringResource(R.string.settings_backup_bring_steps, folderName(folder)), Palette.muted)
+            FlowRow(Modifier.offset(x = (-8).dp)) {
+                if (found != null && !backups.busy) BracketAction(stringResource(R.string.settings_backup_import_found), Palette.accent) { backups.importFound(found) }
+                BracketAction(stringResource(R.string.settings_backup_open_original), if (found == null) Palette.accent else Palette.muted) {
+                    if (folder == null) {
+                        openAfterPick = true
+                        watchFolder.launch(downloads)
+                    } else {
+                        runCatching { context.startActivity(original) }
+                    }
+                }
+                if (folder != null) BracketAction(stringResource(R.string.settings_backup_bring_folder), Palette.muted) { watchFolder.launch(folder) }
+            }
+        }
         val state = backups.state
         when (state) {
             BackupState.Idle -> {}
@@ -122,6 +158,10 @@ private fun Status(
     text: String,
     color: androidx.compose.ui.graphics.Color,
 ) = BasicText(text, style = Mono.copy(color = color, fontSize = TextSize.Small))
+
+private const val ORIGINAL = "dev.omalauncher"
+
+private val downloads: Uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
 
 private fun folderName(tree: Uri): String = runCatching { DocumentsContract.getTreeDocumentId(tree).substringAfter(':').ifEmpty { "/" } }.getOrDefault(tree.toString())
 
