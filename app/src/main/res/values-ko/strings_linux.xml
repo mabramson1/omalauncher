@@ -304,4 +304,10 @@
     <string name="share_import_body">파일의 홈, 위젯, 테마, 설정으로 바뀌며, 파일에 Linux가 있고 여기서 아직 설정하지 않았다면 Linux도 가져옵니다</string>
     <string name="share_import">가져오기</string>
     <string name="share_ask_instead">대신 에이전트에게 묻기</string>
+    <string name="agent_channel">에이전트 답변</string>
+    <string name="agent_thinking">작업 중…</string>
+    <string name="agent_no_answer">에이전트가 답 없이 끝났습니다.</string>
+    <string name="agent_failed">에이전트를 실행하지 못했습니다: %1$s</string>
+    <string name="agent_reply">답장</string>
+    <string name="agent_reply_hint">이어서 질문하기</string>
 </resources>

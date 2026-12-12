@@ -249,4 +249,10 @@
     <string name="share_import_body">ファイルのホーム・ウィジェット・テーマ・設定で置き換えます。ファイルに Linux があり、ここでまだ設定していなければ Linux も</string>
     <string name="share_import">取り込む</string>
     <string name="share_ask_instead">代わりにエージェントに聞く</string>
+    <string name="agent_channel">エージェントの回答</string>
+    <string name="agent_thinking">作業中…</string>
+    <string name="agent_no_answer">エージェントは回答なしで終了しました。</string>
+    <string name="agent_failed">エージェントを実行できませんでした: %1$s</string>
+    <string name="agent_reply">返信</string>
+    <string name="agent_reply_hint">続けて質問</string>
 </resources>

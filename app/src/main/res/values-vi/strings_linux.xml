@@ -264,4 +264,10 @@
     <string name="share_import_body">màn hình chính, tiện ích, giao diện và cài đặt trong tệp sẽ thay thế những gì ở đây, cả Linux nếu có trong tệp và chưa được cài ở đây</string>
     <string name="share_import">nhập</string>
     <string name="share_ask_instead">hỏi tác tử thay vào đó</string>
+    <string name="agent_channel">Câu trả lời của tác tử</string>
+    <string name="agent_thinking">Đang xử lý…</string>
+    <string name="agent_no_answer">Tác tử kết thúc mà không có câu trả lời.</string>
+    <string name="agent_failed">Không chạy được tác tử: %1$s</string>
+    <string name="agent_reply">Trả lời</string>
+    <string name="agent_reply_hint">Hỏi tiếp</string>
 </resources>

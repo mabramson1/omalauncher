@@ -250,4 +250,10 @@
     <string name="share_import_body">文件中的主屏幕、小组件、主题和设置会替换这里的内容；如果文件里有 Linux 且这里尚未设置，Linux 也会导入</string>
     <string name="share_import">导入</string>
     <string name="share_ask_instead">改为询问智能体</string>
+    <string name="agent_channel">智能体回复</string>
+    <string name="agent_thinking">处理中…</string>
+    <string name="agent_no_answer">智能体结束了，但没有回复。</string>
+    <string name="agent_failed">智能体无法运行：%1$s</string>
+    <string name="agent_reply">回复</string>
+    <string name="agent_reply_hint">继续追问</string>
 </resources>

@@ -265,4 +265,10 @@
     <string name="share_import_body">главный экран, виджеты, тема и настройки из файла заменят текущие, а также Linux, если он есть в файле и здесь ещё не установлен</string>
     <string name="share_import">импортировать</string>
     <string name="share_ask_instead">лучше спросить агента</string>
+    <string name="agent_channel">Ответы агента</string>
+    <string name="agent_thinking">Работаю…</string>
+    <string name="agent_no_answer">Агент закончил без ответа.</string>
+    <string name="agent_failed">Агент не запустился: %1$s</string>
+    <string name="agent_reply">Ответить</string>
+    <string name="agent_reply_hint">Задать вопрос дальше</string>
 </resources>

@@ -254,4 +254,10 @@
     <string name="share_import_body">dosyadaki ana ekran, widget\'lar, tema ve ayarlar buradakilerin yerine geçer; dosyada Linux varsa ve burada henüz kurulmadıysa o da</string>
     <string name="share_import">içe aktar</string>
     <string name="share_ask_instead">bunun yerine ajana sor</string>
+    <string name="agent_channel">Ajan yanıtları</string>
+    <string name="agent_thinking">Üzerinde çalışıyor…</string>
+    <string name="agent_no_answer">Ajan yanıt vermeden bitirdi.</string>
+    <string name="agent_failed">Ajan çalışamadı: %1$s</string>
+    <string name="agent_reply">Yanıtla</string>
+    <string name="agent_reply_hint">Bir soru daha sor</string>
 </resources>

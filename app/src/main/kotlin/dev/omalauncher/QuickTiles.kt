@@ -26,12 +26,12 @@ abstract class QuickTile(
     }
 
     private fun label(action: String) =
-        if (action.startsWith(SH) || action.startsWith(NOTIFY)) action.substringAfter(':').trim() else runtime?.gestureLabel(action) ?: action
+        if (action.startsWith(SH) || action.startsWith(NOTIFY) || action.startsWith(AGENT)) action.substringAfter(':').trim() else runtime?.gestureLabel(action) ?: action
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         val action = action()
-        if (action != null && (action.startsWith(SH) || action.startsWith(NOTIFY))) {
+        if (action != null && (action.startsWith(SH) || action.startsWith(NOTIFY) || action.startsWith(AGENT))) {
             runtime?.routines?.fire(action)
             return
         }
@@ -47,6 +47,7 @@ abstract class QuickTile(
     private companion object {
         const val SH = "sh:"
         const val NOTIFY = "notify:"
+        const val AGENT = "agent:"
         const val SETTINGS = "settings"
     }
 }

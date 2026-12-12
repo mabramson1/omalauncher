@@ -259,4 +259,10 @@
     <string name="share_import_body">home, widget, tema e impostazioni del file sostituiscono quelli di qui, e anche Linux se è nel file e qui non è ancora installato</string>
     <string name="share_import">importa</string>
     <string name="share_ask_instead">chiedi all’agente</string>
+    <string name="agent_channel">Risposte dell’agente</string>
+    <string name="agent_thinking">Ci sto lavorando…</string>
+    <string name="agent_no_answer">L’agente ha finito senza risposta.</string>
+    <string name="agent_failed">L’agente non è riuscito a partire: %1$s</string>
+    <string name="agent_reply">Rispondi</string>
+    <string name="agent_reply_hint">Fai un’altra domanda</string>
 </resources>

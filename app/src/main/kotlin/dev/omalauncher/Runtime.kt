@@ -1,5 +1,6 @@
 package dev.omalauncher
 
+import dev.omalauncher.ui.home.agentPrompt
 import android.app.ActivityManager
 import android.content.ComponentCallbacks
 import android.content.Context
@@ -98,6 +99,7 @@ import dev.omalauncher.apps.androidAppKey
 import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.LinuxAppCatalog
 import dev.omalauncher.storage.LauncherBackups
+import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.Routines
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
@@ -189,7 +191,26 @@ class Runtime(
 
     val terminalWindows = TerminalWindows(proot, scope)
     val backups = LauncherBackups(context, proot, bootstrap, scope) { installLinux(emptyList()) }
-    val routines = Routines(context, style, location, scope, { calendar.updates() }, { widgets.services.androidUpdates("notifications") }, { command -> widgets.services.cmd(command, ROUTINE_SHELL_SECONDS) })
+    val backgroundAgents =
+        BackgroundAgents(
+            context,
+            scope,
+            agent = { agents.default?.let { it.bin to it.name } },
+            prompt = { agentPrompt(it) },
+            shell = { command, seconds -> widgets.services.cmd(command, seconds) },
+            fallback = { ask -> routines.fire("ask:$ask") },
+        )
+    val routines: Routines =
+        Routines(
+            context,
+            style,
+            location,
+            scope,
+            { calendar.updates() },
+            { widgets.services.androidUpdates("notifications") },
+            { command -> widgets.services.cmd(command, ROUTINE_SHELL_SECONDS) },
+            { ask -> if (style.style[Style.AGENTS_BACKGROUND]) backgroundAgents.run(ask) else routines.fire("ask:$ask") },
+        )
     private var started = false
     private var prepared = false
 

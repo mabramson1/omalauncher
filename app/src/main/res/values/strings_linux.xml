@@ -309,4 +309,10 @@
     <string name="share_import_body">home, widgets, theme and settings from it replace what\'s here, and Linux too if it\'s in the file and Linux isn\'t set up here yet</string>
     <string name="share_import">import</string>
     <string name="share_ask_instead">ask the agent instead</string>
+    <string name="agent_channel">Agent answers</string>
+    <string name="agent_thinking">Working on it…</string>
+    <string name="agent_no_answer">The agent finished without an answer.</string>
+    <string name="agent_failed">The agent couldn’t run: %1$s</string>
+    <string name="agent_reply">Reply</string>
+    <string name="agent_reply_hint">Ask a follow-up</string>
 </resources>
