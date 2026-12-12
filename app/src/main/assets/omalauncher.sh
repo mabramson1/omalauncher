@@ -78,6 +78,9 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   battery, power, device, system, network,
                                   volume, alarm, modes, sim, airpods, location,
                                   motion, apps, agents, recent, drawer
+       omalauncher mcp            the phone as an MCP server on stdin and stdout,
+                                  for an agent's MCP settings: its notifications,
+                                  calendar, texts and widget actions as tools
        omalauncher do <action> [argument]...
                                   what a widget does, as its handler is written
                                   (media play, notification reply <key> <text>,
@@ -179,6 +182,20 @@ case $1 in
   appwidgets) [ $# -le 4 ] || usage ;;
   android) [ $# -eq 2 ] || usage ;;
   do) [ $# -ge 2 ] || usage ;;
+  mcp)
+    if [ $# -eq 1 ]; then
+      while IFS= read -r line || [ -n "$line" ]; do
+        [ -n "$line" ] || continue
+        if out=$("$0" mcp -- "$line"); then
+          [ -z "$out" ] || printf '%s\n' "$out"
+        elif [[ $line =~ \"id\"[[:space:]]*:[[:space:]]*([0-9]+|\"[^\"]*\") ]]; then
+          printf '{"jsonrpc":"2.0","id":%s,"error":{"code":-32603,"message":"the launcher refused or did not answer"}}\n' "${BASH_REMATCH[1]}"
+        fi
+      done
+      exit 0
+    fi
+    [ $# -eq 2 ] || usage
+    ;;
   # A linked computer's request, from omalauncher-link (ComputerLink.kt); not for agents, so not in the usage.
   link) [ $# -ge 3 ] || usage ;;
   *) usage ;;

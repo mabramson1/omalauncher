@@ -70,7 +70,10 @@ class PhoneBridge(
     private val activePage: () -> Int,
     private val services: () -> WidgetServices,
     private val agentsMayUsePhone: () -> Boolean,
+    private val agentsMayUseMcp: () -> Boolean,
 ) {
+    private val mcp = PhoneMcp(BuildConfig.VERSION_NAME, ::android, ::act)
+
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
 
@@ -127,6 +130,7 @@ class PhoneBridge(
                     "appwidgets" -> androidWidgets(args.drop(1).filter { it.isNotEmpty() })
                     "android" -> android(args.getOrNull(1).orEmpty())
                     "do" -> act(args.drop(1))
+                    "mcp" -> if (!agentsMayUseMcp()) Answer.Denied(MCP_OFF) else mcp.handle(args.getOrNull(1).orEmpty())?.let { Answer.Ok(it) } ?: Answer.Ok(null)
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -229,7 +233,7 @@ class PhoneBridge(
     private suspend fun android(source: String): Answer {
         if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
         val name = source.removePrefix("android.")
-        if (name !in SOURCES) return Answer.Usage("android: one of ${SOURCES.joinToString(", ")}")
+        if (name !in PhoneGate.SOURCES) return Answer.Usage("android: one of ${PhoneGate.SOURCES.joinToString(", ")}")
         val s = services()
         val now = withContext(Dispatchers.Main) { runCatching { s.android(name) }.getOrNull() }
         val value = now ?: s.androidUpdates(name)?.let { flow -> withTimeoutOrNull(SOURCE_MS) { flow.first() } } ?: return Answer.Error("android.$name said nothing in ${SOURCE_MS / 1000} s")
@@ -407,12 +411,8 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "appwidgets", "android", "do", "version")
-        val SOURCES =
-            listOf(
-                "notifications", "calendar", "calls", "sms", "media", "battery", "power", "device", "system", "network", "volume", "alarm", "modes",
-                "sim", "airpods", "location", "motion", "apps", "agents", "recent", "drawer",
-            )
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "appwidgets", "android", "do", "mcp", "version")
+        const val MCP_OFF = "agents.mcp is off in style.toml, so the phone's MCP server is off"
         const val PHONE_OFF = "agents.phone is off in style.toml, so agents can't read the phone or act on it"
         const val SOURCE_MS = 10_000L
         const val ASK_MS = 110_000L

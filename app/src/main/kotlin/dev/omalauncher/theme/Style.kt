@@ -299,6 +299,24 @@ class Style(
                 true,
                 "Agents and scripts in Linux may read the phone's Android sources (omalauncher android notifications, calendar, sms, ...) and act through widget actions (omalauncher do). Sending a text, replying to or pressing a notification's button, clearing them all and placing or deleting a call always wait for the user's allow in a notification.",
             )
+        val AGENTS_MCP =
+            Setting.Flag(
+                "agents.mcp",
+                true,
+                "The phone as an MCP server (omalauncher mcp), added to Claude Code and Codex in Linux as \"phone\": notifications, calendar, texts and widget actions as tools, with the same allow as agents.phone. Off removes it from them.",
+            )
+        val AGENTS_BACKGROUND =
+            Setting.Flag(
+                "agents.background",
+                true,
+                "agent: <prompt> in routines, quick settings tiles and quick prompts runs the default agent without a terminal and brings its answer as a notification you can reply to, which continues the conversation.",
+            )
+        val LINK_PHONE =
+            Setting.Flag(
+                "link.phone",
+                false,
+                "Connected computers (settings, connected devices) may also read the phone's notifications, ask to reply to them or send a text (each waits for the user's allow on the phone), and swap the clipboard: see omarchy-phone.",
+            )
         val SCRUB_PHI =
             Setting.Flag(
                 "agents.scrub-phi",
@@ -376,7 +394,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE, AGENTS_MCP, AGENTS_BACKGROUND, LINK_PHONE)
         }
 
     private val byKey = ALL.associateBy { it.key }

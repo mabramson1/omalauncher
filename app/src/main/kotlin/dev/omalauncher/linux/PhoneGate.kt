@@ -1,6 +1,12 @@
 package dev.omalauncher.linux
 
 object PhoneGate {
+    val SOURCES =
+        listOf(
+            "notifications", "calendar", "calls", "sms", "media", "battery", "power", "device", "system", "network", "volume", "alarm", "modes",
+            "sim", "airpods", "location", "motion", "apps", "agents", "recent", "drawer",
+        )
+
     enum class Gate { Free, Ask }
 
     private val FREE = setOf("media", "volume", "torch", "haptic", "notify", "copy", "url", "app", "androidApp", "open", "settings", "launcher", "dnd", "share", "location", "airpods", "calendar")

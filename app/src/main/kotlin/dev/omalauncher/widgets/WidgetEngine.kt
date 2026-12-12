@@ -1223,7 +1223,9 @@ class WidgetEngine(
             notification or pressing its button, clearing them all, and placing or deleting a call act as the user in
             other apps: those wait up to two minutes for the user to allow them in a notification, and fail when they
             don't, so say what you're about to do and why first. Read what you need and nothing more: notifications
-            and texts are private.
+            and texts are private. The same is an MCP server, `omalauncher mcp` on stdin and stdout, which the launcher
+            adds to Claude Code and Codex as "phone" (agents.mcp in style.toml): its tools are phone_notifications,
+            phone_calendar, phone_read, phone_send_text, phone_reply_notification, phone_notify and phone_do.
 
             ## Other devices
 

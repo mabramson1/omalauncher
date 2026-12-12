@@ -1,0 +1,49 @@
+package dev.omalauncher.linux
+
+import dev.omalauncher.widgets.lang.Json
+import dev.omalauncher.widgets.lang.Lst
+import dev.omalauncher.widgets.lang.Obj
+import dev.omalauncher.widgets.lang.Str
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PhoneMcpTest {
+    private val asked = ArrayList<List<String>>()
+    private val mcp =
+        PhoneMcp(
+            "1.20.0.4",
+            read = { source -> if (source == "battery") PhoneBridge.Answer.Ok(Obj(mapOf("level" to Str("80")))) else PhoneBridge.Answer.Usage("android: one of ...") },
+            act = { words ->
+                asked += words
+                PhoneBridge.Answer.Ok(null)
+            },
+        )
+
+    private fun call(line: String) = runBlocking { mcp.handle(line) }?.let { Json.write(it) }.orEmpty()
+
+    @Test fun introducesItselfAndListsItsTools() {
+        assertTrue(call("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}""").contains("\"name\":\"omalauncher-phone\""))
+        val tools = runBlocking { mcp.handle("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""") } as Obj
+        val names = (((tools.fields["result"] as Obj).fields["tools"] as Lst).items).map { ((it as Obj).fields["name"] as Str).v }
+        assertTrue(names.containsAll(listOf("phone_notifications", "phone_send_text", "phone_do")))
+        assertNull("a notification gets no answer", runBlocking { mcp.handle("""{"jsonrpc":"2.0","method":"notifications/initialized"}""") })
+    }
+
+    @Test fun toolsGoThroughTheBridge() {
+        assertTrue(call("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"phone_read","arguments":{"source":"battery"}}}""").contains("level"))
+        call("""{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"phone_send_text","arguments":{"to":"+12125550147","text":"running late"}}}""")
+        call("""{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"phone_do","arguments":{"action":"torch","args":[true]}}}""")
+        assertEquals(listOf(listOf("sms", "send", "+12125550147", "running late"), listOf("torch", "true")), asked)
+        assertTrue(call("""{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"phone_read","arguments":{"source":"x"}}}""").contains("\"isError\":true"))
+        assertTrue(call("""{"jsonrpc":"2.0","id":7,"method":"nope"}""").contains("-32601"))
+    }
+
+    @Test fun setupAddsAndRemovesIt() {
+        assertTrue(McpSetup.command(true).contains("claude mcp add --scope user phone -- omalauncher mcp"))
+        assertTrue(McpSetup.command(true).contains("[mcp_servers.phone]"))
+        assertTrue(McpSetup.command(false).contains("claude mcp remove --scope user phone"))
+    }
+}

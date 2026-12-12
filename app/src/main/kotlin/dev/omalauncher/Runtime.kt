@@ -31,6 +31,7 @@ import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.linux.LinuxDns
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.OpenBridge
+import dev.omalauncher.linux.McpSetup
 import dev.omalauncher.linux.PhoneBridge
 import dev.omalauncher.linux.ComputerLink
 import dev.omalauncher.linux.DeviceSync
@@ -134,7 +135,7 @@ class Runtime(
     val phoneFolders = PhoneFolders(context)
 
     /** `omalauncher` in the guest; `phone` is its old name. */
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope, { widgets.appWidgets }, { widgets.activePage }, { widgets.services }, { style.style[Style.AGENTS_PHONE] }) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope, { widgets.appWidgets }, { widgets.activePage }, { widgets.services }, { style.style[Style.AGENTS_PHONE] }, { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
@@ -295,6 +296,7 @@ class Runtime(
             themes.load()
             style.start()
             routines.start()
+            scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux) registerMcp() } }
             scope.launch {
                 while (true) {
                     backups.backUpIfDue()
@@ -418,6 +420,18 @@ class Runtime(
 
     private fun syncGuest() {
         if (linux) provisioner.sync()
+        registerMcp()
+    }
+
+    private var mcpRegistered: Boolean? = null
+
+    private fun registerMcp(force: Boolean = false) {
+        val on = style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP]
+        if (!force && mcpRegistered == on) return
+        mcpRegistered = on
+        scope.launch {
+            runCatching { widgets.services.cmd(McpSetup.command(on), MCP_SETUP_SECONDS) }.onFailure { mcpRegistered = null }
+        }
     }
 
     private var servicesStarted = false
@@ -448,6 +462,7 @@ class Runtime(
             terminalFont.write()
         }
         linux = true
+        registerMcp(force = true)
         scope.launch { launcherFont.apply() }
         scope.launch { refreshApps() }
         themes.renderGuest()
@@ -748,6 +763,7 @@ class Runtime(
     companion object {
         private const val TAG = "runtime"
         private const val ROUTINE_SHELL_SECONDS = 120
+        private const val MCP_SETUP_SECONDS = 120
         private const val SETUP_DONE = "setup_done"
         private const val LINUX_STOPPED = "linux_stopped"
     }
