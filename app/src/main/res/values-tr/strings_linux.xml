@@ -233,4 +233,8 @@
     <string name="link_paused">duraklatıldı. sen sürdürene kadar hiçbir cihaz buna ulaşamaz ve bu cihaz hiçbirini izlemez.</string>
     <string name="link_activity">etkinlik</string>
     <string name="link_activity_none">henüz yok</string>
+    <string name="linux_ask_channel">Önce soran ajanlar</string>
+    <string name="linux_ask_title">Bir ajan senin adına işlem yapmak istiyor</string>
+    <string name="linux_ask_allow">İzin ver</string>
+    <string name="linux_ask_deny">Reddet</string>
 </resources>

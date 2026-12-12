@@ -238,4 +238,8 @@
     <string name="link_paused">en pause. aucun appareil n\'atteint celui-ci et il n\'en suit aucun tant que tu ne reprends pas.</string>
     <string name="link_activity">activité</string>
     <string name="link_activity_none">rien pour l\'instant</string>
+    <string name="linux_ask_channel">Les agents demandent d’abord</string>
+    <string name="linux_ask_title">Un agent demande à agir en ton nom</string>
+    <string name="linux_ask_allow">Autoriser</string>
+    <string name="linux_ask_deny">Refuser</string>
 </resources>

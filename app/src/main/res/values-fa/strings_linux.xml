@@ -288,4 +288,8 @@
     <string name="link_paused">مکث شده. تا ادامه ندهید، هیچ دستگاهی به این دستگاه نمی‌رسد و این دستگاه هم از هیچ‌کدام پیروی نمی‌کند.</string>
     <string name="link_activity">فعالیت</string>
     <string name="link_activity_none">هنوز چیزی نیست</string>
+    <string name="linux_ask_channel">عامل‌ها اول می‌پرسند</string>
+    <string name="linux_ask_title">یک عامل می‌خواهد به جای شما عمل کند</string>
+    <string name="linux_ask_allow">اجازه</string>
+    <string name="linux_ask_deny">رد</string>
 </resources>

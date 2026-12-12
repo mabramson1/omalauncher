@@ -1,8 +1,8 @@
 #!/bin/bash
-# omalauncher: the phone's location, calendar, AirPods and battery as JSON,
-# notifications and Android's share sheet, and the phone folders the user let
-# Linux reach, for agents and scripts (see PhoneBridge.kt). Only what the launcher was already allowed; nothing here
-# asks. Drops a request into the launcher's inbox and waits.
+# omalauncher: the phone's location, calendar, AirPods and battery as JSON, notifications, Android's share sheet,
+# the phone folders the user let Linux reach, and what widgets read and do on Android, for agents and scripts (see
+# PhoneBridge.kt). Only what the launcher was already allowed; acting as the user in other apps waits for their allow.
+# Drops a request into the launcher's inbox and waits.
 # /usr/local/bin/phone, its name until 0.20, runs this too.
 set -u
 inbox=${OMALAUNCHER_INBOX:-/run/user/0/phone}
@@ -72,6 +72,20 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   Android asks the user the first time, in the
                                   launcher's own menu, not here
        omalauncher appwidgets remove <id>
+       omalauncher android <source>
+                                  what a widget reads from Android, as JSON:
+                                  notifications, calendar, calls, sms, media,
+                                  battery, power, device, system, network,
+                                  volume, alarm, modes, sim, airpods, location,
+                                  motion, apps, agents, recent, drawer
+       omalauncher do <action> [argument]...
+                                  what a widget does, as its handler is written
+                                  (media play, notification reply <key> <text>,
+                                  sms send <number> <text>, open <package>,
+                                  dnd on, torch on...); texts, notification
+                                  replies and buttons, clearing them all and
+                                  calls wait for the user to allow them on the
+                                  phone; prints nothing
        omalauncher version        {version, versionCode, commands}
 
 Words that start with - are kept for options; put -- before one meant as
@@ -163,6 +177,8 @@ case $1 in
     ;;
   devices) [ $# -le 5 ] || usage ;;
   appwidgets) [ $# -le 4 ] || usage ;;
+  android) [ $# -eq 2 ] || usage ;;
+  do) [ $# -ge 2 ] || usage ;;
   # A linked computer's request, from omalauncher-link (ComputerLink.kt); not for agents, so not in the usage.
   link) [ $# -ge 3 ] || usage ;;
   *) usage ;;

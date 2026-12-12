@@ -293,6 +293,12 @@ class Style(
         val TWO_FINGER_UP = Setting.Text("gestures.two-finger-up", "none", "What swiping up with two fingers on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
         val TWO_FINGER_DOWN = Setting.Text("gestures.two-finger-down", "none", "What swiping down with two fingers on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
         val PINCH = Setting.Text("gestures.pinch", "none", "What pinching two fingers together on home does: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), \"drawer\" the app drawer, \"voice\" voice mode, \"settings\" the launcher's settings, \"app:<package>\" (or \"app:<package/activity>\") an Android app, \"run:<command>\" a command in a Linux terminal, \"ask:<prompt>\" the default agent with that prompt, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; a panel that's gone or doesn't compile does nothing.")
+        val AGENTS_PHONE =
+            Setting.Flag(
+                "agents.phone",
+                true,
+                "Agents and scripts in Linux may read the phone's Android sources (omalauncher android notifications, calendar, sms, ...) and act through widget actions (omalauncher do). Sending a text, replying to or pressing a notification's button, clearing them all and placing or deleting a call always wait for the user's allow in a notification.",
+            )
         val SCRUB_PHI =
             Setting.Flag(
                 "agents.scrub-phi",
@@ -352,7 +358,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, QUICK_PROMPTS, SCRUB_PHI)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, QUICK_PROMPTS, SCRUB_PHI, AGENTS_PHONE)
         }
 
     private val byKey = ALL.associateBy { it.key }

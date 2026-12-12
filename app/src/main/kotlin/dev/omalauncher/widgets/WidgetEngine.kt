@@ -120,7 +120,7 @@ class WidgetEngine(
         }
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e("widgets", "a widget's job failed", e) })
-    private val services = WidgetServices(context, proot, runtime, scope)
+    val services = WidgetServices(context, proot, runtime, scope)
 
     var launcherAction by services::launcherAction
 
@@ -1211,6 +1211,19 @@ class WidgetEngine(
             Android apps' own widgets (a calendar, a music player, the weather app's) go on home with
             `omalauncher appwidgets add <provider> [page]`; `omalauncher appwidgets` lists the ones the phone
             has, and they move and resize in layout.toml like widget files.
+
+            Everything a widget can read from Android is `omalauncher android <source>`, as JSON: notifications (with
+            each one's key, app, title, text and actions), calendar, calls, sms, media, battery, power, device, system,
+            network, volume, alarm, modes, sim, airpods, location, motion, apps, agents, recent, drawer
+            (docs/android.md in the widgets folder says what each holds). What a widget can do on the phone is
+            `omalauncher do <action> [arguments]`, written as the widget's handler would be, each argument a word
+            (JSON or text): `omalauncher do media play`, `omalauncher do notification reply <key> "on my way"`,
+            `omalauncher do sms send '+12125550147' "running late"`, `omalauncher do open com.google.android.apps.maps`,
+            `omalauncher do dnd on`, `omalauncher do torch on` (docs/handlers.md). Sending a text, replying to a
+            notification or pressing its button, clearing them all, and placing or deleting a call act as the user in
+            other apps: those wait up to two minutes for the user to allow them in a notification, and fail when they
+            don't, so say what you're about to do and why first. Read what you need and nothing more: notifications
+            and texts are private.
 
             ## Other devices
 

@@ -234,4 +234,8 @@
     <string name="link_paused">pausiert. kein gerät erreicht dieses und es folgt keinem, bis du fortsetzt.</string>
     <string name="link_activity">aktivität</string>
     <string name="link_activity_none">noch nichts</string>
+    <string name="linux_ask_channel">Agenten fragen zuerst</string>
+    <string name="linux_ask_title">Ein Agent will in deinem Namen handeln</string>
+    <string name="linux_ask_allow">Erlauben</string>
+    <string name="linux_ask_deny">Ablehnen</string>
 </resources>

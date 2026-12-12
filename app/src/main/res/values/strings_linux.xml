@@ -288,4 +288,8 @@
     <string name="link_paused">paused. no device reaches this one and it follows none until you resume.</string>
     <string name="link_activity">activity</string>
     <string name="link_activity_none">nothing yet</string>
+    <string name="linux_ask_channel">Agents asking first</string>
+    <string name="linux_ask_title">An agent asks to act as you</string>
+    <string name="linux_ask_allow">Allow</string>
+    <string name="linux_ask_deny">Deny</string>
 </resources>

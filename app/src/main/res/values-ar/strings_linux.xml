@@ -308,4 +308,8 @@
     <string name="link_paused">متوقف مؤقتا. لا يصل أي جهاز إلى هذا الجهاز ولا يتبع هو أي جهاز حتى تستأنف.</string>
     <string name="link_activity">النشاط</string>
     <string name="link_activity_none">لا شيء بعد</string>
+    <string name="linux_ask_channel">الوكلاء يستأذنون أولًا</string>
+    <string name="linux_ask_title">وكيل يطلب التصرف باسمك</string>
+    <string name="linux_ask_allow">سماح</string>
+    <string name="linux_ask_deny">رفض</string>
 </resources>

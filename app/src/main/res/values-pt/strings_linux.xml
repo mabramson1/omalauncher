@@ -239,4 +239,8 @@
     <string name="link_paused">em pausa. nenhum dispositivo alcança este e este não segue nenhum até você retomar.</string>
     <string name="link_activity">atividade</string>
     <string name="link_activity_none">nada ainda</string>
+    <string name="linux_ask_channel">Agentes pedem antes</string>
+    <string name="linux_ask_title">Um agente pede para agir por você</string>
+    <string name="linux_ask_allow">Permitir</string>
+    <string name="linux_ask_deny">Negar</string>
 </resources>

@@ -228,4 +228,8 @@
     <string name="link_paused">一時停止中。再開するまで、どのデバイスもこのデバイスに接続できず、このデバイスも他のデバイスに従いません。</string>
     <string name="link_activity">アクティビティ</string>
     <string name="link_activity_none">まだありません</string>
+    <string name="linux_ask_channel">エージェントの確認</string>
+    <string name="linux_ask_title">エージェントがあなたとして操作しようとしています</string>
+    <string name="linux_ask_allow">許可</string>
+    <string name="linux_ask_deny">拒否</string>
 </resources>

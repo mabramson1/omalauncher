@@ -10,6 +10,7 @@ import dev.omalauncher.PickActivity
 import dev.omalauncher.R
 import dev.omalauncher.ui.files.mimeOf
 import dev.omalauncher.widgets.AppWidgets
+import dev.omalauncher.widgets.WidgetServices
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.runtime.battery
 import android.content.ActivityNotFoundException
@@ -18,6 +19,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import androidx.core.content.FileProvider
+import dev.omalauncher.system.AgentAsk
 import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
@@ -66,6 +68,8 @@ class PhoneBridge(
     private val scope: CoroutineScope,
     private val appWidgets: () -> AppWidgets,
     private val activePage: () -> Int,
+    private val services: () -> WidgetServices,
+    private val agentsMayUsePhone: () -> Boolean,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
@@ -121,6 +125,8 @@ class PhoneBridge(
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
                     "appwidgets" -> androidWidgets(args.drop(1).filter { it.isNotEmpty() })
+                    "android" -> android(args.getOrNull(1).orEmpty())
+                    "do" -> act(args.drop(1))
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -218,6 +224,32 @@ class PhoneBridge(
         if (title.isBlank()) return Answer.Usage("notify: a title")
         val posted = context.postLinuxNotification(title, text)
         return if (posted) Answer.Ok(null) else Answer.Denied(NO_NOTIFICATIONS)
+    }
+
+    private suspend fun android(source: String): Answer {
+        if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
+        val name = source.removePrefix("android.")
+        if (name !in SOURCES) return Answer.Usage("android: one of ${SOURCES.joinToString(", ")}")
+        val s = services()
+        val now = withContext(Dispatchers.Main) { runCatching { s.android(name) }.getOrNull() }
+        val value = now ?: s.androidUpdates(name)?.let { flow -> withTimeoutOrNull(SOURCE_MS) { flow.first() } } ?: return Answer.Error("android.$name said nothing in ${SOURCE_MS / 1000} s")
+        return Answer.Ok(value)
+    }
+
+    private suspend fun act(words: List<String>): Answer {
+        if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
+        val name = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return Answer.Usage("do: an action and its arguments, as a widget writes them")
+        val args = words.drop(1).map(::argument)
+        val gate = PhoneGate.gate(name, (args.firstOrNull() as? Str)?.v) ?: return Answer.Usage("do: $name${(args.firstOrNull() as? Str)?.let { " ${it.v}" }.orEmpty()} isn't one an agent may do; see omalauncher --help")
+        if (gate == PhoneGate.Gate.Ask) {
+            when (AgentAsk.ask(context, name + "(" + args.joinToString(", ") { Json.write(it) ?: it.toString() } + ")", ASK_MS)) {
+                null -> return Answer.Denied(NO_NOTIFICATIONS)
+                false -> return Answer.Error("the user didn't allow it")
+                true -> Unit
+            }
+        }
+        withContext(Dispatchers.Main) { services().act(name, args) {} }
+        return Answer.Ok(null)
     }
 
     private fun battery(): Answer {
@@ -375,7 +407,16 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "appwidgets", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "appwidgets", "android", "do", "version")
+        val SOURCES =
+            listOf(
+                "notifications", "calendar", "calls", "sms", "media", "battery", "power", "device", "system", "network", "volume", "alarm", "modes",
+                "sim", "airpods", "location", "motion", "apps", "agents", "recent", "drawer",
+            )
+        const val PHONE_OFF = "agents.phone is off in style.toml, so agents can't read the phone or act on it"
+        const val SOURCE_MS = 10_000L
+        const val ASK_MS = 110_000L
+
         const val NO_BIND = "Android hasn't let the launcher add widgets yet; add one from home's menu (add android widget) once and tick always allow"
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
