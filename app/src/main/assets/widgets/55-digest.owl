@@ -25,6 +25,8 @@ widget "digest" {
     vi { title: "tóm tắt"; allow: "cho phép"; needs: "cần quyền truy cập thông báo"; quiet: "mọi thứ yên ắng"; fresh: k => "${k} mới"; summarize: "tóm tắt"; seen: "đánh dấu đã xem"; prompt: "Tóm tắt các thông báo điện thoại này trong vài dòng ngắn, quan trọng nhất trước, và nói cái nào cần trả lời hoặc xử lý:" }
     ar { title: "ملخص"; allow: "سماح"; needs: "يحتاج إلى الوصول إلى الإشعارات"; quiet: "كل شيء هادئ"; fresh: k => "${k} جديد"; summarize: "تلخيص"; seen: "تمييز كمقروء"; prompt: "لخّص إشعارات الهاتف هذه في بضعة أسطر قصيرة، الأهم أولًا، واذكر ما يحتاج إلى رد أو إجراء:" }
     fa { title: "خلاصه"; allow: "اجازه"; needs: "به دسترسی اعلان‌ها نیاز دارد"; quiet: "همه‌چیز آرام است"; fresh: k => "${k} تازه"; summarize: "خلاصه کن"; seen: "دیده‌شده"; prompt: "این اعلان‌های گوشی را در چند خط کوتاه خلاصه کن، مهم‌ترین اول، و بگو کدام‌ها پاسخ یا اقدام لازم دارند:" }
+    pl { title: "podsumowanie"; allow: "zezwól"; needs: "wymaga dostępu do powiadomień"; quiet: "cisza"; fresh: k => "nowe: ${k}"; summarize: "podsumuj"; seen: "oznacz jako przeczytane"; prompt: "Podsumuj te powiadomienia z telefonu w kilku krótkich wierszach, najważniejsze najpierw, i powiedz, co wymaga odpowiedzi lub działania:" }
+    ko { title: "요약"; allow: "허용"; needs: "알림 접근 권한 필요"; quiet: "조용함"; fresh: k => "새 알림 ${k}개"; summarize: "요약"; seen: "읽음 표시"; prompt: "이 휴대전화 알림을 중요한 것부터 몇 줄로 짧게 요약하고, 답장이나 조치가 필요한 것을 알려 주세요:" }
   }
 
   let fresh = filter(n.items, i => i.time > since)

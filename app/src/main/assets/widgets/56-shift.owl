@@ -25,6 +25,8 @@ widget "shift" {
     vi { title: "ca trực"; allow: "cho phép"; needs: "ca trực Amion từ lịch"; on: "đang trực"; off: "nghỉ"; next: "tiếp theo"; none: "không có ca trong hai tuần tới"; ends: t => "đến ${t}"; also: "hôm nay còn"; go: "chỉ đường"; cal: "lịch" }
     ar { title: "المناوبة"; allow: "سماح"; needs: "مناوباتك في Amion من التقويم"; on: "في المناوبة"; off: "إجازة"; next: "التالية"; none: "لا مناوبات خلال أسبوعين"; ends: t => "حتى ${t}"; also: "اليوم أيضًا"; go: "الاتجاهات"; cal: "التقويم" }
     fa { title: "شیفت"; allow: "اجازه"; needs: "شیفت‌های Amion شما از تقویم"; on: "در شیفت"; off: "آزاد"; next: "بعدی"; none: "تا دو هفته شیفتی نیست"; ends: t => "تا ${t}"; also: "امروز همچنین"; go: "مسیریابی"; cal: "تقویم" }
+    pl { title: "dyżur"; allow: "zezwól"; needs: "twoje dyżury Amion z kalendarza"; on: "na dyżurze"; off: "wolne"; next: "następny"; none: "brak dyżurów w ciągu dwóch tygodni"; ends: t => "do ${t}"; also: "dziś także"; go: "trasa"; cal: "kalendarz" }
+    ko { title: "근무"; allow: "허용"; needs: "캘린더의 Amion 근무 일정"; on: "당직 중"; off: "휴무"; next: "다음"; none: "2주 안에 근무 없음"; ends: t => "${t}까지"; also: "오늘 다른 일정"; go: "길찾기"; cal: "캘린더" }
   }
 
   let work = "1468 Madison Ave, New York, NY 10029"

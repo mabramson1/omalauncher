@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import dev.omalauncher.ui.LocalPanelScrollEnd
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -95,7 +96,7 @@ internal fun PagesScreen(
         engine.pages.getOrNull(i)?.let { handles[it]?.requestFocus() }
         follow = null
     }
-    OverlayPanel(stringResource(R.string.pages_title), onDismiss, contentWidth = ReadingWidth) {
+    OverlayPanel(stringResource(R.string.pages_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         BasicText(
             stringResource(R.string.pages_intro),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
@@ -107,7 +108,7 @@ internal fun PagesScreen(
             BasicText(stringResource(R.string.pages_loading), style = Mono.copy(color = Palette.muted))
             return@OverlayPanel
         }
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(RowGap)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current), verticalArrangement = Arrangement.spacedBy(RowGap)) {
             for (page in if (dragged == null) pages else order) {
                 key(page) {
                     val handleFocus = remember { FocusRequester() }
