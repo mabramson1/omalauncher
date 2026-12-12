@@ -165,4 +165,7 @@
     <string name="routines_charging_off">yalnızca şarj olurken: hayır</string>
     <string name="routines_then">başladığında şunu yap</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (terminalsiz), notify: &lt;text&gt;, drawer, voice ya da bir panelin .owl dosyası</string>
+    <string name="routines_tiles">hızlı ayarlar kutucukları</string>
+    <string name="routines_tiles_hint">android hızlı ayarlarını düzenleyerek omalauncher kutucuklarını ekle, sonra her birinin ne yapacağını seç</string>
+    <string name="routines_tile">kutucuk %1$d</string>
 </resources>

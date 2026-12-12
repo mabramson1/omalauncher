@@ -242,4 +242,8 @@
     <string name="share_reply">起草回复</string>
     <string name="share_send">发送</string>
     <string name="share_scrubbed">文字中的患者信息会被清除；文件按原样发送</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">图块 %1$d：未设置</string>
 </resources>

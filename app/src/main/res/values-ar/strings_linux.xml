@@ -321,4 +321,8 @@
     <string name="share_reply">اكتب مسودة رد</string>
     <string name="share_send">إرسال</string>
     <string name="share_scrubbed">تُزال بيانات المرضى من النص؛ الملفات تُرسل كما هي</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">البلاطة %1$d: غير معيّنة</string>
 </resources>

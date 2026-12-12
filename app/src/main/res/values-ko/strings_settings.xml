@@ -180,4 +180,7 @@
     <string name="routines_charging_off">충전 중일 때만: 아니요</string>
     <string name="routines_then">시작되면 실행</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt;(터미널 없이), notify: &lt;text&gt;, drawer, voice 또는 패널의 .owl</string>
+    <string name="routines_tiles">빠른 설정 타일</string>
+    <string name="routines_tiles_hint">Android 빠른 설정을 편집해 omalauncher 타일을 추가한 뒤 각 타일의 동작을 고르세요</string>
+    <string name="routines_tile">타일 %1$d</string>
 </resources>

@@ -301,4 +301,8 @@
     <string name="share_reply">draft a reply</string>
     <string name="share_send">send</string>
     <string name="share_scrubbed">patient details in the text are scrubbed; files go as they are</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Tile %1$d: not set</string>
 </resources>

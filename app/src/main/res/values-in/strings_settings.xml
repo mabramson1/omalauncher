@@ -164,4 +164,7 @@
     <string name="routines_charging_off">hanya saat mengisi daya: tidak</string>
     <string name="routines_then">saat dimulai, lakukan</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (tanpa terminal), notify: &lt;text&gt;, drawer, voice, atau .owl sebuah panel</string>
+    <string name="routines_tiles">ubin setelan cepat</string>
+    <string name="routines_tiles_hint">tambahkan ubin omalauncher dengan mengedit setelan cepat android, lalu pilih fungsi masing-masing</string>
+    <string name="routines_tile">ubin %1$d</string>
 </resources>

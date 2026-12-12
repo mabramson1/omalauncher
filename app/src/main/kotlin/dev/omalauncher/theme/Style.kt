@@ -316,6 +316,11 @@ class Style(
                 "prompts.quick",
                 "Prompts pinned above the bar while you type, each sent to the default agent with a tap: [\"summarize my day\", \"what's on my calendar\"]. + in that row pins what's typed; a long press on one takes it off.",
             )
+        val QUICK_TILES =
+            Setting.Texts(
+                "quick-settings.tiles",
+                "What the three omalauncher tiles in Android's quick settings do, in order (add them by editing the quick settings panel): app:<package>, ask: <prompt>, run: <command>, sh: <command> (in Linux, no terminal), notify: <text>, drawer, voice, settings, lock or a panel's .owl. - leaves a tile unset. [\"ask: brief me on today\", \"sh: ~/bin/oncall-start\", \"drawer\"]",
+            ) { if (it == "-") null else dev.omalauncher.ui.home.HomeSchedule.actionProblem(it) }
         val HOME_SCHEDULE =
             Setting.Texts(
                 "home.schedule",
@@ -358,7 +363,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, QUICK_PROMPTS, SCRUB_PHI, AGENTS_PHONE)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE)
         }
 
     private val byKey = ALL.associateBy { it.key }

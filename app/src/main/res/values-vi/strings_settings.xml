@@ -179,4 +179,7 @@
     <string name="routines_charging_off">chỉ khi đang sạc: không</string>
     <string name="routines_then">khi bắt đầu, thực hiện</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (không cần terminal), notify: &lt;text&gt;, drawer, voice hoặc tệp .owl của bảng</string>
+    <string name="routines_tiles">ô cài đặt nhanh</string>
+    <string name="routines_tiles_hint">thêm các ô omalauncher bằng cách sửa cài đặt nhanh của android, rồi chọn việc mỗi ô làm</string>
+    <string name="routines_tile">ô %1$d</string>
 </resources>

@@ -251,4 +251,8 @@
     <string name="share_reply">scrivi una bozza di risposta</string>
     <string name="share_send">invia</string>
     <string name="share_scrubbed">i dati dei pazienti nel testo vengono rimossi; i file vanno così come sono</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Riquadro %1$d: non impostato</string>
 </resources>

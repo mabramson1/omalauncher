@@ -184,4 +184,7 @@
     <string name="routines_charging_off">أثناء الشحن فقط: لا</string>
     <string name="routines_then">عند بدئه، نفّذ</string>
     <string name="routines_then_hint">app:&lt;package&gt; أو ask: &lt;prompt&gt; أو run: &lt;command&gt; أو sh: &lt;command&gt; (دون طرفية) أو notify: &lt;text&gt; أو drawer أو voice أو ملف .owl للوحة</string>
+    <string name="routines_tiles">بلاطات الإعدادات السريعة</string>
+    <string name="routines_tiles_hint">أضف بلاطات omalauncher بتعديل الإعدادات السريعة في أندرويد، ثم اختر عمل كل منها</string>
+    <string name="routines_tile">البلاطة %1$d</string>
 </resources>

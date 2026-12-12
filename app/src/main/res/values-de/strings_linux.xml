@@ -247,4 +247,8 @@
     <string name="share_reply">entwirf eine antwort</string>
     <string name="share_send">senden</string>
     <string name="share_scrubbed">patientendaten im text werden entfernt; dateien gehen unverändert</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Kachel %1$d: nicht belegt</string>
 </resources>

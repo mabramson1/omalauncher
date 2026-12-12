@@ -181,4 +181,7 @@
     <string name="routines_charging_off">only while charging: no</string>
     <string name="routines_then">when it starts, do</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (no terminal), notify: &lt;text&gt;, drawer, voice or a panel\'s .owl</string>
+    <string name="routines_tiles">quick settings tiles</string>
+    <string name="routines_tiles_hint">add the omalauncher tiles by editing android\'s quick settings, then pick what each does</string>
+    <string name="routines_tile">tile %1$d</string>
 </resources>

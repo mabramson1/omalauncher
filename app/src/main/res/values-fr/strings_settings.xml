@@ -166,4 +166,7 @@
     <string name="routines_charging_off">seulement en charge : non</string>
     <string name="routines_then">quand ça commence, faire</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (sans terminal), notify: &lt;text&gt;, drawer, voice ou le .owl d’un panneau</string>
+    <string name="routines_tiles">tuiles des réglages rapides</string>
+    <string name="routines_tiles_hint">ajoute les tuiles omalauncher en modifiant les réglages rapides d’android, puis choisis ce que fait chacune</string>
+    <string name="routines_tile">tuile %1$d</string>
 </resources>

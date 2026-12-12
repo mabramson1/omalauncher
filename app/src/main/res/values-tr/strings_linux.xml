@@ -246,4 +246,8 @@
     <string name="share_reply">bir yanıt taslağı yaz</string>
     <string name="share_send">gönder</string>
     <string name="share_scrubbed">metindeki hasta bilgileri temizlenir; dosyalar olduğu gibi gider</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Kutucuk %1$d: ayarlanmadı</string>
 </resources>

@@ -173,4 +173,7 @@
     <string name="routines_charging_off">nur beim laden: nein</string>
     <string name="routines_then">wenn es anfängt, tu</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (ohne terminal), notify: &lt;text&gt;, drawer, voice oder die .owl eines panels</string>
+    <string name="routines_tiles">schnelleinstellungs-kacheln</string>
+    <string name="routines_tiles_hint">füg die omalauncher-kacheln hinzu, indem du androids schnelleinstellungen bearbeitest, und wähl dann, was jede tut</string>
+    <string name="routines_tile">kachel %1$d</string>
 </resources>

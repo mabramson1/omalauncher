@@ -252,4 +252,8 @@
     <string name="share_reply">rascunhe uma resposta</string>
     <string name="share_send">enviar</string>
     <string name="share_scrubbed">dados de pacientes no texto são removidos; arquivos vão como estão</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Bloco %1$d: não definido</string>
 </resources>

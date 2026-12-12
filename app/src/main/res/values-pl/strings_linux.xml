@@ -311,4 +311,8 @@
     <string name="share_reply">napisz szkic odpowiedzi</string>
     <string name="share_send">wyślij</string>
     <string name="share_scrubbed">dane pacjentów w tekście są usuwane; pliki idą bez zmian</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Kafelek %1$d: nieustawiony</string>
 </resources>

@@ -166,4 +166,7 @@
     <string name="routines_charging_off">solo mientras carga: no</string>
     <string name="routines_then">cuando empiece, haz</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (sin terminal), notify: &lt;text&gt;, drawer, voice o el .owl de un panel</string>
+    <string name="routines_tiles">mosaicos de ajustes rápidos</string>
+    <string name="routines_tiles_hint">añade los mosaicos de omalauncher editando los ajustes rápidos de android y elige qué hace cada uno</string>
+    <string name="routines_tile">mosaico %1$d</string>
 </resources>

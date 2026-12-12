@@ -242,4 +242,8 @@
     <string name="share_reply">buat draf balasan</string>
     <string name="share_send">kirim</string>
     <string name="share_scrubbed">data pasien di teks dihapus; file dikirim apa adanya</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Ubin %1$d: belum diatur</string>
 </resources>

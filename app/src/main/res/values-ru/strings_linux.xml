@@ -257,4 +257,8 @@
     <string name="share_reply">набросай ответ</string>
     <string name="share_send">отправить</string>
     <string name="share_scrubbed">данные пациентов в тексте скрываются; файлы уходят как есть</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Плитка %1$d: не задана</string>
 </resources>

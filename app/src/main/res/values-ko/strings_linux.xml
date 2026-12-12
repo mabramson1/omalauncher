@@ -296,4 +296,8 @@
     <string name="share_reply">답장 초안을 써 줘</string>
     <string name="share_send">보내기</string>
     <string name="share_scrubbed">텍스트의 환자 정보는 제거되고 파일은 그대로 보냅니다</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">타일 %1$d: 설정 안 됨</string>
 </resources>

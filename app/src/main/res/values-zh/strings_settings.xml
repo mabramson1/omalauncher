@@ -164,4 +164,7 @@
     <string name="routines_charging_off">仅充电时：否</string>
     <string name="routines_then">开始时执行</string>
     <string name="routines_then_hint">app:&lt;package&gt;、ask: &lt;prompt&gt;、run: &lt;command&gt;、sh: &lt;command&gt;（无终端）、notify: &lt;text&gt;、drawer、voice 或面板的 .owl</string>
+    <string name="routines_tiles">快捷设置图块</string>
+    <string name="routines_tiles_hint">编辑 Android 快捷设置添加 omalauncher 图块，再选择每个图块的功能</string>
+    <string name="routines_tile">图块 %1$d</string>
 </resources>

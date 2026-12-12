@@ -164,4 +164,7 @@
     <string name="routines_charging_off">充電中のみ: いいえ</string>
     <string name="routines_then">始まったら実行</string>
     <string name="routines_then_hint">app:&lt;package&gt;、ask: &lt;prompt&gt;、run: &lt;command&gt;、sh: &lt;command&gt;（ターミナルなし）、notify: &lt;text&gt;、drawer、voice、またはパネルの .owl</string>
+    <string name="routines_tiles">クイック設定タイル</string>
+    <string name="routines_tiles_hint">Android のクイック設定を編集して omalauncher タイルを追加し、それぞれの動作を選びます</string>
+    <string name="routines_tile">タイル %1$d</string>
 </resources>

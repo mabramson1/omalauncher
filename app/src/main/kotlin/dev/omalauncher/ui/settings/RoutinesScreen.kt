@@ -58,8 +58,20 @@ fun RoutinesScreen(
     val rules = LauncherStyle.style[Style.HOME_SCHEDULE]
     val prompts = LauncherStyle.style[Style.QUICK_PROMPTS]
     val scrub = LauncherStyle.style[Style.SCRUB_PHI]
+    val tiles = LauncherStyle.style[Style.QUICK_TILES]
     var addingRule by remember { mutableStateOf(false) }
     var addingPrompt by remember { mutableStateOf(false) }
+    var editingTile by remember { mutableStateOf<Int?>(null) }
+    var tileProblem by remember { mutableStateOf<String?>(null) }
+
+    fun saveTile(
+        index: Int,
+        action: String?,
+    ) {
+        val list = MutableList(maxOf(tiles.size, index + 1)) { tiles.getOrNull(it) ?: NO_TILE }
+        list[index] = action ?: NO_TILE
+        style.update { it.with(Style.QUICK_TILES, list.dropLastWhile { a -> a == NO_TILE }) }
+    }
 
     fun saveRules(list: List<String>) {
         style.update { it.with(Style.HOME_SCHEDULE, list) }
@@ -93,6 +105,21 @@ fun RoutinesScreen(
             BracketAction(stringResource(R.string.routines_add_prompt), Palette.accent, Modifier.offset(x = (-8).dp)) { addingPrompt = true }
 
             Spacer(Modifier.height(8.dp))
+            Heading(stringResource(R.string.routines_tiles))
+            Note(stringResource(R.string.routines_tiles_hint))
+            for (i in 0 until TILES) {
+                val action = tiles.getOrNull(i)?.takeIf { it != NO_TILE }
+                Row(Modifier.fillMaxWidth().card().clickable { editingTile = i }, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        BasicText(stringResource(R.string.routines_tile, i + 1), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                        BasicText(action ?: "—", style = Mono.copy(fontSize = TextSize.Body))
+                    }
+                    if (action != null) BracketAction(stringResource(R.string.routines_remove), Palette.red) { saveTile(i, null) }
+                }
+            }
+            tileProblem?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
+
+            Spacer(Modifier.height(8.dp))
             SwitchRow(
                 stringResource(R.string.routines_scrub),
                 stringResource(if (scrub) R.string.routines_scrub_on else R.string.routines_scrub_off),
@@ -106,6 +133,14 @@ fun RoutinesScreen(
         RuleDialog(runtime, onDismiss = { addingRule = false }) { rule ->
             addingRule = false
             saveRules(rules + rule)
+        }
+    }
+    editingTile?.let { i ->
+        TextDialog(stringResource(R.string.routines_tile, i + 1), tiles.getOrNull(i)?.takeIf { it != NO_TILE }.orEmpty(), stringResource(R.string.gestures_set), stringResource(R.string.routines_then_hint), onDismiss = { editingTile = null }) { text ->
+            editingTile = null
+            val action = text.trim()
+            tileProblem = if (action.isEmpty()) null else HomeSchedule.actionProblem(action)
+            if (tileProblem == null) saveTile(i, action.ifEmpty { null })
         }
     }
     if (addingPrompt) {
@@ -126,6 +161,9 @@ internal fun readable(
     val apps = words[i + 1].split(',').joinToString(", ") { labels[it] ?: it }
     return (words.take(i + 1) + apps + words.drop(i + 2)).joinToString(" ")
 }
+
+private const val TILES = 3
+internal const val NO_TILE = "-"
 
 private fun List<String>.moved(
     i: Int,

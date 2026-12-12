@@ -301,4 +301,8 @@
     <string name="share_reply">پیش‌نویس پاسخ بنویس</string>
     <string name="share_send">ارسال</string>
     <string name="share_scrubbed">مشخصات بیمار در متن حذف می‌شود؛ فایل‌ها همان‌طور می‌روند</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">کاشی %1$d: تنظیم نشده</string>
 </resources>

@@ -167,4 +167,7 @@
     <string name="routines_charging_off">лише під час заряджання: ні</string>
     <string name="routines_then">коли почнеться, виконати</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (без термінала), notify: &lt;text&gt;, drawer, voice або .owl панелі</string>
+    <string name="routines_tiles">плитки швидких налаштувань</string>
+    <string name="routines_tiles_hint">додайте плитки omalauncher у швидкі налаштування android, потім виберіть, що робить кожна</string>
+    <string name="routines_tile">плитка %1$d</string>
 </resources>

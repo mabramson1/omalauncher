@@ -251,4 +251,8 @@
     <string name="share_reply">rédige une réponse</string>
     <string name="share_send">envoyer</string>
     <string name="share_scrubbed">les données patient du texte sont masquées ; les fichiers partent tels quels</string>
+    <string name="tile_1">Omalauncher 1</string>
+    <string name="tile_2">Omalauncher 2</string>
+    <string name="tile_3">Omalauncher 3</string>
+    <string name="tile_unset">Tuile %1$d : non définie</string>
 </resources>

@@ -171,7 +171,7 @@ class Routines(
         for (n in fresh) for (rule in rules) if (rule.hears(n, now)) rule.then?.let(::fire)
     }
 
-    private fun fire(action: String) {
+    fun fire(action: String) {
         val a = action.trim()
         Log.i(TAG, "routine: $a")
         when {

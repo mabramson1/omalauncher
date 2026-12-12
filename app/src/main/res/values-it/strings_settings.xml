@@ -166,4 +166,7 @@
     <string name="routines_charging_off">solo in carica: no</string>
     <string name="routines_then">quando inizia, fai</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (senza terminale), notify: &lt;text&gt;, drawer, voice o il .owl di un pannello</string>
+    <string name="routines_tiles">riquadri delle impostazioni rapide</string>
+    <string name="routines_tiles_hint">aggiungi i riquadri di omalauncher modificando le impostazioni rapide di android, poi scegli cosa fa ognuno</string>
+    <string name="routines_tile">riquadro %1$d</string>
 </resources>

@@ -183,4 +183,7 @@
     <string name="routines_charging_off">tylko podczas ładowania: nie</string>
     <string name="routines_then">gdy się zacznie, zrób</string>
     <string name="routines_then_hint">app:&lt;package&gt;, ask: &lt;prompt&gt;, run: &lt;command&gt;, sh: &lt;command&gt; (bez terminala), notify: &lt;text&gt;, drawer, voice lub plik .owl panelu</string>
+    <string name="routines_tiles">kafelki szybkich ustawień</string>
+    <string name="routines_tiles_hint">dodaj kafelki omalaunchera, edytując szybkie ustawienia androida, a potem wybierz, co robi każdy</string>
+    <string name="routines_tile">kafelek %1$d</string>
 </resources>
