@@ -174,4 +174,13 @@
     <string name="settings_backup_import_found">impor</string>
     <string name="settings_backup_open_original">buka omalauncher</string>
     <string name="settings_backup_bring_folder">folder lain</string>
+    <string name="routines_agents_devices">agen &amp; perangkat</string>
+    <string name="routines_agents_phone">agen memakai ponsel</string>
+    <string name="routines_agents_phone_hint">Agen di Linux membaca notifikasi, kalender, dan SMS, dan bertindak atas namamu setelah kamu izinkan di ponsel</string>
+    <string name="routines_agents_mcp">ponsel sebagai server MCP</string>
+    <string name="routines_agents_mcp_hint">Claude Code dan Codex mendapat ponsel sebagai alat (phone), sudah disiapkan</string>
+    <string name="routines_agents_background">agen menjawab di latar belakang</string>
+    <string name="routines_agents_background_hint">aksi agent: menjawab sebagai notifikasi yang bisa kamu balas; jika mati, membuka terminal</string>
+    <string name="routines_link_phone">komputer melihat notifikasi</string>
+    <string name="routines_link_phone_hint">Komputer yang terhubung menampilkan notifikasimu, membalas dan mengirim SMS dari ponsel setelah kamu izinkan masing-masing, dan berbagi papan klip (scripts/omarchy-phone)</string>
 </resources>

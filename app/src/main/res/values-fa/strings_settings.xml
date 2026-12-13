@@ -190,4 +190,13 @@
     <string name="settings_backup_import_found">وارد کن</string>
     <string name="settings_backup_open_original">باز کردن omalauncher</string>
     <string name="settings_backup_bring_folder">پوشه‌ای دیگر</string>
+    <string name="routines_agents_devices">عامل‌ها و دستگاه‌ها</string>
+    <string name="routines_agents_phone">عامل‌ها از گوشی استفاده می‌کنند</string>
+    <string name="routines_agents_phone_hint">عامل‌های Linux اعلان‌ها، تقویم و پیامک‌ها را می‌خوانند و پس از اجازه روی گوشی به جای شما عمل می‌کنند</string>
+    <string name="routines_agents_mcp">گوشی به‌عنوان سرور MCP</string>
+    <string name="routines_agents_mcp_hint">Claude Code و Codex گوشی را به‌صورت ابزار (phone) می‌گیرند، از پیش تنظیم‌شده</string>
+    <string name="routines_agents_background">عامل‌ها در پس‌زمینه پاسخ می‌دهند</string>
+    <string name="routines_agents_background_hint">کنش‌های agent: به‌صورت اعلانی که می‌توانید به آن پاسخ دهید جواب می‌دهند؛ خاموش، ترمینال باز می‌کنند</string>
+    <string name="routines_link_phone">رایانه‌ها اعلان‌ها را می‌بینند</string>
+    <string name="routines_link_phone_hint">رایانه‌های متصل اعلان‌های شما را نشان می‌دهند، پس از اجازهٔ هر مورد از گوشی پاسخ و پیامک می‌دهند و کلیپ‌بورد را هم‌رسان می‌کنند (scripts/omarchy-phone)</string>
 </resources>

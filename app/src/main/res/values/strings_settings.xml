@@ -191,4 +191,13 @@
     <string name="settings_backup_import_found">import it</string>
     <string name="settings_backup_open_original">open omalauncher</string>
     <string name="settings_backup_bring_folder">another folder</string>
+    <string name="routines_agents_devices">agents &amp; devices</string>
+    <string name="routines_agents_phone">agents use the phone</string>
+    <string name="routines_agents_phone_hint">Agents in Linux read notifications, calendar and texts, and act as you once you allow it on the phone</string>
+    <string name="routines_agents_mcp">phone as an MCP server</string>
+    <string name="routines_agents_mcp_hint">Claude Code and Codex get the phone as tools (phone), set up for them</string>
+    <string name="routines_agents_background">agents answer in the background</string>
+    <string name="routines_agents_background_hint">agent: actions answer as a notification you can reply to; off, they open a terminal</string>
+    <string name="routines_link_phone">computers see notifications</string>
+    <string name="routines_link_phone_hint">Connected computers show your notifications, reply and text from the phone once you allow each, and share the clipboard (scripts/omarchy-phone)</string>
 </resources>

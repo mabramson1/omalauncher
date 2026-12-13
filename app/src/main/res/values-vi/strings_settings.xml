@@ -189,4 +189,13 @@
     <string name="settings_backup_import_found">nhập</string>
     <string name="settings_backup_open_original">mở omalauncher</string>
     <string name="settings_backup_bring_folder">thư mục khác</string>
+    <string name="routines_agents_devices">tác tử &amp; thiết bị</string>
+    <string name="routines_agents_phone">tác tử dùng điện thoại</string>
+    <string name="routines_agents_phone_hint">Tác tử trong Linux đọc thông báo, lịch và tin nhắn, và hành động thay bạn khi bạn cho phép trên điện thoại</string>
+    <string name="routines_agents_mcp">điện thoại làm máy chủ MCP</string>
+    <string name="routines_agents_mcp_hint">Claude Code và Codex nhận điện thoại làm công cụ (phone), đã thiết lập sẵn</string>
+    <string name="routines_agents_background">tác tử trả lời trong nền</string>
+    <string name="routines_agents_background_hint">hành động agent: trả lời bằng thông báo bạn có thể phản hồi; khi tắt sẽ mở terminal</string>
+    <string name="routines_link_phone">máy tính thấy thông báo</string>
+    <string name="routines_link_phone_hint">Máy tính đã kết nối hiển thị thông báo của bạn, trả lời và nhắn tin từ điện thoại khi bạn cho phép từng lần, và chia sẻ bộ nhớ tạm (scripts/omarchy-phone)</string>
 </resources>

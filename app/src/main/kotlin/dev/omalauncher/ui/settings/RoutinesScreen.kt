@@ -127,6 +127,13 @@ fun RoutinesScreen(
                 turnOn = { style.update { it.with(Style.SCRUB_PHI, true) } },
                 turnOff = { style.update { it.with(Style.SCRUB_PHI, false) } },
             )
+
+            Spacer(Modifier.height(8.dp))
+            Heading(stringResource(R.string.routines_agents_devices))
+            for ((flag, title, hint) in AGENT_SWITCHES) {
+                val on = LauncherStyle.style[flag]
+                SwitchRow(stringResource(title), stringResource(hint), on, turnOn = { style.update { it.with(flag, true) } }, turnOff = { style.update { it.with(flag, false) } })
+            }
         }
     }
     if (addingRule) {
@@ -161,6 +168,14 @@ internal fun readable(
     val apps = words[i + 1].split(',').joinToString(", ") { labels[it] ?: it }
     return (words.take(i + 1) + apps + words.drop(i + 2)).joinToString(" ")
 }
+
+private val AGENT_SWITCHES =
+    listOf(
+        Triple(Style.AGENTS_PHONE, R.string.routines_agents_phone, R.string.routines_agents_phone_hint),
+        Triple(Style.AGENTS_MCP, R.string.routines_agents_mcp, R.string.routines_agents_mcp_hint),
+        Triple(Style.AGENTS_BACKGROUND, R.string.routines_agents_background, R.string.routines_agents_background_hint),
+        Triple(Style.LINK_PHONE, R.string.routines_link_phone, R.string.routines_link_phone_hint),
+    )
 
 private const val TILES = 3
 internal const val NO_TILE = "-"

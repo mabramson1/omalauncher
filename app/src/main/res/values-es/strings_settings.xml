@@ -176,4 +176,13 @@
     <string name="settings_backup_import_found">importarlo</string>
     <string name="settings_backup_open_original">abrir omalauncher</string>
     <string name="settings_backup_bring_folder">otra carpeta</string>
+    <string name="routines_agents_devices">agentes y dispositivos</string>
+    <string name="routines_agents_phone">los agentes usan el teléfono</string>
+    <string name="routines_agents_phone_hint">Los agentes en Linux leen notificaciones, calendario y mensajes, y actúan por ti cuando lo permites en el teléfono</string>
+    <string name="routines_agents_mcp">teléfono como servidor MCP</string>
+    <string name="routines_agents_mcp_hint">Claude Code y Codex reciben el teléfono como herramientas (phone), ya configuradas</string>
+    <string name="routines_agents_background">los agentes responden en segundo plano</string>
+    <string name="routines_agents_background_hint">las acciones agent: responden con una notificación a la que puedes contestar; apagado, abren una terminal</string>
+    <string name="routines_link_phone">los ordenadores ven las notificaciones</string>
+    <string name="routines_link_phone_hint">Los ordenadores conectados muestran tus notificaciones, responden y envían SMS desde el teléfono cuando permites cada uno, y comparten el portapapeles (scripts/omarchy-phone)</string>
 </resources>

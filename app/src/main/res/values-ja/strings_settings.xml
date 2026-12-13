@@ -174,4 +174,13 @@
     <string name="settings_backup_import_found">インポート</string>
     <string name="settings_backup_open_original">omalauncherを開く</string>
     <string name="settings_backup_bring_folder">別のフォルダ</string>
+    <string name="routines_agents_devices">エージェントとデバイス</string>
+    <string name="routines_agents_phone">エージェントがスマホを使う</string>
+    <string name="routines_agents_phone_hint">Linux内のエージェントが通知・カレンダー・SMSを読み、スマホで許可すればあなたとして操作します</string>
+    <string name="routines_agents_mcp">スマホをMCPサーバーに</string>
+    <string name="routines_agents_mcp_hint">Claude CodeとCodexにスマホをツール（phone）として設定します</string>
+    <string name="routines_agents_background">エージェントがバックグラウンドで回答</string>
+    <string name="routines_agents_background_hint">agent: アクションは返信できる通知で回答します。オフだとターミナルを開きます</string>
+    <string name="routines_link_phone">パソコンに通知を表示</string>
+    <string name="routines_link_phone_hint">接続したパソコンに通知を表示し、毎回の許可でスマホから返信・SMS送信し、クリップボードを共有します（scripts/omarchy-phone）</string>
 </resources>

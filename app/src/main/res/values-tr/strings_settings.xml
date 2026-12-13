@@ -175,4 +175,13 @@
     <string name="settings_backup_import_found">içe aktar</string>
     <string name="settings_backup_open_original">omalauncher\'ı aç</string>
     <string name="settings_backup_bring_folder">başka klasör</string>
+    <string name="routines_agents_devices">ajanlar ve cihazlar</string>
+    <string name="routines_agents_phone">ajanlar telefonu kullanır</string>
+    <string name="routines_agents_phone_hint">Linux\'taki ajanlar bildirimleri, takvimi ve mesajları okur; telefonda izin verince senin yerine işlem yapar</string>
+    <string name="routines_agents_mcp">telefon MCP sunucusu olarak</string>
+    <string name="routines_agents_mcp_hint">Claude Code ve Codex telefonu araç (phone) olarak alır, hazır kurulu</string>
+    <string name="routines_agents_background">ajanlar arka planda yanıtlar</string>
+    <string name="routines_agents_background_hint">agent: eylemleri yanıtlayabileceğin bir bildirimle cevap verir; kapalıyken terminal açar</string>
+    <string name="routines_link_phone">bilgisayarlar bildirimleri görür</string>
+    <string name="routines_link_phone_hint">Bağlı bilgisayarlar bildirimlerini gösterir, her birine izin verince telefondan yanıtlar ve mesaj atar, panoyu paylaşır (scripts/omarchy-phone)</string>
 </resources>

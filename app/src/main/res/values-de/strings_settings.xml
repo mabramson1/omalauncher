@@ -183,4 +183,13 @@
     <string name="settings_backup_import_found">importieren</string>
     <string name="settings_backup_open_original">omalauncher öffnen</string>
     <string name="settings_backup_bring_folder">anderer ordner</string>
+    <string name="routines_agents_devices">agenten &amp; geräte</string>
+    <string name="routines_agents_phone">agenten nutzen das handy</string>
+    <string name="routines_agents_phone_hint">Agenten in Linux lesen Benachrichtigungen, Kalender und SMS und handeln für dich, sobald du es am Handy erlaubst</string>
+    <string name="routines_agents_mcp">handy als MCP-server</string>
+    <string name="routines_agents_mcp_hint">Claude Code und Codex bekommen das Handy als Werkzeuge (phone), für sie eingerichtet</string>
+    <string name="routines_agents_background">agenten antworten im hintergrund</string>
+    <string name="routines_agents_background_hint">agent:-aktionen antworten als benachrichtigung, auf die du antworten kannst; aus öffnen sie ein terminal</string>
+    <string name="routines_link_phone">computer sehen benachrichtigungen</string>
+    <string name="routines_link_phone_hint">Verbundene Computer zeigen deine Benachrichtigungen, antworten und schreiben SMS vom Handy, sobald du es jeweils erlaubst, und teilen die Zwischenablage (scripts/omarchy-phone)</string>
 </resources>

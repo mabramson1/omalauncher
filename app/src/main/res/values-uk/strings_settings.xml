@@ -177,4 +177,13 @@
     <string name="settings_backup_import_found">імпортувати</string>
     <string name="settings_backup_open_original">відкрити omalauncher</string>
     <string name="settings_backup_bring_folder">інша тека</string>
+    <string name="routines_agents_devices">агенти й пристрої</string>
+    <string name="routines_agents_phone">агенти користуються телефоном</string>
+    <string name="routines_agents_phone_hint">Агенти в Linux читають сповіщення, календар і SMS та діють за вас, коли ви дозволите на телефоні</string>
+    <string name="routines_agents_mcp">телефон як сервер MCP</string>
+    <string name="routines_agents_mcp_hint">Claude Code і Codex отримують телефон як інструменти (phone), уже налаштовані</string>
+    <string name="routines_agents_background">агенти відповідають у фоні</string>
+    <string name="routines_agents_background_hint">дії agent: відповідають сповіщенням, на яке можна відповісти; вимкнено — відкривають термінал</string>
+    <string name="routines_link_phone">комп’ютери бачать сповіщення</string>
+    <string name="routines_link_phone_hint">Підключені комп’ютери показують ваші сповіщення, відповідають і надсилають SMS з телефона після дозволу кожного та ділять буфер обміну (scripts/omarchy-phone)</string>
 </resources>

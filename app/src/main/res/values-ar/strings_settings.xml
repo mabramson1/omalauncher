@@ -194,4 +194,13 @@
     <string name="settings_backup_import_found">استورده</string>
     <string name="settings_backup_open_original">افتح omalauncher</string>
     <string name="settings_backup_bring_folder">مجلد آخر</string>
+    <string name="routines_agents_devices">الوكلاء والأجهزة</string>
+    <string name="routines_agents_phone">الوكلاء يستخدمون الهاتف</string>
+    <string name="routines_agents_phone_hint">يقرأ الوكلاء في Linux الإشعارات والتقويم والرسائل، ويتصرفون باسمك بعد أن تسمح على الهاتف</string>
+    <string name="routines_agents_mcp">الهاتف كخادم MCP</string>
+    <string name="routines_agents_mcp_hint">يحصل Claude Code وCodex على الهاتف كأدوات (phone)، مُعدّة لهما</string>
+    <string name="routines_agents_background">الوكلاء يجيبون في الخلفية</string>
+    <string name="routines_agents_background_hint">إجراءات agent: تجيب كإشعار يمكنك الرد عليه؛ عند الإيقاف تفتح طرفية</string>
+    <string name="routines_link_phone">الحواسيب ترى الإشعارات</string>
+    <string name="routines_link_phone_hint">تعرض الحواسيب المتصلة إشعاراتك، وترد وترسل الرسائل من الهاتف بعد سماحك لكل منها، وتشارك الحافظة (scripts/omarchy-phone)</string>
 </resources>
