@@ -198,5 +198,24 @@
     <string name="routines_agents_background">에이전트가 백그라운드에서 답변</string>
     <string name="routines_agents_background_hint">agent: 동작이 답장 가능한 알림으로 답합니다. 끄면 터미널을 엽니다</string>
     <string name="routines_link_phone">컴퓨터에서 알림 보기</string>
-    <string name="routines_link_phone_hint">연결된 컴퓨터가 알림을 보여 주고, 매번 허용하면 휴대폰으로 답장·문자를 보내며, 클립보드를 공유합니다(scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">컴퓨터 브라우저에서 알림을 보고, 휴대폰으로 답장·문자를 보내며(매번 허용), 클립보드를 공유합니다. 설치 필요 없음</string>
+    <string name="routines_browser_title">컴퓨터에서</string>
+    <string name="routines_browser_open">같은 Wi-Fi에서 컴퓨터의 브라우저로 이 주소를 여세요:</string>
+    <string name="routines_browser_code">그리고 이 코드를 입력하세요:</string>
+    <string name="routines_browser_warning">처음에는 브라우저가 연결이 비공개가 아니라고 합니다. 휴대폰이 직접 서명했기 때문입니다. 고급 › 계속을 선택하세요.</string>
+    <string name="routines_browser_no_wifi">컴퓨터에서 쓰려면 휴대폰을 Wi-Fi에 연결하세요.</string>
+    <string name="routines_browser_failed">시작하지 못했습니다: %1$s</string>
+    <string name="routines_browser_paired">페어링된 컴퓨터: %1$d</string>
+    <string name="routines_browser_new_code">새 코드</string>
+    <string name="routines_browser_forget">모두 해제</string>
+    <string name="action_app">앱 열기</string>
+    <string name="action_agent_background">에이전트에게 묻고 알림으로 답</string>
+    <string name="action_agent_terminal">터미널에서 에이전트에게 묻기</string>
+    <string name="action_agent_hint">질문 내용, 예: 오늘 일정 요약해 줘</string>
+    <string name="action_remind">알려 줘</string>
+    <string name="action_remind_hint">알림 내용</string>
+    <string name="action_drawer">앱 서랍</string>
+    <string name="action_voice">음성</string>
+    <string name="action_lock">화면 잠금</string>
+    <string name="action_custom">직접 입력</string>
 </resources>

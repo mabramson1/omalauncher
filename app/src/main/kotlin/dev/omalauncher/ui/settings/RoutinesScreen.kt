@@ -30,8 +30,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.DialogFrame
@@ -44,7 +46,6 @@ import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextDialog
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
-import dev.omalauncher.ui.home.AppChoiceDialog
 import dev.omalauncher.ui.home.HomeSchedule
 import java.util.Locale
 
@@ -134,6 +135,7 @@ fun RoutinesScreen(
                 val on = LauncherStyle.style[flag]
                 SwitchRow(stringResource(title), stringResource(hint), on, turnOn = { style.update { it.with(flag, true) } }, turnOff = { style.update { it.with(flag, false) } })
             }
+            if (LauncherStyle.style[Style.LINK_PHONE]) BrowserLinkCard(runtime.browserLink)
         }
     }
     if (addingRule) {
@@ -143,7 +145,7 @@ fun RoutinesScreen(
         }
     }
     editingTile?.let { i ->
-        TextDialog(stringResource(R.string.routines_tile, i + 1), tiles.getOrNull(i)?.takeIf { it != NO_TILE }.orEmpty(), stringResource(R.string.gestures_set), stringResource(R.string.routines_then_hint), onDismiss = { editingTile = null }) { text ->
+        ActionDialog(runtime, stringResource(R.string.routines_tile, i + 1), tiles.getOrNull(i)?.takeIf { it != NO_TILE }.orEmpty(), onDismiss = { editingTile = null }) { text ->
             editingTile = null
             val action = text.trim()
             tileProblem = if (action.isEmpty()) null else HomeSchedule.actionProblem(action)
@@ -167,6 +169,35 @@ internal fun readable(
     if (i < 0 || i + 1 >= words.size) return rule
     val apps = words[i + 1].split(',').joinToString(", ") { labels[it] ?: it }
     return (words.take(i + 1) + apps + words.drop(i + 2)).joinToString(" ")
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BrowserLinkCard(link: BrowserLink) {
+    LifecycleResumeEffect(Unit) {
+        link.refreshAddress()
+        onPauseOrDispose {}
+    }
+    Column(Modifier.fillMaxWidth().card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        BasicText(stringResource(R.string.routines_browser_title), style = Mono.copy(fontSize = TextSize.Item))
+        val address = link.address
+        when {
+            link.failure != null -> Note(stringResource(R.string.routines_browser_failed, link.failure.orEmpty()))
+            address == null -> Note(stringResource(R.string.routines_browser_no_wifi))
+            else -> {
+                Note(stringResource(R.string.routines_browser_open))
+                BasicText(address, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
+                Note(stringResource(R.string.routines_browser_code))
+                BasicText(link.code.chunked(3).joinToString(" "), style = Mono.copy(fontSize = TextSize.Title))
+                if (address.startsWith("https")) Note(stringResource(R.string.routines_browser_warning))
+            }
+        }
+        if (link.computers > 0) Note(stringResource(R.string.routines_browser_paired, link.computers))
+        FlowRow(Modifier.offset(x = (-8).dp)) {
+            BracketAction(stringResource(R.string.routines_browser_new_code), Palette.muted) { link.newCode() }
+            if (link.computers > 0) BracketAction(stringResource(R.string.routines_browser_forget), Palette.red) { link.forget() }
+        }
+    }
 }
 
 private val AGENT_SWITCHES =
@@ -234,7 +265,6 @@ private fun RuleDialog(
     var notified by remember { mutableStateOf("") }
     var charging by remember { mutableStateOf(false) }
     var then by remember { mutableStateOf("") }
-    var pickingApp by remember { mutableStateOf(false) }
     val rule =
         listOfNotNull(
             days.trim().takeIf { it.isNotEmpty() },
@@ -278,9 +308,8 @@ private fun RuleDialog(
         Field(stringResource(R.string.routines_bluetooth), bluetooth) { bluetooth = it }
         Field(stringResource(R.string.routines_notified), notified) { notified = it }
         BracketAction(stringResource(if (charging) R.string.routines_charging_on else R.string.routines_charging_off), if (charging) Palette.green else Palette.accent, Modifier.offset(x = (-8).dp)) { charging = !charging }
-        Field(stringResource(R.string.routines_then), then) { then = it }
-        Note(stringResource(R.string.routines_then_hint))
-        BracketAction(stringResource(R.string.gestures_open_app), Palette.accent, Modifier.offset(x = (-8).dp)) { pickingApp = true }
+        Note(stringResource(R.string.routines_then))
+        ActionPicker(runtime, then) { then = it }
         BasicText(rule, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         problem?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -291,12 +320,6 @@ private fun RuleDialog(
     }
     if (picking) {
         AppsPick(runtime, hide, onDismiss = { picking = false }) { hide = it }
-    }
-    if (pickingApp) {
-        AppChoiceDialog(runtime, onDismiss = { pickingApp = false }) { app ->
-            pickingApp = false
-            then = "app:" + app
-        }
     }
 }
 

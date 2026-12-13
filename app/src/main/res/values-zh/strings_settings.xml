@@ -182,5 +182,24 @@
     <string name="routines_agents_background">智能体在后台回复</string>
     <string name="routines_agents_background_hint">agent: 动作以可回复的通知作答；关闭时会打开终端</string>
     <string name="routines_link_phone">电脑可看到通知</string>
-    <string name="routines_link_phone_hint">已连接的电脑会显示你的通知，在你逐次允许后用手机回复和发短信，并共享剪贴板（scripts/omarchy-phone）</string>
+    <string name="routines_link_phone_hint">电脑浏览器即可显示你的通知，用手机回复和发短信（每次需你允许），并共享剪贴板；无需安装</string>
+    <string name="routines_browser_title">在电脑上</string>
+    <string name="routines_browser_open">在同一 Wi-Fi 下，用电脑上的任意浏览器打开：</string>
+    <string name="routines_browser_code">然后在那里输入此代码：</string>
+    <string name="routines_browser_warning">第一次打开时，浏览器会提示连接不是私密连接：这是手机自己签发的证书。选择 高级 › 继续前往。</string>
+    <string name="routines_browser_no_wifi">将手机连接到 Wi-Fi 后即可从电脑使用。</string>
+    <string name="routines_browser_failed">无法启动：%1$s</string>
+    <string name="routines_browser_paired">已配对电脑：%1$d</string>
+    <string name="routines_browser_new_code">新代码</string>
+    <string name="routines_browser_forget">全部取消配对</string>
+    <string name="action_app">打开应用</string>
+    <string name="action_agent_background">问智能体，以通知回复</string>
+    <string name="action_agent_terminal">在终端里问智能体</string>
+    <string name="action_agent_hint">要问什么，例如：总结一下今天</string>
+    <string name="action_remind">提醒我</string>
+    <string name="action_remind_hint">提醒内容</string>
+    <string name="action_drawer">应用抽屉</string>
+    <string name="action_voice">语音</string>
+    <string name="action_lock">锁屏</string>
+    <string name="action_custom">自定义</string>
 </resources>

@@ -243,7 +243,7 @@ class PhoneBridge(
         return now ?: s.androidUpdates(name)?.let { flow -> withTimeoutOrNull(SOURCE_MS) { flow.first() } }
     }
 
-    private val linkPhone =
+    internal val linkPhone: ComputerLink.Phone =
         object : ComputerLink.Phone {
             override suspend fun read(source: String) = this@PhoneBridge.read(source)
 

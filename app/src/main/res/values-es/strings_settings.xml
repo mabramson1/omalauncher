@@ -184,5 +184,24 @@
     <string name="routines_agents_background">los agentes responden en segundo plano</string>
     <string name="routines_agents_background_hint">las acciones agent: responden con una notificación a la que puedes contestar; apagado, abren una terminal</string>
     <string name="routines_link_phone">los ordenadores ven las notificaciones</string>
-    <string name="routines_link_phone_hint">Los ordenadores conectados muestran tus notificaciones, responden y envían SMS desde el teléfono cuando permites cada uno, y comparten el portapapeles (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">El navegador de tu ordenador muestra tus notificaciones, responde y envía SMS desde el teléfono (permites cada uno) y comparte el portapapeles; sin instalar nada</string>
+    <string name="routines_browser_title">en tu ordenador</string>
+    <string name="routines_browser_open">En la misma red Wi-Fi, abre esto en cualquier navegador de tu ordenador:</string>
+    <string name="routines_browser_code">y escribe allí este código:</string>
+    <string name="routines_browser_warning">La primera vez, el navegador dice que la conexión no es privada: el teléfono la firma él mismo. Elige Avanzado › Continuar.</string>
+    <string name="routines_browser_no_wifi">Conecta el teléfono a una Wi-Fi para usarlo desde un ordenador.</string>
+    <string name="routines_browser_failed">No se pudo iniciar: %1$s</string>
+    <string name="routines_browser_paired">ordenadores vinculados: %1$d</string>
+    <string name="routines_browser_new_code">código nuevo</string>
+    <string name="routines_browser_forget">desvincular todos</string>
+    <string name="action_app">abrir app</string>
+    <string name="action_agent_background">preguntar al agente, respuesta en notificación</string>
+    <string name="action_agent_terminal">preguntar al agente en una terminal</string>
+    <string name="action_agent_hint">qué preguntar, p. ej. resúmeme el día</string>
+    <string name="action_remind">recuérdame</string>
+    <string name="action_remind_hint">texto del recordatorio</string>
+    <string name="action_drawer">cajón de apps</string>
+    <string name="action_voice">voz</string>
+    <string name="action_lock">bloquear pantalla</string>
+    <string name="action_custom">personalizado</string>
 </resources>

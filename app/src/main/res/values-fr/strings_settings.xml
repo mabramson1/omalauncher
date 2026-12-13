@@ -184,5 +184,24 @@
     <string name="routines_agents_background">les agents répondent en arrière-plan</string>
     <string name="routines_agents_background_hint">les actions agent: répondent par une notification à laquelle tu peux répondre ; désactivé, elles ouvrent un terminal</string>
     <string name="routines_link_phone">les ordinateurs voient les notifications</string>
-    <string name="routines_link_phone_hint">Les ordinateurs connectés affichent tes notifications, répondent et envoient des SMS depuis le téléphone une fois chaque envoi autorisé, et partagent le presse-papiers (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Le navigateur de ton ordinateur affiche tes notifications, répond et envoie des SMS depuis le téléphone (tu autorises chacun) et partage le presse-papiers ; rien à installer</string>
+    <string name="routines_browser_title">sur ton ordinateur</string>
+    <string name="routines_browser_open">Sur le même Wi-Fi, ouvre ceci dans n’importe quel navigateur de ton ordinateur :</string>
+    <string name="routines_browser_code">et tape ce code :</string>
+    <string name="routines_browser_warning">La première fois, le navigateur dit que la connexion n’est pas privée : le téléphone la signe lui-même. Choisis Paramètres avancés › Continuer.</string>
+    <string name="routines_browser_no_wifi">Connecte le téléphone au Wi-Fi pour l’utiliser depuis un ordinateur.</string>
+    <string name="routines_browser_failed">Impossible de démarrer : %1$s</string>
+    <string name="routines_browser_paired">ordinateurs associés : %1$d</string>
+    <string name="routines_browser_new_code">nouveau code</string>
+    <string name="routines_browser_forget">tout dissocier</string>
+    <string name="action_app">ouvrir une appli</string>
+    <string name="action_agent_background">demander à l’agent, réponse en notification</string>
+    <string name="action_agent_terminal">demander à l’agent dans un terminal</string>
+    <string name="action_agent_hint">quoi demander, p. ex. résume-moi la journée</string>
+    <string name="action_remind">rappelle-moi</string>
+    <string name="action_remind_hint">texte du rappel</string>
+    <string name="action_drawer">tiroir d’applis</string>
+    <string name="action_voice">voix</string>
+    <string name="action_lock">verrouiller l’écran</string>
+    <string name="action_custom">personnalisé</string>
 </resources>

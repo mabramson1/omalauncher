@@ -198,5 +198,24 @@
     <string name="routines_agents_background">عامل‌ها در پس‌زمینه پاسخ می‌دهند</string>
     <string name="routines_agents_background_hint">کنش‌های agent: به‌صورت اعلانی که می‌توانید به آن پاسخ دهید جواب می‌دهند؛ خاموش، ترمینال باز می‌کنند</string>
     <string name="routines_link_phone">رایانه‌ها اعلان‌ها را می‌بینند</string>
-    <string name="routines_link_phone_hint">رایانه‌های متصل اعلان‌های شما را نشان می‌دهند، پس از اجازهٔ هر مورد از گوشی پاسخ و پیامک می‌دهند و کلیپ‌بورد را هم‌رسان می‌کنند (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">مرورگر رایانه‌ات اعلان‌هایت را نشان می‌دهد، از گوشی پاسخ و پیامک می‌فرستد (هر کدام را اجازه می‌دهی) و کلیپ‌بورد را هم‌رسان می‌کند؛ بدون نصب</string>
+    <string name="routines_browser_title">روی رایانه‌ات</string>
+    <string name="routines_browser_open">در همان Wi-Fi، این را در هر مرورگری روی رایانه‌ات باز کن:</string>
+    <string name="routines_browser_code">و این کد را آنجا وارد کن:</string>
+    <string name="routines_browser_warning">بار اول مرورگر می‌گوید اتصال خصوصی نیست: گوشی خودش آن را امضا می‌کند. پیشرفته › ادامه را انتخاب کن.</string>
+    <string name="routines_browser_no_wifi">گوشی را به Wi-Fi وصل کن تا از رایانه استفاده شود.</string>
+    <string name="routines_browser_failed">شروع نشد: %1$s</string>
+    <string name="routines_browser_paired">رایانه‌های جفت‌شده: %1$d</string>
+    <string name="routines_browser_new_code">کد جدید</string>
+    <string name="routines_browser_forget">لغو جفت‌شدن همه</string>
+    <string name="action_app">باز کردن برنامه</string>
+    <string name="action_agent_background">از عامل بپرس، پاسخ به‌صورت اعلان</string>
+    <string name="action_agent_terminal">از عامل در ترمینال بپرس</string>
+    <string name="action_agent_hint">چه بپرسی، مثلاً امروز را خلاصه کن</string>
+    <string name="action_remind">یادآوری کن</string>
+    <string name="action_remind_hint">متن یادآوری</string>
+    <string name="action_drawer">کشوی برنامه‌ها</string>
+    <string name="action_voice">صدا</string>
+    <string name="action_lock">قفل صفحه</string>
+    <string name="action_custom">سفارشی</string>
 </resources>

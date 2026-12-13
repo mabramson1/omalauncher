@@ -184,5 +184,24 @@
     <string name="routines_agents_background">agentes respondem em segundo plano</string>
     <string name="routines_agents_background_hint">ações agent: respondem com uma notificação que você pode responder; desligado, abrem um terminal</string>
     <string name="routines_link_phone">computadores veem as notificações</string>
-    <string name="routines_link_phone_hint">Computadores conectados mostram suas notificações, respondem e enviam SMS pelo celular quando você permite cada um, e compartilham a área de transferência (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">O navegador do computador mostra suas notificações, responde e envia SMS pelo celular (você permite cada um) e compartilha a área de transferência; sem instalar nada</string>
+    <string name="routines_browser_title">no seu computador</string>
+    <string name="routines_browser_open">Na mesma rede Wi-Fi, abra isto em qualquer navegador do computador:</string>
+    <string name="routines_browser_code">e digite este código lá:</string>
+    <string name="routines_browser_warning">Na primeira vez, o navegador diz que a conexão não é particular: o celular a assina sozinho. Escolha Avançado › Continuar.</string>
+    <string name="routines_browser_no_wifi">Conecte o celular ao Wi-Fi para usá-lo pelo computador.</string>
+    <string name="routines_browser_failed">Não foi possível iniciar: %1$s</string>
+    <string name="routines_browser_paired">computadores pareados: %1$d</string>
+    <string name="routines_browser_new_code">novo código</string>
+    <string name="routines_browser_forget">desparear todos</string>
+    <string name="action_app">abrir app</string>
+    <string name="action_agent_background">perguntar ao agente, resposta em notificação</string>
+    <string name="action_agent_terminal">perguntar ao agente num terminal</string>
+    <string name="action_agent_hint">o que perguntar, ex.: resuma meu dia</string>
+    <string name="action_remind">me lembre</string>
+    <string name="action_remind_hint">texto do lembrete</string>
+    <string name="action_drawer">gaveta de apps</string>
+    <string name="action_voice">voz</string>
+    <string name="action_lock">bloquear tela</string>
+    <string name="action_custom">personalizado</string>
 </resources>

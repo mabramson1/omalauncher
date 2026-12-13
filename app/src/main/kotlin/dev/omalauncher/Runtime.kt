@@ -100,6 +100,7 @@ import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.LinuxAppCatalog
 import dev.omalauncher.storage.LauncherBackups
 import dev.omalauncher.system.BackgroundAgents
+import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.system.Routines
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
@@ -141,6 +142,8 @@ class Runtime(
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }, { style.style[Style.LINK_PHONE] }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
+
+    internal val browserLink by lazy { BrowserLink(context, scope, { phoneBridge.linkPhone }, computerLink.clip) }
 
     val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
 
@@ -318,6 +321,8 @@ class Runtime(
             style.start()
             routines.start()
             scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux) registerMcp() } }
+            scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux) registerMcp(force = true) } }
+            scope.launch { snapshotFlow { style.style[Style.LINK_PHONE] }.collect { on -> if (on) browserLink.start() else browserLink.stop() } }
             scope.launch {
                 while (true) {
                     backups.backUpIfDue()

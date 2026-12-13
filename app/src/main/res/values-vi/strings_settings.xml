@@ -197,5 +197,24 @@
     <string name="routines_agents_background">tác tử trả lời trong nền</string>
     <string name="routines_agents_background_hint">hành động agent: trả lời bằng thông báo bạn có thể phản hồi; khi tắt sẽ mở terminal</string>
     <string name="routines_link_phone">máy tính thấy thông báo</string>
-    <string name="routines_link_phone_hint">Máy tính đã kết nối hiển thị thông báo của bạn, trả lời và nhắn tin từ điện thoại khi bạn cho phép từng lần, và chia sẻ bộ nhớ tạm (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Trình duyệt trên máy tính hiển thị thông báo, trả lời và nhắn tin từ điện thoại (bạn cho phép từng lần) và chia sẻ bộ nhớ tạm; không cần cài đặt</string>
+    <string name="routines_browser_title">trên máy tính</string>
+    <string name="routines_browser_open">Trên cùng mạng Wi-Fi, mở địa chỉ này bằng trình duyệt trên máy tính:</string>
+    <string name="routines_browser_code">và nhập mã này:</string>
+    <string name="routines_browser_warning">Lần đầu, trình duyệt báo kết nối không riêng tư: điện thoại tự ký chứng chỉ. Chọn Nâng cao › Tiếp tục.</string>
+    <string name="routines_browser_no_wifi">Kết nối điện thoại với Wi-Fi để dùng từ máy tính.</string>
+    <string name="routines_browser_failed">Không khởi động được: %1$s</string>
+    <string name="routines_browser_paired">máy tính đã ghép: %1$d</string>
+    <string name="routines_browser_new_code">mã mới</string>
+    <string name="routines_browser_forget">bỏ ghép tất cả</string>
+    <string name="action_app">mở ứng dụng</string>
+    <string name="action_agent_background">hỏi tác tử, trả lời bằng thông báo</string>
+    <string name="action_agent_terminal">hỏi tác tử trong terminal</string>
+    <string name="action_agent_hint">hỏi gì, vd. tóm tắt hôm nay</string>
+    <string name="action_remind">nhắc tôi</string>
+    <string name="action_remind_hint">nội dung nhắc nhở</string>
+    <string name="action_drawer">ngăn ứng dụng</string>
+    <string name="action_voice">giọng nói</string>
+    <string name="action_lock">khóa màn hình</string>
+    <string name="action_custom">tùy chỉnh</string>
 </resources>

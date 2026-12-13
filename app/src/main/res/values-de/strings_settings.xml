@@ -191,5 +191,24 @@
     <string name="routines_agents_background">agenten antworten im hintergrund</string>
     <string name="routines_agents_background_hint">agent:-aktionen antworten als benachrichtigung, auf die du antworten kannst; aus öffnen sie ein terminal</string>
     <string name="routines_link_phone">computer sehen benachrichtigungen</string>
-    <string name="routines_link_phone_hint">Verbundene Computer zeigen deine Benachrichtigungen, antworten und schreiben SMS vom Handy, sobald du es jeweils erlaubst, und teilen die Zwischenablage (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Der Browser deines Computers zeigt deine Benachrichtigungen, antwortet und schreibt SMS vom Handy (du erlaubst jede) und teilt die Zwischenablage; ohne Installation</string>
+    <string name="routines_browser_title">auf deinem computer</string>
+    <string name="routines_browser_open">Öffne im selben WLAN diese Adresse in einem Browser auf deinem Computer:</string>
+    <string name="routines_browser_code">und gib dort diesen code ein:</string>
+    <string name="routines_browser_warning">Beim ersten Mal sagt der Browser, die Verbindung sei nicht privat: Das Handy signiert sie selbst. Wähl Erweitert › Fortfahren.</string>
+    <string name="routines_browser_no_wifi">Verbinde das Handy mit dem WLAN, um es vom Computer aus zu nutzen.</string>
+    <string name="routines_browser_failed">Konnte nicht starten: %1$s</string>
+    <string name="routines_browser_paired">gekoppelte computer: %1$d</string>
+    <string name="routines_browser_new_code">neuer code</string>
+    <string name="routines_browser_forget">alle entkoppeln</string>
+    <string name="action_app">app öffnen</string>
+    <string name="action_agent_background">agent fragen, antwort als benachrichtigung</string>
+    <string name="action_agent_terminal">agent im terminal fragen</string>
+    <string name="action_agent_hint">was fragen, z. b. fass mir den tag zusammen</string>
+    <string name="action_remind">erinnere mich</string>
+    <string name="action_remind_hint">text der erinnerung</string>
+    <string name="action_drawer">app-liste</string>
+    <string name="action_voice">sprache</string>
+    <string name="action_lock">bildschirm sperren</string>
+    <string name="action_custom">eigenes</string>
 </resources>

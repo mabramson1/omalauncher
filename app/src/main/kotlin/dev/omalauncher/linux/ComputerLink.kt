@@ -39,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -98,7 +99,7 @@ class ComputerLink(
 
     private val clips = MutableStateFlow<Clip?>(null)
 
-    val sharesPhone get() = phoneOn() && !paused && computers.isNotEmpty()
+    val clip: StateFlow<Clip?> get() = clips
 
     fun sendClip(text: String) {
         clips.value = Clip(System.currentTimeMillis(), text.take(MAX_CLIP))
@@ -878,7 +879,7 @@ class ComputerLink(
         const val SELF = "self"
         private val SELF_VERBS = setOf("themes", "theme", "background", "state")
         private val PHONE_VERBS = setOf("notifications", "events", "reply", "sms", "clip", "clipget")
-        private const val PHONE_OFF = "link.phone is off on the phone, so connected computers can't see its notifications or text from it; turn on settings › routines › agents & devices › computers see notifications"
+        private const val PHONE_OFF = "link.phone is off on the phone, so connected computers can't see its notifications or text from it; turn it on in settings › routines › agents & devices"
         private const val EVENTS_MS = 90_000L
         private const val MAX_CLIP = 100_000
         const val MAX_TEXT_BYTES = 262_144L

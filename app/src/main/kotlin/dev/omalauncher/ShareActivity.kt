@@ -78,7 +78,7 @@ class ShareActivity : ComponentActivity() {
                             names,
                             scrubbed = runtime.style.style[Style.SCRUB_PHI],
                             onDismiss = ::finish,
-                            onComputer = shared.text?.takeIf { runtime.computerLink.sharesPhone }?.let { text -> { toComputer(text) } },
+                            onComputer = shared.text?.takeIf { runtime.style.style[Style.LINK_PHONE] }?.let { text -> { toComputer(text) } },
                         ) { ask -> send(shared, names, ask) }
                     } else if (backup != null) {
                         ImportDialog(names.single(), onDismiss = ::finish, onAsk = { asking = true }) { importBackup(backup) }

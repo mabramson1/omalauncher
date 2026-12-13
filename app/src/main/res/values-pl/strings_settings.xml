@@ -201,5 +201,24 @@
     <string name="routines_agents_background">agenci odpowiadają w tle</string>
     <string name="routines_agents_background_hint">akcje agent: odpowiadają powiadomieniem, na które możesz odpisać; wyłączone otwierają terminal</string>
     <string name="routines_link_phone">komputery widzą powiadomienia</string>
-    <string name="routines_link_phone_hint">Połączone komputery pokazują twoje powiadomienia, odpisują i wysyłają SMS-y z telefonu, gdy pozwolisz na każdy, i dzielą schowek (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Przeglądarka komputera pokazuje twoje powiadomienia, odpisuje i wysyła SMS-y z telefonu (pozwalasz na każdy) i dzieli schowek; bez instalacji</string>
+    <string name="routines_browser_title">na komputerze</string>
+    <string name="routines_browser_open">W tej samej sieci Wi-Fi otwórz to w dowolnej przeglądarce na komputerze:</string>
+    <string name="routines_browser_code">i wpisz tam ten kod:</string>
+    <string name="routines_browser_warning">Za pierwszym razem przeglądarka powie, że połączenie nie jest prywatne: telefon sam je podpisuje. Wybierz Zaawansowane › Przejdź.</string>
+    <string name="routines_browser_no_wifi">Połącz telefon z Wi-Fi, aby używać go z komputera.</string>
+    <string name="routines_browser_failed">Nie udało się uruchomić: %1$s</string>
+    <string name="routines_browser_paired">sparowane komputery: %1$d</string>
+    <string name="routines_browser_new_code">nowy kod</string>
+    <string name="routines_browser_forget">rozparuj wszystkie</string>
+    <string name="action_app">otwórz aplikację</string>
+    <string name="action_agent_background">zapytaj agenta, odpowiedź w powiadomieniu</string>
+    <string name="action_agent_terminal">zapytaj agenta w terminalu</string>
+    <string name="action_agent_hint">o co zapytać, np. streść mi dzień</string>
+    <string name="action_remind">przypomnij mi</string>
+    <string name="action_remind_hint">treść przypomnienia</string>
+    <string name="action_drawer">szuflada aplikacji</string>
+    <string name="action_voice">głos</string>
+    <string name="action_lock">zablokuj ekran</string>
+    <string name="action_custom">własne</string>
 </resources>

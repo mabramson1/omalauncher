@@ -184,5 +184,24 @@
     <string name="routines_agents_background">gli agenti rispondono in background</string>
     <string name="routines_agents_background_hint">le azioni agent: rispondono con una notifica a cui puoi replicare; spento, aprono un terminale</string>
     <string name="routines_link_phone">i computer vedono le notifiche</string>
-    <string name="routines_link_phone_hint">I computer collegati mostrano le tue notifiche, rispondono e inviano SMS dal telefono quando consenti ciascuno, e condividono gli appunti (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Il browser del computer mostra le tue notifiche, risponde e invia SMS dal telefono (consenti ciascuno) e condivide gli appunti; senza installare nulla</string>
+    <string name="routines_browser_title">sul tuo computer</string>
+    <string name="routines_browser_open">Sulla stessa rete Wi-Fi, apri questo in un browser sul tuo computer:</string>
+    <string name="routines_browser_code">e digita questo codice:</string>
+    <string name="routines_browser_warning">La prima volta il browser dice che la connessione non è privata: la firma il telefono stesso. Scegli Avanzate › Procedi.</string>
+    <string name="routines_browser_no_wifi">Collega il telefono al Wi-Fi per usarlo da un computer.</string>
+    <string name="routines_browser_failed">Impossibile avviare: %1$s</string>
+    <string name="routines_browser_paired">computer associati: %1$d</string>
+    <string name="routines_browser_new_code">nuovo codice</string>
+    <string name="routines_browser_forget">dissocia tutti</string>
+    <string name="action_app">apri app</string>
+    <string name="action_agent_background">chiedi all’agente, risposta in notifica</string>
+    <string name="action_agent_terminal">chiedi all’agente in un terminale</string>
+    <string name="action_agent_hint">cosa chiedere, es. riassumimi la giornata</string>
+    <string name="action_remind">ricordami</string>
+    <string name="action_remind_hint">testo del promemoria</string>
+    <string name="action_drawer">cassetto app</string>
+    <string name="action_voice">voce</string>
+    <string name="action_lock">blocca schermo</string>
+    <string name="action_custom">personalizzato</string>
 </resources>

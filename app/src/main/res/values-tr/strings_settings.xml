@@ -183,5 +183,24 @@
     <string name="routines_agents_background">ajanlar arka planda yanıtlar</string>
     <string name="routines_agents_background_hint">agent: eylemleri yanıtlayabileceğin bir bildirimle cevap verir; kapalıyken terminal açar</string>
     <string name="routines_link_phone">bilgisayarlar bildirimleri görür</string>
-    <string name="routines_link_phone_hint">Bağlı bilgisayarlar bildirimlerini gösterir, her birine izin verince telefondan yanıtlar ve mesaj atar, panoyu paylaşır (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Bilgisayarının tarayıcısı bildirimlerini gösterir, telefondan yanıtlar ve mesaj atar (her birine izin verirsin), panoyu paylaşır; kurulum yok</string>
+    <string name="routines_browser_title">bilgisayarında</string>
+    <string name="routines_browser_open">Aynı Wi-Fi\'da, bilgisayarındaki herhangi bir tarayıcıda bunu aç:</string>
+    <string name="routines_browser_code">ve orada bu kodu yaz:</string>
+    <string name="routines_browser_warning">İlk seferde tarayıcı bağlantının gizli olmadığını söyler: telefon onu kendisi imzalar. Gelişmiş › Devam et\'i seç.</string>
+    <string name="routines_browser_no_wifi">Bilgisayardan kullanmak için telefonu Wi-Fi\'a bağla.</string>
+    <string name="routines_browser_failed">Başlatılamadı: %1$s</string>
+    <string name="routines_browser_paired">eşleşen bilgisayarlar: %1$d</string>
+    <string name="routines_browser_new_code">yeni kod</string>
+    <string name="routines_browser_forget">tümünün eşleşmesini kaldır</string>
+    <string name="action_app">uygulama aç</string>
+    <string name="action_agent_background">ajana sor, yanıt bildirimle</string>
+    <string name="action_agent_terminal">ajana terminalde sor</string>
+    <string name="action_agent_hint">ne sorulacak, ör. bugünü özetle</string>
+    <string name="action_remind">bana hatırlat</string>
+    <string name="action_remind_hint">hatırlatma metni</string>
+    <string name="action_drawer">uygulama çekmecesi</string>
+    <string name="action_voice">ses</string>
+    <string name="action_lock">ekranı kilitle</string>
+    <string name="action_custom">özel</string>
 </resources>

@@ -202,5 +202,24 @@
     <string name="routines_agents_background">الوكلاء يجيبون في الخلفية</string>
     <string name="routines_agents_background_hint">إجراءات agent: تجيب كإشعار يمكنك الرد عليه؛ عند الإيقاف تفتح طرفية</string>
     <string name="routines_link_phone">الحواسيب ترى الإشعارات</string>
-    <string name="routines_link_phone_hint">تعرض الحواسيب المتصلة إشعاراتك، وترد وترسل الرسائل من الهاتف بعد سماحك لكل منها، وتشارك الحافظة (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">يعرض متصفح حاسوبك إشعاراتك، ويرد ويرسل الرسائل من الهاتف (تسمح بكل منها) ويشارك الحافظة؛ دون تثبيت</string>
+    <string name="routines_browser_title">على حاسوبك</string>
+    <string name="routines_browser_open">على شبكة Wi-Fi نفسها، افتح هذا في أي متصفح على حاسوبك:</string>
+    <string name="routines_browser_code">واكتب هذا الرمز هناك:</string>
+    <string name="routines_browser_warning">في المرة الأولى، يقول المتصفح إن الاتصال ليس خاصًا: الهاتف يوقّعه بنفسه. اختر خيارات متقدمة › متابعة.</string>
+    <string name="routines_browser_no_wifi">صِل الهاتف بشبكة Wi-Fi لاستخدامه من حاسوب.</string>
+    <string name="routines_browser_failed">تعذّر البدء: %1$s</string>
+    <string name="routines_browser_paired">الحواسيب المقترنة: %1$d</string>
+    <string name="routines_browser_new_code">رمز جديد</string>
+    <string name="routines_browser_forget">إلغاء اقتران الكل</string>
+    <string name="action_app">افتح تطبيقًا</string>
+    <string name="action_agent_background">اسأل الوكيل، والإجابة كإشعار</string>
+    <string name="action_agent_terminal">اسأل الوكيل في طرفية</string>
+    <string name="action_agent_hint">ماذا تسأل، مثلًا لخّص لي اليوم</string>
+    <string name="action_remind">ذكّرني</string>
+    <string name="action_remind_hint">نص التذكير</string>
+    <string name="action_drawer">درج التطبيقات</string>
+    <string name="action_voice">الصوت</string>
+    <string name="action_lock">قفل الشاشة</string>
+    <string name="action_custom">مخصص</string>
 </resources>

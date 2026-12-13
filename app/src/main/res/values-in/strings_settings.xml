@@ -182,5 +182,24 @@
     <string name="routines_agents_background">agen menjawab di latar belakang</string>
     <string name="routines_agents_background_hint">aksi agent: menjawab sebagai notifikasi yang bisa kamu balas; jika mati, membuka terminal</string>
     <string name="routines_link_phone">komputer melihat notifikasi</string>
-    <string name="routines_link_phone_hint">Komputer yang terhubung menampilkan notifikasimu, membalas dan mengirim SMS dari ponsel setelah kamu izinkan masing-masing, dan berbagi papan klip (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Browser komputermu menampilkan notifikasi, membalas dan mengirim SMS dari ponsel (kamu izinkan masing-masing) dan berbagi papan klip; tanpa instalasi</string>
+    <string name="routines_browser_title">di komputermu</string>
+    <string name="routines_browser_open">Di Wi-Fi yang sama, buka ini di browser mana pun di komputermu:</string>
+    <string name="routines_browser_code">dan ketik kode ini di sana:</string>
+    <string name="routines_browser_warning">Pertama kali, browser bilang koneksi tidak privat: ponsel menandatanganinya sendiri. Pilih Lanjutan › Lanjutkan.</string>
+    <string name="routines_browser_no_wifi">Sambungkan ponsel ke Wi-Fi untuk memakainya dari komputer.</string>
+    <string name="routines_browser_failed">Tidak bisa mulai: %1$s</string>
+    <string name="routines_browser_paired">komputer tersambung: %1$d</string>
+    <string name="routines_browser_new_code">kode baru</string>
+    <string name="routines_browser_forget">putuskan semua</string>
+    <string name="action_app">buka aplikasi</string>
+    <string name="action_agent_background">tanya agen, jawaban sebagai notifikasi</string>
+    <string name="action_agent_terminal">tanya agen di terminal</string>
+    <string name="action_agent_hint">apa yang ditanyakan, mis. ringkas hari ini</string>
+    <string name="action_remind">ingatkan aku</string>
+    <string name="action_remind_hint">teks pengingat</string>
+    <string name="action_drawer">laci aplikasi</string>
+    <string name="action_voice">suara</string>
+    <string name="action_lock">kunci layar</string>
+    <string name="action_custom">kustom</string>
 </resources>

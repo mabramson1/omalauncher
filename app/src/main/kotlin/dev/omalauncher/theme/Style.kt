@@ -315,7 +315,7 @@ class Style(
             Setting.Flag(
                 "link.phone",
                 false,
-                "Connected computers (settings, connected devices) may also read the phone's notifications, ask to reply to them or send a text (each waits for the user's allow on the phone), and swap the clipboard: see omarchy-phone.",
+                "A computer's browser on the same Wi-Fi (the address and pairing code are in settings, routines, agents & devices) and connected computers may read the phone's notifications, ask to reply to them or send a text (each waits for the user's allow on the phone), and swap the clipboard.",
             )
         val SCRUB_PHI =
             Setting.Flag(

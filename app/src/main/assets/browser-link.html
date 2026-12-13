@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg:#1a1b26; --card:#24283b; --fg:#c0caf5; --muted:#737aa2; --accent:#7aa2f7; --green:#9ece6a; --red:#f7768e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 ui-monospace, "JetBrainsMono Nerd Font", Menlo, Consolas, monospace; }
+main { max-width:920px; margin:0 auto; padding:24px 16px 64px; }
+h1 { font-size:18px; margin:0 0 4px; color:var(--accent); font-weight:600; }
+.muted { color:var(--muted); }
+.grid { display:grid; grid-template-columns: 2fr 1fr; gap:16px; margin-top:16px; }
+@media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+.card { background:var(--card); border-radius:10px; padding:12px 14px; }
+.note { margin-bottom:8px; }
+.note .head { display:flex; gap:8px; align-items:baseline; }
+.note .app { color:var(--accent); }
+.note .time { color:var(--muted); margin-left:auto; font-size:12px; }
+.note .title { font-weight:600; }
+.note .text { white-space:pre-wrap; word-break:break-word; }
+.note.fresh { outline:1px solid var(--accent); }
+button { background:none; border:0; color:var(--accent); font:inherit; cursor:pointer; padding:2px 0; }
+button:hover { text-decoration:underline; }
+button.quiet { color:var(--muted); }
+input, textarea { width:100%; background:var(--bg); color:var(--fg); border:1px solid #3b4261; border-radius:8px; padding:8px 10px; font:inherit; }
+textarea { min-height:70px; resize:vertical; }
+label { display:block; color:var(--muted); font-size:12px; margin:8px 0 4px; }
+.row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+.status { font-size:12px; color:var(--muted); min-height:1.4em; }
+.status.bad { color:var(--red); }
+.status.good { color:var(--green); }
+#pair { max-width:420px; margin:12vh auto 0; }
+#code { font-size:28px; letter-spacing:8px; text-align:center; }
+pre { white-space:pre-wrap; word-break:break-word; margin:6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <section id="pair" class="card" hidden>
+    <h1>Pair with your phone</h1>
+    <p class="muted">Type the six digits shown on the phone under settings › routines › agents &amp; devices.</p>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000000">
+    <div class="row"><button id="pairBtn">pair</button><span id="pairStatus" class="status"></span></div>
+  </section>
+
+  <section id="app" hidden>
+    <h1>Your phone</h1>
+    <div class="row muted"><span id="conn" class="status">connecting…</span><button id="alerts" class="quiet" hidden>turn on desktop alerts</button><button id="unpair" class="quiet">unpair</button></div>
+    <div class="grid">
+      <div>
+        <div id="notes"></div>
+        <p id="empty" class="muted" hidden>No notifications.</p>
+        <p id="noAccess" class="muted" hidden>The phone hasn't let Omalauncher+ read notifications: Android settings › notifications › device &amp; app notifications (notification access) › Omalauncher+.</p>
+      </div>
+      <div>
+        <div class="card">
+          <div class="title">From your phone</div>
+          <p class="muted" id="clipHint">Share text on the phone › Omalauncher+ › to computer.</p>
+          <pre id="clipText" hidden></pre>
+          <div class="row"><button id="clipCopy" hidden>copy</button><span id="clipStatus" class="status"></span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="title">To your phone's clipboard</div>
+          <textarea id="toPhone" placeholder="paste here"></textarea>
+          <div class="row"><button id="toPhoneBtn">send</button><span id="toPhoneStatus" class="status"></span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="title">Text someone</div>
+          <label for="smsTo">number</label><input id="smsTo" inputmode="tel" autocomplete="off">
+          <label for="smsText">message</label><textarea id="smsText"></textarea>
+          <div class="row"><button id="smsBtn">send from phone</button><span id="smsStatus" class="status"></span></div>
+          <p class="muted" style="font-size:12px">The phone asks you to allow each one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let token = null;
+  try { token = localStorage.getItem("omalauncher-token"); } catch (e) {}
+  let key = "", seen = null, unread = 0, clipAt = null, running = false;
+
+  function save(t) { token = t; try { t ? localStorage.setItem("omalauncher-token", t) : localStorage.removeItem("omalauncher-token"); } catch (e) {} }
+  function status(el, text, kind) { el.textContent = text || ""; el.className = "status" + (kind ? " " + kind : ""); }
+
+  async function api(path, body) {
+    const r = await fetch(path, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", "X-Token": token || "" }, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+    let data = {};
+    try { data = await r.json(); } catch (e) {}
+    if (r.status === 401) { save(null); show(); throw new Error("pair again"); }
+    if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+    return data;
+  }
+
+  function show() {
+    $("pair").hidden = !!token;
+    $("app").hidden = !token;
+    if (token && !running) loop();
+    if (!token) setTimeout(() => $("code").focus(), 0);
+  }
+
+  async function pair() {
+    status($("pairStatus"), "pairing…");
+    try {
+      const r = await fetch("/api/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: $("code").value }) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+      save(data.token);
+      status($("pairStatus"), "");
+      chime(true);
+      show();
+    } catch (e) { status($("pairStatus"), e.message, "bad"); }
+  }
+
+  let audio = null;
+  function chime(prime) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (prime) return;
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; g.gain.setValueAtTime(0.08, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.25);
+      o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.25);
+    } catch (e) {}
+  }
+
+  function canAlert() { return "Notification" in window && window.isSecureContext; }
+  function alertFor(n) {
+    if (!canAlert() || Notification.permission !== "granted" || !document.hidden) return;
+    try { const a = new Notification((n.app || "phone") + ": " + (n.title || ""), { body: n.text || "", tag: n.key }); a.onclick = () => { window.focus(); a.close(); }; } catch (e) {}
+  }
+
+  function ago(t) {
+    const s = Math.max(0, Date.now() / 1000 - t);
+    if (s < 60) return "now";
+    if (s < 3600) return Math.floor(s / 60) + " min";
+    if (s < 86400) return Math.floor(s / 3600) + " h";
+    return new Date(t * 1000).toLocaleDateString();
+  }
+
+  function render(list, fresh) {
+    const box = $("notes");
+    box.textContent = "";
+    $("empty").hidden = list.length > 0 || !$("noAccess").hidden;
+    for (const n of list) {
+      const card = document.createElement("div");
+      card.className = "card note" + (fresh.has(n.key) ? " fresh" : "");
+      const head = document.createElement("div"); head.className = "head";
+      const app = document.createElement("span"); app.className = "app"; app.textContent = n.app || "";
+      const time = document.createElement("span"); time.className = "time"; time.textContent = n.time ? ago(n.time) : "";
+      head.append(app, time);
+      const title = document.createElement("div"); title.className = "title"; title.textContent = n.title || "";
+      const text = document.createElement("div"); text.className = "text"; text.textContent = n.text || "";
+      card.append(head, title, text);
+      if ((n.actions || []).some((a) => a.reply)) {
+        const row = document.createElement("div"); row.className = "row";
+        const btn = document.createElement("button"); btn.textContent = "reply";
+        const st = document.createElement("span"); st.className = "status";
+        btn.onclick = () => {
+          btn.hidden = true;
+          const input = document.createElement("input"); input.placeholder = "reply, then Enter";
+          input.onkeydown = async (ev) => {
+            if (ev.key === "Escape") { input.remove(); btn.hidden = false; }
+            if (ev.key !== "Enter" || !input.value.trim()) return;
+            status(st, "waiting for allow on the phone…");
+            input.disabled = true;
+            try { await api("/api/reply", { key: n.key, text: input.value.trim() }); status(st, "sent", "good"); input.remove(); }
+            catch (e) { status(st, e.message, "bad"); input.disabled = false; }
+          };
+          row.prepend(input); input.focus();
+        };
+        row.append(btn, st);
+        card.append(row);
+      }
+      box.append(card);
+    }
+  }
+
+  async function loop() {
+    running = true;
+    while (token) {
+      try {
+        const data = await api("/api/events?key=" + encodeURIComponent(key));
+        status($("conn"), "connected", "good");
+        key = data.key || "";
+        const list = ((data.notifications || {}).items) || [];
+        $("noAccess").hidden = (data.notifications || {}).available !== false;
+        const keys = new Set(list.map((n) => n.key));
+        const fresh = new Set();
+        if (seen) for (const n of list) if (!seen.has(n.key)) { fresh.add(n.key); alertFor(n); }
+        if (fresh.size) { unread += fresh.size; if (document.hidden) chime(); }
+        seen = keys;
+        render(list, fresh);
+        const c = data.clip;
+        if (c && c.at !== clipAt) {
+          const first = clipAt === null;
+          clipAt = c.at;
+          $("clipText").textContent = c.text; $("clipText").hidden = false; $("clipCopy").hidden = false; $("clipHint").hidden = true;
+          if (!first) { status($("clipStatus"), "new from the phone", "good"); copy(c.text, true); }
+        }
+        document.title = (document.hidden && unread ? "(" + unread + ") " : "") + "Phone";
+      } catch (e) {
+        if (!token) break;
+        status($("conn"), "can't reach the phone (same Wi-Fi? launcher open?) · retrying", "bad");
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+    }
+    running = false;
+  }
+
+  async function copy(text, quiet) {
+    try { await navigator.clipboard.writeText(text); if (!quiet) status($("clipStatus"), "copied", "good"); else status($("clipStatus"), "new from the phone · copied", "good"); return; } catch (e) {}
+    if (quiet) return;
+    const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select();
+    try { document.execCommand("copy"); status($("clipStatus"), "copied", "good"); } catch (e) { status($("clipStatus"), "select it and copy", "bad"); }
+    t.remove();
+  }
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { unread = 0; document.title = "Phone"; } });
+  $("pairBtn").onclick = pair;
+  $("code").onkeydown = (e) => { if (e.key === "Enter") pair(); };
+  $("unpair").onclick = () => { save(null); show(); };
+  $("clipCopy").onclick = () => copy($("clipText").textContent, false);
+  $("toPhoneBtn").onclick = async () => {
+    const text = $("toPhone").value;
+    if (!text) return;
+    try { await api("/api/clip", { text }); status($("toPhoneStatus"), "on the phone's clipboard", "good"); $("toPhone").value = ""; }
+    catch (e) { status($("toPhoneStatus"), e.message, "bad"); }
+  };
+  $("smsBtn").onclick = async () => {
+    const to = $("smsTo").value.trim(), text = $("smsText").value.trim();
+    if (!to || !text) return;
+    status($("smsStatus"), "waiting for allow on the phone…");
+    try { await api("/api/sms", { to, text }); status($("smsStatus"), "sent", "good"); $("smsText").value = ""; }
+    catch (e) { status($("smsStatus"), e.message, "bad"); }
+  };
+  if (canAlert() && Notification.permission === "default") {
+    $("alerts").hidden = false;
+    $("alerts").onclick = () => Notification.requestPermission().then(() => { $("alerts").hidden = true; });
+  }
+  show();
+})();
+</script>
+</body>
+</html>

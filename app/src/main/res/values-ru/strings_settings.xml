@@ -185,5 +185,24 @@
     <string name="routines_agents_background">агенты отвечают в фоне</string>
     <string name="routines_agents_background_hint">действия agent: отвечают уведомлением, на которое можно ответить; выкл. — открывают терминал</string>
     <string name="routines_link_phone">компьютеры видят уведомления</string>
-    <string name="routines_link_phone_hint">Подключённые компьютеры показывают ваши уведомления, отвечают и шлют SMS с телефона после разрешения каждого и делят буфер обмена (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Браузер компьютера показывает ваши уведомления, отвечает и шлёт SMS с телефона (вы разрешаете каждое) и делит буфер обмена; без установки</string>
+    <string name="routines_browser_title">на компьютере</string>
+    <string name="routines_browser_open">В той же сети Wi-Fi откройте это в любом браузере на компьютере:</string>
+    <string name="routines_browser_code">и введите там этот код:</string>
+    <string name="routines_browser_warning">В первый раз браузер скажет, что подключение не защищено: телефон подписывает его сам. Выберите Дополнительно › Перейти.</string>
+    <string name="routines_browser_no_wifi">Подключите телефон к Wi-Fi, чтобы пользоваться им с компьютера.</string>
+    <string name="routines_browser_failed">Не удалось запустить: %1$s</string>
+    <string name="routines_browser_paired">сопряжённые компьютеры: %1$d</string>
+    <string name="routines_browser_new_code">новый код</string>
+    <string name="routines_browser_forget">отвязать все</string>
+    <string name="action_app">открыть приложение</string>
+    <string name="action_agent_background">спросить агента, ответ уведомлением</string>
+    <string name="action_agent_terminal">спросить агента в терминале</string>
+    <string name="action_agent_hint">что спросить, напр. кратко о сегодняшнем дне</string>
+    <string name="action_remind">напомнить</string>
+    <string name="action_remind_hint">текст напоминания</string>
+    <string name="action_drawer">список приложений</string>
+    <string name="action_voice">голос</string>
+    <string name="action_lock">заблокировать экран</string>
+    <string name="action_custom">своё</string>
 </resources>

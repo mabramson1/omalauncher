@@ -182,5 +182,24 @@
     <string name="routines_agents_background">エージェントがバックグラウンドで回答</string>
     <string name="routines_agents_background_hint">agent: アクションは返信できる通知で回答します。オフだとターミナルを開きます</string>
     <string name="routines_link_phone">パソコンに通知を表示</string>
-    <string name="routines_link_phone_hint">接続したパソコンに通知を表示し、毎回の許可でスマホから返信・SMS送信し、クリップボードを共有します（scripts/omarchy-phone）</string>
+    <string name="routines_link_phone_hint">パソコンのブラウザに通知を表示し、スマホから返信・SMS送信（毎回許可）し、クリップボードを共有します。インストール不要</string>
+    <string name="routines_browser_title">パソコンで</string>
+    <string name="routines_browser_open">同じWi-Fiで、パソコンのブラウザでこれを開きます:</string>
+    <string name="routines_browser_code">そこにこのコードを入力します:</string>
+    <string name="routines_browser_warning">初回はブラウザが「この接続ではプライバシーが保護されません」と表示します。スマホ自身が署名しているためです。詳細設定 › 続行 を選びます。</string>
+    <string name="routines_browser_no_wifi">パソコンから使うにはスマホをWi-Fiに接続してください。</string>
+    <string name="routines_browser_failed">開始できませんでした: %1$s</string>
+    <string name="routines_browser_paired">ペアリング済みのパソコン: %1$d</string>
+    <string name="routines_browser_new_code">新しいコード</string>
+    <string name="routines_browser_forget">すべて解除</string>
+    <string name="action_app">アプリを開く</string>
+    <string name="action_agent_background">エージェントに質問・通知で回答</string>
+    <string name="action_agent_terminal">ターミナルでエージェントに質問</string>
+    <string name="action_agent_hint">質問内容（例: 今日の要点を教えて）</string>
+    <string name="action_remind">リマインド</string>
+    <string name="action_remind_hint">リマインドの文</string>
+    <string name="action_drawer">アプリ一覧</string>
+    <string name="action_voice">音声</string>
+    <string name="action_lock">画面ロック</string>
+    <string name="action_custom">カスタム</string>
 </resources>

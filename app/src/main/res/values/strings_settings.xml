@@ -199,5 +199,24 @@
     <string name="routines_agents_background">agents answer in the background</string>
     <string name="routines_agents_background_hint">agent: actions answer as a notification you can reply to; off, they open a terminal</string>
     <string name="routines_link_phone">computers see notifications</string>
-    <string name="routines_link_phone_hint">Connected computers show your notifications, reply and text from the phone once you allow each, and share the clipboard (scripts/omarchy-phone)</string>
+    <string name="routines_link_phone_hint">Your computer\'s browser shows your notifications, replies and texts from the phone (you allow each one) and shares the clipboard; no install</string>
+    <string name="routines_browser_title">on your computer</string>
+    <string name="routines_browser_open">On the same Wi-Fi, open this in any browser on your computer:</string>
+    <string name="routines_browser_code">and type this code there:</string>
+    <string name="routines_browser_warning">The first time, the browser says the connection isn\'t private: the phone signs it itself. Choose Advanced › Proceed.</string>
+    <string name="routines_browser_no_wifi">Connect the phone to Wi-Fi to use it from a computer.</string>
+    <string name="routines_browser_failed">Couldn\'t start: %1$s</string>
+    <string name="routines_browser_paired">paired computers: %1$d</string>
+    <string name="routines_browser_new_code">new code</string>
+    <string name="routines_browser_forget">unpair all</string>
+    <string name="action_app">open app</string>
+    <string name="action_agent_background">ask agent, answer as a notification</string>
+    <string name="action_agent_terminal">ask agent in a terminal</string>
+    <string name="action_agent_hint">what to ask, e.g. brief me on today</string>
+    <string name="action_remind">remind me</string>
+    <string name="action_remind_hint">the reminder\'s text</string>
+    <string name="action_drawer">app drawer</string>
+    <string name="action_voice">voice</string>
+    <string name="action_lock">lock screen</string>
+    <string name="action_custom">custom</string>
 </resources>
