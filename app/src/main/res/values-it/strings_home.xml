@@ -89,4 +89,5 @@
     <string name="home_stack_with">impila con</string>
     <string name="home_stack_none">nessun altro widget in questa pagina con cui impilare</string>
     <string name="home_stack_next">widget successivo nella pila</string>
+    <string name="home_create_wallpaper">sfondo</string>
 </resources>

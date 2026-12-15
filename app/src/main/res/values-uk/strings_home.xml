@@ -91,4 +91,5 @@
     <string name="home_stack_with">у стос із</string>
     <string name="home_stack_none">на цій сторінці немає іншого віджета для стосу</string>
     <string name="home_stack_next">наступний віджет у стосі</string>
+    <string name="home_create_wallpaper">шпалери</string>
 </resources>

@@ -89,4 +89,5 @@
     <string name="home_stack_with">empiler avec</string>
     <string name="home_stack_none">aucun autre widget sur cette page avec lequel empiler</string>
     <string name="home_stack_next">widget suivant de la pile</string>
+    <string name="home_create_wallpaper">fond d\'écran</string>
 </resources>

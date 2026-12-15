@@ -1,5 +1,5 @@
 widget "digest" {
-  meta { owl: 24; description: "What came in, sorted: urgent first (STAT, pages, clinical messaging apps), then what needs an answer with one-tap replies, then the rest by app, and an agent's summary in one tap"; version: "1.1"; license: "MIT"; category: "productivity" }
+  meta { owl: 24; description: "What came in, sorted: urgent first (STAT, pages, clinical messaging apps), then what needs an answer with one-tap replies, then the rest by app, and an agent's summary in one tap"; version: "1.2"; license: "MIT"; category: "productivity" }
   page: 2
   order: 5
   size: 6x3
@@ -27,6 +27,10 @@ widget "digest" {
     fa { title: "خلاصه"; allow: "اجازه"; needs: "به دسترسی اعلان‌ها نیاز دارد"; quiet: "همه‌چیز آرام است"; fresh: k => "${k} تازه"; summarize: "خلاصه کن"; seen: "دیده‌شده"; prompt: "این اعلان‌های گوشی را در چند خط کوتاه خلاصه کن، مهم‌ترین اول، و بگو کدام‌ها پاسخ یا اقدام لازم دارند:"; urgent: "فوری"; reply: "برای پاسخ"; fyi: "برای اطلاع"; r1: "در راهم"; r2: "۵ دقیقه دیگر زنگ می‌زنم"; r3: "دارم نگاه می‌کنم" }
     pl { title: "podsumowanie"; allow: "zezwól"; needs: "wymaga dostępu do powiadomień"; quiet: "cisza"; fresh: k => "nowe: ${k}"; summarize: "podsumuj"; seen: "oznacz jako przeczytane"; prompt: "Podsumuj te powiadomienia z telefonu w kilku krótkich wierszach, najważniejsze najpierw, i powiedz, co wymaga odpowiedzi lub działania:"; urgent: "pilne"; reply: "do odpowiedzi"; fyi: "do wiadomości"; r1: "już idę"; r2: "zadzwonię za 5"; r3: "już patrzę" }
     ko { title: "요약"; allow: "허용"; needs: "알림 접근 권한 필요"; quiet: "조용함"; fresh: k => "새 알림 ${k}개"; summarize: "요약"; seen: "읽음 표시"; prompt: "이 휴대전화 알림을 중요한 것부터 몇 줄로 짧게 요약하고, 답장이나 조치가 필요한 것을 알려 주세요:"; urgent: "긴급"; reply: "답장 필요"; fyi: "참고"; r1: "가는 중"; r2: "5분 뒤 전화할게요"; r3: "지금 볼게요" }
+    zht { title: "摘要"; allow: "允許"; needs: "需要通知存取權"; quiet: "一切安靜"; fresh: k => "${k} 則新通知"; summarize: "摘要"; seen: "標為已讀"; prompt: "用幾行簡短摘要這些手機通知，最重要的放前面，並指出哪些需要回覆或處理："; urgent: "緊急"; reply: "待回覆"; fyi: "參考"; r1: "我在路上"; r2: "5 分鐘後打給你"; r3: "正在看" }
+    th { title: "สรุป"; allow: "อนุญาต"; needs: "ต้องใช้สิทธิ์เข้าถึงการแจ้งเตือน"; quiet: "เงียบสงบ"; fresh: k => "ใหม่ ${k}"; summarize: "สรุป"; seen: "ทำเครื่องหมายว่าเห็นแล้ว"; prompt: "สรุปการแจ้งเตือนในโทรศัพท์เหล่านี้เป็นไม่กี่บรรทัด เรื่องสำคัญที่สุดก่อน และบอกว่าอะไรต้องตอบหรือต้องทำ:"; urgent: "ด่วน"; reply: "ต้องตอบ"; fyi: "แจ้งให้ทราบ"; r1: "กำลังไป"; r2: "อีก 5 นาทีโทรกลับ"; r3: "กำลังดูอยู่" }
+    cs { title: "přehled"; allow: "povolit"; needs: "potřebuje přístup k oznámením"; quiet: "klid"; fresh: k => "nových: ${k}"; summarize: "shrnout"; seen: "označit jako viděné"; prompt: "Shrň tato oznámení z telefonu do několika krátkých řádků, nejdůležitější první, a řekni, co potřebuje odpověď nebo akci:"; urgent: "naléhavé"; reply: "odpovědět"; fyi: "pro info"; r1: "jsem na cestě"; r2: "zavolám za 5 minut"; r3: "dívám se na to" }
+    hu { title: "összefoglaló"; allow: "engedélyezés"; needs: "értesítés-hozzáférés kell"; quiet: "minden csendes"; fresh: k => "${k} új"; summarize: "összefoglalás"; seen: "látottnak jelöl"; prompt: "Foglald össze ezeket a telefonos értesítéseket néhány rövid sorban, a legfontosabbal kezdve, és mondd meg, mire kell válaszolni vagy reagálni:"; urgent: "sürgős"; reply: "megválaszolandó"; fyi: "tájékoztató"; r1: "úton vagyok"; r2: "5 perc múlva hívlak"; r3: "most nézem" }
   }
 
   let fresh = filter(n.items, i => i.time > since)

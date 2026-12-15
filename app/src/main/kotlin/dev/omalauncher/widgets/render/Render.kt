@@ -225,6 +225,14 @@ fun WidgetContent(
 }
 
 @Composable
+fun WallpaperContent(inst: WidgetInstance) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        inst.setScreen(maxWidth.value.toDouble(), maxHeight.value.toDouble())
+        WidgetContent(inst, Modifier.fillMaxSize())
+    }
+}
+
+@Composable
 private fun ScreenRadius(inst: WidgetInstance) {
     val dp = with(LocalDensity.current) { LocalScreenShape.current.radius.toDp().value.toDouble() }
     SideEffect { inst.setScreenRadius(dp) }
@@ -315,7 +323,7 @@ private fun FrameClock(
     covered: () -> Boolean,
 ) {
     LaunchedEffect(inst, covered) {
-        val start = withFrameNanos { it }
+        var start = withFrameNanos { it }
         inst.startClock(start)
         var frame = 0L
         var unread = 0
@@ -326,6 +334,15 @@ private fun FrameClock(
             if (unread >= 3 && !inst.runsEachFrame) {
                 inst.awaitTimeRead()
                 unread = 0
+            }
+            if (inst.standsStill) {
+                inst.holdClock()
+                snapshotFlow { inst.standsStill }.first { !it }
+                val now = withFrameNanos { it }
+                start += now - last
+                due = now
+                last = now
+                inst.startClock(start)
             }
             val tick = (1e9 / inst.frameRate()).toLong()
             withFrameNanos { now ->

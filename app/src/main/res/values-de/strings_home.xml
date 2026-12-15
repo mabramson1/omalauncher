@@ -88,4 +88,5 @@
     <string name="home_stack_with">stapeln mit</string>
     <string name="home_stack_none">kein anderes widget auf dieser seite zum stapeln</string>
     <string name="home_stack_next">nächstes widget im stapel</string>
+    <string name="home_create_wallpaper">hintergrund</string>
 </resources>

@@ -87,4 +87,5 @@
     <string name="home_stack_with">şununla yığ</string>
     <string name="home_stack_none">bu sayfada yığılacak başka widget yok</string>
     <string name="home_stack_next">yığındaki sonraki widget</string>
+    <string name="home_create_wallpaper">duvar kağıdı</string>
 </resources>

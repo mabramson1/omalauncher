@@ -113,4 +113,5 @@
     <string name="home_unstack">쌓기 해제</string>
     <string name="prompts_pin">+ 고정</string>
     <string name="prompts_unpin">%1$s; 길게 눌러 고정 해제</string>
+    <string name="home_create_wallpaper">배경화면</string>
 </resources>

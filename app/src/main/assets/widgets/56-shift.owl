@@ -1,5 +1,5 @@
 widget "shift" {
-  meta { owl: 18; description: "Your on-call shifts from Amion, as imported into the phone's calendar, how far through the one you're on, what's next, and directions to work in a tap"; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 18; description: "Your on-call shifts from Amion, as imported into the phone's calendar, how far through the one you're on, what's next, and directions to work in a tap"; version: "1.1"; license: "MIT"; category: "productivity" }
   page: 2
   order: 6
   size: 6x3
@@ -27,6 +27,10 @@ widget "shift" {
     fa { title: "شیفت"; allow: "اجازه"; needs: "شیفت‌های Amion شما از تقویم"; on: "در شیفت"; off: "آزاد"; next: "بعدی"; none: "تا دو هفته شیفتی نیست"; ends: t => "تا ${t}"; also: "امروز همچنین"; go: "مسیریابی"; cal: "تقویم" }
     pl { title: "dyżur"; allow: "zezwól"; needs: "twoje dyżury Amion z kalendarza"; on: "na dyżurze"; off: "wolne"; next: "następny"; none: "brak dyżurów w ciągu dwóch tygodni"; ends: t => "do ${t}"; also: "dziś także"; go: "trasa"; cal: "kalendarz" }
     ko { title: "근무"; allow: "허용"; needs: "캘린더의 Amion 근무 일정"; on: "당직 중"; off: "휴무"; next: "다음"; none: "2주 안에 근무 없음"; ends: t => "${t}까지"; also: "오늘 다른 일정"; go: "길찾기"; cal: "캘린더" }
+    zht { title: "班表"; allow: "允許"; needs: "行事曆中的 Amion 班表"; on: "值班中"; off: "休班"; next: "下一班"; none: "接下來兩週沒有班"; ends: t => "到 ${t}"; also: "今天還有"; go: "路線"; cal: "行事曆" }
+    th { title: "เวร"; allow: "อนุญาต"; needs: "เวร Amion จากปฏิทิน"; on: "อยู่เวร"; off: "ว่าง"; next: "ถัดไป"; none: "ไม่มีเวรในสองสัปดาห์ข้างหน้า"; ends: t => "ถึง ${t}"; also: "วันนี้ยังมี"; go: "เส้นทาง"; cal: "ปฏิทิน" }
+    cs { title: "služba"; allow: "povolit"; needs: "vaše služby z Amionu v kalendáři"; on: "ve službě"; off: "volno"; next: "další"; none: "v příštích dvou týdnech žádné služby"; ends: t => "do ${t}"; also: "dnes také"; go: "trasa"; cal: "kalendář" }
+    hu { title: "ügyelet"; allow: "engedélyezés"; needs: "az Amion-ügyeletei a naptárból"; on: "ügyeletben"; off: "szabad"; next: "következő"; none: "a következő két hétben nincs ügyelet"; ends: t => "${t}-ig"; also: "ma még"; go: "útvonal"; cal: "naptár" }
   }
 
   let work = "1468 Madison Ave, New York, NY 10029"

@@ -1276,6 +1276,12 @@ class LangTest {
         assertTrue(compileError(voice.replace("owl: 26", "owl: 25")).contains("owl 26"))
     }
 
+    @Test fun theAppStoresMenuNeedsOwl32() {
+        val pin = "widget {\n meta { owl: 32 }\n Text { text: 1; onTap: appAction(\"pin\", \"launcher:store\") } }"
+        Compiler.compile(pin)
+        assertTrue(compileError(pin.replace("owl: 32", "owl: 31")).contains("owl 32"))
+    }
+
     @Test fun lockingTheScreenNeedsOwl30() {
         val lock = "widget {\n meta { owl: 30 }\n Text { text: 1; onTap: launcher(\"lock\") } }"
         Compiler.compile(lock)
@@ -1349,6 +1355,60 @@ class LangTest {
         assertTrue(compileError("panel {\n meta { owl: 14 }\n keyboard: false\n Text { text: 1 } }").contains("needs owl 15"))
         assertTrue(compileError("panel {\n meta { owl: 15 }\n state k = false\n keyboard: k\n Text { text: 1 } }").contains("keyboard is true or false"))
         assertTrue(compileError("widget {\n meta { owl: 15 }\n keyboard: false\n Text { text: 1 } }").isNotEmpty())
+    }
+
+    private fun wallpaper(
+        body: String,
+        level: Int = 32,
+    ) = "wallpaper \"w\" {\n meta { owl: $level }\n$body\n}"
+
+    @Test fun aWallpaperDrawsAndAnimates() {
+        val p =
+            Compiler.compile(
+                wallpaper(
+                    " source modes = android.modes\n source tilt = android.motion\n source music = android.media\n source now = clock every 1s\n state x = 0\n background: black\n fps: modes.saver ? 10 : 20\n" +
+                        " every frame { if x > 1 { x = 0 } else { x = x + dt } }\n component Dot(n) { Box { size: n; background: red } }\n" +
+                        " Canvas { fill: true; circle(screenWidth * x, 10, 5, fill: red) }\n Dot { n: 4 }",
+                ),
+            )
+        assertEquals(OwlKind.Wallpaper, p.kind)
+        assertEquals(2, p.root.size)
+        assertTrue(p.animated)
+        assertFalse(p.needsLinux)
+        assertEquals(0.0, p.padding, 0.0)
+        assertEquals(OwlKind.Wallpaper, OwlKind.of("wallpaper \"x\" { }"))
+        assertTrue(compileError(wallpaper(" Text { text: 1 }", level = 31)).contains("needs owl 32"))
+        assertTrue(compileError(wallpaper("")).contains("at least one node"))
+    }
+
+    @Test fun aWallpaperTakesNoTouches() {
+        val touches = "Android keeps the touches"
+        assertTrue(compileError(wallpaper(" state n = 0\n onTap: n = 1\n Text { text: n }")).contains(touches))
+        assertTrue(compileError(wallpaper(" state n = 0\n if n > 1 { Text { text: 1 } } else { Box { Box { onTouch: n = 1 } } }")).contains("no onTouch"))
+        assertTrue(compileError(wallpaper(" state n = 0\n for i in [1, 2] { Text { text: i; onLongPress: n = 1 } }")).contains(touches))
+        assertTrue(compileError(wallpaper(" state n = 0\n component Key(a) { Text { text: a; onTap: n = 1 } }\n Key { a: 1 }")).contains(touches))
+        for (node in listOf("Button { text: 1 }", "Slider { value: 1 }", "Input { }", "Popup { }", "Terminal { }", "Browser { url: \"https://example.com\" }")) {
+            assertTrue(node, compileError(wallpaper(" $node")).contains("can't be touched, so it has no ${node.substringBefore(' ')}"))
+        }
+        assertTrue(compileError(wallpaper(" Text { text: 1 }\n screen { Text { text: 1 } }")).contains("has no screen { }"))
+        for (prop in listOf("size: 2x2", "page: 1", "lock: true", "edge: true", "statusBar: false")) {
+            assertTrue(prop, compileError(wallpaper(" $prop\n Text { text: 1 }")).contains("only takes background, padding, fps"))
+        }
+    }
+
+    @Test fun aWallpaperReadsNothingPersonalAndRunsNothing() {
+        for (source in listOf("cmd(\"date\")", "cmd(\"date\") optional", "stream(\"top\")", "http(\"https://example.com\")", "ws(\"wss://example.com\")", "file(\"~/x\")", "android.notifications", "android.calendar", "android.location")) {
+            assertTrue(source, compileError(wallpaper(" source s = $source\n Text { text: s }")).contains("before the phone is unlocked"))
+        }
+        val actions = "run no actions"
+        assertTrue(compileError(wallpaper(" every 5s { notify(\"a\", \"b\") }\n Text { text: 1 }")).contains("$actions like notify(...)"))
+        assertTrue(compileError(wallpaper(" state s = \"\"\n every 5s { if s == \"\" { s = run(\"date\") } }\n Text { text: s }")).contains(actions))
+        assertTrue(compileError(wallpaper(" every 5s { post(\"https://example.com\", \"x\") }\n Text { text: 1 }")).contains(actions))
+        assertTrue(compileError(wallpaper(" requires { pacman: [\"jq\"] }\n Text { text: 1 }")).contains("requires no packages"))
+        assertTrue(compileError(wallpaper(" state n = 0 persist\n Text { text: n }")).contains("drop persist"))
+        assertTrue(compileError(wallpaper(" state k = null secret\n Text { text: 1 }")).contains("drop secret"))
+        assertTrue(compileError(wallpaper(" Image { src: \"https://example.com/a.png\" }")).contains("loads nothing from the web"))
+        assertTrue(compileError(wallpaper(" Text { text: 1; font: \"https://example.com/a.ttf\" }")).contains("loads nothing from the web"))
     }
 
     @Test fun theStripIsAFileOfItsOwn() {
@@ -2385,6 +2445,23 @@ class LangTest {
         assertEquals("3 item", texts("str.items(n)", "id", "state n = 3"))
         assertEquals("id", texts("lang()", "id"))
         assertEquals("terasa", texts("get(str, k)", "id", "state k = \"feels\""))
+    }
+
+    @Test fun traditionalChineseHasItsOwnStringsOrSimplifiedOnes() {
+        fun shown(sets: String, tag: String, expr: String = "str.a") =
+            inLocale(Locale.forLanguageTag(tag)) {
+                val p = Compiler.compile("widget \"t\" {\n meta { owl: 16 }\n strings { en { a: \"en\" } $sets }\n Text { text: $expr }\n}")
+                ((p.root.single() as WNode.Element).props["text"]!!(Env.root(TestHost(p)))).toString()
+            }
+        val both = "zh { a: \"zh\" } zht { a: \"zht\" }"
+        for (tag in listOf("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW")) {
+            assertEquals(tag, "zht", shown(both, tag))
+            assertEquals(tag, "zh", shown("zh { a: \"zh\" }", tag))
+            assertEquals(tag, "en", shown("", tag))
+            assertEquals(tag, "zh", shown(both, tag, "lang()"))
+        }
+        for (tag in listOf("zh", "zh-CN", "zh-SG", "zh-Hans-HK")) assertEquals(tag, "zh", shown(both, tag))
+        assertEquals("en", shown(both, "en-HK"))
     }
 
     @Test fun stringsCatchWhatDoesntMatchEnglish() {

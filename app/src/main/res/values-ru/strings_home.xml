@@ -91,4 +91,5 @@
     <string name="home_stack_with">в стопку с</string>
     <string name="home_stack_none">на этой странице нет другого виджета для стопки</string>
     <string name="home_stack_next">следующий виджет в стопке</string>
+    <string name="home_create_wallpaper">обои</string>
 </resources>

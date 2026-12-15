@@ -90,4 +90,5 @@
     <string name="home_stack_with">apilar con</string>
     <string name="home_stack_none">no hay otro widget en esta página para apilar</string>
     <string name="home_stack_next">siguiente widget de la pila</string>
+    <string name="home_create_wallpaper">fondo de pantalla</string>
 </resources>

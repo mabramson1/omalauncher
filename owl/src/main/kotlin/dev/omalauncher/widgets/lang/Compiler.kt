@@ -13,7 +13,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 31
+        const val LEVEL = 32
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         private const val MAX_PAGE = 1000
@@ -22,7 +22,7 @@ class Compiler private constructor(
 
         fun compile(
             src: String,
-            language: String = phoneLanguage(),
+            language: String = textsLanguage(),
         ): Program =
             try {
                 Compiler(Parser.parse(src), src, language).program()
@@ -234,6 +234,7 @@ class Compiler private constructor(
         val level = levelField?.let { constant(it.value, "meta values").num()?.toInt() ?: fail("owl: takes a number, like owl: 1", it.pos) } ?: 1
         if (level > LEVEL) fail("this widget needs owl $level; the launcher supports up to $LEVEL, so update the launcher", levelField!!.pos)
         if (body.animations.isNotEmpty()) fail("animate belongs inside a node", body.animations[0].pos)
+        if (ast.kind == OwlKind.Wallpaper) checkWallpaper(body)
         if (ast.kind == OwlKind.Widget || isFace) {
             for (h in body.handlers) if (h.name != "onTap") fail("a ${ast.kind.word} only takes onTap at the top level", h.pos)
         }
@@ -284,6 +285,7 @@ class Compiler private constructor(
         if (ast.kind == OwlKind.App) return app(body, meta, level, requires, globals.map { it!! }, triggers)
         if (ast.kind == OwlKind.Panel) return panel(body, meta, level, requires, globals.map { it!! }, triggers)
         if (ast.kind == OwlKind.Keybar || ast.kind == OwlKind.Strip) return bar(body, meta, level, requires, globals.map { it!! }, triggers)
+        if (ast.kind == OwlKind.Wallpaper) return wallpaper(body, meta, level, globals.map { it!! }, triggers)
         val allowed = if (isFace) FACE_PROPS else WIDGET_PROPS
         for (p in body.props) {
             if (p.name !in allowed) fail("unknown ${ast.kind.word} property '${p.name}' (${allowed.joinToString()})", p.pos)
@@ -559,6 +561,46 @@ class Compiler private constructor(
         )
     }
 
+    private fun wallpaper(
+        body: Body,
+        meta: Map<String, Value>,
+        level: Int,
+        globals: List<Global>,
+        triggers: List<Trigger>,
+    ): Program {
+        since(WALLPAPER_FILE, 0)
+        nodes = 0
+        maxNodes = MAX_SCREEN_NODES
+        val tree = items(body.items, root, Children.UI)
+        if (tree.isEmpty()) fail("a wallpaper needs at least one node, like Shader { fill: true; code: ... }", 0)
+        val props = body.props.associateBy { it.name }
+        val background = props["background"]?.let { ex(it.value, root) }
+        val padding = props["padding"]?.let { constant(it.value, "padding").num() } ?: 0.0
+        val fps = props["fps"]?.let(::frameRate)
+        finish(level)
+        return Program(
+            name = ast.name ?: ast.kind.word,
+            meta = meta,
+            level = level,
+            rtl = level >= RTL_LEVEL && textsRtl,
+            padding = padding,
+            background = background,
+            fps = fps,
+            globals = globals,
+            root = tree,
+            triggers = triggers,
+            commands = commands.toList(),
+            warnings = warnings.toList(),
+            requires = emptyMap(),
+            needsLinux = false,
+            programs = emptySet(),
+            animated = animated,
+            shaders = shaders,
+            nodeCount = nodes,
+            kind = ast.kind,
+        )
+    }
+
     private fun screen(n: Item.Node): Pair<List<WNode>, Ev?> {
         since("screen", n.pos)
         val body = n.body
@@ -687,6 +729,7 @@ class Compiler private constructor(
         val start = whole ?: constantStart(e, s)
         if (start.startsWith("http://")) fail("${what}s load over https only", e.pos)
         if (!start.startsWith("https://")) return
+        if (ast.kind == OwlKind.Wallpaper) fail("a wallpaper loads nothing from the web: keep the $what in the file, as asset name = base64\"...\"", e.pos)
         if (what == "image") since(WEB_IMAGE, e.pos)
         commands += "$what GET " + (whole ?: "$start…")
     }
@@ -884,7 +927,8 @@ class Compiler private constructor(
                 warnings += "${Source(src).lineCol(d.pos).let { "${it.first}:${it.second}" }}: $lang has no ${missing.joinToString()}, so those show in English"
             }
         }
-        val mine = d.sets.firstOrNull { it.first == language }?.second.orEmpty().associateBy { it.name }
+        val set = d.sets.firstOrNull { it.first == language } ?: d.sets.firstOrNull { language == TRADITIONAL_CHINESE && it.first == "zh" }
+        val mine = set?.second.orEmpty().associateBy { it.name }
         val chosen = en.associate { it.name to (mine[it.name] ?: it).value }
         texts = chosen
         textsRtl = language in RTL_LANGUAGES && d.sets.any { it.first == language }
@@ -1436,6 +1480,7 @@ class Compiler private constructor(
                 if (call.name == "latch") (args.getOrNull(1)?.const as? Str)?.v?.let { if (it !in KeyNames.hows) fail("latch's second value is ${KeyNames.hows.joinToString()}", call.args[1].pos) }
                 if (call.name == "screen" || call.name == "close") screenAction = screenAction ?: call.pos
                 if (call.name == "screen") openScreen = openScreen ?: call.pos
+                if (call.name == "appAction" && (args[1].const as? Str)?.v == STORE_APP) since(STORE_ACTION, call.pos)
                 if (call.name == "appAction") commands += "act on an app from the drawer's menu: " + ((args[0].const as? Str)?.v ?: "any of its entries")
                 if (call.name == "ask") commands += (args[0].const as? Str)?.v?.let { "ask the agent: $it" } ?: "ask the agent something built from widget values"
                 if (call.name in setOf("run", "terminal", "app")) {
@@ -1883,7 +1928,7 @@ class Compiler private constructor(
         if (e.args.size < b.min || e.args.size > b.max) {
             fail("${e.name} takes ${if (b.min == b.max) "${b.min}" else "${b.min}-${b.max}"} arguments, not ${e.args.size}", e.pos)
         }
-        if (e.name == "lang") return Ev.of(Str(language))
+        if (e.name == "lang") return Ev.of(Str(if (language == TRADITIONAL_CHINESE) "zh" else language))
         val urlSecret = (e.args.singleOrNull() as? Expr.Name)?.takeIf { e.name == "enc" && inUrl && isSecret(it, s) }
         val args = if (urlSecret != null) listOf(withSecrets { ex(urlSecret, s) }) else e.args.map { ex(it, s) }
         val impl = b.impl

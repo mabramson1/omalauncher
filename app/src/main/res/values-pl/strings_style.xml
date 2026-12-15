@@ -12,7 +12,6 @@
     <!-- The font of the launcher and its widgets. -->
     <string name="style_launcher_widgets">launcher i widżety</string>
     <string name="style_theme">motyw</string>
-    <string name="style_background">tło</string>
     <string name="style_terminal">terminal</string>
 
     <!-- Option names and their choices, in a narrow column beside the choices. -->
@@ -122,7 +121,6 @@
 
     <!-- Backgrounds. -->
     <string name="style_add_image">+ obraz</string>
-    <string name="style_wallpaper_active">✓ tapeta androida i kolory systemowe podążają za motywem (kolory systemowe zmieniają się po wyłączeniu ekranu)</string>
     <string name="style_wallpaper_use">użyj jako tapety androida + kolorów systemowych</string>
     <string name="style_remove_background_title">usunąć tło?</string>
 
@@ -236,4 +234,10 @@
     <string name="gestures_two_finger_down">przesunięcie dwoma palcami w dół</string>
     <string name="gestures_two_finger_up">przesunięcie dwoma palcami w górę</string>
     <string name="gestures_voice">głos</string>
+    <string name="style_wallpaper_animated">animowana</string>
+    <string name="style_wallpaper">tapeta</string>
+    <string name="style_wallpaper_lock">ekran blokady</string>
+    <string name="style_wallpaper_like_home">jak na ekranie głównym</string>
+    <string name="style_wallpaper_image">obraz</string>
+    <string name="style_wallpaper_lock_use">pokaż na ekranie blokady</string>
 </resources>

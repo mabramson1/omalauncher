@@ -90,4 +90,5 @@
     <string name="home_stack_with">empilhar com</string>
     <string name="home_stack_none">nenhum outro widget nesta página para empilhar</string>
     <string name="home_stack_next">próximo widget da pilha</string>
+    <string name="home_create_wallpaper">papel de parede</string>
 </resources>

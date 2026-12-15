@@ -1,5 +1,5 @@
 widget "renal" {
-  meta { owl: 24; description: "Kidney calculators on the phone, nothing sent anywhere: CKD-EPI 2021 eGFR, the 4-variable kidney failure risk equation (2 and 5 years, North American calibration), FENa and FEUrea, albumin-corrected calcium, free water deficit and single-pool Kt/V (Daugirdas II)"; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 24; description: "Kidney calculators on the phone, nothing sent anywhere: CKD-EPI 2021 eGFR, the 4-variable kidney failure risk equation (2 and 5 years, North American calibration), FENa and FEUrea, albumin-corrected calcium, free water deficit and single-pool Kt/V (Daugirdas II)"; version: "1.1"; license: "MIT"; category: "productivity" }
   page: 2
   order: 7
   size: 6x4
@@ -42,6 +42,10 @@ widget "renal" {
     fa { title: "کلیه"; age: "سن"; female: "زن"; male: "مرد"; weight: "وزن kg"; fill: "فیلدها را پر کنید"; note: "برآوردها: با منابع خودتان مقایسه کنید" }
     pl { title: "nerki"; age: "wiek"; female: "kobieta"; male: "mężczyzna"; weight: "waga kg"; fill: "wypełnij pola"; note: "szacunki: sprawdź je we własnych źródłach" }
     ko { title: "신장"; age: "나이"; female: "여성"; male: "남성"; weight: "체중 kg"; fill: "칸을 채우세요"; note: "추정치입니다. 직접 참고 자료와 대조하세요" }
+    zht { title: "腎臟"; age: "年齡"; female: "女"; male: "男"; weight: "體重 kg"; fill: "請填寫欄位"; note: "估算值：請以你自己的參考資料核對" }
+    th { title: "ไต"; age: "อายุ"; female: "หญิง"; male: "ชาย"; weight: "น้ำหนัก kg"; fill: "กรอกช่องข้อมูล"; note: "ค่าประมาณ: ตรวจสอบกับแหล่งอ้างอิงของคุณเอง" }
+    cs { title: "ledviny"; age: "věk"; female: "žena"; male: "muž"; weight: "hmotnost kg"; fill: "vyplňte pole"; note: "odhady: ověřte je podle vlastních zdrojů" }
+    hu { title: "vese"; age: "életkor"; female: "nő"; male: "férfi"; weight: "testtömeg kg"; fill: "töltse ki a mezőket"; note: "becslések: ellenőrizze őket a saját forrásai alapján" }
   }
 
   let a = num(age, 0)

@@ -119,4 +119,5 @@
     <string name="home_unstack">rozłóż stos</string>
     <string name="prompts_pin">+ przypnij</string>
     <string name="prompts_unpin">%1$s; przytrzymaj, aby odpiąć</string>
+    <string name="home_create_wallpaper">tapeta</string>
 </resources>

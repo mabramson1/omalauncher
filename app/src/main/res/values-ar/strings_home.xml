@@ -123,4 +123,5 @@
     <string name="home_stack_with">تكديس مع</string>
     <string name="home_stack_none">لا توجد أداة أخرى في هذه الصفحة للتكديس معها</string>
     <string name="home_stack_next">الأداة التالية في المكدس</string>
+    <string name="home_create_wallpaper">خلفية</string>
 </resources>

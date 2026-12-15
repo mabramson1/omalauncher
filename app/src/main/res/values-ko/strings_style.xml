@@ -12,7 +12,6 @@
     <!-- The font of the launcher and its widgets. -->
     <string name="style_launcher_widgets">런처 및 위젯</string>
     <string name="style_theme">테마</string>
-    <string name="style_background">배경</string>
     <string name="style_terminal">터미널</string>
 
     <!-- Option names and their choices, in a narrow column beside the choices. -->
@@ -122,7 +121,6 @@
 
     <!-- Backgrounds. -->
     <string name="style_add_image">+ 이미지</string>
-    <string name="style_wallpaper_active">✓ Android 배경화면과 시스템 색상이 테마를 따릅니다(시스템 색상은 화면이 꺼진 후 업데이트됩니다)</string>
     <string name="style_wallpaper_use">Android 배경화면 및 시스템 색상으로 사용</string>
     <string name="style_remove_background_title">배경을 삭제하시겠습니까?</string>
 
@@ -230,4 +228,10 @@
     <string name="gestures_two_finger_down">두 손가락으로 아래로 스와이프</string>
     <string name="gestures_two_finger_up">두 손가락으로 위로 스와이프</string>
     <string name="gestures_voice">음성</string>
+    <string name="style_wallpaper_animated">움직임</string>
+    <string name="style_wallpaper">배경화면</string>
+    <string name="style_wallpaper_lock">잠금 화면</string>
+    <string name="style_wallpaper_like_home">홈과 동일</string>
+    <string name="style_wallpaper_image">이미지</string>
+    <string name="style_wallpaper_lock_use">잠금 화면에 표시</string>
 </resources>
