@@ -29,11 +29,6 @@ import dev.omalauncher.MainActivity
 import dev.omalauncher.R
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
-import dev.omalauncher.ui.home.Happening
-import dev.omalauncher.ui.home.Heard
-import dev.omalauncher.ui.home.HomeRule
-import dev.omalauncher.ui.home.HomeSchedule
-import dev.omalauncher.ui.home.Situation
 import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj

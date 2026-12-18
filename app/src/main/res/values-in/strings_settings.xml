@@ -202,4 +202,6 @@
     <string name="action_voice">suara</string>
     <string name="action_lock">kunci layar</string>
     <string name="action_custom">kustom</string>
+    <string name="permissions_steps">aktivitas fisik</string>
+    <string name="permissions_steps_uses">langkahmu hari ini, dari penghitung langkah · widget langkah · agen dengan omalauncher steps</string>
 </resources>

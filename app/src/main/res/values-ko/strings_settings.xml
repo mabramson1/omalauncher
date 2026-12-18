@@ -218,4 +218,6 @@
     <string name="action_voice">음성</string>
     <string name="action_lock">화면 잠금</string>
     <string name="action_custom">직접 입력</string>
+    <string name="permissions_steps">신체 활동</string>
+    <string name="permissions_steps_uses">오늘 걸음 수, 걸음 수 센서에서 · 걸음 수 위젯 · omalauncher steps를 사용하는 에이전트</string>
 </resources>

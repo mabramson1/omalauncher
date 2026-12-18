@@ -37,16 +37,16 @@ import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.DialogFrame
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.PanelSearchField
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextDialog
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
-import dev.omalauncher.ui.home.HomeSchedule
+import dev.omalauncher.system.HomeSchedule
 import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -199,4 +199,6 @@
     <string name="action_voice">hang</string>
     <string name="action_lock">képernyő zárolása</string>
     <string name="action_custom">egyéni</string>
+    <string name="permissions_steps">testmozgás</string>
+    <string name="permissions_steps_uses">a mai lépéseid a lépésszámlálóból · lépésszámláló-widgetek · ügynököknek az omalauncher steps paranccsal</string>
 </resources>

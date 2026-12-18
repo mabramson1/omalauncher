@@ -218,4 +218,6 @@
     <string name="action_voice">صدا</string>
     <string name="action_lock">قفل صفحه</string>
     <string name="action_custom">سفارشی</string>
+    <string name="permissions_steps">فعالیت بدنی</string>
+    <string name="permissions_steps_uses">قدم‌های امروز شما از گام‌شمار · ابزارک‌های قدم · عامل‌ها با ⁨omalauncher steps⁩</string>
 </resources>

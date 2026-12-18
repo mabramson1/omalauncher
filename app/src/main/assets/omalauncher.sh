@@ -1,8 +1,8 @@
 #!/bin/bash
-# omalauncher: the phone's location, calendar, AirPods and battery as JSON, notifications, Android's share sheet,
-# the phone folders the user let Linux reach, and what widgets read and do on Android, for agents and scripts (see
-# PhoneBridge.kt). Only what the launcher was already allowed; acting as the user in other apps waits for their allow.
-# Drops a request into the launcher's inbox and waits.
+# omalauncher: the phone's location, calendar, AirPods, battery, sensors and steps as JSON, notifications, Android's
+# share sheet, the phone folders the user let Linux reach, and what widgets read and do on Android, for agents and
+# scripts (see PhoneBridge.kt). Only what the launcher was already allowed; acting as the user in other apps waits for
+# their allow. Drops a request into the launcher's inbox and waits.
 # /usr/local/bin/phone, its name until 0.20, runs this too.
 set -u
 inbox=${OMALAUNCHER_INBOX:-/run/user/0/phone}
@@ -23,6 +23,12 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   adaptiveLevel <0-100>
        omalauncher battery        {level, charging, status, plugged, saver,
                                   temp, voltage, health, technology, cycles}
+       omalauncher environment    {pressure (hPa), altitude (m, from the
+                                  pressure), light (lux), temp (°C), humidity
+                                  (%)}, null where the phone has no such sensor
+       omalauncher steps          {today, since}: the steps walked today, counted
+                                  from since, in Unix seconds (midnight, or when
+                                  the launcher started counting that day)
        omalauncher notify <title> [text]
                                   a notification on the phone (tapped, it opens
                                   the home screen); prints nothing
@@ -141,7 +147,7 @@ while [ $# -gt 0 ]; do
 done
 set -- "$cmd" ${words[@]+"${words[@]}"}
 case $1 in
-  location | battery | version | folders) [ $# -eq 1 ] || usage ;;
+  location | battery | environment | steps | version | folders) [ $# -eq 1 ] || usage ;;
   ls) [ $# -le 2 ] || usage ;;
   calendar) [ $# -le 2 ] || usage ;;
   airpods) [ $# -le 3 ] || usage ;;

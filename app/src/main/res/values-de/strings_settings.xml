@@ -211,4 +211,6 @@
     <string name="action_voice">sprache</string>
     <string name="action_lock">bildschirm sperren</string>
     <string name="action_custom">eigenes</string>
+    <string name="permissions_steps">körperliche aktivität</string>
+    <string name="permissions_steps_uses">deine schritte heute, vom schrittzähler · schritt-widgets · agenten mit omalauncher steps</string>
 </resources>

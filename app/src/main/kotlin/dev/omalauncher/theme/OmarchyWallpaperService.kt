@@ -36,13 +36,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import dev.omalauncher.App
-import dev.omalauncher.ui.LauncherStyle
-import dev.omalauncher.ui.decodeForScreen
-import dev.omalauncher.ui.drawWallpaper
-import dev.omalauncher.ui.wallpaperCrop
-import dev.omalauncher.widgets.OffscreenOwner
+import dev.omalauncher.graphics.decodeForScreen
+import dev.omalauncher.graphics.drawWallpaper
+import dev.omalauncher.graphics.wallpaperCrop
+import dev.omalauncher.widgets.render.OffscreenOwner
 import dev.omalauncher.widgets.WidgetEngine
-import dev.omalauncher.widgets.offscreenWindow
+import dev.omalauncher.widgets.render.offscreenWindow
 import dev.omalauncher.widgets.render.WallpaperContent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -119,7 +118,7 @@ class OmarchyWallpaperService : WallpaperService() {
             ThemeStore.changeListeners.remove(onThemeChanged)
             unregisterReceiver(onLock)
             scope.cancel()
-            pictures.values.forEach { it.animated?.instance?.stop() }
+            pictures.values.forEach { it.animated?.instance?.stop()?.invoke() }
             imageSurface?.release()
             window?.close()
             super.onDestroy()
@@ -208,7 +207,7 @@ class OmarchyWallpaperService : WallpaperService() {
             val recolored = saved.colors != colors
             colors = saved.colors
             pictures = next
-            (old.mapNotNull { it.animated } - next.values.mapNotNull { it.animated }.toSet()).forEach { it.instance.stop() }
+            (old.mapNotNull { it.animated } - next.values.mapNotNull { it.animated }.toSet()).forEach { it.instance.stop().invoke() }
             show()
             if (recolored) notifyColorsChanged()
         }

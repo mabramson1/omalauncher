@@ -17,7 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import dev.omalauncher.theme.Style
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import androidx.compose.animation.togetherWith
@@ -49,7 +49,7 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.ui.DialogFrame
 import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.widgets.AppWidgetItem
 import dev.omalauncher.widgets.HomeItem

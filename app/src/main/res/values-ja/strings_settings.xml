@@ -202,4 +202,6 @@
     <string name="action_voice">音声</string>
     <string name="action_lock">画面ロック</string>
     <string name="action_custom">カスタム</string>
+    <string name="permissions_steps">身体活動</string>
+    <string name="permissions_steps_uses">今日の歩数（歩数計から） · 歩数ウィジェット · omalauncher steps を使うエージェント</string>
 </resources>

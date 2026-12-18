@@ -217,4 +217,6 @@
     <string name="action_voice">giọng nói</string>
     <string name="action_lock">khóa màn hình</string>
     <string name="action_custom">tùy chỉnh</string>
+    <string name="permissions_steps">hoạt động thể chất</string>
+    <string name="permissions_steps_uses">số bước hôm nay của bạn, từ bộ đếm bước · tiện ích bước chân · tác nhân qua omalauncher steps</string>
 </resources>

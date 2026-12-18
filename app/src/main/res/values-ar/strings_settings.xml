@@ -222,4 +222,6 @@
     <string name="action_voice">الصوت</string>
     <string name="action_lock">قفل الشاشة</string>
     <string name="action_custom">مخصص</string>
+    <string name="permissions_steps">النشاط البدني</string>
+    <string name="permissions_steps_uses">خطواتك اليوم من عدّاد الخطوات · أدوات الخطوات · الوكلاء عبر omalauncher steps</string>
 </resources>

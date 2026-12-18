@@ -202,4 +202,6 @@
     <string name="action_voice">语音</string>
     <string name="action_lock">锁屏</string>
     <string name="action_custom">自定义</string>
+    <string name="permissions_steps">身体活动</string>
+    <string name="permissions_steps_uses">你今天的步数，来自计步器 · 步数小组件 · 智能体用 omalauncher steps</string>
 </resources>

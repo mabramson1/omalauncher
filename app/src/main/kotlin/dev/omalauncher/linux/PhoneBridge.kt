@@ -8,7 +8,7 @@ import dev.omalauncher.BuildConfig
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.PickActivity
 import dev.omalauncher.R
-import dev.omalauncher.ui.files.mimeOf
+import dev.omalauncher.storage.mimeOf
 import dev.omalauncher.widgets.AppWidgets
 import dev.omalauncher.widgets.WidgetServices
 import dev.omalauncher.widgets.lang.Str
@@ -36,6 +36,8 @@ import dev.omalauncher.widgets.runtime.Aap
 import dev.omalauncher.widgets.runtime.AirPods
 import dev.omalauncher.widgets.runtime.PhoneCalendar
 import dev.omalauncher.widgets.runtime.PhoneLocation
+import dev.omalauncher.widgets.runtime.StepCounter
+import dev.omalauncher.widgets.runtime.Surroundings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -61,7 +63,9 @@ class PhoneBridge(
     private val proot: Proot,
     private val location: PhoneLocation,
     private val calendar: PhoneCalendar,
+    private val steps: StepCounter,
     private val airpods: () -> AirPods,
+    private val surroundings: () -> Surroundings,
     private val folders: PhoneFolders,
     private val link: () -> ComputerLink,
     private val deviceSync: () -> DeviceSync,
@@ -116,6 +120,8 @@ class PhoneBridge(
                     "location" -> location()
                     "calendar" -> calendar(args.getOrNull(1))
                     "battery" -> battery()
+                    "environment" -> environment()
+                    "steps" -> steps()
                     "share" -> share(args.drop(1).filter { it.isNotEmpty() })
                     "version" -> Answer.Ok(Obj(mapOf("version" to Str(BuildConfig.VERSION_NAME), "versionCode" to Num(BuildConfig.VERSION_CODE.toDouble()), "commands" to Lst(COMMANDS.map(::Str)))))
                     "notify" -> notify(args.getOrNull(1).orEmpty(), args.getOrNull(2)?.takeIf { it.isNotEmpty() })
@@ -278,6 +284,23 @@ class PhoneBridge(
         return Answer.Ok(null)
     }
 
+    private suspend fun environment(): Answer {
+        val v = withTimeoutOrNull(ENVIRONMENT_MS) { surroundings().updates().first() } ?: return Answer.Error("the sensors didn't answer")
+        if ((v as Obj).fields.values.all { it == Null }) return Answer.Error("this phone has no air pressure, light, temperature or humidity sensor")
+        return Answer.Ok(v)
+    }
+
+    private fun steps(): Answer {
+        steps.recheck()
+        val v = steps.now() as Obj
+        return when {
+            v.fields["granted"] != bool(true) -> Answer.Denied(NOT_ALLOWED.format("physical activity"))
+            v.fields["available"] != bool(true) -> Answer.Error("this phone has no step counter")
+            v.fields["since"] == Null -> Answer.Error("no steps counted yet; the launcher counts from when it was allowed")
+            else -> Answer.Ok(v.without("granted", "available"))
+        }
+    }
+
     private fun battery(): Answer {
         val saver = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
         val v = battery(context) as Obj
@@ -433,7 +456,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "appwidgets", "android", "do", "mcp", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "appwidgets", "android", "do", "mcp", "version")
         const val MCP_OFF = "agents.mcp is off in style.toml, so the phone's MCP server is off"
         const val PHONE_OFF = "agents.phone is off in style.toml, so agents can't read the phone or act on it"
         const val SOURCE_MS = 10_000L
@@ -445,6 +468,7 @@ class PhoneBridge(
         const val LOCATION_MS = 10_000L
         const val AIRPODS_MS = 12_000L
         const val CONTROL_MS = 2_000L
+        const val ENVIRONMENT_MS = 3_000L
         /** Under the script's 2 minutes, so a picker left open says nothing was picked. */
         const val PICK_MS = 110_000L
         const val DAYS = 14

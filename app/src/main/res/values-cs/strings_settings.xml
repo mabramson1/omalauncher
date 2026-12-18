@@ -201,4 +201,6 @@
     <string name="action_voice">hlas</string>
     <string name="action_lock">zamknout obrazovku</string>
     <string name="action_custom">vlastní</string>
+    <string name="permissions_steps">fyzická aktivita</string>
+    <string name="permissions_steps_uses">vaše dnešní kroky z krokoměru · widgety kroků · agenti přes omalauncher steps</string>
 </resources>

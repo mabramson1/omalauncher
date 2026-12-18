@@ -203,4 +203,6 @@
     <string name="action_voice">ses</string>
     <string name="action_lock">ekranı kilitle</string>
     <string name="action_custom">özel</string>
+    <string name="permissions_steps">fiziksel etkinlik</string>
+    <string name="permissions_steps_uses">bugünkü adımların, adım sayardan · adım widget’ları · omalauncher steps ile ajanlar</string>
 </resources>

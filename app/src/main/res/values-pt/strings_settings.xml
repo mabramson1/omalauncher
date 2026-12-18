@@ -204,4 +204,6 @@
     <string name="action_voice">voz</string>
     <string name="action_lock">bloquear tela</string>
     <string name="action_custom">personalizado</string>
+    <string name="permissions_steps">atividade física</string>
+    <string name="permissions_steps_uses">seus passos de hoje, do contador de passos · widgets de passos · agentes com omalauncher steps</string>
 </resources>

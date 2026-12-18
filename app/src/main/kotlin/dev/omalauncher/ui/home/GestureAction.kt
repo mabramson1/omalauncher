@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import dev.omalauncher.linux.agentPrompt
 import android.content.ComponentName
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
@@ -7,7 +8,7 @@ import dev.omalauncher.linux.PhiScrub
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.theme.Style
 import dev.omalauncher.system.ScreenLock
-import dev.omalauncher.ui.settings.SettingsPage
+import dev.omalauncher.SettingsPage
 
 sealed interface GestureAction {
     data object Nothing : GestureAction
@@ -74,9 +75,6 @@ sealed interface GestureAction {
         const val SETTINGS = "settings"
     }
 }
-
-internal fun Runtime.agentPrompt(prompt: String): String =
-    if (style.style[Style.SCRUB_PHI]) PhiScrub.scrub(prompt).text else prompt.removePrefix(PhiScrub.RAW)
 
 internal fun Runtime.askAgent(
     state: LauncherState,

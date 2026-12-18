@@ -42,7 +42,7 @@ a module folder; the OWL language is under
   holds it, set in `App`, and the Kotlin it ports runs where it isn't set
   (`MeshNativeTest`). The native tests build the C for the machine they run
   on (`HostNative`) and are skipped without a compiler
-- `app/src/main/cpp/pixels.c`: frost's blur and icon masks, with the Kotlin
+- `app/src/main/cpp/pixels.c`: frost's blur and icon masks (`graphics/PixelsNative`), with the Kotlin
   kept as the fallback (`PixelsNativeTest`)
 - `app/src/main/cpp/procstat.c`: `ProcShim`'s count of CPU time, with the
   Kotlin kept as the fallback (`ProcStatNativeTest`)
@@ -51,7 +51,9 @@ a module folder; the OWL language is under
   there is no built-in terminal
 - `app/src/main/cpp/aap.c`: the classic L2CAP socket `android.airpods` talks AAP on
 - `terminal/`: the built-in terminal's session, pty and screen (`TerminalSession`, `PtyNative`,
-  `Vt`) and its keys; `ui/terminal/` draws it (`NativeTerminalView`, the glyph atlas, box drawing)
+  `Vt`) and its keys; `ui/terminal/` draws it (`NativeTerminalView`, the glyph atlas, box drawing).
+  Its font files come from the guest's `fc-match`, kept in cacheDir's `terminal-fonts` (`FontFilesCache`)
+  until the guest's fontconfig dates change
 - `wayland/`: the Wayland server in Kotlin (wl_compositor, wl_shm,
   wl_subcompositor, wl_seat, wl_output, wl_data_device_manager, xdg_wm_base, xdg-decoration,
   KDE server decoration, and
@@ -60,35 +62,46 @@ a module folder; the OWL language is under
   (or, for a widget's `Terminal`, into a TextureView in the tile)
 - `linux/`: proot, the rootfs setup and its update steps, pacman, coding
   agents, and the bridges to Android (audio, URLs, /proc)
-- `ui/`: Compose. The package itself holds what every screen shares (the
-  palette, panels and dialogs, icons, key focus, the keyboard); `home/` is the
+- `ui/`: Compose. The package itself holds what every screen shares (text
+  styles, panels and dialogs, icons, key focus, the keyboard); `home/` is the
   home screen, the bar and its app list, folders and tiles; `settings/` the
   settings pages and first-run setup; `files/` Files and the editor;
   `store/` the widget store and sharing; `voice/` the Voice screen
 - `voice/`: what Voice runs on: its session with an agent, the agents' links,
   speech to text (the phone's recognizer or Parakeet) and text to speech
-- `apps/`: the phone's Android apps, their shortcuts, usage and icon packs
+- `apps/`: the phone's Android apps, their shortcuts, usage and icon packs,
+  and `AppHit`, one entry of the launcher's app list (Android, Linux, OWL,
+  shortcut or the store) with how it opens and its menu's actions
 - `net/`: HTTPS with pinning, WebSocket, the local network
-- `storage/`: the launcher's own data directories (`LauncherData`) and the
-  phone's folders and shared storage that Files and Linux reach
+- `storage/`: the launcher's own data directories (`LauncherData`), the
+  phone's folders and shared storage that Files and Linux reach, and file
+  names' MIME types
 - `system/`: small Android helpers (notifications, broadcasts, permissions,
   URLs and sharing, the app language)
-- `widgets/`: the widget engine (`render/` draws nodes, `runtime/` holds a
-  running widget and its `android.*` sources); the language itself, its
+- `widgets/`: the widget engine (`render/` draws nodes, a Browser's WebView
+  and a Terminal's window among them, and renders previews offscreen;
+  `runtime/` holds a running widget and its `android.*` sources); the language itself, its
   compiler (`lang/`) and the store's checks (`market/`) are in the `owl` module.
   A widget's state and sources live in its `WidgetInstance`, which runs while
   its page or a neighbour is on screen, but the pager composes only the pages
   near the current one (`PAGES_KEPT_EITHER_SIDE`, see Launcher performance): a
   node drawn in Kotlin loses its `remember` state once its page is further away,
   and keeps anything lasting in the instance
-- `theme/`: Omarchy themes, applied to the launcher and the guest
+- `theme/`: Omarchy themes, applied to the launcher and the guest, and the
+  launcher's current palette and style (`LauncherStyle.kt`)
+- `graphics/`: decoding images and icons, icon masks and wallpaper crops, and
+  `PixelsNative`
+- Only `ui/`, `widgets/render/` and the package root use `ui/`
+  (`UiImportTest`): what other packages share with it goes in `theme/`,
+  `graphics/`, `storage/`, `apps/` or `system/`
 - `upgrade/`: how installs follow app updates (see below)
 
 ## Rendering
 
 A client's commit copies only the damaged rectangles of its shm buffer into
 the surface's pixel store, outside the server lock, and hands the buffer back
-right away. Each window's `WindowRenderer` runs on its own thread: at vsync it
+right away. Each window's `WindowRenderer` runs on its own thread: at a vsync
+`FramePacer` picks, at most 60 a second on any refresh rate, it
 snapshots the surface tree, redraws only the dirty region of the SurfaceView
 (everything, if a surface moved or appeared), posts, and then sends the frame
 callbacks. The SurfaceView has a few buffers that take turns, and the whole
@@ -120,15 +133,36 @@ a device with a release build before changing one.
   `Column`. Building its list on each opening held a Galaxy Tab A8's first frame
   for 120-220 ms. It's also made three seconds after home starts, while home
   rests: the first opening's worst frame on a Pixel 10 went from 34 ms to 17.
+- **Home's menu** (`HomeMenu`, `ui/home/HomeMenu.kt`) is composed the same
+  way, three seconds after home starts and hidden until a long press, with its
+  theme strip scrolled back to the picked theme at each opening. Composing it
+  and measuring the strip on the press took the opening's main thread on a
+  Pixel 10 from 11 ms to 19.
 - **A `Shader` node** (`ShaderNode`, `widgets/render/Canvas.kt`) always has a
   graphics layer. One that reads `time` redraws every frame, and without a layer
   of its own so does everything around it. One that doesn't is kept in an
   offscreen layer, so its pixels are computed again only when what it draws
   from changes.
+- **A `path` that moved** (`KeptPath`, `widgets/render/Canvas.kt`) is drawn
+  under a skew of a millionth (`SKEW_PAST_SKIA_MASK_CACHE`). Skia draws an
+  antialiased path it can't fill on the GPU, such as a concave shape or a
+  thick stroke, from a mask it rasterizes on the CPU. Under a matrix that keeps
+  axes aligned it caches that mask in a texture of the path's exact size, so a
+  path that moves every frame made a new GPU image each time: the fish pond
+  made about 45 a frame, a third of the render thread's time. Skewed, the mask
+  comes from Skia's pool of textures. Each draw of a `path` op keeps its own
+  `Path`, built again only when its points change, so one that stays put keeps
+  its cached mask.
 - **The store's list** (`StoreList`, `ui/store/StoreScreen.kt`) takes what's
   installed and what has updates from `derivedStateOf`. Asking
   `installedVersion` for each entry while composing checks files on disk with
   every key typed in the search.
+- **The store's grid** (`StoreFilter`, `ui/store/StoreScreen.kt`) prefetches
+  with `LazyGridPrefetchStrategy()`, not Compose's default cache window. The
+  cache window composes the cards around the visible ones again inside the
+  measure pass after each change to the filter: after a scroll, typing in the
+  search spent up to 48 ms of a frame there on a Pixel 10. What it shows is
+  filtered once, in `Shelf`, for the list and the tablet's detail pane.
 
 ## Page curl
 
@@ -160,7 +194,7 @@ the sheet, outline and turns, not the painting: check that on a device.
 ## Browser tiles
 
 A widget's `Browser` node draws an Android System WebView inside the tile
-(`ui/BrowserView.kt`), not a client of the Wayland compositor. Nothing runs in
+(`widgets/render/BrowserView.kt`), not a client of the Wayland compositor. Nothing runs in
 the guest, so a file with a Browser needs no Linux, and its frames go into the
 tile the way any other view's do. What the page may reach is decided there and
 nowhere else: https only, no file or content access, script and DOM storage only
@@ -356,7 +390,7 @@ they cover, in `owl/src/test` or `app/src/test`.
 - **A style setting** (a key in `style.toml`): a `Setting` in `theme/Style.kt`,
   whose `doc` is what users and agents read in `defaults.toml`, and its place in
   `StyleFile.ALL`, next to the others of its section: a setting missing there is
-  reported as unknown. Then a getter in `LauncherStyle` (`ui/Theme.kt`) if the
+  reported as unknown. Then a getter in `LauncherStyle` (`theme/LauncherStyle.kt`) if the
   UI reads it, its row in `ui/settings/StyleScreen.kt`, that row's text in every
   `strings_style.xml`, and a case in `StyleTest` for a new kind of value.
   The default keeps existing installs as they are. Renaming a key or changing

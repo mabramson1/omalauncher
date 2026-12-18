@@ -221,4 +221,6 @@
     <string name="action_voice">głos</string>
     <string name="action_lock">zablokuj ekran</string>
     <string name="action_custom">własne</string>
+    <string name="permissions_steps">aktywność fizyczna</string>
+    <string name="permissions_steps_uses">twoje dzisiejsze kroki z krokomierza · widżety kroków · agenci przez omalauncher steps</string>
 </resources>

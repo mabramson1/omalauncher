@@ -205,4 +205,6 @@
     <string name="action_voice">голос</string>
     <string name="action_lock">заблокувати екран</string>
     <string name="action_custom">своє</string>
+    <string name="permissions_steps">фізична активність</string>
+    <string name="permissions_steps_uses">ваші кроки за сьогодні, з лічильника кроків · віджети кроків · агенти через omalauncher steps</string>
 </resources>

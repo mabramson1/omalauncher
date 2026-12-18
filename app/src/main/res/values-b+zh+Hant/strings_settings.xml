@@ -202,4 +202,6 @@
     <string name="action_voice">語音</string>
     <string name="action_lock">鎖定螢幕</string>
     <string name="action_custom">自訂</string>
+    <string name="permissions_steps">體能活動</string>
+    <string name="permissions_steps_uses">你今天的步數，來自計步器 · 步數小工具 · AI 代理用 omalauncher steps</string>
 </resources>

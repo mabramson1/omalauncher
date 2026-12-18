@@ -204,4 +204,6 @@
     <string name="action_voice">voix</string>
     <string name="action_lock">verrouiller l’écran</string>
     <string name="action_custom">personnalisé</string>
+    <string name="permissions_steps">activité physique</string>
+    <string name="permissions_steps_uses">tes pas du jour, du podomètre · widgets de pas · agents avec omalauncher steps</string>
 </resources>

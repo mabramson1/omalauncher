@@ -1,6 +1,6 @@
 package dev.omalauncher.ui.settings
 
-import dev.omalauncher.ui.home.HomeSchedule
+import dev.omalauncher.system.HomeSchedule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

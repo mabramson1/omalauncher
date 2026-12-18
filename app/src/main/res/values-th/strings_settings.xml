@@ -198,4 +198,6 @@
     <string name="action_voice">เสียง</string>
     <string name="action_lock">ล็อกหน้าจอ</string>
     <string name="action_custom">กำหนดเอง</string>
+    <string name="permissions_steps">การเคลื่อนไหวร่างกาย</string>
+    <string name="permissions_steps_uses">จำนวนก้าววันนี้จากตัวนับก้าว · วิดเจ็ตนับก้าว · เอเจนต์ที่ใช้ omalauncher steps</string>
 </resources>

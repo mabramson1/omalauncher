@@ -41,12 +41,11 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.DialogFrame
 import dev.omalauncher.ui.KeyIndicated
 import dev.omalauncher.ui.LauncherDirection
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
-import dev.omalauncher.ui.home.agentPrompt
-import dev.omalauncher.ui.settings.SettingsPage
+import dev.omalauncher.linux.agentPrompt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

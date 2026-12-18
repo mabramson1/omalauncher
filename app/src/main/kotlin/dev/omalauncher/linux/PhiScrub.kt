@@ -1,5 +1,8 @@
 package dev.omalauncher.linux
 
+import dev.omalauncher.Runtime
+import dev.omalauncher.theme.Style
+
 object PhiScrub {
     const val RAW = "!raw "
 
@@ -49,3 +52,6 @@ object PhiScrub {
         return Scrubbed(out, removed)
     }
 }
+
+internal fun Runtime.agentPrompt(prompt: String): String =
+    if (style.style[Style.SCRUB_PHI]) PhiScrub.scrub(prompt).text else prompt.removePrefix(PhiScrub.RAW)

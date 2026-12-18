@@ -50,11 +50,13 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.ui.HomeGap
-import dev.omalauncher.ui.LauncherStyle
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.tile
+import dev.omalauncher.apps.AppHandlers
+import dev.omalauncher.apps.recentApps
 
 enum class HomeSide { Left, Right }
 
