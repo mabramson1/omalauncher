@@ -185,4 +185,6 @@
     <string name="wake_listening">đang chờ \"%1$s\"</string>
     <string name="voice_fast">trả lời nhanh</string>
     <string name="voice_fast_hint">Claude trả lời bằng Haiku và Codex suy nghĩ ít hơn, nên câu trả lời và các bước trên màn hình đến nhanh hơn nhiều, với kế hoạch kém cẩn thận hơn. Các tác nhân khác giữ nguyên.</string>
+    <string name="voice_orb_awake">giữ màn hình sáng khi tác nhân đang dùng</string>
+    <string name="voice_orb_wait">chờ khi tôi chuyển ứng dụng</string>
 </resources>

@@ -79,6 +79,16 @@ internal class ScreenAccess(
         changedAt = SystemClock.uptimeMillis()
     }
 
+    @Volatile private var frontAt = 0L
+
+    fun frontChanged() {
+        frontAt = SystemClock.uptimeMillis()
+    }
+
+    override fun frontChangedAgo(): Long = if (frontAt == 0L) Long.MAX_VALUE else SystemClock.uptimeMillis() - frontAt
+
+    override fun front(): ScreenApp? = reader.appWindow()?.let { reader.app(it.second) }
+
     override fun locked(): Boolean =
         service.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true ||
             service.getSystemService(PowerManager::class.java)?.isInteractive == false

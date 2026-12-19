@@ -242,4 +242,6 @@
     <string name="routines_live">تحديثات مباشرة في شريط Now</string>
     <string name="routines_live_hint">أثناء عمل الوكيل (في الخلفية، أو بالصوت في تطبيقات أخرى، أو مهمة محفوظة) يظهر في شريط Now من Samsung وفي شارة شريط الحالة. Android 16 أو أحدث؛ على Samsung اسمح به من شاشة القفل › Now Bar.</string>
     <string name="live_stop">إيقاف</string>
+    <string name="live_waiting">في انتظارك في %1$s</string>
+    <string name="live_waiting_text">يتابع الوكيل عند عودتك إلى %1$s</string>
 </resources>

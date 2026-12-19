@@ -191,4 +191,6 @@
     <string name="wake_listening">\"%1$s\" 기다리는 중</string>
     <string name="voice_fast">빠른 답변</string>
     <string name="voice_fast_hint">Claude는 Haiku로 답하고 Codex는 덜 생각하므로 답변과 화면 동작이 훨씬 빨라지지만 계획은 덜 꼼꼼해집니다. 다른 에이전트는 그대로입니다.</string>
+    <string name="voice_orb_awake">에이전트가 작업하는 동안 화면 켜두기</string>
+    <string name="voice_orb_wait">앱을 바꾸면 기다리기</string>
 </resources>

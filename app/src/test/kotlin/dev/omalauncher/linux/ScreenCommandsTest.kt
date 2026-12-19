@@ -57,6 +57,13 @@ class ScreenCommandsTest {
 
         override fun size() = 1080 to 2400
 
+        var frontApp: ScreenApp? = null
+        var changedAgo = Long.MAX_VALUE
+
+        override fun front() = frontApp
+
+        override fun frontChangedAgo() = changedAgo
+
         override suspend fun shot() = ScreenShot(byteArrayOf(1, 2, 3), 1080, 2400)
 
         override fun nodeApp(id: Int) = app.takeIf { id in 0..1 + extra.size }
@@ -647,6 +654,38 @@ class ScreenCommandsTest {
         assertTrue(text, text.startsWith("ok\n{\"path\":\"/tmp/screen-1234.jpg\""))
         assertTrue(text, text.contains("lists nothing, so this is a picture of it instead"))
         assertEquals(listOf("tap 10 20", "tap 30 40"), screen.done)
+    }
+
+    @Test fun aCommandWaitsWhileTheUserIsInAnotherApp() {
+        val waits = ArrayList<String?>()
+        val game = ScreenApp("org.game", "Game")
+        screen.frontApp = game
+        val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = {
+            clock += it
+            if (clock > 20_000) screen.frontApp = game
+        }, waitForUser = { true }, waiting = { waits += it?.label })
+        runBlocking {
+            assertEquals("ok", c.run(listOf("tap", "1")).text)
+            clock += 5_000
+            screen.frontApp = ScreenApp("org.mail", "Mail")
+            screen.changedAgo = 1_000
+            assertEquals("ok", c.run(listOf("tap", "0")).text)
+        }
+        assertEquals(listOf("Game", null), waits)
+        assertTrue(clock > 20_000)
+        assertEquals(listOf("tap 1", "tap 0"), screen.done)
+    }
+
+    @Test fun anAppTheAgentOpenedIsNotTheUserLeaving() {
+        screen.frontApp = ScreenApp("org.game", "Game")
+        val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, waitForUser = { true })
+        runBlocking {
+            c.run(listOf("tap", "1"))
+            clock += 5_000
+            screen.frontApp = ScreenApp("org.store", "Store")
+            screen.changedAgo = 4_500
+            assertEquals("ok", c.run(listOf("tap", "0")).text)
+        }
     }
 
     @Test fun pointsCanBePercentages() {

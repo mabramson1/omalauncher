@@ -124,6 +124,10 @@ interface ScreenControl {
 
     fun size(): Pair<Int, Int>? = null
 
+    fun front(): ScreenApp? = null
+
+    fun frontChangedAgo(): Long = Long.MAX_VALUE
+
     suspend fun shot(): ScreenShot?
 
     suspend fun glance(): ByteArray? = shot()?.bytes

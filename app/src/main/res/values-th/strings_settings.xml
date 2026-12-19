@@ -218,4 +218,6 @@
     <string name="routines_live">อัปเดตสดใน now bar</string>
     <string name="routines_live_hint">ขณะที่เอเจนต์ทำงาน (เบื้องหลัง ใช้เสียงในแอปอื่น หรืองานที่บันทึกไว้) จะแสดงใน Now Bar ของ Samsung และชิปบนแถบสถานะ ต้องใช้ Android 16 ขึ้นไป บน Samsung ให้อนุญาตที่หน้าจอล็อก › Now Bar</string>
     <string name="live_stop">หยุด</string>
+    <string name="live_waiting">รอคุณอยู่ใน %1$s</string>
+    <string name="live_waiting_text">เอเจนต์จะทำต่อเมื่อคุณกลับไปที่ %1$s</string>
 </resources>

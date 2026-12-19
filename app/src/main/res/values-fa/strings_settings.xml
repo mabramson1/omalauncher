@@ -238,4 +238,6 @@
     <string name="routines_live">به‌روزرسانی زنده در Now Bar</string>
     <string name="routines_live_hint">وقتی عاملی کار می‌کند (در پس‌زمینه، با صدا در برنامه‌های دیگر، یا یک کار ذخیره‌شده) در Now Bar سامسونگ و نشان نوار وضعیت نمایش داده می‌شود. Android 16 یا بالاتر؛ در سامسونگ از صفحهٔ قفل › Now Bar اجازه بده.</string>
     <string name="live_stop">توقف</string>
+    <string name="live_waiting">در %1$s منتظر توست</string>
+    <string name="live_waiting_text">وقتی به %1$s برگردی، عامل ادامه می‌دهد</string>
 </resources>

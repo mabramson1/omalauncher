@@ -238,4 +238,6 @@
     <string name="routines_live">now bar에 실시간 업데이트</string>
     <string name="routines_live_hint">에이전트가 작업하는 동안(백그라운드, 다른 앱에서 음성으로, 저장된 작업) 삼성 Now Bar와 상태 표시줄 칩에 표시됩니다. Android 16 이상, 삼성에서는 잠금 화면 › Now Bar에서 허용하세요.</string>
     <string name="live_stop">중지</string>
+    <string name="live_waiting">%1$s에서 기다리는 중</string>
+    <string name="live_waiting_text">%1$s(으)로 돌아오면 에이전트가 계속합니다</string>
 </resources>

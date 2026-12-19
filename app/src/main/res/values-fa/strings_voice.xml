@@ -192,4 +192,6 @@
     <string name="wake_listening">منتظر «%1$s»</string>
     <string name="voice_fast">پاسخ‌های سریع</string>
     <string name="voice_fast_hint">Claude با Haiku پاسخ می‌دهد و Codex کمتر فکر می‌کند، پس پاسخ‌ها و قدم‌های روی صفحه خیلی زودتر می‌رسند، با برنامه‌ای کم‌دقت‌تر. بقیهٔ عامل‌ها همان‌طور می‌مانند.</string>
+    <string name="voice_orb_awake">تا وقتی عاملی با صفحه کار می‌کند روشن بماند</string>
+    <string name="voice_orb_wait">وقتی برنامه را عوض می‌کنم منتظرم بمان</string>
 </resources>

@@ -237,4 +237,6 @@
     <string name="routines_live">cập nhật trực tiếp trên now bar</string>
     <string name="routines_live_hint">Khi tác tử đang làm việc (ở chế độ nền, bằng giọng nói trong ứng dụng khác hoặc một tác vụ đã lưu), nó hiện trên Now Bar của Samsung và chip thanh trạng thái. Android 16 trở lên; trên Samsung, cho phép ở Màn hình khóa › Now Bar.</string>
     <string name="live_stop">dừng</string>
+    <string name="live_waiting">đang chờ bạn ở %1$s</string>
+    <string name="live_waiting_text">tác nhân sẽ tiếp tục khi bạn quay lại %1$s</string>
 </resources>

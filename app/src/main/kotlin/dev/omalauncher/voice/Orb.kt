@@ -14,4 +14,6 @@ enum class Orb(
     DoubleStop("orbDoubleStop", "doubleStop", true),
     WakeWord("wakeWord", "wakeWord", false),
     Fast("orbFast", "fast", false),
+    Awake("orbAwake", "awake", true),
+    Wait("orbWait", "wait", true),
 }

@@ -196,4 +196,6 @@
     <string name="wake_listening">في انتظار «%1$s»</string>
     <string name="voice_fast">ردود سريعة</string>
     <string name="voice_fast_hint">يجيب Claude عبر Haiku ويفكّر Codex أقل، فتصل الردود والخطوات على الشاشة أسرع بكثير، بخطط أقل دقة. يبقى الوكلاء الآخرون كما هم.</string>
+    <string name="voice_orb_awake">أبقِ الشاشة مضاءة ما دام وكيل يعمل عليها</string>
+    <string name="voice_orb_wait">انتظرني عندما أنتقل إلى تطبيق آخر</string>
 </resources>

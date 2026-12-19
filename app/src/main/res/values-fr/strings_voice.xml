@@ -151,4 +151,6 @@
     <string name="wake_listening">à l\'écoute de « %1$s »</string>
     <string name="voice_fast">réponses rapides</string>
     <string name="voice_fast_hint">Claude répond avec Haiku et Codex réfléchit moins : les réponses et les étapes à l\'écran arrivent bien plus vite, avec des plans moins soignés. Les autres agents ne changent pas.</string>
+    <string name="voice_orb_awake">garder l\'écran allumé pendant qu\'un agent s\'en sert</string>
+    <string name="voice_orb_wait">m\'attendre quand je change d\'app</string>
 </resources>

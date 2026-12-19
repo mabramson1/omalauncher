@@ -149,4 +149,6 @@
     <string name="wake_listening">menunggu \"%1$s\"</string>
     <string name="voice_fast">balasan cepat</string>
     <string name="voice_fast_hint">Claude menjawab dengan Haiku dan Codex berpikir lebih sedikit, jadi balasan dan langkah di layar datang jauh lebih cepat, dengan rencana yang kurang cermat. Agen lain tetap seperti biasa.</string>
+    <string name="voice_orb_awake">layar tetap menyala selama agen memakainya</string>
+    <string name="voice_orb_wait">tunggu saat aku pindah aplikasi</string>
 </resources>

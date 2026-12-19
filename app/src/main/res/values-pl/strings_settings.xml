@@ -241,4 +241,6 @@
     <string name="routines_live">aktualizacje na żywo w now bar</string>
     <string name="routines_live_hint">Gdy agent pracuje (w tle, głosem w innych aplikacjach lub zapisane zadanie), widać to w Now Bar Samsunga i w chipie na pasku stanu. Android 16 lub nowszy; na Samsungu zezwól w Ekran blokady › Now Bar.</string>
     <string name="live_stop">zatrzymaj</string>
+    <string name="live_waiting">czeka na ciebie w %1$s</string>
+    <string name="live_waiting_text">agent wróci do pracy, gdy wrócisz do %1$s</string>
 </resources>

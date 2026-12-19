@@ -223,4 +223,6 @@
     <string name="routines_live">now bar\'da canlı güncellemeler</string>
     <string name="routines_live_hint">Bir ajan çalışırken (arka planda, başka uygulamalarda sesle ya da kayıtlı bir görev) Samsung\'un Now Bar\'ında ve durum çubuğu çipinde görünür. Android 16 veya üstü; Samsung\'da Kilit ekranı › Now Bar altında izin ver.</string>
     <string name="live_stop">durdur</string>
+    <string name="live_waiting">%1$s içinde seni bekliyor</string>
+    <string name="live_waiting_text">%1$s uygulamasına dönünce ajan devam eder</string>
 </resources>

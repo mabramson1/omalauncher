@@ -222,4 +222,6 @@
     <string name="routines_live">在 now bar 显示实时更新</string>
     <string name="routines_live_hint">智能体工作时（后台、在其他应用中语音操作，或运行已保存的任务）会显示在三星 Now Bar 和状态栏小标签中。需要 Android 16 或更高版本；三星手机请在锁屏 › Now Bar 中允许。</string>
     <string name="live_stop">停止</string>
+    <string name="live_waiting">在 %1$s 等你</string>
+    <string name="live_waiting_text">回到 %1$s 后代理会继续</string>
 </resources>

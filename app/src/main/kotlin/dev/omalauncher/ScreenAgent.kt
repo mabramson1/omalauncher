@@ -42,6 +42,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.os.SystemClock
+import kotlinx.coroutines.flow.collectLatest
 
 class ScreenAgent : AccessibilityService() {
     private val runtime get() = (application as? App)?.runtime
@@ -99,6 +101,8 @@ class ScreenAgent : AccessibilityService() {
 
     private val flashed by lazy { Overlay(this, movable = true, passThrough = true) }
 
+    private val awakeHolder by lazy { Overlay(this, keepsScreenOn = true, passThrough = true) }
+
     @MainThread
     private fun showFlash(area: Rect) {
         val d = resources.displayMetrics.density
@@ -118,6 +122,8 @@ class ScreenAgent : AccessibilityService() {
     private val noApp = Runnable { overApp = access.reader.showsApp() }
 
     private var usesButton = false
+
+    private var front: String? = null
 
     private val button =
         object : AccessibilityButtonController.AccessibilityButtonCallback() {
@@ -150,10 +156,25 @@ class ScreenAgent : AccessibilityService() {
                 awake = !off && !access.locked()
                 if (off) cardFor?.reply?.complete(ScreenApps.Reply.None)
             }
-        val voice = runtime?.voice ?: return
+        val rt = runtime ?: return
+        val voice = rt.voice
         scope.launch { snapshotFlow { bubbleWanted(voice) }.collect { if (it) bubble.show() else bubble.hide() } }
         scope.launch { snapshotFlow { awake && overApp && VoiceActivity.front == null && voice.unseen != null }.collect { if (it) showAnswer(voice) else answer.hide() } }
         scope.launch { snapshotFlow { voice.talkHere }.collect(::useButton) }
+        scope.launch {
+            snapshotFlow { Triple(voice.orb(Orb.Awake), voice.busy, rt.screenUsedAt) }.collectLatest { (on, busy, used) ->
+                val left = used + AWAKE_MS - SystemClock.uptimeMillis()
+                if (on && (busy || left > 0)) {
+                    awakeHolder.show { TapOutline(1.dp, 1.dp) }
+                    if (!busy) {
+                        delay(left)
+                        awakeHolder.hide()
+                    }
+                } else {
+                    awakeHolder.hide()
+                }
+            }
+        }
     }
 
     @MainThread
@@ -196,6 +217,10 @@ class ScreenAgent : AccessibilityService() {
         access.changed()
         val type = event?.eventType ?: return
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.packageName?.toString() != front) {
+                front = event.packageName?.toString()
+                access.frontChanged()
+            }
             main.removeCallbacks(lookAgain)
             main.postDelayed(lookAgain, LOOK_AGAIN_MS)
         }
@@ -233,6 +258,7 @@ class ScreenAgent : AccessibilityService() {
         bubble.destroy()
         answer.destroy()
         flashed.destroy()
+        awakeHolder.destroy()
         cardFor?.reply?.complete(ScreenApps.Reply.None)
         card?.destroy()
         card = null
@@ -302,6 +328,7 @@ class ScreenAgent : AccessibilityService() {
 
         private const val ASIDE_MS = 600L
         private const val FLASH_MS = 220L
+        private const val AWAKE_MS = 30_000L
         private const val LOOK_AGAIN_MS = 150L
         private const val NO_APP_MS = 700L
     }

@@ -126,6 +126,10 @@ import kotlin.concurrent.thread
 import dev.omalauncher.graphics.PixelIcons
 import dev.omalauncher.graphics.pixelTile
 import dev.omalauncher.theme.LauncherStyle
+import android.os.SystemClock
+import androidx.compose.runtime.mutableLongStateOf
+import dev.omalauncher.linux.ScreenApp
+import dev.omalauncher.voice.Orb
 
 class Runtime(
     private val context: Context,
@@ -179,7 +183,17 @@ class Runtime(
             proot.guestFile(path)?.takeIf { it.parentFile?.isDirectory == true }?.let { file ->
                 runCatching { file.writeBytes(png) }.getOrNull()?.let { proot.guestFs.normalize(path) }
             }
-        }, tasks = screenTasks)
+        }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() })
+    }
+
+    var screenUsedAt by mutableLongStateOf(0L)
+        private set
+
+    private fun showWaiting(app: ScreenApp?) {
+        if (app == null) return liveUpdates.clear(WAIT_LIVE)
+        val back = context.packageManager.getLaunchIntentForPackage(app.pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val tap = back?.let { PendingIntent.getActivity(context, WAIT_LIVE.hashCode(), it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
+        liveUpdates.show(WAIT_LIVE, context.getString(R.string.live_waiting, app.label), context.getString(R.string.live_waiting_text, app.label), chip = app.label, tap = tap, stop = stopAction())
     }
 
     val screenTasks by lazy { ScreenTasks(File(context.filesDir, "screen-tasks")) }
@@ -1025,6 +1039,7 @@ class Runtime(
         private const val VOICE_LIVE = "voice"
         private const val TASK_LIVE = "task"
         private const val STOP_REQUEST = 6101
+        private const val WAIT_LIVE = "wait"
         private const val ROUTINE_SHELL_SECONDS = 120
         private const val MCP_SETUP_SECONDS = 120
         private const val SETUP_DONE = "setup_done"

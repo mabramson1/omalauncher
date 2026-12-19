@@ -19,7 +19,14 @@ class ScreenCommands(
     private val now: () -> Long = System::currentTimeMillis,
     private val sleep: suspend (Long) -> Unit = { delay(it) },
     private val tasks: ScreenTasks? = null,
+    private val waitForUser: () -> Boolean = { false },
+    private val waiting: (ScreenApp?) -> Unit = {},
+    private val used: () -> Unit = {},
 ) {
+    private var working: ScreenApp? = null
+
+    private var doneAt = 0L
+
     private val oneAtATime = Mutex()
 
     private val recorded = ArrayList<List<String>>()
@@ -50,8 +57,45 @@ class ScreenCommands(
         }
         val c = control() ?: return Answer.Denied(OFF)
         if (c.locked()) return Answer.Error(LOCKED)
+        used()
+        if (waitForUser()) awayFor(c)?.let { return it }
         c.aside()
-        val rest = args.drop(1)
+        return command(c, word, args.drop(1)).also {
+            working = c.front() ?: working
+            doneAt = now()
+            used()
+        }
+    }
+
+    private suspend fun awayFor(c: ScreenControl): Answer? {
+        val left = working?.takeIf { now() - doneAt < SAME_TASK_MS } ?: return null
+        val front = c.front() ?: return null
+        if (front.pkg == left.pkg) return null
+        if (now() - doneAt - c.frontChangedAgo() < CAUSED_MS) {
+            working = front
+            return null
+        }
+        waiting(left)
+        try {
+            while (true) {
+                if (late) return Answer.Error("the user went from ${left.label} to ${c.front()?.label ?: front.label} and hasn't come back; tell them you're waiting for ${left.label}, or ask what to do")
+                sleep(WAIT_STEP_MS)
+                if (c.front()?.pkg == left.pkg) {
+                    c.settle()
+                    doneAt = now()
+                    return null
+                }
+            }
+        } finally {
+            waiting(null)
+        }
+    }
+
+    private suspend fun command(
+        c: ScreenControl,
+        word: String,
+        rest: List<String>,
+    ): Answer {
         if (word == "run") return runTask(c, rest)
         if (word == "do") return batch(c, rest)
         val replay = if (word in ACTS && !replaying) replayable(c, word, rest) else null
@@ -482,6 +526,8 @@ class ScreenCommands(
         private const val MAX_RECORDED = 60
         private const val REPLAY_TRIES = 8
         private const val REPLAY_STEP_MS = 1_000L
+        private const val SAME_TASK_MS = 60_000L
+        private const val CAUSED_MS = 2_500L
         private const val NO_TASKS = "this launcher keeps no saved screen tasks"
         private const val SAVE_USAGE = "screen save <name>: keeps what was done on the screen since the last screen open as a task, a name of letters, digits, spaces, - and _"
         private const val WAIT_S = 10

@@ -149,4 +149,6 @@
     <string name="wake_listening">「%1$s」を待っています</string>
     <string name="voice_fast">速い返答</string>
     <string name="voice_fast_hint">Claude は Haiku で答え、Codex は考える量を減らすので、返答や画面上の操作がずっと速くなりますが、計画は粗くなります。ほかのエージェントは変わりません。</string>
+    <string name="voice_orb_awake">エージェントが操作中は画面をオンのままにする</string>
+    <string name="voice_orb_wait">アプリを切り替えたら待つ</string>
 </resources>
