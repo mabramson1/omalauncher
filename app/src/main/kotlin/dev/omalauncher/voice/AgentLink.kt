@@ -60,6 +60,8 @@ sealed interface LinkEvent {
 abstract class AgentLink(
     protected val write: (String) -> Unit,
 ) {
+    var fast = false
+
     abstract fun command(resume: String?): String
 
     open fun open(resume: String?): List<LinkEvent> = emptyList()
@@ -110,6 +112,10 @@ const val VOICE_PROMPT =
         "saying that you can't do something on the phone, check `omalauncher --help`. When " +
         "the user turns down something you asked to do, don't do it another way: say what you'd do instead or ask."
 
+const val FAST_CLAUDE = "haiku"
+
+const val FAST_EFFORT = "low"
+
 val VOICE_LINKS: Map<String, (write: (String) -> Unit) -> AgentLink> =
     mapOf(
         "claude" to ::ClaudeLink,
@@ -151,7 +157,7 @@ class ClaudeLink(
     override fun command(resume: String?) =
         "exec claude -p --input-format stream-json --output-format stream-json --verbose --include-partial-messages " +
             "--append-system-prompt ${shellQuote(VOICE_PROMPT)} --allowedTools Read,Glob,Grep,WebSearch,WebFetch " +
-            "--permission-prompt-tool stdio" + (resume?.let { " --resume ${shellQuote(it)}" } ?: "")
+            "--permission-prompt-tool stdio" + (if (fast) " --model $FAST_CLAUDE" else "") + (resume?.let { " --resume ${shellQuote(it)}" } ?: "")
 
     override fun open(resume: String?): List<LinkEvent> {
         session = resume
@@ -546,7 +552,9 @@ class CodexLink(
     override fun startTurn(text: String) {
         message = null
         acts.clear()
-        call("turn/start", json("threadId" to thread, "input" to JSONArray().put(json("type" to "text", "text" to text)))) { result, error ->
+        val params = json("threadId" to thread, "input" to JSONArray().put(json("type" to "text", "text" to text)))
+        if (fast) params.put("effort", FAST_EFFORT)
+        call("turn/start", params) { result, error ->
             if (error != null) return@call ended(LinkEvent.Done(error = error.optString("message")))
             turn = result?.optJSONObject("turn")?.optString("id")
             emptyList()

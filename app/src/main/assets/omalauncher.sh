@@ -73,16 +73,18 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   field is called, text what's in it; cut: true
                                   when there was more than it lists
        omalauncher screen shot [file]
-                                  a PNG of the screen (in /tmp unless given):
+                                  a JPEG of the screen (in /tmp unless given;
+                                  a file ending in .png is a PNG):
                                   {path, width, height}
        omalauncher screen open <app|link>
                                   starts an Android or Linux app by its name,
                                   package or id, or opens a link (https:, tel:, geo:, mailto:...)
        omalauncher screen tap <id> | <x> <y> | <text> | text <text>
                                   taps a node of the last \`omalauncher screen\`,
-                                  a point in pixels, or the node with that text;
-                                  a number alone is an id, so a button that says
-                                  7 is: tap text 7
+                                  a point in pixels or as percentages of the
+                                  screen (tap 50% 85%: the same in any picture),
+                                  or the node with that text; a number alone is
+                                  an id, so a button that says 7 is: tap text 7
        omalauncher screen hold <id> | <x> <y> | <text> | text <text>
                                   the same, held down (a long press)
        omalauncher screen scroll up|down|left|right [id]
@@ -92,8 +94,8 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   until a node says it, down to the list's end
                                   and then up: prints that node
        omalauncher screen swipe <x1> <y1> <x2> <y2> [ms]
-                                  a finger from one point to the other
-                                  (300 ms unless given)
+                                  a finger from one point to the other, points
+                                  in pixels or percentages (300 ms unless given)
        omalauncher screen zoom in|out [<x> <y>]
                                   two fingers around a point, or the middle of
                                   the screen
@@ -120,7 +122,9 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   without the word screen ('tap Search'
                                   'type "pizza near me"' 'key enter'); stops at
                                   the first that doesn't work, and prints the
-                                  screen after the last, like omalauncher screen
+                                  screen after the last, like omalauncher screen;
+                                  a game lists nothing, so there it saves a
+                                  picture instead, as does a last step 'shot'
        omalauncher screen save <name>
                                   keeps what was done on the screen since the
                                   last \`omalauncher screen open\` as a task that

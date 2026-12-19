@@ -149,4 +149,6 @@
     <string name="voice_wake_hint">dilla a schermo acceso e sbloccato: la sfera ascolta lì. viene riconosciuta sul telefono stesso, offline, con un modello di %1$s; mentre ascolta resta una notifica silenziosa.</string>
     <string name="wake_channel">parola di attivazione</string>
     <string name="wake_listening">in attesa di «%1$s»</string>
+    <string name="voice_fast">risposte rapide</string>
+    <string name="voice_fast_hint">Claude risponde con Haiku e Codex ragiona meno, così risposte e passi sullo schermo arrivano molto prima, con piani meno accurati. Gli altri agenti restano come sono.</string>
 </resources>

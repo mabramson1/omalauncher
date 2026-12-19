@@ -5,9 +5,11 @@ import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Str
+import dev.omalauncher.widgets.lang.Value
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.math.roundToInt
 
 class ScreenCommands(
     private val declared: Boolean,
@@ -130,7 +132,10 @@ class ScreenCommands(
         rest: List<String>,
     ): Answer {
         if (rest.isEmpty()) return Answer.Usage(DO_USAGE)
-        val steps = rest.map { step -> splitStep(step)?.takeIf { it.isNotEmpty() && it[0] !in NOT_IN_DO } ?: return Answer.Usage(DO_USAGE) }
+        val parsed = rest.map { step -> splitStep(step)?.takeIf { it.isNotEmpty() } ?: return Answer.Usage(DO_USAGE) }
+        val shotAfter = parsed.last().takeIf { it[0] == "shot" }
+        val steps = if (shotAfter != null) parsed.dropLast(1) else parsed
+        if (steps.any { it[0] in NOT_IN_DO }) return Answer.Usage(DO_USAGE)
         for ((i, step) in steps.withIndex()) {
             deadline = now() + BUDGET_MS
             val answer = runAlone(step)
@@ -139,7 +144,10 @@ class ScreenCommands(
                 return Answer.Error("step ${i + 1} of ${steps.size} (${rest[i]}) didn't work, so what came after it wasn't done: ${answer.text.substringAfter(": ")}")
             }
         }
-        return dump(c)
+        if (shotAfter != null) return shot(c, shotAfter.drop(1))
+        val view = c.read() ?: return Answer.Error(unread(c))
+        if (view.nodes.isNotEmpty()) return Answer.OkJson(view.json())
+        return shot(c, emptyList(), mapOf("note" to Str("${view.app.label} lists nothing, so this is a picture of it instead")))
     }
 
     private suspend fun runTask(
@@ -178,12 +186,15 @@ class ScreenCommands(
     private suspend fun shot(
         c: ScreenControl,
         rest: List<String>,
+        note: Map<String, Value> = emptyMap(),
     ): Answer {
         if (rest.size > 1) return Answer.Usage("screen shot [file]")
-        val path = rest.firstOrNull()?.takeIf { it.isNotEmpty() } ?: "/tmp/screen-${now()}.png"
-        val picture = c.shot() ?: return Answer.Error("Android gave no screenshot (Android 11 or later takes them)")
-        val written = save(path, picture.png) ?: return Answer.Error("screen shot: can't write $path")
-        return Answer.Ok(Obj(mapOf("path" to Str(written), "width" to Num(picture.width.toDouble()), "height" to Num(picture.height.toDouble()))))
+        val path = rest.firstOrNull()?.takeIf { it.isNotEmpty() } ?: "/tmp/screen-${now()}.jpg"
+        val png = path.endsWith(".png", ignoreCase = true)
+        val picture = (if (png) c.shot() else c.quickShot()) ?: return Answer.Error("Android gave no screenshot (Android 11 or later takes them)")
+        val written = save(path, picture.bytes) ?: return Answer.Error("screen shot: can't write $path")
+        val fields = mapOf("path" to Str(written), "width" to Num(picture.width.toDouble()), "height" to Num(picture.height.toDouble()))
+        return Answer.Ok(Obj(fields + note), picture)
     }
 
     private suspend fun open(
@@ -201,11 +212,11 @@ class ScreenCommands(
         onNode: suspend (Int) -> Boolean,
         onPoint: suspend (Int, Int) -> Boolean,
     ): Answer {
-        val usage = "screen $word <id> | <x> <y> | <text> | text <text>: a node's id from the last dump, a point in pixels, or the text on it (text 7 for a button that says 7: a number alone is an id)"
+        val usage = "screen $word <id> | <x> <y> | <text> | text <text>: a node's id from the last dump, a point in pixels or as percentages of the screen (50% 85%), or the text on it (text 7 for a button that says 7: a number alone is an id)"
         val first = rest.firstOrNull() ?: return Answer.Usage(usage)
         val labelled = rest.size == 2 && first == "text"
         if (rest.size == 2 && !labelled) {
-            val (x, y) = rest.map { it.whole() ?: return Answer.Usage(usage) }
+            val (x, y) = point(c, rest[0], rest[1]) ?: return Answer.Usage(usage)
             return act(c, { c.appAt(x, y) }, c.hidden()?.let(::withheld) ?: "nothing at $x,$y", sameScreen = true) { onPoint(x, y) }
         }
         if (rest.size > 2) return Answer.Usage(usage)
@@ -225,10 +236,13 @@ class ScreenCommands(
         if (named.isBlank()) return Answer.Usage(usage)
         val id =
             named.takeUnless { labelled }?.toIntOrNull()?.let { it.takeIf { n -> n >= 0 } ?: return Answer.Usage(usage) }
-                ?: when (val found = find(c.read() ?: return Answer.Error(unread(c)), named, clickable = true, among)) {
-                    is Found.One -> found.id
-                    is Found.Many -> return Answer.Error("several nodes say \"$named\": ${found.list}; $word one by its id")
-                    Found.None -> return Answer.Error("nothing on the screen says \"$named\"")
+                ?: run {
+                    val view = c.read() ?: return Answer.Error(unread(c))
+                    when (val found = find(view, named, clickable = true, among)) {
+                        is Found.One -> found.id
+                        is Found.Many -> return Answer.Error("several nodes say \"$named\": ${found.list}; $word one by its id")
+                        Found.None -> return Answer.Error(if (view.nodes.isEmpty()) "nothing can say \"$named\": $UNLISTED" else "nothing on the screen says \"$named\"")
+                    }
                 }
         return act(c, { c.nodeApp(id) }, STALE, refused) { action(id) }
     }
@@ -377,8 +391,10 @@ class ScreenCommands(
         rest: List<String>,
     ): Answer {
         if (rest.size !in 4..5) return Answer.Usage(SWIPE_USAGE)
-        val n = rest.map { it.whole() ?: return Answer.Usage(SWIPE_USAGE) }
-        val ms = n.getOrNull(4)?.toLong() ?: SWIPE_MS
+        val from = point(c, rest[0], rest[1]) ?: return Answer.Usage(SWIPE_USAGE)
+        val to = point(c, rest[2], rest[3]) ?: return Answer.Usage(SWIPE_USAGE)
+        val n = listOf(from.first, from.second, to.first, to.second)
+        val ms = rest.getOrNull(4)?.let { it.whole() ?: return Answer.Usage(SWIPE_USAGE) }?.toLong() ?: SWIPE_MS
         if (ms !in SWIPE_MIN_MS..SWIPE_MAX_MS) return Answer.Usage("screen swipe: the time is $SWIPE_MIN_MS to $SWIPE_MAX_MS ms")
         return act(c, { c.appAt(n[0], n[1]) }, "nothing at ${n[0]},${n[1]}", sameScreen = true) { c.swipe(n[0] to n[1], n[2] to n[3], ms) }
     }
@@ -462,7 +478,7 @@ class ScreenCommands(
         val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget")
         private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget")
         private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget")
-        private const val DO_USAGE = "screen do '<step>' '<step>'…: screen commands without the word screen, each in quotes, such as do 'tap Search' 'type \"pizza near me\"' 'key enter'; runs them in order, stops at the first that doesn't work, and lists the screen after the last"
+        private const val DO_USAGE = "screen do '<step>' '<step>'…: screen commands without the word screen, each in quotes, such as do 'tap Search' 'type \"pizza near me\"' 'key enter'; runs them in order, stops at the first that doesn't work, and lists the screen after the last, or takes a picture where it lists nothing or the last step is shot"
         private const val MAX_RECORDED = 60
         private const val REPLAY_TRIES = 8
         private const val REPLAY_STEP_MS = 1_000L
@@ -484,7 +500,10 @@ class ScreenCommands(
         private const val FOCUS_STEP_MS = 150L
         private const val SET_USAGE = "screen set <id|text> <value>: moves a slider, to a value in its range"
         private const val ZOOM_USAGE = "screen zoom in|out [<x> <y>]: two fingers around a point in pixels, or the middle of the screen"
-        private const val SWIPE_USAGE = "screen swipe <x1> <y1> <x2> <y2> [ms]: a finger from one point to the other, in pixels"
+        private const val SWIPE_USAGE = "screen swipe <x1> <y1> <x2> <y2> [ms]: a finger from one point to the other, in pixels or as percentages of the screen (50% 80% 50% 20%)"
+        private const val UNLISTED =
+            "the window in front lists nothing, like a game, so look at a picture of it (screen shot) and tap where it shows the button, " +
+                "as percentages of the picture's width and height (tap 50% 85%); an intro or a \"tap to start\" screen goes on with tap 50% 50%"
         private const val SWIPE_MS = 300L
         private const val SWIPE_MIN_MS = 50L
         private const val SWIPE_MAX_MS = 5000L
@@ -508,6 +527,22 @@ class ScreenCommands(
 private val Enum<*>.word get() = name.lowercase()
 
 private fun String.whole(): Int? = toIntOrNull()?.takeIf { it >= 0 }
+
+private fun String.percent(): Double? = takeIf { it.endsWith("%") }?.dropLast(1)?.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
+
+private fun point(
+    c: ScreenControl,
+    x: String,
+    y: String,
+): Pair<Int, Int>? {
+    val px = x.percent()
+    val py = y.percent()
+    if (px == null && py == null) return (x.whole() ?: return null) to (y.whole() ?: return null)
+    val (w, h) = c.size() ?: return null
+    val ax = px?.let { (it / 100 * (w - 1)).roundToInt() } ?: x.whole() ?: return null
+    val ay = py?.let { (it / 100 * (h - 1)).roundToInt() } ?: y.whole() ?: return null
+    return ax to ay
+}
 
 internal fun splitStep(step: String): List<String>? {
     val words = ArrayList<String>()

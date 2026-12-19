@@ -107,9 +107,10 @@ enum class ScreenReveal { Shown, NotListed, NotOnThePage }
 enum class ScreenPlace { Back, Home, Recents, Notifications, Quick }
 
 class ScreenShot(
-    val png: ByteArray,
+    val bytes: ByteArray,
     val width: Int,
     val height: Int,
+    val mime: String = "image/png",
 )
 
 interface ScreenControl {
@@ -121,9 +122,13 @@ interface ScreenControl {
 
     fun hidden(): String?
 
+    fun size(): Pair<Int, Int>? = null
+
     suspend fun shot(): ScreenShot?
 
-    suspend fun glance(): ByteArray? = shot()?.png
+    suspend fun glance(): ByteArray? = shot()?.bytes
+
+    suspend fun quickShot(): ScreenShot? = shot()
 
     fun nodeApp(id: Int): ScreenApp?
 

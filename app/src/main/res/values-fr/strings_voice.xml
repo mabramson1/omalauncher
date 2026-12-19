@@ -149,4 +149,6 @@
     <string name="voice_wake_hint">dis-le écran allumé et déverrouillé : l\'orbe écoute sur place. il est reconnu sur ce téléphone même, hors ligne, avec un modèle de %1$s ; une notification discrète reste affichée pendant l\'écoute.</string>
     <string name="wake_channel">mot d\'activation</string>
     <string name="wake_listening">à l\'écoute de « %1$s »</string>
+    <string name="voice_fast">réponses rapides</string>
+    <string name="voice_fast_hint">Claude répond avec Haiku et Codex réfléchit moins : les réponses et les étapes à l\'écran arrivent bien plus vite, avec des plans moins soignés. Les autres agents ne changent pas.</string>
 </resources>

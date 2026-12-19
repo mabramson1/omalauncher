@@ -55,6 +55,8 @@ class ScreenCommandsTest {
 
         override fun hidden() = withheld
 
+        override fun size() = 1080 to 2400
+
         override suspend fun shot() = ScreenShot(byteArrayOf(1, 2, 3), 1080, 2400)
 
         override fun nodeApp(id: Int) = app.takeIf { id in 0..1 + extra.size }
@@ -634,8 +636,31 @@ class ScreenCommandsTest {
     }
 
     @Test fun aShotGoesToTmpUnlessToldWhere() {
-        assertEquals("ok\n{\"path\":\"/tmp/screen-1234.png\",\"width\":1080,\"height\":2400}", run("shot"))
+        assertEquals("ok\n{\"path\":\"/tmp/screen-1234.jpg\",\"width\":1080,\"height\":2400}", run("shot"))
         assertEquals("ok\n{\"path\":\"/root/s.png\",\"width\":1080,\"height\":2400}", run("shot", "/root/s.png"))
-        assertEquals(setOf("/tmp/screen-1234.png", "/root/s.png"), saved.keys)
+        assertEquals(setOf("/tmp/screen-1234.jpg", "/root/s.png"), saved.keys)
+    }
+
+    @Test fun doInAGameEndsWithAPicture() {
+        screen.blank = true
+        val text = run("do", "tap 10 20", "tap 30 40")
+        assertTrue(text, text.startsWith("ok\n{\"path\":\"/tmp/screen-1234.jpg\""))
+        assertTrue(text, text.contains("lists nothing, so this is a picture of it instead"))
+        assertEquals(listOf("tap 10 20", "tap 30 40"), screen.done)
+    }
+
+    @Test fun pointsCanBePercentages() {
+        screen.blank = true
+        assertEquals("ok", run("tap", "50%", "100%"))
+        assertEquals("ok", run("swipe", "50%", "80%", "50%", "20%"))
+        assertEquals("tap 540 2399", screen.done.first())
+        assertTrue(run("tap", "150%", "10%").startsWith("usage:"))
+        assertTrue(run("tap", "Play").contains("tap 50% 85%"))
+    }
+
+    @Test fun doCanEndWithAShot() {
+        val text = run("do", "tap 0", "shot")
+        assertTrue(text, text.startsWith("ok\n{\"path\":\"/tmp/screen-1234.jpg\""))
+        assertTrue(run("do", "shot", "tap 0").startsWith("usage:"))
     }
 }

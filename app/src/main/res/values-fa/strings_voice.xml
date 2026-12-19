@@ -190,4 +190,6 @@
     <string name="voice_wake_hint">وقتی صفحه روشن و باز است آن را بگو: گوی همان‌جا گوش می‌دهد. تشخیص روی همین گوشی و آفلاین با مدلی %1$s انجام می‌شود؛ تا وقتی گوش می‌دهد یک اعلان بی‌صدا می‌ماند.</string>
     <string name="wake_channel">کلمهٔ بیدارباش</string>
     <string name="wake_listening">منتظر «%1$s»</string>
+    <string name="voice_fast">پاسخ‌های سریع</string>
+    <string name="voice_fast_hint">Claude با Haiku پاسخ می‌دهد و Codex کمتر فکر می‌کند، پس پاسخ‌ها و قدم‌های روی صفحه خیلی زودتر می‌رسند، با برنامه‌ای کم‌دقت‌تر. بقیهٔ عامل‌ها همان‌طور می‌مانند.</string>
 </resources>

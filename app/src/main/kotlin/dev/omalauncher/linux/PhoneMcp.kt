@@ -8,6 +8,7 @@ import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Str
 import dev.omalauncher.widgets.lang.Value
+import java.util.Base64
 
 internal class PhoneMcp(
     private val version: String,
@@ -59,7 +60,7 @@ internal class PhoneMcp(
                 else -> PhoneBridge.Answer.Usage("no tool $name")
             }
         return if (answer.text.startsWith("ok")) {
-            content(answer.text.removePrefix("ok").removePrefix("\n").ifEmpty { "done" }, false)
+            content(answer.text.removePrefix("ok").removePrefix("\n").ifEmpty { "done" }, false, (answer as? PhoneBridge.Answer.Ok)?.picture)
         } else {
             content(answer.text.substringAfter(": "), true)
         }
@@ -70,7 +71,11 @@ internal class PhoneMcp(
     private fun content(
         text: String,
         isError: Boolean,
-    ) = Obj(mapOf("content" to Lst(listOf(Obj(mapOf("type" to Str("text"), "text" to Str(text))))), "isError" to Bool(isError)))
+        picture: ScreenShot? = null,
+    ): Obj {
+        val parts = listOf(Obj(mapOf("type" to Str("text"), "text" to Str(text)))) + listOfNotNull(picture?.let { Obj(mapOf("type" to Str("image"), "data" to Str(Base64.getEncoder().encodeToString(it.bytes)), "mimeType" to Str(it.mime))) })
+        return Obj(mapOf("content" to Lst(parts), "isError" to Bool(isError)))
+    }
 
     private fun result(
         id: Value,
@@ -158,7 +163,7 @@ internal class PhoneMcp(
                 tool(
                     "phone_screen_act",
                     "Acts on the phone's screen like omalauncher screen: action open [app|link], tap [id | text], hold, type [text] or [id|label, text], fill, key [enter], scroll [down] or [to, text], " +
-                        "swipe [x1, y1, x2, y2], wait [text, seconds], back, home, recents, notifications, shot, do [step, step...] (several steps, each like \"tap Search\", in one go, returning the screen after the last: the quickest way), save [name] (keeps what was done since the last open as a task), tasks, forget [name]. " +
+                        "swipe [x1, y1, x2, y2], wait [text, seconds], back, home, recents, notifications, shot, do [step, step...] (several steps, each like \"tap Search\", in one go, returning the screen after the last, or its picture in a game or with a last step \"shot\": the quickest way); shot returns the picture itself, save [name] (keeps what was done since the last open as a task), tasks, forget [name]. " +
                         "The first tap or typing in an app waits for the user to allow that app.",
                     Obj(mapOf("type" to Str("object"), "properties" to Obj(mapOf("action" to prop("string", "the screen command"), "args" to Obj(mapOf("type" to Str("array"), "description" to Str("its arguments, in order"))))), "required" to Lst(listOf(Str("action"))))),
                     false,

@@ -183,4 +183,6 @@
     <string name="voice_wake_hint">nói khi màn hình đang bật và đã mở khóa: quả cầu sẽ nghe ngay tại chỗ. việc nhận dạng diễn ra ngay trên điện thoại, ngoại tuyến, bằng mô hình %1$s; khi đang nghe sẽ có một thông báo im lặng.</string>
     <string name="wake_channel">từ đánh thức</string>
     <string name="wake_listening">đang chờ \"%1$s\"</string>
+    <string name="voice_fast">trả lời nhanh</string>
+    <string name="voice_fast_hint">Claude trả lời bằng Haiku và Codex suy nghĩ ít hơn, nên câu trả lời và các bước trên màn hình đến nhanh hơn nhiều, với kế hoạch kém cẩn thận hơn. Các tác nhân khác giữ nguyên.</string>
 </resources>

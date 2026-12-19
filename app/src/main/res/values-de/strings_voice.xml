@@ -148,4 +148,6 @@
     <string name="voice_wake_hint">sag es, während der bildschirm an und entsperrt ist: die kugel hört direkt dort zu. erkannt wird es auf diesem handy selbst, offline, mit einem modell von %1$s; solange es zuhört, bleibt eine leise benachrichtigung.</string>
     <string name="wake_channel">aktivierungswort</string>
     <string name="wake_listening">wartet auf „%1$s“</string>
+    <string name="voice_fast">schnelle antworten</string>
+    <string name="voice_fast_hint">Claude antwortet mit Haiku und Codex denkt weniger nach, so kommen antworten und schritte auf dem bildschirm viel früher, mit weniger gründlichen plänen. andere agenten bleiben, wie sie sind.</string>
 </resources>

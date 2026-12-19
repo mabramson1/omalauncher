@@ -149,4 +149,6 @@
     <string name="voice_wake_hint">dila con la pantalla encendida y desbloqueada: el orbe escucha ahí mismo. se reconoce en este teléfono, sin conexión, con un modelo de %1$s; mientras escucha queda una notificación silenciosa.</string>
     <string name="wake_channel">palabra de activación</string>
     <string name="wake_listening">esperando «%1$s»</string>
+    <string name="voice_fast">respuestas rápidas</string>
+    <string name="voice_fast_hint">Claude responde con Haiku y Codex piensa menos, así que las respuestas y los pasos en pantalla llegan mucho antes, con planes menos cuidadosos. Los demás agentes siguen igual.</string>
 </resources>

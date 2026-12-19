@@ -189,4 +189,6 @@
     <string name="voice_wake_hint">화면이 켜져 있고 잠금 해제된 상태에서 말하면 오브가 그 자리에서 듣습니다. 이 휴대폰에서 오프라인으로 %1$s 모델로 인식하며, 듣는 동안 조용한 알림이 표시됩니다.</string>
     <string name="wake_channel">호출어</string>
     <string name="wake_listening">\"%1$s\" 기다리는 중</string>
+    <string name="voice_fast">빠른 답변</string>
+    <string name="voice_fast_hint">Claude는 Haiku로 답하고 Codex는 덜 생각하므로 답변과 화면 동작이 훨씬 빨라지지만 계획은 덜 꼼꼼해집니다. 다른 에이전트는 그대로입니다.</string>
 </resources>

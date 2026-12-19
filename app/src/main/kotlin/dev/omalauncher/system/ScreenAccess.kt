@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
+import android.view.WindowManager
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.MainThread
@@ -87,6 +88,16 @@ internal class ScreenAccess(
     override suspend fun read(): ScreenView? = reader.read()
 
     override fun hidden(): String? = reader.hidden()
+
+    override fun size(): Pair<Int, Int> {
+        val wm = service.getSystemService(WindowManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val b = wm.maximumWindowMetrics.bounds
+            return b.width() to b.height()
+        }
+        val m = service.resources.displayMetrics
+        return m.widthPixels to m.heightPixels
+    }
 
     override fun nodeApp(id: Int): ScreenApp? = reader.app(reader.node(id))
 
@@ -341,6 +352,15 @@ internal class ScreenAccess(
         }
     }
 
+    override suspend fun quickShot(): ScreenShot? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val bitmap = clear { capture() ?: delay(SHOT_AGAIN_MS).let { capture() } } ?: return null
+        return withContext(Dispatchers.Default) {
+            val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, SHOT_QUALITY, it) }.toByteArray()
+            ScreenShot(jpeg, bitmap.width, bitmap.height, "image/jpeg").also { bitmap.recycle() }
+        }
+    }
+
     override suspend fun glance(): ByteArray? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val bitmap = capture() ?: delay(SHOT_AGAIN_MS).let { capture() } ?: return null
@@ -484,6 +504,7 @@ internal class ScreenAccess(
         const val POINT_DP = 48
         const val GLANCE_EDGE = 1280
         const val GLANCE_QUALITY = 80
+        const val SHOT_QUALITY = 85
         const val HOLD_MS = 700L
         const val SCROLL_MS = 400L
         const val FLICK = 0.25f

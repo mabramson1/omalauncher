@@ -353,6 +353,7 @@ class VoiceSession(
     ) {
         orbs.getValue(o).value = on
         saveSettings()
+        if (o == Orb.Fast && link?.fast != on && !busy && process != null) stopAgent()
     }
 
     fun askWhenAttached(text: String) {
@@ -697,6 +698,7 @@ class VoiceSession(
         val a = agent ?: return
         var to: Process? = null
         val l = VOICE_LINKS.getValue(a.bin).invoke { line -> to?.let { p -> writer.execute { write(p, line) } } }
+        l.fast = orb(Orb.Fast)
         link = l
         toldTyping = false
         sent = 0

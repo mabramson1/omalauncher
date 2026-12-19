@@ -147,4 +147,6 @@
     <string name="voice_wake_hint">画面がオンでロック解除中に言うと、オーブがその場で聞き取ります。認識はこのスマホ上でオフラインで行います（モデル %1$s）。聞いている間は控えめな通知が表示されます。</string>
     <string name="wake_channel">ウェイクワード</string>
     <string name="wake_listening">「%1$s」を待っています</string>
+    <string name="voice_fast">速い返答</string>
+    <string name="voice_fast_hint">Claude は Haiku で答え、Codex は考える量を減らすので、返答や画面上の操作がずっと速くなりますが、計画は粗くなります。ほかのエージェントは変わりません。</string>
 </resources>

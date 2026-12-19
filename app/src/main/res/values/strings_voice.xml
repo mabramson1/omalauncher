@@ -190,4 +190,6 @@
     <string name="voice_wake_hint">say it while the screen is on and unlocked: the orb listens right there. it\'s heard on this phone itself, offline, from a %1$s model; a quiet notification stays while it listens.</string>
     <string name="wake_channel">wake word</string>
     <string name="wake_listening">listening for “%1$s”</string>
+    <string name="voice_fast">fast replies</string>
+    <string name="voice_fast_hint">Claude answers with Haiku and Codex thinks less, so replies and steps on the screen come much sooner, with less careful plans. Other agents stay as they are.</string>
 </resources>

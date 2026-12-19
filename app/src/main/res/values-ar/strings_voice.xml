@@ -194,4 +194,6 @@
     <string name="voice_wake_hint">قلها والشاشة مضاءة وغير مقفلة: تستمع الكرة في مكانها. تُسمع على هذا الهاتف نفسه دون إنترنت، بنموذج حجمه %1$s؛ ويبقى إشعار هادئ ما دام يستمع.</string>
     <string name="wake_channel">كلمة التنبيه</string>
     <string name="wake_listening">في انتظار «%1$s»</string>
+    <string name="voice_fast">ردود سريعة</string>
+    <string name="voice_fast_hint">يجيب Claude عبر Haiku ويفكّر Codex أقل، فتصل الردود والخطوات على الشاشة أسرع بكثير، بخطط أقل دقة. يبقى الوكلاء الآخرون كما هم.</string>
 </resources>

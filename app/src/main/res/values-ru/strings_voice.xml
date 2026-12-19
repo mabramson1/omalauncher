@@ -150,4 +150,6 @@
     <string name="voice_wake_hint">скажи его, когда экран включён и разблокирован: шар слушает прямо там. распознавание идёт на самом телефоне, офлайн, моделью %1$s; пока он слушает, висит тихое уведомление.</string>
     <string name="wake_channel">слово активации</string>
     <string name="wake_listening">жду «%1$s»</string>
+    <string name="voice_fast">быстрые ответы</string>
+    <string name="voice_fast_hint">Claude отвечает моделью Haiku, а Codex меньше думает, поэтому ответы и шаги на экране приходят гораздо быстрее, но планы менее продуманные. Остальные агенты не меняются.</string>
 </resources>

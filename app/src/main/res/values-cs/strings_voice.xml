@@ -150,4 +150,6 @@
     <string name="voice_wake_hint">řekni ho, když je obrazovka zapnutá a odemčená: koule poslouchá přímo tam. rozpoznává se v telefonu offline modelem o velikosti %1$s; během poslechu zůstává tiché oznámení.</string>
     <string name="wake_channel">probouzecí slovo</string>
     <string name="wake_listening">čekám na „%1$s“</string>
+    <string name="voice_fast">rychlé odpovědi</string>
+    <string name="voice_fast_hint">Claude odpovídá modelem Haiku a Codex méně přemýšlí, takže odpovědi i kroky na obrazovce přijdou mnohem dřív, s méně pečlivým plánem. Ostatní agenti zůstanou, jak jsou.</string>
 </resources>

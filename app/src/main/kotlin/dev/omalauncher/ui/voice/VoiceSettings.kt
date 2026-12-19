@@ -168,6 +168,10 @@ internal fun VoiceSettings(
                 }
             }
             Setting(stringResource(R.string.voice_orb_flash)) { Row { OnOff(session.orb(Orb.Flash)) { session.useOrb(Orb.Flash, it) } } }
+            Setting(stringResource(R.string.voice_fast)) {
+                Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
+                BasicText(stringResource(R.string.voice_fast_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            }
         }
         if (WakeWordService.declared(context)) WakeWordSetting(session)
 

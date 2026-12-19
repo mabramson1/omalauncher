@@ -148,4 +148,6 @@
     <string name="voice_wake_hint">mondd ki, amikor a képernyő be van kapcsolva és fel van oldva: a gömb ott helyben figyel. a felismerés ezen a telefonon, offline történik egy %1$s méretű modellel; amíg figyel, egy csendes értesítés látható.</string>
     <string name="wake_channel">ébresztőszó</string>
     <string name="wake_listening">várom: „%1$s”</string>
+    <string name="voice_fast">gyors válaszok</string>
+    <string name="voice_fast_hint">A Claude a Haiku modellel válaszol, a Codex kevesebbet gondolkodik, így a válaszok és a képernyős lépések sokkal hamarabb jönnek, kevésbé alapos tervvel. A többi ügynök nem változik.</string>
 </resources>

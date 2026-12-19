@@ -148,4 +148,6 @@
     <string name="voice_wake_hint">ekran açık ve kilitsizken söyle: küre orada dinler. tanıma bu telefonda, çevrimdışı, %1$s boyutunda bir modelle yapılır; dinlerken sessiz bir bildirim kalır.</string>
     <string name="wake_channel">uyandırma sözcüğü</string>
     <string name="wake_listening">\"%1$s\" bekleniyor</string>
+    <string name="voice_fast">hızlı yanıtlar</string>
+    <string name="voice_fast_hint">Claude, Haiku ile yanıtlar ve Codex daha az düşünür; yanıtlar ve ekrandaki adımlar çok daha çabuk gelir, planlar daha az özenli olur. Diğer ajanlar aynı kalır.</string>
 </resources>

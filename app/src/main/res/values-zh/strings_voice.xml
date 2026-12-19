@@ -147,4 +147,6 @@
     <string name="voice_wake_hint">在屏幕亮着且已解锁时说出它：光球会就地聆听。识别在这部手机上离线完成，模型大小 %1$s；聆听期间会保留一条安静的通知。</string>
     <string name="wake_channel">唤醒词</string>
     <string name="wake_listening">正在等待“%1$s”</string>
+    <string name="voice_fast">快速回复</string>
+    <string name="voice_fast_hint">Claude 改用 Haiku 回答，Codex 思考得少一些，所以回复和屏幕上的步骤会快很多，但规划没那么周全。其他代理不变。</string>
 </resources>

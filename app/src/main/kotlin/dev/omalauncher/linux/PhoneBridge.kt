@@ -436,6 +436,7 @@ class PhoneBridge(
     ) {
         class Ok(
             value: Value?,
+            val picture: ScreenShot? = null,
         ) : Answer("ok" + (value?.let { "\n" + (Json.write(it) ?: "null") } ?: ""))
 
         class OkJson(

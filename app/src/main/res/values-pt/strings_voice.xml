@@ -149,4 +149,6 @@
     <string name="voice_wake_hint">diga com a tela ligada e desbloqueada: o orbe escuta ali mesmo. o reconhecimento é feito neste telefone, offline, com um modelo de %1$s; enquanto escuta fica uma notificação silenciosa.</string>
     <string name="wake_channel">palavra de ativação</string>
     <string name="wake_listening">aguardando \"%1$s\"</string>
+    <string name="voice_fast">respostas rápidas</string>
+    <string name="voice_fast_hint">O Claude responde com o Haiku e o Codex pensa menos, então respostas e passos na tela chegam bem mais cedo, com planos menos cuidadosos. Os outros agentes continuam iguais.</string>
 </resources>

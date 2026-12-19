@@ -22,7 +22,11 @@ class PhoneMcpTest {
             },
             screen = { words ->
                 asked += listOf("screen") + words
-                if (words.isEmpty()) PhoneBridge.Answer.OkJson("{\"app\":\"Chat\"}") else PhoneBridge.Answer.Ok(null)
+                when {
+                    words.isEmpty() -> PhoneBridge.Answer.OkJson("{\"app\":\"Chat\"}")
+                    words.first() == "shot" -> PhoneBridge.Answer.Ok(Obj(mapOf("path" to Str("/tmp/s.jpg"))), ScreenShot(byteArrayOf(1, 2, 3), 1080, 2400, "image/jpeg"))
+                    else -> PhoneBridge.Answer.Ok(null)
+                }
             },
         )
 
@@ -50,6 +54,11 @@ class PhoneMcpTest {
         call("""{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"phone_screen_act","arguments":{"action":"tap","args":["Send"]}}}""")
         call("""{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"phone_task","arguments":{"name":"coffee"}}}""")
         assertEquals(listOf(listOf("screen"), listOf("screen", "tap", "Send"), listOf("screen", "run", "coffee")), asked)
+    }
+
+    @Test fun aShotComesBackAsAPicture() {
+        val out = call("""{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"phone_screen_act","arguments":{"action":"shot"}}}""")
+        assertTrue(out, out.contains("{\"type\":\"image\",\"data\":\"AQID\",\"mimeType\":\"image/jpeg\"}"))
     }
 
     @Test fun setupAddsAndRemovesIt() {
