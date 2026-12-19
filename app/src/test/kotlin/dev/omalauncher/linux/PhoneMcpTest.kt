@@ -20,6 +20,10 @@ class PhoneMcpTest {
                 asked += words
                 PhoneBridge.Answer.Ok(null)
             },
+            screen = { words ->
+                asked += listOf("screen") + words
+                if (words.isEmpty()) PhoneBridge.Answer.OkJson("{\"app\":\"Chat\"}") else PhoneBridge.Answer.Ok(null)
+            },
         )
 
     private fun call(line: String) = runBlocking { mcp.handle(line) }?.let { Json.write(it) }.orEmpty()
@@ -39,6 +43,13 @@ class PhoneMcpTest {
         assertEquals(listOf(listOf("sms", "send", "+12125550147", "running late"), listOf("torch", "true")), asked)
         assertTrue(call("""{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"phone_read","arguments":{"source":"x"}}}""").contains("\"isError\":true"))
         assertTrue(call("""{"jsonrpc":"2.0","id":7,"method":"nope"}""").contains("-32601"))
+    }
+
+    @Test fun theScreenIsAToolToo() {
+        assertTrue(call("""{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"phone_screen","arguments":{}}}""").contains("\"isError\":false"))
+        call("""{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"phone_screen_act","arguments":{"action":"tap","args":["Send"]}}}""")
+        call("""{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"phone_task","arguments":{"name":"coffee"}}}""")
+        assertEquals(listOf(listOf("screen"), listOf("screen", "tap", "Send"), listOf("screen", "run", "coffee")), asked)
     }
 
     @Test fun setupAddsAndRemovesIt() {

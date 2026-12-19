@@ -77,7 +77,7 @@ class PhoneBridge(
     private val agentsMayUsePhone: () -> Boolean,
     private val agentsMayUseMcp: () -> Boolean,
 ) {
-    private val mcp = PhoneMcp(BuildConfig.VERSION_NAME, ::android, ::act)
+    private val mcp = PhoneMcp(BuildConfig.VERSION_NAME, ::android, ::act) { args -> withContext(Dispatchers.Default) { screen().run(args) } }
 
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null

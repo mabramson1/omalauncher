@@ -13,6 +13,7 @@ internal class PhoneMcp(
     private val version: String,
     private val read: suspend (String) -> PhoneBridge.Answer,
     private val act: suspend (List<String>) -> PhoneBridge.Answer,
+    private val screen: suspend (List<String>) -> PhoneBridge.Answer = { PhoneBridge.Answer.Error(ScreenCommands.NOT_HERE) },
 ) {
     suspend fun handle(line: String): Value? {
         val request = runCatching { Json.parse(line) as? Obj }.getOrNull() ?: return error(Null, PARSE_ERROR, "not JSON-RPC")
@@ -52,9 +53,12 @@ internal class PhoneMcp(
                 "phone_send_text" -> act(listOf("sms", "send", text("to").orEmpty(), text("text").orEmpty()))
                 "phone_reply_notification" -> act(listOf("notification", "reply", text("key").orEmpty(), text("text").orEmpty()))
                 "phone_notify" -> act(listOfNotNull("notify", text("title").orEmpty(), text("text")))
+                "phone_screen" -> screen(emptyList())
+                "phone_screen_act" -> screen(listOf(text("action").orEmpty()) + ((a["args"] as? Lst)?.items.orEmpty().map(::word)))
+                "phone_task" -> screen(listOf("run", text("name").orEmpty()))
                 else -> PhoneBridge.Answer.Usage("no tool $name")
             }
-        return if (answer is PhoneBridge.Answer.Ok) {
+        return if (answer.text.startsWith("ok")) {
             content(answer.text.removePrefix("ok").removePrefix("\n").ifEmpty { "done" }, false)
         } else {
             content(answer.text.substringAfter(": "), true)
@@ -143,6 +147,26 @@ internal class PhoneMcp(
                     "Does what a widget's handler does on the phone, by name and arguments: media [\"play\"], volume, torch [true], dnd [\"on\"], open [\"<package>\"], " +
                         "notification [\"dismiss\", key], calls [\"call\", number], calendar [\"open\"], copy [text], url [link]... Texts, replies, calls and clearing all wait for the user's allow.",
                     Obj(mapOf("type" to Str("object"), "properties" to Obj(mapOf("action" to prop("string", "the handler's name"), "args" to Obj(mapOf("type" to Str("array"), "description" to Str("its arguments, in order"))))), "required" to Lst(listOf(Str("action"))))),
+                    false,
+                ),
+                tool(
+                    "phone_screen",
+                    "What's on the phone's screen now: the app in front and its nodes (id, role, text, label, bounds, click, edit, scroll...). Needs the launcher's screen access.",
+                    NO_ARGS,
+                    true,
+                ),
+                tool(
+                    "phone_screen_act",
+                    "Acts on the phone's screen like omalauncher screen: action open [app|link], tap [id | text], hold, type [text] or [id|label, text], fill, key [enter], scroll [down] or [to, text], " +
+                        "swipe [x1, y1, x2, y2], wait [text, seconds], back, home, recents, notifications, shot, save [name] (keeps what was done since the last open as a task), tasks, forget [name]. " +
+                        "The first tap or typing in an app waits for the user to allow that app.",
+                    Obj(mapOf("type" to Str("object"), "properties" to Obj(mapOf("action" to prop("string", "the screen command"), "args" to Obj(mapOf("type" to Str("array"), "description" to Str("its arguments, in order"))))), "required" to Lst(listOf(Str("action"))))),
+                    false,
+                ),
+                tool(
+                    "phone_task",
+                    "Runs a screen task saved with phone_screen_act save, without an agent: it stops and says at which step if the app looks different now.",
+                    Obj(mapOf("type" to Str("object"), "properties" to Obj(mapOf("name" to prop("string", "the task's name"))), "required" to Lst(listOf(Str("name"))))),
                     false,
                 ),
             )
