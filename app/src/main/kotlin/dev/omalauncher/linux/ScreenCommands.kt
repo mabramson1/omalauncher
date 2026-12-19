@@ -1,6 +1,7 @@
 package dev.omalauncher.linux
 
 import dev.omalauncher.linux.PhoneBridge.Answer
+import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Str
@@ -15,8 +16,13 @@ class ScreenCommands(
     private val save: (path: String, png: ByteArray) -> String?,
     private val now: () -> Long = System::currentTimeMillis,
     private val sleep: suspend (Long) -> Unit = { delay(it) },
+    private val tasks: ScreenTasks? = null,
 ) {
     private val oneAtATime = Mutex()
+
+    private val recorded = ArrayList<List<String>>()
+
+    private var replaying = false
 
     private var deadline = 0L
 
@@ -34,10 +40,18 @@ class ScreenCommands(
         val word = args.firstOrNull()?.takeIf { it.isNotEmpty() } ?: "dump"
         if (word !in WORDS) return Answer.Usage("screen: one of ${WORDS.joinToString(", ")}")
         if (!declared) return Answer.Error(NOT_HERE)
+        val rest0 = args.drop(1)
+        when (word) {
+            "tasks" -> return if (rest0.isNotEmpty()) Answer.Usage("screen tasks: no arguments") else listTasks()
+            "save" -> return saveTask(rest0)
+            "forget" -> return forgetTask(rest0)
+        }
         val c = control() ?: return Answer.Denied(OFF)
         if (c.locked()) return Answer.Error(LOCKED)
         c.aside()
         val rest = args.drop(1)
+        if (word == "run") return runTask(c, rest)
+        val replay = if (word in ACTS && !replaying) replayable(c, word, rest) else null
         return when (word) {
             "dump" -> if (rest.isNotEmpty()) Answer.Usage("screen dump: no arguments") else dump(c)
             "shot" -> shot(c, rest)
@@ -54,7 +68,88 @@ class ScreenCommands(
             "zoom" -> zoom(c, rest)
             "set" -> set(c, rest)
             else -> global(rest) { c.go(ScreenPlace.entries.first { it.word == word }) }
-        }.also { if (word in ACTS && it is Answer.Ok) c.settle() }
+        }.also {
+            if (word in ACTS && it is Answer.Ok) {
+                c.settle()
+                replay?.let(::record)
+            }
+        }
+    }
+
+    private fun record(step: List<String>) {
+        if (step.first() == "open") recorded.clear()
+        recorded += step
+        while (recorded.size > MAX_RECORDED) recorded.removeAt(0)
+    }
+
+    private suspend fun replayable(
+        c: ScreenControl,
+        word: String,
+        rest: List<String>,
+    ): List<String> {
+        suspend fun named(id: Int?): String? = id?.let { n -> c.lastIds(n) }
+        val step =
+            when {
+                word in setOf("tap", "hold") && rest.size == 1 -> rest[0].whole()?.let { named(it)?.let { said -> listOf("text", said) } } ?: rest
+                word in setOf("type", "fill", "set") && rest.size == 2 -> listOf(rest[0].whole()?.let { named(it) } ?: rest[0], rest[1])
+                word == "scroll" && rest.size == 2 && rest[0] != "to" -> rest.take(1)
+                else -> rest
+            }
+        return listOf(word) + step
+    }
+
+    private suspend fun ScreenControl.lastIds(id: Int): String? {
+        val view = read() ?: return null
+        val at = view.ids.indexOf(id).takeIf { it >= 0 } ?: return null
+        val node = view.nodes[at]
+        return (node.label.ifEmpty { null } ?: node.said.firstOrNull())?.takeIf { it.isNotBlank() }
+    }
+
+    private fun listTasks(): Answer {
+        val t = tasks ?: return Answer.Error(NO_TASKS)
+        return Answer.Ok(Lst(t.names().map { name -> Obj(mapOf("name" to Str(name), "steps" to Num((t.steps(name)?.size ?: 0).toDouble()))) }))
+    }
+
+    private fun saveTask(rest: List<String>): Answer {
+        val t = tasks ?: return Answer.Error(NO_TASKS)
+        val name = rest.singleOrNull()?.trim()?.takeIf(ScreenTasks::valid) ?: return Answer.Usage(SAVE_USAGE)
+        if (recorded.isEmpty()) return Answer.Error("nothing was done on the screen to save yet; do the task with screen open, tap, type… first")
+        val steps = recorded.toList()
+        return if (t.save(name, steps)) Answer.Ok(Obj(mapOf("name" to Str(name), "steps" to Num(steps.size.toDouble())))) else Answer.Error("couldn't save \"$name\"")
+    }
+
+    private fun forgetTask(rest: List<String>): Answer {
+        val t = tasks ?: return Answer.Error(NO_TASKS)
+        val name = rest.singleOrNull()?.trim() ?: return Answer.Usage("screen forget <name>")
+        return if (t.forget(name)) Answer.Ok(null) else Answer.Error("no saved task \"$name\"")
+    }
+
+    private suspend fun runTask(
+        c: ScreenControl,
+        rest: List<String>,
+    ): Answer {
+        val t = tasks ?: return Answer.Error(NO_TASKS)
+        val name = rest.singleOrNull()?.trim() ?: return Answer.Usage("screen run <name>: a task saved with screen save")
+        val steps = t.steps(name) ?: return Answer.Error("no saved task \"$name\"; screen tasks lists them")
+        replaying = true
+        try {
+            for ((i, step) in steps.withIndex()) {
+                var tries = 0
+                var answer: Answer
+                while (true) {
+                    deadline = now() + BUDGET_MS
+                    answer = if (step.firstOrNull() == "run") Answer.Usage("a task doesn't run another") else runAlone(step)
+                    if (answer is Answer.Ok || answer is Answer.Denied || answer is Answer.Usage || ++tries >= REPLAY_TRIES) break
+                    sleep(REPLAY_STEP_MS)
+                }
+                if (answer !is Answer.Ok) {
+                    return Answer.Error("task \"$name\" stopped at step ${i + 1} of ${steps.size} (${step.joinToString(" ")}): ${answer.text.substringAfter(": ").substringAfter('\n')}")
+                }
+            }
+        } finally {
+            replaying = false
+        }
+        return Answer.Ok(Obj(mapOf("name" to Str(name), "steps" to Num(steps.size.toDouble()))))
     }
 
     private suspend fun dump(c: ScreenControl): Answer {
@@ -346,8 +441,13 @@ class ScreenCommands(
 
     companion object {
         private val PLACES = ScreenPlace.entries.map { it.word }
-        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES
-        private val ACTS = WORDS - setOf("dump", "shot", "wait")
+        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("save", "run", "tasks", "forget")
+        private val ACTS = WORDS - setOf("dump", "shot", "wait", "save", "run", "tasks", "forget")
+        private const val MAX_RECORDED = 60
+        private const val REPLAY_TRIES = 8
+        private const val REPLAY_STEP_MS = 1_000L
+        private const val NO_TASKS = "this launcher keeps no saved screen tasks"
+        private const val SAVE_USAGE = "screen save <name>: keeps what was done on the screen since the last screen open as a task, a name of letters, digits, spaces, - and _"
         private const val WAIT_S = 10
         private const val WAIT_MAX_S = 90
         private const val BUDGET_MS = 100_000L

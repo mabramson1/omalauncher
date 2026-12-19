@@ -259,4 +259,6 @@
     <string name="agent_reply_hint">Doplňující otázka</string>
     <string name="share_to_computer">do počítače</string>
     <string name="share_to_computer_sent">Odesláno do schránky počítače</string>
+    <string name="tile_screen">Zeptat se na obrazovku</string>
+    <string name="assist_label">Agent Omalauncher+</string>
 </resources>

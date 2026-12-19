@@ -203,4 +203,17 @@
     <string name="permissions_screen_agent">zámek obrazovky a agenti</string>
     <string name="permissions_screen_agent_uses">služba přístupnosti · dvojí klepnutí zamkne obrazovku · agenti v linuxu čtou obrazovku, pořizují snímky a klepají a píšou v aplikacích, které povolíte · hlasová bublina se zobrazí nad ostatními aplikacemi</string>
     <string name="screen_agent_description">Umožní Omalauncheru zamknout obrazovku, když dvakrát klepnete na plochu nebo o to požádá widget. Umožní programovacím agentům v Linuxu Omalauncheru číst obrazovku, pořizovat snímky a klepat a psát v aplikaci, jakmile ji povolíte, a během konverzace zobrazuje hlasovou bublinu Omalauncheru nad ostatními aplikacemi. Vypnutím se povolené aplikace zapomenou.</string>
+    <string name="routines_assistant_title">výchozí asistent</string>
+    <string name="routines_assistant_on">Omalauncher+ je váš asistent: v jakékoli aplikaci podržte tlačítko domů nebo napájení a zeptejte se agenta na to, co je na obrazovce. Totéž dělá dlaždice „Zeptat se na obrazovku“ v rychlém nastavení.</string>
+    <string name="routines_assistant_off">Nastavte Omalauncher+ jako aplikaci digitálního asistenta a podržení tlačítka domů nebo napájení se agenta zeptá na obrazovku, na které jste.</string>
+    <string name="routines_assistant_set">nastavit jako asistenta</string>
+    <string name="routines_assistant_change">změnit</string>
+    <string name="routines_assistant_needs_screen">Obrazovku vidí, až zapnete přístup k obrazovce (nastavení › oprávnění › zámek obrazovky a agenti); do té doby jen otevře hlas.</string>
+    <string name="routines_tasks_title">uložené úlohy na obrazovce</string>
+    <string name="routines_tasks_none">Zatím žádné. Až agent něco udělá na telefonu, řekněte „ulož to jako coffee“: pak to poběží z rutiny, dlaždice nebo gesta během pár sekund, bez agenta.</string>
+    <string name="routines_tasks_steps">%1$s · kroků: %2$d</string>
+    <string name="routines_tasks_run">spustit</string>
+    <string name="routines_tasks_forget">zapomenout</string>
+    <string name="action_task">spustit uloženou úlohu</string>
+    <string name="action_task_hint">název úlohy</string>
 </resources>

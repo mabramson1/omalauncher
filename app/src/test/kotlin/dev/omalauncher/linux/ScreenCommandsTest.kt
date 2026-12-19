@@ -178,6 +178,37 @@ class ScreenCommandsTest {
         on: Boolean = true,
     ) = runBlocking { commands(declared, on).run(args.toList()).text }
 
+    @Test fun aSavedTaskRunsAgainByTheTextOnItsButtons() {
+        val dir = kotlin.io.path.createTempDirectory("tasks").toFile()
+        val tasks = ScreenTasks(dir)
+        val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, tasks = tasks)
+        runBlocking {
+            c.run(listOf("tap", "1"))
+            c.run(listOf("open", "org.chat"))
+            c.run(listOf("tap", "0"))
+            c.run(listOf("type", "on my way"))
+            assertTrue(c.run(listOf("save", "say hi")).text.startsWith("ok"))
+        }
+        assertEquals(listOf(listOf("open", "org.chat"), listOf("tap", "text", "Send"), listOf("type", "on my way")), tasks.steps("say hi"))
+        val first = screen.done.drop(1)
+        screen.done.clear()
+        assertTrue(runBlocking { c.run(listOf("run", "say hi")) }.text.startsWith("ok"))
+        assertEquals(first, screen.done)
+        assertEquals("[{\"name\":\"say hi\",\"steps\":3}]", runBlocking { c.run(listOf("tasks")) }.text.substringAfter("\n"))
+        dir.deleteRecursively()
+    }
+
+    @Test fun aTaskStopsAtTheStepThatNoLongerFits() {
+        val dir = kotlin.io.path.createTempDirectory("tasks").toFile()
+        val tasks = ScreenTasks(dir).also { it.save("gone", listOf(listOf("tap", "text", "Checkout"))) }
+        val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, tasks = tasks)
+        val answer = runBlocking { c.run(listOf("run", "gone")) }.text
+        assertTrue(answer, answer.startsWith("error: task \"gone\" stopped at step 1 of 1 (tap text Checkout): nothing on the screen says"))
+        assertTrue(screen.done.isEmpty())
+        assertTrue(runBlocking { c.run(listOf("save", "../x")) }.text.startsWith("usage"))
+        dir.deleteRecursively()
+    }
+
     @Test fun thePlayBuildSaysItCant() {
         assertEquals("error: " + ScreenCommands.NOT_HERE, run("tap", "1", declared = false))
         assertTrue(screen.done.isEmpty())

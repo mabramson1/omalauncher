@@ -259,4 +259,6 @@
     <string name="linux_app_uninstall_failed">%1$s をアンインストールできませんでした</string>
     <string name="licenses_use_digital_eye">daniil43ru 作のアニメーション壁紙</string>
     <string name="licenses_use_jetbrains_mono">壁紙 digital eye の数字</string>
+    <string name="tile_screen">画面について質問</string>
+    <string name="assist_label">Omalauncher+ エージェント</string>
 </resources>

@@ -204,4 +204,17 @@
     <string name="permissions_screen_agent">画面ロックとエージェント</string>
     <string name="permissions_screen_agent_uses">ユーザー補助サービス · ダブルタップで画面をロック · Linux のエージェントが画面を読み取り、スクリーンショットを撮り、許可したアプリでタップや入力をします · 音声のバブルが他のアプリの上に表示されます</string>
     <string name="screen_agent_description">ホームをダブルタップしたときやウィジェットが求めたときに、Omalauncher が画面をロックできるようにします。Omalauncher の Linux 内のコーディングエージェントが画面を読み取り、スクリーンショットを撮り、許可したアプリでタップや入力をできるようにし、会話中は Omalauncher の音声バブルを他のアプリの上に表示します。オフにすると許可したアプリは消去されます。</string>
+    <string name="routines_assistant_title">デフォルトのアシスタント</string>
+    <string name="routines_assistant_on">Omalauncher+ があなたのアシスタントです。どのアプリでもホームか電源ボタンを長押しすると、画面の内容についてエージェントに質問できます。クイック設定の「画面について質問」タイルも同じです。</string>
+    <string name="routines_assistant_off">Omalauncher+ をデジタルアシスタントアプリにすると、ホームか電源ボタンの長押しで今の画面についてエージェントに質問できます。</string>
+    <string name="routines_assistant_set">アシスタントに設定</string>
+    <string name="routines_assistant_change">変更</string>
+    <string name="routines_assistant_needs_screen">画面アクセスがオンになると画面を見られます（設定 › 権限 › 画面ロックとエージェント）。それまでは音声を開くだけです。</string>
+    <string name="routines_tasks_title">保存した画面タスク</string>
+    <string name="routines_tasks_none">まだありません。エージェントがスマホで何かを済ませたら「それを coffee として保存して」と言ってください。以後はルーティン、タイル、ジェスチャーから数秒で、エージェントなしで実行されます。</string>
+    <string name="routines_tasks_steps">%1$s · %2$d ステップ</string>
+    <string name="routines_tasks_run">実行</string>
+    <string name="routines_tasks_forget">削除</string>
+    <string name="action_task">保存した画面タスクを実行</string>
+    <string name="action_task_hint">タスクの名前</string>
 </resources>

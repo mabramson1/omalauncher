@@ -206,4 +206,17 @@
     <string name="permissions_screen_agent">bloqueio de tela e agentes</string>
     <string name="permissions_screen_agent_uses">um serviço de acessibilidade · tocar duas vezes bloqueia a tela · agentes no linux leem a tela, fazem capturas e tocam e digitam nos apps que você permitir · a bolha de voz aparece sobre outros apps</string>
     <string name="screen_agent_description">Permite que o Omalauncher bloqueie a tela quando você toca duas vezes na tela inicial ou um widget pede. Permite que os agentes de programação no Linux do Omalauncher leiam a tela, façam capturas e toquem e digitem em um app depois que você permitir, e mostra a bolha de voz do Omalauncher sobre outros apps durante uma conversa. Desativar esquece os apps permitidos.</string>
+    <string name="routines_assistant_title">assistente padrão</string>
+    <string name="routines_assistant_on">O Omalauncher+ é seu assistente: em qualquer app, mantenha pressionado início ou liga/desliga e pergunte ao agente sobre o que está na tela. O bloco \"Perguntar sobre a tela\" nas configurações rápidas faz o mesmo.</string>
+    <string name="routines_assistant_off">Defina o Omalauncher+ como app de assistente digital e manter pressionado início ou liga/desliga pergunta ao agente sobre a tela em que você está.</string>
+    <string name="routines_assistant_set">definir como assistente</string>
+    <string name="routines_assistant_change">alterar</string>
+    <string name="routines_assistant_needs_screen">Ele vê a tela quando o acesso à tela está ligado (configurações › permissões › bloqueio de tela e agentes); até lá só abre a voz.</string>
+    <string name="routines_tasks_title">tarefas de tela salvas</string>
+    <string name="routines_tasks_none">Nenhuma ainda. Depois que o agente fizer algo no celular por você, diga \"salve isso como coffee\": aí ela roda em segundos a partir de uma rotina, um bloco ou um gesto, sem o agente.</string>
+    <string name="routines_tasks_steps">%1$s · %2$d passos</string>
+    <string name="routines_tasks_run">executar</string>
+    <string name="routines_tasks_forget">esquecer</string>
+    <string name="action_task">executar uma tarefa de tela salva</string>
+    <string name="action_task_hint">o nome da tarefa</string>
 </resources>

@@ -260,4 +260,6 @@
     <string name="linux_app_uninstall_failed">无法卸载 %1$s</string>
     <string name="licenses_use_digital_eye">动态壁纸，作者 daniil43ru</string>
     <string name="licenses_use_jetbrains_mono">digital eye 壁纸中的数字</string>
+    <string name="tile_screen">询问此屏幕</string>
+    <string name="assist_label">Omalauncher+ 智能体</string>
 </resources>

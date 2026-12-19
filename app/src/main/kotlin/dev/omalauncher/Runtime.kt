@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.util.Log
 import android.view.KeyEvent
 import android.widget.Toast
@@ -41,6 +42,8 @@ import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.OpenBridge
 import dev.omalauncher.linux.PhoneBridge
 import dev.omalauncher.linux.ScreenCommands
+import dev.omalauncher.linux.screenPrompt
+import dev.omalauncher.linux.ScreenTasks
 import dev.omalauncher.system.ScreenApps
 import dev.omalauncher.linux.ComputerLink
 import dev.omalauncher.linux.DeviceSync
@@ -174,7 +177,41 @@ class Runtime(
             proot.guestFile(path)?.takeIf { it.parentFile?.isDirectory == true }?.let { file ->
                 runCatching { file.writeBytes(png) }.getOrNull()?.let { proot.guestFs.normalize(path) }
             }
-        })
+        }, tasks = screenTasks)
+    }
+
+    val screenTasks by lazy { ScreenTasks(File(context.filesDir, "screen-tasks")) }
+
+    fun runScreenTask(name: String) {
+        scope.launch {
+            val answer = screenCommands.run(listOf("run", name))
+            if (answer.text.startsWith("ok")) return@launch
+            val why = answer.text.substringAfter(": ")
+            val steps = screenTasks.steps(name).orEmpty().joinToString("\n") { "omalauncher screen " + it.joinToString(" ") { w -> if (' ' in w) "\"$w\"" else w } }
+            val prompt =
+                "The saved phone task \"$name\" didn't finish: $why\nIts steps were:\n$steps\n" +
+                    "Finish it with omalauncher screen. If the app changed and the steps need to change, do the whole task from omalauncher screen open and then save it again with omalauncher screen save \"$name\"."
+            voiceAbout(VoiceSession.About(context.getString(R.string.voice_note_task, name), prompt))
+        }
+    }
+
+    fun askAboutScreen(afterMs: Long = 0) {
+        scope.launch {
+            if (afterMs > 0) delay(afterMs)
+            val c = ScreenAgent.control?.takeUnless { it.locked() }
+            val view = c?.read()?.takeIf { it.app.pkg != context.packageName && it.nodes.isNotEmpty() }
+            val about =
+                view?.let {
+                    val shot = c.shot()?.let { picture -> withContext(Dispatchers.IO) { File(context.cacheDir, "asked-screen.png").also { f -> f.writeBytes(picture.png) } } }
+                    shot?.let { f -> voice.attachPicture(Uri.fromFile(f), "image/png") }
+                    VoiceSession.About(context.getString(R.string.voice_note_screen, it.app.label), screenPrompt(it.app.label, it.json(), shot != null))
+                }
+            voiceAbout(about)
+        }
+    }
+
+    private fun voiceAbout(about: VoiceSession.About?) {
+        runCatching { context.startActivity(VoiceActivity.asking(context, about)) }.onFailure { Log.w(TAG, "can't open voice", it) }
     }
 
     private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, { screenCommands }, scope, { widgets.appWidgets }, { widgets.activePage }, { widgets.services }, { style.style[Style.AGENTS_PHONE] }, { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }) }
@@ -252,6 +289,7 @@ class Runtime(
             { widgets.services.androidUpdates("notifications") },
             { command -> widgets.services.cmd(command, ROUTINE_SHELL_SECONDS) },
             { ask -> if (style.style[Style.AGENTS_BACKGROUND]) backgroundAgents.run(ask) else routines.fire("ask:$ask") },
+            { name -> runScreenTask(name) },
         )
     private var started = false
     private var prepared = false

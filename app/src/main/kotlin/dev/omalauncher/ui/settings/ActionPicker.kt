@@ -40,6 +40,7 @@ internal enum class ActionKind(
     App("app:", R.string.action_app, null),
     Background("agent:", R.string.action_agent_background, R.string.action_agent_hint),
     Terminal("ask:", R.string.action_agent_terminal, R.string.action_agent_hint),
+    Task("task:", R.string.action_task, R.string.action_task_hint),
     Remind("notify:", R.string.action_remind, R.string.action_remind_hint),
     Drawer("drawer", R.string.action_drawer, null),
     Voice("voice", R.string.action_voice, null),
@@ -109,6 +110,12 @@ internal fun ActionPicker(
         if (kind == ActionKind.App && text.isNotEmpty()) {
             val label = runtime.androidApps.apps.firstOrNull { it.key == text }?.label ?: text
             BasicText(label, style = Mono.copy(fontSize = TextSize.Body))
+        }
+        if (kind == ActionKind.Task) {
+            val saved = remember { runtime.screenTasks.names() }
+            FlowRow(Modifier.offset(x = (-8).dp)) {
+                for (name in saved) BracketAction(name, if (name == text) Palette.green else Palette.muted) { set(ActionKind.Task, name) }
+            }
         }
         kind.hint?.let { hint ->
             BasicTextField(

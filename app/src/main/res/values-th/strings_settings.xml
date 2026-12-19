@@ -200,4 +200,17 @@
     <string name="permissions_screen_agent">ล็อกหน้าจอและเอเจนต์</string>
     <string name="permissions_screen_agent_uses">บริการการช่วยเหลือพิเศษ · แตะสองครั้งเพื่อล็อกหน้าจอ · เอเจนต์ใน linux อ่านหน้าจอ ถ่ายภาพหน้าจอ และแตะและพิมพ์ในแอปที่คุณอนุญาต · ฟองเสียงแสดงทับแอปอื่น</string>
     <string name="screen_agent_description">ให้ Omalauncher ล็อกหน้าจอเมื่อคุณแตะหน้าจอหลักสองครั้งหรือเมื่อวิดเจ็ตขอ ให้เอเจนต์เขียนโค้ดใน Linux ของ Omalauncher อ่านหน้าจอ ถ่ายภาพหน้าจอ และแตะและพิมพ์ในแอปเมื่อคุณอนุญาต และแสดงฟองเสียงของ Omalauncher ทับแอปอื่นระหว่างการสนทนา การปิดจะลืมแอปที่อนุญาตไว้</string>
+    <string name="routines_assistant_title">ผู้ช่วยเริ่มต้น</string>
+    <string name="routines_assistant_on">Omalauncher+ เป็นผู้ช่วยของคุณ: ในแอปใดก็ได้ กดปุ่มโฮมหรือปุ่มเปิดปิดค้างไว้ แล้วถามเอเจนต์เกี่ยวกับสิ่งที่อยู่บนหน้าจอ ไทล์ \"ถามเกี่ยวกับหน้าจอ\" ในการตั้งค่าด่วนก็ทำได้เหมือนกัน</string>
+    <string name="routines_assistant_off">ตั้ง Omalauncher+ เป็นแอปผู้ช่วยดิจิทัล แล้วการกดปุ่มโฮมหรือปุ่มเปิดปิดค้างไว้จะถามเอเจนต์เกี่ยวกับหน้าจอที่คุณอยู่</string>
+    <string name="routines_assistant_set">ตั้งเป็นผู้ช่วย</string>
+    <string name="routines_assistant_change">เปลี่ยน</string>
+    <string name="routines_assistant_needs_screen">จะเห็นหน้าจอเมื่อเปิดการเข้าถึงหน้าจอแล้ว (การตั้งค่า › สิทธิ์ › ล็อกหน้าจอและเอเจนต์) ก่อนหน้านั้นจะเปิดแค่เสียง</string>
+    <string name="routines_tasks_title">งานบนหน้าจอที่บันทึกไว้</string>
+    <string name="routines_tasks_none">ยังไม่มี หลังจากเอเจนต์ทำอะไรบนโทรศัพท์ให้คุณแล้ว ให้พูดว่า \"บันทึกไว้ในชื่อ coffee\" จากนั้นงานจะทำงานจากรูทีน ไทล์ หรือท่าทางได้ในไม่กี่วินาที โดยไม่ต้องใช้เอเจนต์</string>
+    <string name="routines_tasks_steps">%1$s · %2$d ขั้นตอน</string>
+    <string name="routines_tasks_run">เรียกใช้</string>
+    <string name="routines_tasks_forget">ลืม</string>
+    <string name="action_task">เรียกใช้งานบนหน้าจอที่บันทึกไว้</string>
+    <string name="action_task_hint">ชื่องาน</string>
 </resources>

@@ -274,4 +274,6 @@
     <string name="linux_app_uninstall_failed">не вдалося видалити %1$s</string>
     <string name="licenses_use_digital_eye">анімовані шпалери, автор daniil43ru</string>
     <string name="licenses_use_jetbrains_mono">цифри в шпалерах digital eye</string>
+    <string name="tile_screen">Запитати про екран</string>
+    <string name="assist_label">Агент Omalauncher+</string>
 </resources>

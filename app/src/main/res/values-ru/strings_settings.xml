@@ -207,4 +207,17 @@
     <string name="permissions_screen_agent">блокировка экрана и агенты</string>
     <string name="permissions_screen_agent_uses">служба специальных возможностей · двойное касание блокирует экран · агенты в linux читают экран, делают скриншоты, нажимают и печатают в разрешённых вами приложениях · пузырь голоса появляется поверх других приложений</string>
     <string name="screen_agent_description">Позволяет Omalauncher блокировать экран при двойном касании главного экрана или по запросу виджета. Позволяет агентам-программистам в Linux Omalauncher читать экран, делать скриншоты, нажимать и печатать в приложении, когда вы его разрешите, и во время разговора показывает пузырь голоса Omalauncher поверх других приложений. При выключении разрешённые приложения забываются.</string>
+    <string name="routines_assistant_title">ассистент по умолчанию</string>
+    <string name="routines_assistant_on">Omalauncher+ — ваш ассистент: в любом приложении зажмите «Домой» или питание и спросите агента о том, что на экране. Плитка «Спросить о экране» в быстрых настройках делает то же самое.</string>
+    <string name="routines_assistant_off">Сделайте Omalauncher+ приложением цифрового ассистента, и долгое нажатие «Домой» или питания спросит агента об открытом экране.</string>
+    <string name="routines_assistant_set">сделать ассистентом</string>
+    <string name="routines_assistant_change">изменить</string>
+    <string name="routines_assistant_needs_screen">Экран виден, когда включён доступ к экрану (настройки › разрешения › блокировка экрана и агенты); до тех пор открывается только голос.</string>
+    <string name="routines_tasks_title">сохранённые задания на экране</string>
+    <string name="routines_tasks_none">Пока нет. Когда агент сделает что-то на телефоне, скажите «сохрани это как coffee»: потом это будет запускаться за секунды из правила, плитки или жеста, без агента.</string>
+    <string name="routines_tasks_steps">%1$s · шагов: %2$d</string>
+    <string name="routines_tasks_run">запустить</string>
+    <string name="routines_tasks_forget">забыть</string>
+    <string name="action_task">запустить сохранённое задание</string>
+    <string name="action_task_hint">название задания</string>
 </resources>

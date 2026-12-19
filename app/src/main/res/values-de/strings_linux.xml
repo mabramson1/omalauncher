@@ -265,4 +265,6 @@
     <string name="linux_app_uninstall_failed">%1$s konnte nicht deinstalliert werden</string>
     <string name="licenses_use_digital_eye">animierter hintergrund von daniil43ru</string>
     <string name="licenses_use_jetbrains_mono">ziffern im hintergrund digital eye</string>
+    <string name="tile_screen">Frag zum Bildschirm</string>
+    <string name="assist_label">Omalauncher+-Agent</string>
 </resources>

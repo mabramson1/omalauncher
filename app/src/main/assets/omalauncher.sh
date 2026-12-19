@@ -115,6 +115,16 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   unless given): prints that node
        omalauncher screen back | home | recents
                                   Android's back, home and recent apps
+       omalauncher screen save <name>
+                                  keeps what was done on the screen since the
+                                  last \`omalauncher screen open\` as a task that
+                                  runs again without an agent; save one when the
+                                  user asks you to remember how
+       omalauncher screen run <name>
+                                  runs a saved task, waiting for each button;
+                                  says at which step it stopped if the app changed
+       omalauncher screen tasks | forget <name>
+                                  the saved tasks; forgets one
        omalauncher screen notifications | quick
                                   pulls down the notifications or the quick
                                   settings; back closes them

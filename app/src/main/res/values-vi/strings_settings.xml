@@ -219,4 +219,17 @@
     <string name="permissions_screen_agent">khóa màn hình và agent</string>
     <string name="permissions_screen_agent_uses">một dịch vụ hỗ trợ tiếp cận · chạm hai lần để khóa màn hình · agent trong linux đọc màn hình, chụp màn hình, chạm và gõ trong các ứng dụng bạn cho phép · bong bóng giọng nói hiện trên các ứng dụng khác</string>
     <string name="screen_agent_description">Cho phép Omalauncher khóa màn hình khi bạn chạm hai lần vào màn hình chính hoặc một widget yêu cầu. Cho các agent lập trình trong Linux của Omalauncher đọc màn hình, chụp màn hình, chạm và gõ trong một ứng dụng khi bạn cho phép, và hiện bong bóng giọng nói của Omalauncher trên các ứng dụng khác trong khi trò chuyện. Tắt nó sẽ quên các ứng dụng đã cho phép.</string>
+    <string name="routines_assistant_title">trợ lý mặc định</string>
+    <string name="routines_assistant_on">Omalauncher+ là trợ lý của bạn: trong bất kỳ ứng dụng nào, nhấn giữ nút màn hình chính hoặc nút nguồn và hỏi tác tử về nội dung trên màn hình. Ô \"Hỏi về màn hình\" trong cài đặt nhanh cũng làm vậy.</string>
+    <string name="routines_assistant_off">Đặt Omalauncher+ làm ứng dụng trợ lý kỹ thuật số, rồi nhấn giữ nút màn hình chính hoặc nút nguồn sẽ hỏi tác tử về màn hình bạn đang xem.</string>
+    <string name="routines_assistant_set">đặt làm trợ lý</string>
+    <string name="routines_assistant_change">đổi</string>
+    <string name="routines_assistant_needs_screen">Nó thấy màn hình khi quyền truy cập màn hình được bật (cài đặt › quyền › khóa màn hình và tác tử); trước đó chỉ mở giọng nói.</string>
+    <string name="routines_tasks_title">tác vụ màn hình đã lưu</string>
+    <string name="routines_tasks_none">Chưa có. Sau khi tác tử làm xong việc gì đó trên điện thoại, hãy nói \"lưu cái đó thành coffee\": sau đó nó chạy từ quy trình, ô hoặc cử chỉ trong vài giây, không cần tác tử.</string>
+    <string name="routines_tasks_steps">%1$s · %2$d bước</string>
+    <string name="routines_tasks_run">chạy</string>
+    <string name="routines_tasks_forget">quên</string>
+    <string name="action_task">chạy tác vụ màn hình đã lưu</string>
+    <string name="action_task_hint">tên tác vụ</string>
 </resources>

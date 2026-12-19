@@ -26,12 +26,12 @@ abstract class QuickTile(
     }
 
     private fun label(action: String) =
-        if (action.startsWith(SH) || action.startsWith(NOTIFY) || action.startsWith(AGENT)) action.substringAfter(':').trim() else runtime?.gestureLabel(action) ?: action
+        if (action.startsWith(SH) || action.startsWith(NOTIFY) || action.startsWith(AGENT) || action.startsWith(TASK)) action.substringAfter(':').trim() else runtime?.gestureLabel(action) ?: action
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         val action = action()
-        if (action != null && (action.startsWith(SH) || action.startsWith(NOTIFY) || action.startsWith(AGENT))) {
+        if (action != null && (action.startsWith(SH) || action.startsWith(NOTIFY) || action.startsWith(AGENT) || action.startsWith(TASK))) {
             runtime?.routines?.fire(action)
             return
         }
@@ -48,6 +48,7 @@ abstract class QuickTile(
         const val SH = "sh:"
         const val NOTIFY = "notify:"
         const val AGENT = "agent:"
+        const val TASK = "task:"
         const val SETTINGS = "settings"
     }
 }
@@ -57,3 +58,33 @@ class QuickTile1 : QuickTile(0)
 class QuickTile2 : QuickTile(1)
 
 class QuickTile3 : QuickTile(2)
+
+class ScreenTile : TileService() {
+    private val runtime get() = (application as? App)?.runtime
+
+    override fun onStartListening() {
+        val tile = qsTile ?: return
+        tile.state = Tile.STATE_INACTIVE
+        tile.updateTile()
+    }
+
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    override fun onClick() {
+        val r = runtime ?: return
+        if (ScreenAgent.on && ScreenAgent.closeShade()) {
+            r.askAboutScreen(afterMs = SHADE_MS)
+            return
+        }
+        val intent = VoiceActivity.asking(this, null)
+        if (Build.VERSION.SDK_INT >= 34) {
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
+    }
+
+    private companion object {
+        const val SHADE_MS = 650L
+    }
+}

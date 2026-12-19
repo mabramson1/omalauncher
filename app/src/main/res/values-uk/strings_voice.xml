@@ -133,4 +133,6 @@
     <string name="voice_screen_on">агент бачить екран і може ним користуватися</string>
     <string name="voice_screen_off">агент не бачить екрана</string>
     <string name="voice_screen_why">android дозволяє агенту бачити екран лише через службу спеціальних можливостей. увімкніть службу omalauncher у списку, що відкриється: агент читатиме екран, а торкатиметься й друкуватиме лише в дозволених вами застосунках. ця ж служба блокує екран подвійним торканням</string>
+    <string name="voice_note_screen">про екран %1$s · питайте що завгодно</string>
+    <string name="voice_note_task">завершення %1$s · збережене завдання зупинилося</string>
 </resources>

@@ -120,7 +120,7 @@ object HomeSchedule {
     ): Int? = rules.firstOrNull { it.page != null && it.matches(situation) }?.page
 
     private val WORD = Regex(""""[^"]*"|\S+""")
-    private val ACTIONS = listOf("app:", "run:", "ask:", "agent:", "sh:", "notify:")
+    private val ACTIONS = listOf("app:", "run:", "ask:", "agent:", "task:", "sh:", "notify:")
     private val PLAIN_ACTIONS = setOf("drawer", "voice", "settings", "lock")
 
     fun actionProblem(action: String): String? {
@@ -129,7 +129,7 @@ object HomeSchedule {
         return when {
             prefix != null -> if (a.removePrefix(prefix).isBlank()) "$prefix needs something after it" else null
             a in PLAIN_ACTIONS || a.endsWith(".owl") -> null
-            else -> "do takes app:<package>, run:<command>, sh:<command>, ask:<prompt>, agent:<prompt>, notify:<text>, drawer, voice, settings, lock or a panel's .owl file"
+            else -> "do takes app:<package>, run:<command>, sh:<command>, ask:<prompt>, agent:<prompt>, task:<saved screen task>, notify:<text>, drawer, voice, settings, lock or a panel's .owl file"
         }
     }
 

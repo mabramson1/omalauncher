@@ -224,4 +224,17 @@
     <string name="permissions_screen_agent">قفل الشاشة والوكلاء</string>
     <string name="permissions_screen_agent_uses">خدمة إمكانية وصول · النقر المزدوج يقفل الشاشة · يقرأ الوكلاء في لينكس الشاشة ويلتقطون صورًا لها، وينقرون ويكتبون في التطبيقات التي تسمح بها · تظهر فقاعة الصوت فوق التطبيقات الأخرى</string>
     <string name="screen_agent_description">تتيح لـ Omalauncher قفل الشاشة عند النقر المزدوج على الشاشة الرئيسية أو عندما تطلب أداة ذلك. يتيح لوكلاء البرمجة في لينكس Omalauncher قراءة ما على الشاشة والتقاط صور لها، والنقر والكتابة في تطبيق بعد أن تسمح به، ويُظهر فقاعة صوت Omalauncher فوق التطبيقات الأخرى أثناء المحادثة. إيقافه ينسى التطبيقات المسموح بها.</string>
+    <string name="routines_assistant_title">المساعد الافتراضي</string>
+    <string name="routines_assistant_on">Omalauncher+ هو مساعدك: في أي تطبيق، اضغط مطولًا على زر الرئيسية أو التشغيل واسأل وكيلك عمّا على الشاشة. بلاطة \"اسأل عن الشاشة\" في الإعدادات السريعة تفعل الشيء نفسه.</string>
+    <string name="routines_assistant_off">اجعل Omalauncher+ تطبيق المساعد الرقمي، فيسأل الضغط المطوّل على الرئيسية أو التشغيل وكيلك عن الشاشة التي أنت فيها.</string>
+    <string name="routines_assistant_set">تعيين كمساعد</string>
+    <string name="routines_assistant_change">تغيير</string>
+    <string name="routines_assistant_needs_screen">يرى الشاشة بعد تشغيل الوصول إلى الشاشة (الإعدادات › الأذونات › قفل الشاشة والوكلاء)؛ وحتى ذلك الحين يفتح الصوت فقط.</string>
+    <string name="routines_tasks_title">مهام الشاشة المحفوظة</string>
+    <string name="routines_tasks_none">لا شيء بعد. بعد أن ينجز الوكيل شيئًا على الهاتف، قل \"احفظ ذلك باسم coffee\": سيعمل بعدها من روتين أو بلاطة أو إيماءة خلال ثوانٍ، دون الوكيل.</string>
+    <string name="routines_tasks_steps">%1$s · %2$d خطوات</string>
+    <string name="routines_tasks_run">تشغيل</string>
+    <string name="routines_tasks_forget">انسَ</string>
+    <string name="action_task">تشغيل مهمة شاشة محفوظة</string>
+    <string name="action_task_hint">اسم المهمة</string>
 </resources>

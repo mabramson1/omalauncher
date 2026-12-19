@@ -76,7 +76,10 @@ internal class BuildLimits(
                 "again after each step: ids last only until it changes. Acting in an app asks the user once for each app; " +
                 "when they say no (exit 3), stop and tell them, don't look for another way in; when they didn't answer, ask them before trying again. The user turns this on in " +
                 "the launcher's settings (permissions, \"screen lock and agents\"); until then every `omalauncher screen` " +
-                "exits 3 and says so.\n"
+                "exits 3 and says so. When the user asks you to remember how to do something you just did on the screen (\"save that as coffee\"), " +
+                "run `omalauncher screen save coffee`: it keeps the steps since the last `omalauncher screen open`, by the text on what was tapped, " +
+                "and `omalauncher screen run coffee` (or a routine's `task: coffee`) does them again without you. `omalauncher screen tasks` lists them. " +
+                "So for a task to save, start it with `omalauncher screen open <app>`.\n"
 
         const val NO_TEXTS =
             "android.sms has no texts in this launcher (the one from Google Play): `available` is false, its lists stay " +

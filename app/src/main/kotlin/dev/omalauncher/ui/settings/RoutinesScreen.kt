@@ -1,5 +1,11 @@
 package dev.omalauncher.ui.settings
 
+import dev.omalauncher.ScreenAgent
+import androidx.compose.ui.platform.LocalContext
+import android.provider.Settings
+import android.content.Intent
+import android.content.Context
+import android.app.role.RoleManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -136,6 +142,8 @@ fun RoutinesScreen(
                 SwitchRow(stringResource(title), stringResource(hint), on, turnOn = { style.update { it.with(flag, true) } }, turnOff = { style.update { it.with(flag, false) } })
             }
             if (LauncherStyle.style[Style.LINK_PHONE]) BrowserLinkCard(runtime.browserLink)
+            AssistantCard()
+            ScreenTasksCard(runtime)
         }
     }
     if (addingRule) {
@@ -169,6 +177,58 @@ internal fun readable(
     if (i < 0 || i + 1 >= words.size) return rule
     val apps = words[i + 1].split(',').joinToString(", ") { labels[it] ?: it }
     return (words.take(i + 1) + apps + words.drop(i + 2)).joinToString(" ")
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AssistantCard() {
+    val context = LocalContext.current
+    var held by remember { mutableStateOf(assistantHeld(context)) }
+    var seesScreen by remember { mutableStateOf(ScreenAgent.on) }
+    LifecycleResumeEffect(Unit) {
+        held = assistantHeld(context)
+        seesScreen = ScreenAgent.on
+        onPauseOrDispose {}
+    }
+    Column(Modifier.fillMaxWidth().card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        BasicText(stringResource(R.string.routines_assistant_title), style = Mono.copy(fontSize = TextSize.Item))
+        Note(stringResource(if (held) R.string.routines_assistant_on else R.string.routines_assistant_off))
+        if (!seesScreen && ScreenAgent.declared(context)) Note(stringResource(R.string.routines_assistant_needs_screen))
+        FlowRow(Modifier.offset(x = (-8).dp)) {
+            BracketAction(stringResource(if (held) R.string.routines_assistant_change else R.string.routines_assistant_set), if (held) Palette.muted else Palette.accent) {
+                val voiceInput = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(voiceInput) }.onFailure {
+                    runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
+        }
+    }
+}
+
+private fun assistantHeld(context: Context): Boolean = context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_ASSISTANT) == true
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ScreenTasksCard(runtime: Runtime) {
+    var names by remember { mutableStateOf(runtime.screenTasks.names()) }
+    LifecycleResumeEffect(Unit) {
+        names = runtime.screenTasks.names()
+        onPauseOrDispose {}
+    }
+    Column(Modifier.fillMaxWidth().card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        BasicText(stringResource(R.string.routines_tasks_title), style = Mono.copy(fontSize = TextSize.Item))
+        if (names.isEmpty()) Note(stringResource(R.string.routines_tasks_none))
+        for (name in names) {
+            Note(stringResource(R.string.routines_tasks_steps, name, runtime.screenTasks.steps(name)?.size ?: 0))
+            FlowRow(Modifier.offset(x = (-8).dp)) {
+                BracketAction(stringResource(R.string.routines_tasks_run), Palette.accent) { runtime.runScreenTask(name) }
+                BracketAction(stringResource(R.string.routines_tasks_forget), Palette.red) {
+                    runtime.screenTasks.forget(name)
+                    names = runtime.screenTasks.names()
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

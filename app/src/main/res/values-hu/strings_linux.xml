@@ -249,4 +249,6 @@
     <string name="agent_reply_hint">Kérdezzen tovább</string>
     <string name="share_to_computer">a számítógépre</string>
     <string name="share_to_computer_sent">Elküldve a számítógép vágólapjára</string>
+    <string name="tile_screen">Kérdés a képernyőről</string>
+    <string name="assist_label">Omalauncher+ ügynök</string>
 </resources>

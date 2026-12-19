@@ -204,4 +204,17 @@
     <string name="permissions_screen_agent">螢幕鎖定與 AI 代理</string>
     <string name="permissions_screen_agent_uses">無障礙服務 · 雙擊即可鎖定螢幕 · Linux 中的 AI 代理可讀取螢幕、截圖，並在你允許的應用程式中點按和輸入 · 語音氣泡會顯示在其他應用程式上方</string>
     <string name="screen_agent_description">讓 Omalauncher 在你雙擊主畫面或小工具要求時鎖定螢幕。讓 Omalauncher 的 Linux 中的程式開發代理讀取螢幕、截圖，並在你允許後於應用程式中點按和輸入，並在對話期間將 Omalauncher 的語音氣泡顯示在其他應用程式上方。關閉後會忘記已允許的應用程式。</string>
+    <string name="routines_assistant_title">預設助理</string>
+    <string name="routines_assistant_on">Omalauncher+ 是你的助理：在任何應用程式中長按主畫面鍵或電源鍵，就能問代理程式畫面上的內容。快速設定中的「詢問這個畫面」圖塊也一樣。</string>
+    <string name="routines_assistant_off">把 Omalauncher+ 設為數位助理應用程式，長按主畫面鍵或電源鍵就會問代理程式你正在看的畫面。</string>
+    <string name="routines_assistant_set">設為助理</string>
+    <string name="routines_assistant_change">變更</string>
+    <string name="routines_assistant_needs_screen">開啟螢幕存取後才看得到畫面（設定 › 權限 › 螢幕鎖定與代理程式）；在那之前只會開啟語音。</string>
+    <string name="routines_tasks_title">已儲存的畫面工作</string>
+    <string name="routines_tasks_none">目前沒有。代理程式在手機上幫你完成一件事後，說「把它存成 coffee」：之後它就能從例行程序、圖塊或手勢在幾秒內執行，不需要代理程式。</string>
+    <string name="routines_tasks_steps">%1$s · %2$d 個步驟</string>
+    <string name="routines_tasks_run">執行</string>
+    <string name="routines_tasks_forget">忘記</string>
+    <string name="action_task">執行已儲存的畫面工作</string>
+    <string name="action_task_hint">工作的名稱</string>
 </resources>

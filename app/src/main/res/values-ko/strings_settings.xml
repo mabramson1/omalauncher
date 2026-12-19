@@ -220,4 +220,17 @@
     <string name="permissions_screen_agent">화면 잠금과 에이전트</string>
     <string name="permissions_screen_agent_uses">접근성 서비스 · 두 번 탭하면 화면이 잠깁니다 · linux의 에이전트가 화면을 읽고 스크린샷을 찍으며, 허용한 앱에서 탭하고 입력합니다 · 음성 버블이 다른 앱 위에 표시됩니다</string>
     <string name="screen_agent_description">홈을 두 번 탭하거나 위젯이 요청하면 Omalauncher가 화면을 잠글 수 있게 합니다. Omalauncher Linux의 코딩 에이전트가 화면을 읽고 스크린샷을 찍으며, 허용한 앱에서 탭하고 입력할 수 있게 하고, 대화 중에는 Omalauncher 음성 버블을 다른 앱 위에 표시합니다. 끄면 허용한 앱 목록이 지워집니다.</string>
+    <string name="routines_assistant_title">기본 어시스턴트</string>
+    <string name="routines_assistant_on">Omalauncher+가 어시스턴트입니다. 어떤 앱에서든 홈이나 전원 버튼을 길게 누르고 화면 내용에 대해 에이전트에게 물어보세요. 빠른 설정의 \'화면에 대해 묻기\' 타일도 같습니다.</string>
+    <string name="routines_assistant_off">Omalauncher+를 디지털 어시스턴트 앱으로 설정하면 홈이나 전원 버튼을 길게 눌러 지금 화면에 대해 에이전트에게 물을 수 있습니다.</string>
+    <string name="routines_assistant_set">어시스턴트로 설정</string>
+    <string name="routines_assistant_change">변경</string>
+    <string name="routines_assistant_needs_screen">화면 접근이 켜지면 화면을 봅니다(설정 › 권한 › 화면 잠금 및 에이전트). 그 전에는 음성만 엽니다.</string>
+    <string name="routines_tasks_title">저장된 화면 작업</string>
+    <string name="routines_tasks_none">아직 없습니다. 에이전트가 휴대폰에서 무언가를 해 주면 \"그걸 coffee로 저장해\"라고 말하세요. 그러면 루틴, 타일, 제스처에서 에이전트 없이 몇 초 만에 실행됩니다.</string>
+    <string name="routines_tasks_steps">%1$s · %2$d단계</string>
+    <string name="routines_tasks_run">실행</string>
+    <string name="routines_tasks_forget">삭제</string>
+    <string name="action_task">저장된 화면 작업 실행</string>
+    <string name="action_task_hint">작업 이름</string>
 </resources>

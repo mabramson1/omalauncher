@@ -58,6 +58,7 @@ class Routines(
     private val notificationUpdates: () -> Flow<Value>?,
     private val shell: suspend (String) -> Unit,
     private val agent: (String) -> Unit,
+    private val task: (String) -> Unit = {},
 ) {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val prefs = context.getSharedPreferences("routines", Context.MODE_PRIVATE)
@@ -193,6 +194,7 @@ class Routines(
         when {
             a.startsWith(NOTIFY) -> context.postNotification(CHANNEL, context.getString(R.string.routines_channel), a.removePrefix(NOTIFY).trim(), null)
             a.startsWith(AGENT) -> agent(a.removePrefix(AGENT).trim())
+            a.startsWith(TASK) -> task(a.removePrefix(TASK).trim())
             a.startsWith(SH) -> scope.launch { runCatching { shell(a.removePrefix(SH).trim()) }.onFailure { Log.w(TAG, "routine sh failed", it) } }
             else -> {
                 val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(EXTRA_ACTION, a)
@@ -311,6 +313,7 @@ class Routines(
         private const val NOTIFY = "notify:"
         private const val SH = "sh:"
         private const val AGENT = "agent:"
+        private const val TASK = "task:"
 
         fun happenings(value: Value): List<Happening> =
             ((value as? Obj)?.fields?.get("events") as? Lst)?.items.orEmpty().filterIsInstance<Obj>().mapNotNull { o ->

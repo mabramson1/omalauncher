@@ -204,4 +204,17 @@
     <string name="permissions_screen_agent">锁屏与智能体</string>
     <string name="permissions_screen_agent_uses">无障碍服务 · 双击即可锁屏 · Linux 中的智能体可读取屏幕、截屏，并在你允许的应用中点按和输入 · 语音气泡会显示在其他应用上方</string>
     <string name="screen_agent_description">让 Omalauncher 在你双击主屏幕或小组件请求时锁定屏幕。让 Omalauncher 的 Linux 中的编程智能体读取屏幕、截屏，并在你允许后于应用中点按和输入，并在对话期间将 Omalauncher 的语音气泡显示在其他应用上方。关闭后会忘记已允许的应用。</string>
+    <string name="routines_assistant_title">默认助理</string>
+    <string name="routines_assistant_on">Omalauncher+ 是你的助理：在任何应用中长按主屏幕键或电源键，即可向智能体询问屏幕上的内容。快捷设置中的“询问此屏幕”磁贴也一样。</string>
+    <string name="routines_assistant_off">把 Omalauncher+ 设为数字助理应用，长按主屏幕键或电源键就会向智能体询问你当前的屏幕。</string>
+    <string name="routines_assistant_set">设为助理</string>
+    <string name="routines_assistant_change">更改</string>
+    <string name="routines_assistant_needs_screen">开启屏幕访问后才能看到屏幕（设置 › 权限 › 锁屏与智能体）；在此之前只会打开语音。</string>
+    <string name="routines_tasks_title">已保存的屏幕任务</string>
+    <string name="routines_tasks_none">还没有。智能体在手机上帮你做完一件事后，说“把它存为 coffee”：之后它就能从例行程序、磁贴或手势在几秒内运行，无需智能体。</string>
+    <string name="routines_tasks_steps">%1$s · %2$d 步</string>
+    <string name="routines_tasks_run">运行</string>
+    <string name="routines_tasks_forget">删除</string>
+    <string name="action_task">运行已保存的屏幕任务</string>
+    <string name="action_task_hint">任务名称</string>
 </resources>

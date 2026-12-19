@@ -206,4 +206,17 @@
     <string name="permissions_screen_agent">bloqueo de pantalla y agentes</string>
     <string name="permissions_screen_agent_uses">un servicio de accesibilidad · tocar dos veces bloquea la pantalla · los agentes en linux leen la pantalla, hacen capturas y tocan y escriben en las apps que permitas · la burbuja de voz aparece sobre otras apps</string>
     <string name="screen_agent_description">Permite que Omalauncher bloquee la pantalla cuando tocas dos veces el inicio o un widget lo pide. Permite que los agentes de programación del Linux de Omalauncher lean la pantalla, hagan capturas y toquen y escriban en una app cuando la permitas, y muestra la burbuja de voz de Omalauncher sobre otras apps durante una conversación. Al desactivarlo se olvidan las apps permitidas.</string>
+    <string name="routines_assistant_title">asistente predeterminado</string>
+    <string name="routines_assistant_on">Omalauncher+ es tu asistente: en cualquier app, mantén pulsado inicio o encendido y pregunta a tu agente por lo que hay en pantalla. El mosaico «Preguntar por la pantalla» de los ajustes rápidos hace lo mismo.</string>
+    <string name="routines_assistant_off">Haz de Omalauncher+ la app de asistente digital y mantener pulsado inicio o encendido preguntará a tu agente por la pantalla en la que estás.</string>
+    <string name="routines_assistant_set">usar como asistente</string>
+    <string name="routines_assistant_change">cambiar</string>
+    <string name="routines_assistant_needs_screen">Ve la pantalla cuando el acceso a la pantalla está activado (ajustes › permisos › bloqueo de pantalla y agentes); hasta entonces solo abre la voz.</string>
+    <string name="routines_tasks_title">tareas de pantalla guardadas</string>
+    <string name="routines_tasks_none">Ninguna aún. Cuando el agente haga algo en el teléfono por ti, di «guárdalo como coffee»: luego se ejecuta desde una rutina, un mosaico o un gesto en segundos, sin el agente.</string>
+    <string name="routines_tasks_steps">%1$s · %2$d pasos</string>
+    <string name="routines_tasks_run">ejecutar</string>
+    <string name="routines_tasks_forget">olvidar</string>
+    <string name="action_task">ejecutar una tarea de pantalla guardada</string>
+    <string name="action_task_hint">el nombre de la tarea</string>
 </resources>

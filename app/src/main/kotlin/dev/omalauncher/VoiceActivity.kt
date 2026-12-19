@@ -48,6 +48,7 @@ class VoiceActivity : InstantActivity() {
     }
 
     private fun about(intent: Intent): VoiceSession.About? {
+        if (intent.getBooleanExtra(EXTRA_ASKING, false)) return pending.also { pending = null }
         val name = intent.getStringExtra(EXTRA_EDIT) ?: return null
         val spec = runtime.widgets.specs.firstOrNull { it.file.name == name } ?: return null
         return VoiceSession.About(getString(R.string.voice_note_edit, spec.name), editByVoicePrompt(spec))
@@ -76,6 +77,19 @@ class VoiceActivity : InstantActivity() {
         private const val EXTRA_EDIT = "edit"
 
         private const val EXTRA_BACK = "back"
+
+        private const val EXTRA_ASKING = "asking"
+
+        private var pending: VoiceSession.About? = null
+
+        @MainThread
+        fun asking(
+            context: Context,
+            about: VoiceSession.About?,
+        ): Intent {
+            pending = about
+            return Intent(context, VoiceActivity::class.java).putExtra(EXTRA_ASKING, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
 
         var front by mutableStateOf<VoiceActivity?>(null)
             @MainThread get

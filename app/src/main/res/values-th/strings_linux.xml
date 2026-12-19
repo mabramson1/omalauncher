@@ -244,4 +244,6 @@
     <string name="agent_reply_hint">ถามต่อ</string>
     <string name="share_to_computer">ไปยังคอมพิวเตอร์</string>
     <string name="share_to_computer_sent">ส่งไปยังคลิปบอร์ดของคอมพิวเตอร์แล้ว</string>
+    <string name="tile_screen">ถามเกี่ยวกับหน้าจอ</string>
+    <string name="assist_label">เอเจนต์ Omalauncher+</string>
 </resources>

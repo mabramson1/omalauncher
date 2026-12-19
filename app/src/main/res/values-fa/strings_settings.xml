@@ -220,4 +220,17 @@
     <string name="permissions_screen_agent">قفل صفحه و عامل‌ها</string>
     <string name="permissions_screen_agent_uses">یک سرویس دسترس‌پذیری · دو ضربه صفحه را قفل می‌کند · عامل‌های لینوکس صفحه را می‌خوانند، از آن عکس می‌گیرند و در برنامه‌هایی که اجازه بدهی ضربه می‌زنند و تایپ می‌کنند · حباب صدا روی برنامه‌های دیگر نمایش داده می‌شود</string>
     <string name="screen_agent_description">به Omalauncher اجازه می‌دهد وقتی روی صفحه اصلی دو ضربه می‌زنید یا ابزارکی درخواست می‌کند، صفحه را قفل کند. به عامل‌های برنامه‌نویسی در لینوکس Omalauncher اجازه می‌دهد صفحه را بخوانند، از آن عکس بگیرند و پس از اجازه‌ی تو در یک برنامه ضربه بزنند و تایپ کنند، و در طول گفتگو حباب صدای Omalauncher را روی برنامه‌های دیگر نشان می‌دهد. خاموش کردنش برنامه‌های مجاز را فراموش می‌کند.</string>
+    <string name="routines_assistant_title">دستیار پیش‌فرض</string>
+    <string name="routines_assistant_on">Omalauncher+ دستیار توست: در هر برنامه‌ای دکمهٔ خانه یا روشن/خاموش را نگه دار و از عاملت دربارهٔ آنچه روی صفحه است بپرس. کاشی «پرسش دربارهٔ صفحه» در تنظیمات سریع هم همین کار را می‌کند.</string>
+    <string name="routines_assistant_off">Omalauncher+ را برنامهٔ دستیار دیجیتال کن تا نگه داشتن دکمهٔ خانه یا روشن/خاموش از عاملت دربارهٔ صفحه‌ای که در آن هستی بپرسد.</string>
+    <string name="routines_assistant_set">تنظیم به‌عنوان دستیار</string>
+    <string name="routines_assistant_change">تغییر</string>
+    <string name="routines_assistant_needs_screen">وقتی دسترسی به صفحه روشن باشد صفحه را می‌بیند (تنظیمات › مجوزها › قفل صفحه و عامل‌ها)؛ تا آن موقع فقط صدا را باز می‌کند.</string>
+    <string name="routines_tasks_title">کارهای صفحهٔ ذخیره‌شده</string>
+    <string name="routines_tasks_none">هنوز هیچ. پس از اینکه عامل کاری روی گوشی برایت انجام داد، بگو «آن را با نام coffee ذخیره کن»: سپس در چند ثانیه از یک روال، کاشی یا اشاره اجرا می‌شود، بدون عامل.</string>
+    <string name="routines_tasks_steps">%1$s · %2$d گام</string>
+    <string name="routines_tasks_run">اجرا</string>
+    <string name="routines_tasks_forget">فراموش کن</string>
+    <string name="action_task">اجرای کار صفحهٔ ذخیره‌شده</string>
+    <string name="action_task_hint">نام کار</string>
 </resources>

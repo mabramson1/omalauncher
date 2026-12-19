@@ -259,4 +259,6 @@
     <string name="agent_reply_hint">繼續追問</string>
     <string name="share_to_computer">傳到電腦</string>
     <string name="share_to_computer_sent">已傳送到電腦的剪貼簿</string>
+    <string name="tile_screen">詢問這個畫面</string>
+    <string name="assist_label">Omalauncher+ 代理程式</string>
 </resources>

@@ -201,4 +201,17 @@
     <string name="permissions_screen_agent">képernyőzár és ügynökök</string>
     <string name="permissions_screen_agent_uses">kisegítő szolgáltatás · dupla koppintás lezárja a képernyőt · a linuxos ügynökök olvassák a képernyőt, képernyőképet készítenek, és koppintanak, gépelnek az engedélyezett appokban · a hang buboréka a többi app fölött jelenik meg</string>
     <string name="screen_agent_description">Lehetővé teszi, hogy az Omalauncher lezárja a képernyőt, ha Ön duplán koppint a kezdőképernyőre, vagy ha egy widget kéri. Az Omalauncher Linuxában futó kódolóügynökök olvashatják a képernyőt, képernyőképet készíthetnek, és koppinthatnak, gépelhetnek egy appban, miután engedélyezte, és beszélgetés közben az Omalauncher hangbuboréka a többi app fölött jelenik meg. Kikapcsoláskor az engedélyezett appok törlődnek.</string>
+    <string name="routines_assistant_title">alapértelmezett asszisztens</string>
+    <string name="routines_assistant_on">Az Omalauncher+ az asszisztense: bármelyik appban tartsa nyomva a kezdőlap vagy a bekapcsológombot, és kérdezze az ügynököt arról, ami a képernyőn van. A gyorsbeállítások „Kérdés a képernyőről” csempéje ugyanezt teszi.</string>
+    <string name="routines_assistant_off">Tegye az Omalauncher+-t digitális asszisztens appá, és a kezdőlap vagy a bekapcsológomb nyomva tartása megkérdezi az ügynököt arról a képernyőről, amelyen éppen van.</string>
+    <string name="routines_assistant_set">beállítás asszisztensként</string>
+    <string name="routines_assistant_change">módosítás</string>
+    <string name="routines_assistant_needs_screen">Akkor látja a képernyőt, ha a képernyő-hozzáférés be van kapcsolva (beállítások › engedélyek › képernyőzár és ügynökök); addig csak a hangot nyitja meg.</string>
+    <string name="routines_tasks_title">mentett képernyős feladatok</string>
+    <string name="routines_tasks_none">Még nincs. Miután az ügynök elvégzett valamit a telefonon, mondja: „mentsd el coffee néven”: ezután rutinból, csempéből vagy mozdulattal pár másodperc alatt fut, ügynök nélkül.</string>
+    <string name="routines_tasks_steps">%1$s · %2$d lépés</string>
+    <string name="routines_tasks_run">futtatás</string>
+    <string name="routines_tasks_forget">elfelejtés</string>
+    <string name="action_task">mentett képernyős feladat futtatása</string>
+    <string name="action_task_hint">a feladat neve</string>
 </resources>
