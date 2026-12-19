@@ -223,4 +223,5 @@
     <string name="live_task">Attività salvata in corso…</string>
     <string name="routines_live">aggiornamenti dal vivo nella now bar</string>
     <string name="routines_live_hint">Mentre un agente lavora (in background, a voce in altre app o un’attività salvata), compare nella Now Bar di Samsung e nel chip della barra di stato. Android 16 o successivo; su Samsung consentilo in Schermata di blocco › Now Bar.</string>
+    <string name="live_stop">ferma</string>
 </resources>

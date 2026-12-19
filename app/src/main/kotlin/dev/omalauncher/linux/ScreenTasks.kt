@@ -1,5 +1,8 @@
 package dev.omalauncher.linux
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import dev.omalauncher.widgets.lang.Json
 import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Obj
@@ -9,6 +12,9 @@ import java.io.File
 class ScreenTasks(
     private val dir: File,
 ) {
+    var changes by mutableIntStateOf(0)
+        private set
+
     @Synchronized
     fun names(): List<String> =
         dir.listFiles { f -> f.name.endsWith(SUFFIX) }?.map { it.name.removeSuffix(SUFFIX) }?.sortedBy { it.lowercase() }.orEmpty()
@@ -31,11 +37,11 @@ class ScreenTasks(
         val json = Json.write(Obj(mapOf("steps" to Lst(steps.map { step -> Lst(step.map(::Str)) })))) ?: return false
         val tmp = File(dir, ".${file.name}.tmp")
         tmp.writeText(json)
-        return tmp.renameTo(file)
+        return tmp.renameTo(file).also { if (it) changes++ }
     }
 
     @Synchronized
-    fun forget(name: String): Boolean = fileOf(name)?.delete() == true
+    fun forget(name: String): Boolean = (fileOf(name)?.delete() == true).also { if (it) changes++ }
 
     private fun fileOf(name: String): File? = name.trim().takeIf(::valid)?.let { File(dir, it + SUFFIX) }
 

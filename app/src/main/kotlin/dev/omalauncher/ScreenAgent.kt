@@ -301,7 +301,7 @@ class ScreenAgent : AccessibilityService() {
         fun settings(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         private const val ASIDE_MS = 600L
-        private const val FLASH_MS = 350L
+        private const val FLASH_MS = 220L
         private const val LOOK_AGAIN_MS = 150L
         private const val NO_APP_MS = 700L
     }

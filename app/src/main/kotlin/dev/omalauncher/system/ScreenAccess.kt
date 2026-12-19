@@ -341,6 +341,19 @@ internal class ScreenAccess(
         }
     }
 
+    override suspend fun glance(): ByteArray? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val bitmap = capture() ?: delay(SHOT_AGAIN_MS).let { capture() } ?: return null
+        return withContext(Dispatchers.Default) {
+            val scale = GLANCE_EDGE.toFloat() / maxOf(bitmap.width, bitmap.height)
+            val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
+            ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, GLANCE_QUALITY, it) }.toByteArray().also {
+                if (small !== bitmap) small.recycle()
+                bitmap.recycle()
+            }
+        }
+    }
+
     @RequiresApi(Build.VERSION_CODES.R)
     private suspend fun capture(): Bitmap? =
         withContext(Dispatchers.Main) {
@@ -469,6 +482,8 @@ internal class ScreenAccess(
         const val WEB_VIEW = "android.webkit.WebView"
         const val TAP_MS = 50L
         const val POINT_DP = 48
+        const val GLANCE_EDGE = 1280
+        const val GLANCE_QUALITY = 80
         const val HOLD_MS = 700L
         const val SCROLL_MS = 400L
         const val FLICK = 0.25f

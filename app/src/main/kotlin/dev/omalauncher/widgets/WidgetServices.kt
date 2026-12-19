@@ -146,6 +146,13 @@ import javax.net.ssl.HttpsURLConnection
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import dev.omalauncher.widgets.lang.textOrNull
+import android.Manifest
+import dev.omalauncher.ScreenAgent
+import dev.omalauncher.WakeWordService
+import dev.omalauncher.system.hasPermission
+import dev.omalauncher.voice.Orb
+import dev.omalauncher.voice.WakeWordModel
+import dev.omalauncher.widgets.lang.Bool
 
 private const val MAX_HTTP_BYTES = 1 shl 20
 
@@ -243,6 +250,7 @@ class WidgetServices(
             "drawer" -> drawer()
             "strip" -> strip()
             "modifiers" -> modifiers()
+            "orb" -> orb()
             else -> throw WidgetError("unknown android source $name")
         }
 
@@ -274,6 +282,7 @@ class WidgetServices(
             "recent" -> snapshotFlow { recent() }
             "strip" -> snapshotFlow { strip() }.flowOn(Dispatchers.Default)
             "modifiers" -> snapshotFlow { modifiers() }
+            "orb" -> snapshotFlow { orb() }.distinctUntilChanged()
             "drawer" -> runtime.bootstrap.state.map(::linuxWord).distinctUntilChanged().flatMapLatest { snapshotFlow { drawer() } }
                 .conflate()
                 .transform {
@@ -608,6 +617,55 @@ class WidgetServices(
         )
     }
 
+    private fun orb(): Value {
+        val voice = runtime.voice
+        val tasks = runtime.screenTasks
+        tasks.changes
+        WakeWordModel.files.changes
+        return Obj(
+            Orb.entries.associate { it.word to Bool(voice.orb(it)) } +
+                mapOf(
+                    "available" to Bool(ScreenAgent.declared(context)),
+                    "access" to Bool(ScreenAgent.on),
+                    "wakeWordReady" to Bool(WakeWordService.declared(context) && WakeWordModel.files.downloaded(context) && context.hasPermission(Manifest.permission.RECORD_AUDIO)),
+                    "phrase" to Str(voice.wakePhrase.said),
+                    "phrases" to Lst(WakeWordModel.Phrase.entries.map { Str(it.said) }),
+                    "phase" to Str(voice.phase.name.lowercase()),
+                    "busy" to Bool(voice.busy),
+                    "step" to (voice.steps.lastOrNull()?.trim()?.takeIf { it.isNotEmpty() }?.let(::Str) ?: Null),
+                    "answer" to (voice.unseen?.let(::Str) ?: Null),
+                    "tasks" to Lst(tasks.names().map(::Str)),
+                ),
+        )
+    }
+
+    private fun orbAct(
+        word: String,
+        second: Value?,
+    ) {
+        val voice = runtime.voice
+        when (word) {
+            "talk" -> if (!ScreenAgent.heard()) runtime.openVoice()
+            "stop" -> runtime.stopEverything()
+            "task" -> second.textOrNull()?.let(runtime::runScreenTask)
+            "phrase" -> {
+                val said = second.textOrNull() ?: return
+                val phrase = WakeWordModel.Phrase.entries.firstOrNull { it.said.equals(said, ignoreCase = true) || it.name.equals(said, ignoreCase = true) } ?: return
+                voice.useWakePhrase(phrase)
+                WakeWordService.sync(context)
+            }
+            else -> {
+                val o = Orb.entries.firstOrNull { it.word == word } ?: return
+                val on = (second as? Bool)?.v ?: !voice.orb(o)
+                voice.useOrb(o, on)
+                if (o == Orb.WakeWord) {
+                    if (on && !WakeWordModel.files.downloaded(context) && !WakeWordModel.files.downloading) WakeWordModel.files.download(context)
+                    WakeWordService.sync(context)
+                }
+            }
+        }
+    }
+
     private fun modifiers(): Value = Obj(runtime.keyboard.latches.mapValues { (_, m) -> Str(m.latch.name.lowercase()) })
 
     override fun act(
@@ -625,6 +683,7 @@ class WidgetServices(
             "pickImages" -> return runtime.keyboard.pickImages()
             "location" -> return runtime.location.request()
             "steps" -> return runtime.steps.request()
+            "orb" -> return orbAct(arg, args.getOrNull(1))
             "calendar" ->
                 return when {
                     arg == "request" -> runtime.calendar.request()

@@ -241,4 +241,5 @@
     <string name="live_task">جارٍ تشغيل المهمة المحفوظة…</string>
     <string name="routines_live">تحديثات مباشرة في شريط Now</string>
     <string name="routines_live_hint">أثناء عمل الوكيل (في الخلفية، أو بالصوت في تطبيقات أخرى، أو مهمة محفوظة) يظهر في شريط Now من Samsung وفي شارة شريط الحالة. Android 16 أو أحدث؛ على Samsung اسمح به من شاشة القفل › Now Bar.</string>
+    <string name="live_stop">إيقاف</string>
 </resources>

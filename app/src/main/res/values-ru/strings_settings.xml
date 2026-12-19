@@ -224,4 +224,5 @@
     <string name="live_task">Выполняется сохранённое задание…</string>
     <string name="routines_live">обновления в now bar</string>
     <string name="routines_live_hint">Пока агент работает (в фоне, голосом в других приложениях или сохранённое задание), это видно в Now Bar Samsung и в значке строки состояния. Android 16 и новее; на Samsung разрешите в Экран блокировки › Now Bar.</string>
+    <string name="live_stop">остановить</string>
 </resources>

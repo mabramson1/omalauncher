@@ -278,7 +278,7 @@ class FloatingBubble(
     private fun stopAll(rt: Runtime) {
         orb.haptic(HapticFeedbackConstants.CONTEXT_CLICK)
         speech?.cancel()
-        rt.voice.stop()
+        rt.stopEverything()
     }
 
     private fun followUp(

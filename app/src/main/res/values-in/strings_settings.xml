@@ -221,4 +221,5 @@
     <string name="live_task">Menjalankan tugas tersimpan…</string>
     <string name="routines_live">pembaruan langsung di now bar</string>
     <string name="routines_live_hint">Saat agen bekerja (di latar belakang, lewat suara di aplikasi lain, atau tugas tersimpan), statusnya muncul di Now Bar Samsung dan chip bilah status. Android 16 atau lebih baru; di Samsung, izinkan di Layar kunci › Now Bar.</string>
+    <string name="live_stop">hentikan</string>
 </resources>

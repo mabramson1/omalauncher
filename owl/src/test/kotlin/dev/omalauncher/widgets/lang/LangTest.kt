@@ -1578,6 +1578,30 @@ class LangTest {
         Compiler.compile("widget {\n meta { owl: 33 }\n let steps = 4\n Text { text: steps } }")
     }
 
+    @Test fun androidOrb() {
+        val src = "widget {\n meta { owl: 35 }\n source o = android.orb\n Column {\n Text { text: o.caption ? \"on\" : \"off\"; onTap: orb(\"caption\") }\n Text { text: \"talk\"; onTap: orb(\"talk\") }\n Text { text: \"mail\"; onTap: orb(\"task\", \"mail\") }\n Text { text: \"wake\"; onTap: orb(\"wakeWord\", true) }\n } }"
+        val p = Compiler.compile(src)
+        assertEquals(listOf("android.orb"), p.globals.filterIsInstance<Global.Source>().map { it.kind })
+        assertEquals(
+            listOf("read the voice orb's switches, its saved screen tasks and what it's doing", "change the voice orb's switches", "start the voice orb listening when you tap", "run the saved screen task: mail"),
+            p.commands,
+        )
+        assertEquals(
+            listOf("turns the voice orb's switches on and off, the wake word's microphone too; check which and when", "runs a saved screen task, which taps through apps as you; check which task and when"),
+            Review.risks(p.commands).map { it.removePrefix("command ").substringBefore(": ") },
+        )
+        val host = TestHost(p)
+        val rows = ((p.root.single() as WNode.Element).children).filterIsInstance<WNode.Element>()
+        for (r in rows) r.handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("orb caption", "orb talk", "orb task, mail", "orb wakeWord, true"), host.actions)
+        assertTrue(compileError(src.replace("owl: 35", "owl: 34")).contains("needs owl 35"))
+        assertTrue(compileError(src.replace("orb(\"caption\")", "orb(\"loud\")")).contains("orb takes"))
+        assertTrue(compileError(src.replace("orb(\"task\", \"mail\")", "orb(\"task\")")).contains("orb(\"task\", name)"))
+        assertTrue(compileError(src.replace(" Column {", " every 1m { orb(\"talk\") }\n Column {")).contains("only in onTap or onLongPress"))
+        assertTrue(compileError(src.replace(" Column {", " every 1m { orb(\"brief\", false) }\n Column {")).contains("not in a trigger"))
+        Compiler.compile(src.replace(" Column {", " every 1m { orb(\"stop\") }\n Column {"))
+    }
+
     @Test fun androidAccelerationAndEnvironment() {
         val src = "widget {\n meta { owl: 33 }\n source a = android.acceleration\n source e = android.environment\n state n = 0\n on a.shakes { n = n + 1 }\n Text { text: \"\${n} \${e.pressure ?? \"-\"}\" } }"
         val p = Compiler.compile(src)

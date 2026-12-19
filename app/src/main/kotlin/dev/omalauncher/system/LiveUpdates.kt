@@ -22,6 +22,7 @@ class LiveUpdates(
         chip: String?,
         step: Pair<Int, Int>? = null,
         tap: PendingIntent? = null,
+        stop: Pair<String, PendingIntent>? = null,
     ) {
         if (!enabled() || !nm.areNotificationsEnabled()) return
         nm.createNotificationChannel(
@@ -38,6 +39,7 @@ class LiveUpdates(
                 .setCategory(Notification.CATEGORY_PROGRESS)
         if (step == null) builder.setProgress(0, 0, true) else builder.setProgress(step.second, step.first, false)
         tap?.let(builder::setContentIntent)
+        stop?.let { (label, intent) -> builder.addAction(Notification.Action.Builder(null, label, intent).build()) }
         promote(builder, chip, true)
         runCatching { nm.notify(tag, ID, builder.build()) }
     }

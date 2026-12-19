@@ -376,7 +376,7 @@ class VoiceSession(
         about = a
         aboutNoted = false
         noteAbout()
-        picture?.let { attachPicture(it, "image/png") { p -> looked = p } }
+        picture?.let { attachPicture(it, if (it.path.orEmpty().endsWith(".jpg")) "image/jpeg" else "image/png") { p -> looked = p } }
     }
 
     private val brief get() = orb(Orb.Here) && orb(Orb.Brief) && screens == 0 && !typing

@@ -66,7 +66,7 @@ class WakeWordService : Service() {
     }
 
     private fun paused(): Boolean =
-        getSystemService(PowerManager::class.java)?.isInteractive == false ||
+        getSystemService(PowerManager::class.java)?.let { !it.isInteractive || it.isPowerSaveMode } != false ||
             getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true ||
             getSystemService(AudioManager::class.java)?.mode != AudioManager.MODE_NORMAL ||
             Speech.listeningAnywhere ||

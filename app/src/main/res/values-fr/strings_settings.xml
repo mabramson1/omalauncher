@@ -223,4 +223,5 @@
     <string name="live_task">Tâche enregistrée en cours…</string>
     <string name="routines_live">mises à jour en direct dans la now bar</string>
     <string name="routines_live_hint">Pendant qu’un agent travaille (en arrière-plan, à la voix dans d’autres applis ou une tâche enregistrée), il s’affiche dans la Now Bar de Samsung et la puce de la barre d’état. Android 16 ou plus ; sur Samsung, autorise-le dans Écran de verrouillage › Now Bar.</string>
+    <string name="live_stop">arrêter</string>
 </resources>

@@ -2,14 +2,15 @@ package dev.omalauncher.voice
 
 enum class Orb(
     val key: String,
+    val word: String,
     val default: Boolean,
 ) {
-    Here("talkHere", false),
-    Screen("orbScreen", true),
-    Caption("orbCaption", true),
-    FollowUp("orbFollowUp", true),
-    Brief("orbBrief", true),
-    Flash("orbFlash", true),
-    DoubleStop("orbDoubleStop", true),
-    WakeWord("wakeWord", false),
+    Here("talkHere", "here", false),
+    Screen("orbScreen", "screen", true),
+    Caption("orbCaption", "caption", true),
+    FollowUp("orbFollowUp", "followUp", true),
+    Brief("orbBrief", "brief", true),
+    Flash("orbFlash", "flash", true),
+    DoubleStop("orbDoubleStop", "doubleStop", true),
+    WakeWord("wakeWord", "wakeWord", false),
 }

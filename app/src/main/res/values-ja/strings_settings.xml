@@ -221,4 +221,5 @@
     <string name="live_task">保存したタスクを実行中…</string>
     <string name="routines_live">now bar にライブアップデート</string>
     <string name="routines_live_hint">エージェントの作業中（バックグラウンド、他のアプリでの音声操作、保存したタスク）は、Samsung の Now Bar とステータスバーのチップに表示されます。Android 16 以降。Samsung ではロック画面 › Now Bar で許可してください。</string>
+    <string name="live_stop">停止</string>
 </resources>

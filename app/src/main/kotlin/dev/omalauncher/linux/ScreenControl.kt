@@ -123,6 +123,8 @@ interface ScreenControl {
 
     suspend fun shot(): ScreenShot?
 
+    suspend fun glance(): ByteArray? = shot()?.png
+
     fun nodeApp(id: Int): ScreenApp?
 
     fun appAt(

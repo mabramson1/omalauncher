@@ -13,7 +13,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 34
+        const val LEVEL = 35
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         private const val MAX_PAGE = 1000
@@ -627,6 +627,27 @@ class Compiler private constructor(
         return globals.size - 1
     }
 
+    private fun orbCall(
+        call: Expr.Call,
+        args: List<Ev>,
+        handlerName: String?,
+    ) {
+        val word = (args[0].const as? Str)?.v
+        val trigger = TriggerKind.entries.any { it.word == handlerName }
+        if (word == "talk" || word == "task" || word == null) {
+            val what = if (word == "talk") "orb(\"talk\") turns the microphone on" else "orb(\"$word\", …) taps through apps as you"
+            if (handlerName == "onPress" || handlerName == "onRelease") fail("$what before the finger lifts: put it in onTap", call.pos)
+            if (trigger || handlerName !in CALL_HANDLERS) fail("$what, so it works only in onTap or onLongPress", call.pos)
+        }
+        if (trigger && word != "stop") fail("orb(\"${word ?: "…"}\") changes the voice orb, so it works in a handler of a touch like onTap, not in a trigger; orb(\"stop\") works anywhere", call.pos)
+        when (word) {
+            "talk" -> commands += "start the voice orb listening when you tap"
+            "stop" -> Unit
+            "task" -> commands += (args.getOrNull(1)?.const as? Str)?.v?.let { "run the saved screen task: $it" } ?: "run saved screen tasks"
+            else -> commands += "change the voice orb's switches"
+        }
+    }
+
     private fun listCommand(
         e: Expr,
         ev: Ev,
@@ -887,6 +908,7 @@ class Compiler private constructor(
                 if (e.name == "acceleration") commands += "read how the phone is moved and shaken while it shows"
                 if (e.name == "compass") commands += "read which way the phone points while it shows"
                 if (e.name == "steps") commands += "read how many steps you walked today, once you allow it"
+                if (e.name == "orb") commands += "read the voice orb's switches, its saved screen tasks and what it's doing"
                 if (e.name == "environment") commands += "read the phone's air pressure, light, temperature and humidity sensors while it shows"
                 Global.Source(d.name, "android.${e.name}", null, (every ?: 60.0).coerceAtLeast(1.0), false, 0)
             }
@@ -1476,6 +1498,7 @@ class Compiler private constructor(
                     if (TriggerKind.entries.any { it.word == handlerName } && word != null && word !in SPEECH_ANYWHERE) fail("speech(\"$word\") works in onTap, not in a trigger; stop and cancel work anywhere", call.pos)
                 }
                 if (call.name == "airpods") commands += AIRPODS_COMMAND
+                if (call.name == "orb") orbCall(call, args, handlerName)
                 if (call.name == "calls" && (args[0].const as? Str)?.v.let { it == "call" || it == null }) {
                     if (handlerName == "onPress" || handlerName == "onRelease") fail("calls(\"call\", …) places a phone call over the widget before the finger lifts: put it in onTap", call.pos)
                     if (TriggerKind.entries.any { it.word == handlerName }) fail("calls(\"call\", …) places a phone call, so it works in onTap, not in a trigger", call.pos)

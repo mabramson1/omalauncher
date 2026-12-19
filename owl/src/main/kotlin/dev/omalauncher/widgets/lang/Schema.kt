@@ -146,7 +146,8 @@ internal val SINCE =
         listOf("pickImage", PICK_INTO_STATE).associateWith { 31 } +
         mapOf(STORE_ACTION to 32, WALLPAPER_FILE to 32) +
         listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
-        mapOf("pixelIcons" to 34)
+        mapOf("pixelIcons" to 34) +
+        listOf("android.orb", "orb").associateWith { 35 }
 
 const val STORE_APP = "launcher:store"
 
@@ -271,7 +272,9 @@ val SPEECH_ANYWHERE = setOf("stop", "cancel")
 /** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps")
+val ORB_SWITCHES = listOf("here", "screen", "caption", "followUp", "brief", "flash", "doubleStop", "wakeWord")
+
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps", "orb")
 
 internal class Words(
     val words: Set<String>,
@@ -349,6 +352,16 @@ internal val ACTION_WORDS =
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },
         "location" to setOf("request").let { Words(it, "location takes request; where the phone is is in source x = android.location") },
         "steps" to setOf("request").let { Words(it, "steps takes request; the steps are in source x = android.steps") },
+        "orb" to
+            (setOf("talk", "stop", "task", "phrase") + ORB_SWITCHES).let { words ->
+                Words(
+                    words,
+                    "orb takes ${words.joinToString()}; what it's doing is in source x = android.orb",
+                    forms =
+                        mapOf("talk" to (1..1 to "orb(\"talk\")"), "stop" to (1..1 to "orb(\"stop\")"), "task" to (2..2 to "orb(\"task\", name)"), "phrase" to (2..2 to "orb(\"phrase\", said)")) +
+                            ORB_SWITCHES.associateWith { 1..2 to "orb(\"$it\"), which flips it, or orb(\"$it\", true)" },
+                )
+            },
         "calendar" to
             Words(
                 setOf("request", "open"),

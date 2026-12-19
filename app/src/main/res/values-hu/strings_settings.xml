@@ -218,4 +218,5 @@
     <string name="live_task">A mentett feladat fut…</string>
     <string name="routines_live">élő frissítések a now barban</string>
     <string name="routines_live_hint">Amíg egy ügynök dolgozik (a háttérben, hanggal más appokban vagy egy mentett feladat), megjelenik a Samsung Now Barban és az állapotsor címkéjén. Android 16 vagy újabb; Samsungon engedélyezze a Zárolási képernyő › Now Bar alatt.</string>
+    <string name="live_stop">leállítás</string>
 </resources>

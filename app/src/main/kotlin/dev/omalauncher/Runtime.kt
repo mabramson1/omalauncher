@@ -184,9 +184,20 @@ class Runtime(
 
     val screenTasks by lazy { ScreenTasks(File(context.filesDir, "screen-tasks")) }
 
+    private var taskJob: Job? = null
+
+    fun stopEverything() {
+        taskJob?.cancel()
+        taskJob = null
+        if (voiceSession.isInitialized()) voice.stop()
+    }
+
+    private fun stopAction(): Pair<String, PendingIntent> = context.getString(R.string.live_stop) to PendingIntent.getActivity(context, STOP_REQUEST, AssistActivity.stopping(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
     fun runScreenTask(name: String) {
-        scope.launch {
-            liveUpdates.show(TASK_LIVE, name, context.getString(R.string.live_task), chip = name)
+        taskJob?.cancel()
+        taskJob = scope.launch {
+            liveUpdates.show(TASK_LIVE, name, context.getString(R.string.live_task), chip = name, stop = stopAction())
             val answer = try {
                 screenCommands.run(listOf("run", name))
             } finally {
@@ -220,8 +231,13 @@ class Runtime(
     fun lookForVoice() {
         scope.launch {
             val c = ScreenAgent.control?.takeUnless { it.locked() } ?: return@launch
-            val view = c.read()?.takeIf { it.app.pkg != context.packageName && it.nodes.isNotEmpty() } ?: return@launch
-            val shot = c.shot()?.let { picture -> withContext(Dispatchers.IO) { File(context.cacheDir, "orb-screen.png").also { f -> f.writeBytes(picture.png) } } }
+            val glance = async { c.glance() }
+            val view = c.read()?.takeIf { it.app.pkg != context.packageName && it.nodes.isNotEmpty() }
+            if (view == null) {
+                glance.cancel()
+                return@launch
+            }
+            val shot = glance.await()?.let { jpeg -> withContext(Dispatchers.IO) { File(context.cacheDir, "orb-screen.jpg").also { f -> f.writeBytes(jpeg) } } }
             voice.lookAt(VoiceSession.About(context.getString(R.string.voice_note_screen, view.app.label), screenPrompt(view.app.label, view.json(), shot != null)), shot?.let(Uri::fromFile))
         }
     }
@@ -252,7 +268,7 @@ class Runtime(
                     liveUpdates.clear(VOICE_LIVE)
                 } else {
                     val tap = PendingIntent.getActivity(context, VOICE_LIVE.hashCode(), VoiceActivity.back(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                    liveUpdates.show(VOICE_LIVE, working.first ?: context.getString(R.string.activity_voice), working.second ?: context.getString(R.string.agent_thinking), chip = working.first, tap = tap)
+                    liveUpdates.show(VOICE_LIVE, working.first ?: context.getString(R.string.activity_voice), working.second ?: context.getString(R.string.agent_thinking), chip = working.first, tap = tap, stop = stopAction())
                 }
             }
         }
@@ -1008,6 +1024,7 @@ class Runtime(
         private const val TAG = "runtime"
         private const val VOICE_LIVE = "voice"
         private const val TASK_LIVE = "task"
+        private const val STOP_REQUEST = 6101
         private const val ROUTINE_SHELL_SECONDS = 120
         private const val MCP_SETUP_SECONDS = 120
         private const val SETUP_DONE = "setup_done"
