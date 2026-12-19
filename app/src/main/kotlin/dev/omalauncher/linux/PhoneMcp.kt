@@ -158,7 +158,7 @@ internal class PhoneMcp(
                 tool(
                     "phone_screen_act",
                     "Acts on the phone's screen like omalauncher screen: action open [app|link], tap [id | text], hold, type [text] or [id|label, text], fill, key [enter], scroll [down] or [to, text], " +
-                        "swipe [x1, y1, x2, y2], wait [text, seconds], back, home, recents, notifications, shot, save [name] (keeps what was done since the last open as a task), tasks, forget [name]. " +
+                        "swipe [x1, y1, x2, y2], wait [text, seconds], back, home, recents, notifications, shot, do [step, step...] (several steps, each like \"tap Search\", in one go, returning the screen after the last: the quickest way), save [name] (keeps what was done since the last open as a task), tasks, forget [name]. " +
                         "The first tap or typing in an app waits for the user to allow that app.",
                     Obj(mapOf("type" to Str("object"), "properties" to Obj(mapOf("action" to prop("string", "the screen command"), "args" to Obj(mapOf("type" to Str("array"), "description" to Str("its arguments, in order"))))), "required" to Lst(listOf(Str("action"))))),
                     false,

@@ -51,6 +51,7 @@ class ScreenCommands(
         c.aside()
         val rest = args.drop(1)
         if (word == "run") return runTask(c, rest)
+        if (word == "do") return batch(c, rest)
         val replay = if (word in ACTS && !replaying) replayable(c, word, rest) else null
         return when (word) {
             "dump" -> if (rest.isNotEmpty()) Answer.Usage("screen dump: no arguments") else dump(c)
@@ -122,6 +123,23 @@ class ScreenCommands(
         val t = tasks ?: return Answer.Error(NO_TASKS)
         val name = rest.singleOrNull()?.trim() ?: return Answer.Usage("screen forget <name>")
         return if (t.forget(name)) Answer.Ok(null) else Answer.Error("no saved task \"$name\"")
+    }
+
+    private suspend fun batch(
+        c: ScreenControl,
+        rest: List<String>,
+    ): Answer {
+        if (rest.isEmpty()) return Answer.Usage(DO_USAGE)
+        val steps = rest.map { step -> splitStep(step)?.takeIf { it.isNotEmpty() && it[0] !in NOT_IN_DO } ?: return Answer.Usage(DO_USAGE) }
+        for ((i, step) in steps.withIndex()) {
+            deadline = now() + BUDGET_MS
+            val answer = runAlone(step)
+            if (answer is Answer.Denied || answer is Answer.Usage) return answer
+            if (!answer.text.startsWith("ok")) {
+                return Answer.Error("step ${i + 1} of ${steps.size} (${rest[i]}) didn't work, so what came after it wasn't done: ${answer.text.substringAfter(": ")}")
+            }
+        }
+        return dump(c)
     }
 
     private suspend fun runTask(
@@ -441,8 +459,10 @@ class ScreenCommands(
 
     companion object {
         private val PLACES = ScreenPlace.entries.map { it.word }
-        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("save", "run", "tasks", "forget")
-        private val ACTS = WORDS - setOf("dump", "shot", "wait", "save", "run", "tasks", "forget")
+        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget")
+        private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget")
+        private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget")
+        private const val DO_USAGE = "screen do '<step>' '<step>'…: screen commands without the word screen, each in quotes, such as do 'tap Search' 'type \"pizza near me\"' 'key enter'; runs them in order, stops at the first that doesn't work, and lists the screen after the last"
         private const val MAX_RECORDED = 60
         private const val REPLAY_TRIES = 8
         private const val REPLAY_STEP_MS = 1_000L
@@ -488,3 +508,32 @@ class ScreenCommands(
 private val Enum<*>.word get() = name.lowercase()
 
 private fun String.whole(): Int? = toIntOrNull()?.takeIf { it >= 0 }
+
+internal fun splitStep(step: String): List<String>? {
+    val words = ArrayList<String>()
+    val word = StringBuilder()
+    var quote: Char? = null
+    var inWord = false
+    for (ch in step) {
+        when {
+            quote != null && ch == quote -> quote = null
+            quote != null -> word.append(ch)
+            ch == '"' || ch == '\'' -> {
+                quote = ch
+                inWord = true
+            }
+            ch.isWhitespace() -> {
+                if (inWord) words += word.toString()
+                word.clear()
+                inWord = false
+            }
+            else -> {
+                word.append(ch)
+                inWord = true
+            }
+        }
+    }
+    if (quote != null) return null
+    if (inWord) words += word.toString()
+    return words
+}

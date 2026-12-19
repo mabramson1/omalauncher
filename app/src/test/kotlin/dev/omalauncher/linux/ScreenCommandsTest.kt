@@ -209,6 +209,24 @@ class ScreenCommandsTest {
         dir.deleteRecursively()
     }
 
+    @Test fun doRunsStepsInOneGoAndListsTheScreenAfter() {
+        val answer = run("do", "tap Send", "type \"on my way\"", "key enter")
+        assertTrue(answer, answer.startsWith("ok\n{") && answer.contains("\"nodes\""))
+        assertEquals(listOf("tap 0", "type on my way", "key Enter"), screen.done)
+        val stopped = run("do", "tap Nothing", "type hi")
+        assertTrue(stopped, stopped.startsWith("error: step 1 of 2 (tap Nothing) didn't work"))
+        assertEquals(3, screen.done.size)
+        assertTrue(run("do", "dump").startsWith("usage"))
+        assertTrue(run("do", "type 'unclosed").startsWith("usage"))
+    }
+
+    @Test fun stepsSplitLikeAShell() {
+        assertEquals(listOf("type", "on my way"), splitStep("type \"on my way\""))
+        assertEquals(listOf("fill", "Search", "it's"), splitStep("fill Search \"it's\""))
+        assertEquals(listOf("tap", "text", "7"), splitStep("  tap   text 7 "))
+        assertEquals(null, splitStep("type 'x"))
+    }
+
     @Test fun thePlayBuildSaysItCant() {
         assertEquals("error: " + ScreenCommands.NOT_HERE, run("tap", "1", declared = false))
         assertTrue(screen.done.isEmpty())

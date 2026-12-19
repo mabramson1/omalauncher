@@ -115,6 +115,12 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   unless given): prints that node
        omalauncher screen back | home | recents
                                   Android's back, home and recent apps
+       omalauncher screen do '<step>' '<step>'...
+                                  several commands in one go, each in quotes
+                                  without the word screen ('tap Search'
+                                  'type "pizza near me"' 'key enter'); stops at
+                                  the first that doesn't work, and prints the
+                                  screen after the last, like omalauncher screen
        omalauncher screen save <name>
                                   keeps what was done on the screen since the
                                   last \`omalauncher screen open\` as a task that
