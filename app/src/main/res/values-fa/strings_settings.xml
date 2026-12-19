@@ -191,7 +191,7 @@
     <string name="routines_agents_phone">عامل‌ها از گوشی استفاده می‌کنند</string>
     <string name="routines_agents_phone_hint">عامل‌های Linux اعلان‌ها، تقویم و پیامک‌ها را می‌خوانند و پس از اجازه روی گوشی به جای شما عمل می‌کنند</string>
     <string name="routines_agents_mcp">گوشی به‌عنوان سرور MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code و Codex گوشی را به‌صورت ابزار (phone) می‌گیرند، از پیش تنظیم‌شده</string>
+    <string name="routines_agents_mcp_hint">Claude Code، Codex، Grok، Antigravity و Cursor گوشی را به‌صورت ابزار (phone) می‌گیرند، از پیش تنظیم‌شده</string>
     <string name="routines_agents_background">عامل‌ها در پس‌زمینه پاسخ می‌دهند</string>
     <string name="routines_agents_background_hint">کنش‌های agent: به‌صورت اعلانی که می‌توانید به آن پاسخ دهید جواب می‌دهند؛ خاموش، ترمینال باز می‌کنند</string>
     <string name="routines_link_phone">رایانه‌ها اعلان‌ها را می‌بینند</string>
@@ -240,4 +240,18 @@
     <string name="live_stop">توقف</string>
     <string name="live_waiting">در %1$s منتظر توست</string>
     <string name="live_waiting_text">وقتی به %1$s برگردی، عامل ادامه می‌دهد</string>
+    <string name="routines_live_allowed">اندروید اجازهٔ به‌روزرسانی زنده را می‌دهد</string>
+    <string name="routines_live_blocked">اندروید هنوز اجازهٔ به‌روزرسانی زنده نمی‌دهد</string>
+    <string name="routines_live_allow">اجازه</string>
+    <string name="routines_live_try">امتحان کن</string>
+    <string name="routines_live_try_title">یک به‌روزرسانی زنده</string>
+    <string name="routines_live_try_text">عامل در حال کار این‌طور نشان داده می‌شود؛ ۱۵ ثانیه بعد می‌رود</string>
+    <string name="routines_live_samsung">در گوشی‌های Galaxy، وقتی اندروید اجازه دهد Now Bar به‌روزرسانی‌های زندهٔ برنامه را نشان می‌دهد؛ اگر باز هم چیزی نشان نداد، اعلان‌های زنده برای همهٔ برنامه‌ها را در تنظیمات سامسونگ روشن کن (در One UI 8 در گزینه‌های توسعه‌دهنده).</string>
+    <string name="routines_live_old">به‌روزرسانی زنده به اندروید ۱۶ نیاز دارد</string>
+    <string name="routines_mcp_for">برای %1$s تنظیم شده</string>
+    <string name="routines_mcp_none">هنوز هیچ‌کدام از این عامل‌ها نصب نشده</string>
+    <string name="routines_cues">لرزش هنگام شروع یا پایان روال</string>
+    <string name="routines_cues_hint">دو ضربه وقتی روالی با صفحه، مزاحم نشوید یا برنامه‌های پنهان شروع می‌شود، یکی وقتی تمام می‌شود</string>
+    <string name="routines_notes_title">یادداشت‌های عامل‌ها دربارهٔ برنامه‌ها</string>
+    <string name="routines_notes_none">هنوز هیچ: عامل‌ها وقتی جای چیزها را در برنامه یاد می‌گیرند یادداشت می‌کنند</string>
 </resources>

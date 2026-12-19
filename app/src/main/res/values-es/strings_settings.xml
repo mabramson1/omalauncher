@@ -177,7 +177,7 @@
     <string name="routines_agents_phone">los agentes usan el teléfono</string>
     <string name="routines_agents_phone_hint">Los agentes en Linux leen notificaciones, calendario y mensajes, y actúan por ti cuando lo permites en el teléfono</string>
     <string name="routines_agents_mcp">teléfono como servidor MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code y Codex reciben el teléfono como herramientas (phone), ya configuradas</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity y Cursor reciben el teléfono como herramientas (phone), ya configuradas</string>
     <string name="routines_agents_background">los agentes responden en segundo plano</string>
     <string name="routines_agents_background_hint">las acciones agent: responden con una notificación a la que puedes contestar; apagado, abren una terminal</string>
     <string name="routines_link_phone">los ordenadores ven las notificaciones</string>
@@ -226,4 +226,18 @@
     <string name="live_stop">parar</string>
     <string name="live_waiting">te espera en %1$s</string>
     <string name="live_waiting_text">el agente sigue cuando vuelvas a %1$s</string>
+    <string name="routines_live_allowed">Android permite mostrar actualizaciones en vivo</string>
+    <string name="routines_live_blocked">Android aún no permite actualizaciones en vivo</string>
+    <string name="routines_live_allow">permitir</string>
+    <string name="routines_live_try">probar uno</string>
+    <string name="routines_live_try_title">Una actualización en vivo</string>
+    <string name="routines_live_try_text">Así se ve un agente trabajando; se va en 15 segundos</string>
+    <string name="routines_live_samsung">En un Galaxy, la Now Bar muestra las actualizaciones en vivo de una app cuando Android las permite; si aún no muestra ninguna, activa las notificaciones en vivo para todas las apps en los ajustes de Samsung (opciones de desarrollador en One UI 8).</string>
+    <string name="routines_live_old">las actualizaciones en vivo necesitan Android 16</string>
+    <string name="routines_mcp_for">configurado para %1$s</string>
+    <string name="routines_mcp_none">aún no hay ninguno de estos agentes instalado</string>
+    <string name="routines_cues">vibrar cuando una rutina empieza o termina</string>
+    <string name="routines_cues_hint">dos toques cuando empieza una con página, no molestar o apps ocultas, uno cuando termina</string>
+    <string name="routines_notes_title">notas de los agentes sobre apps</string>
+    <string name="routines_notes_none">aún ninguna: los agentes las guardan a medida que aprenden dónde está cada cosa en una app</string>
 </resources>

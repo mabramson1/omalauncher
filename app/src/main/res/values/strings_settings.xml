@@ -192,7 +192,7 @@
     <string name="routines_agents_phone">agents use the phone</string>
     <string name="routines_agents_phone_hint">Agents in Linux read notifications, calendar and texts, and act as you once you allow it on the phone</string>
     <string name="routines_agents_mcp">phone as an MCP server</string>
-    <string name="routines_agents_mcp_hint">Claude Code and Codex get the phone as tools (phone), set up for them</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity and Cursor get the phone as tools (phone), set up for them</string>
     <string name="routines_agents_background">agents answer in the background</string>
     <string name="routines_agents_background_hint">agent: actions answer as a notification you can reply to; off, they open a terminal</string>
     <string name="routines_link_phone">computers see notifications</string>
@@ -241,4 +241,18 @@
     <string name="live_stop">stop</string>
     <string name="live_waiting">waiting for you in %1$s</string>
     <string name="live_waiting_text">the agent goes on when you\'re back in %1$s</string>
+    <string name="routines_live_allowed">Android lets it show live updates</string>
+    <string name="routines_live_blocked">Android doesn\'t let it show live updates yet</string>
+    <string name="routines_live_allow">allow</string>
+    <string name="routines_live_try">try one</string>
+    <string name="routines_live_try_title">A live update</string>
+    <string name="routines_live_try_text">This is how an agent at work shows; it goes in 15 seconds</string>
+    <string name="routines_live_samsung">On a Galaxy, the Now Bar takes an app\'s live updates once Android allows them; if it still shows none, turn on live notifications for all apps in Samsung\'s settings (developer options on One UI 8).</string>
+    <string name="routines_live_old">live updates need Android 16</string>
+    <string name="routines_mcp_for">set up for %1$s</string>
+    <string name="routines_mcp_none">none of these agents is installed yet</string>
+    <string name="routines_cues">a buzz when a routine starts or ends</string>
+    <string name="routines_cues_hint">two taps when one with a page, dnd or hidden apps starts, one when it ends</string>
+    <string name="routines_notes_title">notes agents keep on apps</string>
+    <string name="routines_notes_none">none yet: agents keep them as they learn where things are in an app</string>
 </resources>

@@ -171,7 +171,7 @@
     <string name="routines_agents_phone">เอเจนต์ใช้โทรศัพท์</string>
     <string name="routines_agents_phone_hint">เอเจนต์ใน Linux อ่านการแจ้งเตือน ปฏิทิน และข้อความ และทำแทนคุณเมื่อคุณอนุญาตบนโทรศัพท์</string>
     <string name="routines_agents_mcp">โทรศัพท์เป็นเซิร์ฟเวอร์ MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code และ Codex ได้โทรศัพท์เป็นเครื่องมือ (phone) ตั้งค่าไว้ให้แล้ว</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity และ Cursor ได้โทรศัพท์เป็นเครื่องมือ (phone) ตั้งค่าไว้ให้แล้ว</string>
     <string name="routines_agents_background">เอเจนต์ตอบในเบื้องหลัง</string>
     <string name="routines_agents_background_hint">การกระทำ agent: ตอบเป็นการแจ้งเตือนที่คุณตอบกลับได้ ถ้าปิดจะเปิดเทอร์มินัล</string>
     <string name="routines_link_phone">คอมพิวเตอร์เห็นการแจ้งเตือน</string>
@@ -220,4 +220,18 @@
     <string name="live_stop">หยุด</string>
     <string name="live_waiting">รอคุณอยู่ใน %1$s</string>
     <string name="live_waiting_text">เอเจนต์จะทำต่อเมื่อคุณกลับไปที่ %1$s</string>
+    <string name="routines_live_allowed">Android อนุญาตการอัปเดตแบบสด</string>
+    <string name="routines_live_blocked">Android ยังไม่อนุญาตการอัปเดตแบบสด</string>
+    <string name="routines_live_allow">อนุญาต</string>
+    <string name="routines_live_try">ลองดู</string>
+    <string name="routines_live_try_title">การอัปเดตแบบสด</string>
+    <string name="routines_live_try_text">เอเจนต์ที่กำลังทำงานจะแสดงแบบนี้ และจะหายไปใน 15 วินาที</string>
+    <string name="routines_live_samsung">บน Galaxy แถบ Now Bar จะแสดงการอัปเดตแบบสดของแอปเมื่อ Android อนุญาต หากยังไม่แสดง ให้เปิดการแจ้งเตือนแบบสดสำหรับทุกแอปในการตั้งค่าของ Samsung (อยู่ในตัวเลือกนักพัฒนาบน One UI 8)</string>
+    <string name="routines_live_old">การอัปเดตแบบสดต้องใช้ Android 16</string>
+    <string name="routines_mcp_for">ตั้งค่าให้ %1$s แล้ว</string>
+    <string name="routines_mcp_none">ยังไม่ได้ติดตั้งเอเจนต์เหล่านี้</string>
+    <string name="routines_cues">สั่นเมื่อรูทีนเริ่มหรือจบ</string>
+    <string name="routines_cues_hint">สั่นสองครั้งเมื่อรูทีนที่มีหน้า ห้ามรบกวน หรือแอปที่ซ่อนเริ่ม และหนึ่งครั้งเมื่อจบ</string>
+    <string name="routines_notes_title">บันทึกของเอเจนต์เกี่ยวกับแอป</string>
+    <string name="routines_notes_none">ยังไม่มี เอเจนต์จะจดไว้เมื่อเรียนรู้ว่าอะไรอยู่ตรงไหนในแอป</string>
 </resources>

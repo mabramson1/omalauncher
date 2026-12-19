@@ -175,7 +175,7 @@
     <string name="routines_agents_phone">agen memakai ponsel</string>
     <string name="routines_agents_phone_hint">Agen di Linux membaca notifikasi, kalender, dan SMS, dan bertindak atas namamu setelah kamu izinkan di ponsel</string>
     <string name="routines_agents_mcp">ponsel sebagai server MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code dan Codex mendapat ponsel sebagai alat (phone), sudah disiapkan</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity, dan Cursor mendapat ponsel sebagai alat (phone), sudah disiapkan</string>
     <string name="routines_agents_background">agen menjawab di latar belakang</string>
     <string name="routines_agents_background_hint">aksi agent: menjawab sebagai notifikasi yang bisa kamu balas; jika mati, membuka terminal</string>
     <string name="routines_link_phone">komputer melihat notifikasi</string>
@@ -224,4 +224,18 @@
     <string name="live_stop">hentikan</string>
     <string name="live_waiting">menunggumu di %1$s</string>
     <string name="live_waiting_text">agen lanjut saat kamu kembali ke %1$s</string>
+    <string name="routines_live_allowed">Android mengizinkan pembaruan langsung</string>
+    <string name="routines_live_blocked">Android belum mengizinkan pembaruan langsung</string>
+    <string name="routines_live_allow">izinkan</string>
+    <string name="routines_live_try">coba satu</string>
+    <string name="routines_live_try_title">Pembaruan langsung</string>
+    <string name="routines_live_try_text">Begini agen yang sedang bekerja tampil; hilang dalam 15 detik</string>
+    <string name="routines_live_samsung">Di Galaxy, Now Bar menampilkan pembaruan langsung aplikasi setelah Android mengizinkannya; jika masih tidak ada, aktifkan notifikasi langsung untuk semua aplikasi di pengaturan Samsung (opsi pengembang di One UI 8).</string>
+    <string name="routines_live_old">pembaruan langsung butuh Android 16</string>
+    <string name="routines_mcp_for">disiapkan untuk %1$s</string>
+    <string name="routines_mcp_none">belum ada agen ini yang terpasang</string>
+    <string name="routines_cues">getar saat rutinitas mulai atau selesai</string>
+    <string name="routines_cues_hint">dua getar saat rutinitas dengan halaman, jangan ganggu, atau aplikasi tersembunyi mulai, satu saat selesai</string>
+    <string name="routines_notes_title">catatan agen tentang aplikasi</string>
+    <string name="routines_notes_none">belum ada: agen mencatatnya saat mempelajari letak sesuatu di aplikasi</string>
 </resources>

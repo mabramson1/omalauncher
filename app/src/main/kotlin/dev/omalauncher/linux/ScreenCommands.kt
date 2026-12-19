@@ -582,8 +582,9 @@ class ScreenCommands(
             "the user hasn't let the launcher use the screen; they turn it on in the launcher's settings (permissions), " +
                 "an accessibility service"
         const val LOCKED = "the phone is locked or its screen is off; the screen commands work only while the user has it unlocked"
+        const val UNLISTED_MARK = "lists nothing in the window in front"
         private const val BLANK =
-            "lists nothing in the window in front; `omalauncher screen shot` shows it. A game or a drawing takes taps at points; " +
+            "$UNLISTED_MARK; `omalauncher screen shot` shows it. A game or a drawing takes taps at points; " +
                 "a dialog that ignores them is kept from agents by its app, so ask the user to answer it"
         private const val STALE = "no such node on the screen any more, or it shows something else by now; run `omalauncher screen` again for fresh ids, or use the text on it if that keeps changing"
         private const val MOVED = "the screen changed while the user was asked; list it again and retry"

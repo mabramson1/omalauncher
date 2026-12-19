@@ -177,7 +177,7 @@
     <string name="routines_agents_phone">gli agenti usano il telefono</string>
     <string name="routines_agents_phone_hint">Gli agenti in Linux leggono notifiche, calendario e SMS, e agiscono per te quando lo consenti sul telefono</string>
     <string name="routines_agents_mcp">telefono come server MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code e Codex ricevono il telefono come strumenti (phone), già configurati</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity e Cursor ricevono il telefono come strumenti (phone), già configurati</string>
     <string name="routines_agents_background">gli agenti rispondono in background</string>
     <string name="routines_agents_background_hint">le azioni agent: rispondono con una notifica a cui puoi replicare; spento, aprono un terminale</string>
     <string name="routines_link_phone">i computer vedono le notifiche</string>
@@ -226,4 +226,18 @@
     <string name="live_stop">ferma</string>
     <string name="live_waiting">ti aspetta in %1$s</string>
     <string name="live_waiting_text">l\'agente riprende quando torni in %1$s</string>
+    <string name="routines_live_allowed">Android consente gli aggiornamenti dal vivo</string>
+    <string name="routines_live_blocked">Android non consente ancora gli aggiornamenti dal vivo</string>
+    <string name="routines_live_allow">consenti</string>
+    <string name="routines_live_try">provane uno</string>
+    <string name="routines_live_try_title">Un aggiornamento dal vivo</string>
+    <string name="routines_live_try_text">Così appare un agente al lavoro; sparisce tra 15 secondi</string>
+    <string name="routines_live_samsung">Su un Galaxy, la Now Bar mostra gli aggiornamenti dal vivo di un\'app quando Android li consente; se non ne mostra ancora, attiva le notifiche dal vivo per tutte le app nelle impostazioni Samsung (opzioni sviluppatore su One UI 8).</string>
+    <string name="routines_live_old">gli aggiornamenti dal vivo richiedono Android 16</string>
+    <string name="routines_mcp_for">configurato per %1$s</string>
+    <string name="routines_mcp_none">nessuno di questi agenti è ancora installato</string>
+    <string name="routines_cues">vibra quando una routine inizia o finisce</string>
+    <string name="routines_cues_hint">due vibrazioni quando ne inizia una con pagina, non disturbare o app nascoste, una quando finisce</string>
+    <string name="routines_notes_title">note degli agenti sulle app</string>
+    <string name="routines_notes_none">ancora nessuna: gli agenti le prendono man mano che imparano dove sono le cose in un\'app</string>
 </resources>

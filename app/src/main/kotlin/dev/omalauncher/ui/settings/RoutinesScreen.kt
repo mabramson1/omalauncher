@@ -54,6 +54,11 @@ import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
 import dev.omalauncher.system.HomeSchedule
 import java.util.Locale
+import android.app.NotificationManager
+import android.os.Build
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -102,6 +107,8 @@ fun RoutinesScreen(
             }
             if (rules.any { "dnd" in it.lowercase().split(' ') } && !runtime.routines.dndAllowed) Note(stringResource(R.string.routines_dnd_needs_access))
             BracketAction(stringResource(R.string.routines_add_rule), Palette.accent, Modifier.offset(x = (-8).dp)) { addingRule = true }
+            val cues = LauncherStyle.style[Style.ROUTINE_CUES]
+            SwitchRow(stringResource(R.string.routines_cues), stringResource(R.string.routines_cues_hint), cues, turnOn = { style.update { it.with(Style.ROUTINE_CUES, true) } }, turnOff = { style.update { it.with(Style.ROUTINE_CUES, false) } })
 
             Spacer(Modifier.height(8.dp))
             Heading(stringResource(R.string.routines_prompts))
@@ -140,10 +147,13 @@ fun RoutinesScreen(
             for ((flag, title, hint) in AGENT_SWITCHES) {
                 val on = LauncherStyle.style[flag]
                 SwitchRow(stringResource(title), stringResource(hint), on, turnOn = { style.update { it.with(flag, true) } }, turnOff = { style.update { it.with(flag, false) } })
+                if (flag == Style.AGENTS_MCP && on && LauncherStyle.style[Style.AGENTS_PHONE]) McpAgentsNote(runtime)
+                if (flag == Style.LIVE_UPDATES && on) LiveUpdatesCard(runtime)
             }
             if (LauncherStyle.style[Style.LINK_PHONE]) BrowserLinkCard(runtime.browserLink)
             AssistantCard()
             ScreenTasksCard(runtime)
+            ScreenNotesCard(runtime)
         }
     }
     if (addingRule) {
@@ -231,6 +241,83 @@ private fun ScreenTasksCard(runtime: Runtime) {
     }
 }
 
+@Composable
+private fun McpAgentsNote(runtime: Runtime) {
+    val names = runtime.agents.installed.filter { it.bin in MCP_AGENTS }.map { it.name }
+    Note(if (names.isEmpty()) stringResource(R.string.routines_mcp_none) else stringResource(R.string.routines_mcp_for, names.joinToString(", ")))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LiveUpdatesCard(runtime: Runtime) {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(promotionAllowed(context)) }
+    LifecycleResumeEffect(Unit) {
+        allowed = promotionAllowed(context)
+        onPauseOrDispose {}
+    }
+    val scope = rememberCoroutineScope()
+    val title = stringResource(R.string.routines_live_try_title)
+    val text = stringResource(R.string.routines_live_try_text)
+    Column(Modifier.fillMaxWidth().card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
+            Note(stringResource(R.string.routines_live_old))
+            return@Column
+        }
+        Note(stringResource(if (allowed) R.string.routines_live_allowed else R.string.routines_live_blocked))
+        FlowRow(Modifier.offset(x = (-8).dp)) {
+            if (!allowed) {
+                BracketAction(stringResource(R.string.routines_live_allow), Palette.accent) {
+                    val promotion = Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(promotion) }.onFailure {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
+            }
+            BracketAction(stringResource(R.string.routines_live_try), Palette.muted) {
+                scope.launch {
+                    runtime.liveUpdates.show(LIVE_TRY, title, text, chip = title.take(LIVE_CHIP))
+                    delay(LIVE_TRY_MS)
+                    runtime.liveUpdates.clear(LIVE_TRY)
+                }
+            }
+        }
+        Note(stringResource(R.string.routines_live_samsung))
+    }
+}
+
+private fun promotionAllowed(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && context.getSystemService(NotificationManager::class.java)?.canPostPromotedNotifications() == true
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ScreenNotesCard(runtime: Runtime) {
+    val context = LocalContext.current
+    val notes = runtime.screenNotes
+    var apps by remember { mutableStateOf(notes.apps()) }
+    LifecycleResumeEffect(Unit) {
+        apps = notes.apps()
+        onPauseOrDispose {}
+    }
+    Column(Modifier.fillMaxWidth().card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        BasicText(stringResource(R.string.routines_notes_title), style = Mono.copy(fontSize = TextSize.Item))
+        if (apps.isEmpty()) Note(stringResource(R.string.routines_notes_none))
+        for (pkg in apps) {
+            val label = remember(pkg) { runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg) }
+            BasicText(label, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small))
+            for ((i, note) in notes.of(pkg).withIndex()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BasicText(note, Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Small))
+                    BracketAction(stringResource(R.string.routines_tasks_forget), Palette.red) {
+                        notes.remove(pkg, i + 1)
+                        apps = notes.apps()
+                    }
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BrowserLinkCard(link: BrowserLink) {
@@ -268,6 +355,12 @@ private val AGENT_SWITCHES =
         Triple(Style.LIVE_UPDATES, R.string.routines_live, R.string.routines_live_hint),
         Triple(Style.LINK_PHONE, R.string.routines_link_phone, R.string.routines_link_phone_hint),
     )
+
+private val MCP_AGENTS = setOf("claude", "codex", "grok", "agy", "cursor-agent")
+
+private const val LIVE_TRY = "try"
+private const val LIVE_TRY_MS = 15_000L
+private const val LIVE_CHIP = 12
 
 private const val TILES = 3
 internal const val NO_TILE = "-"

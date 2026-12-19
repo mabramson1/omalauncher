@@ -176,7 +176,7 @@
     <string name="routines_agents_phone">ajanlar telefonu kullanır</string>
     <string name="routines_agents_phone_hint">Linux\'taki ajanlar bildirimleri, takvimi ve mesajları okur; telefonda izin verince senin yerine işlem yapar</string>
     <string name="routines_agents_mcp">telefon MCP sunucusu olarak</string>
-    <string name="routines_agents_mcp_hint">Claude Code ve Codex telefonu araç (phone) olarak alır, hazır kurulu</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity ve Cursor telefonu araç (phone) olarak alır, hazır kurulu</string>
     <string name="routines_agents_background">ajanlar arka planda yanıtlar</string>
     <string name="routines_agents_background_hint">agent: eylemleri yanıtlayabileceğin bir bildirimle cevap verir; kapalıyken terminal açar</string>
     <string name="routines_link_phone">bilgisayarlar bildirimleri görür</string>
@@ -225,4 +225,18 @@
     <string name="live_stop">durdur</string>
     <string name="live_waiting">%1$s içinde seni bekliyor</string>
     <string name="live_waiting_text">%1$s uygulamasına dönünce ajan devam eder</string>
+    <string name="routines_live_allowed">Android canlı güncellemelere izin veriyor</string>
+    <string name="routines_live_blocked">Android henüz canlı güncellemelere izin vermiyor</string>
+    <string name="routines_live_allow">izin ver</string>
+    <string name="routines_live_try">bir tane dene</string>
+    <string name="routines_live_try_title">Canlı güncelleme</string>
+    <string name="routines_live_try_text">Çalışan bir ajan böyle görünür; 15 saniyede kaybolur</string>
+    <string name="routines_live_samsung">Galaxy\'de Now Bar, Android izin verdiğinde bir uygulamanın canlı güncellemelerini gösterir; hâlâ göstermiyorsa Samsung ayarlarında tüm uygulamalar için canlı bildirimleri aç (One UI 8\'de geliştirici seçeneklerinde).</string>
+    <string name="routines_live_old">canlı güncellemeler için Android 16 gerekir</string>
+    <string name="routines_mcp_for">%1$s için kuruldu</string>
+    <string name="routines_mcp_none">bu ajanlardan hiçbiri henüz kurulu değil</string>
+    <string name="routines_cues">bir rutin başlayınca ya da bitince titreşim</string>
+    <string name="routines_cues_hint">sayfa, rahatsız etmeyin ya da gizli uygulama içeren bir rutin başlayınca iki, bitince bir titreşim</string>
+    <string name="routines_notes_title">ajanların uygulama notları</string>
+    <string name="routines_notes_none">henüz yok: ajanlar bir uygulamada neyin nerede olduğunu öğrendikçe tutar</string>
 </resources>

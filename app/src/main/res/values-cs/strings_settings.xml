@@ -174,7 +174,7 @@
     <string name="routines_agents_phone">agenti používají telefon</string>
     <string name="routines_agents_phone_hint">Agenti v Linuxu čtou oznámení, kalendář a zprávy a jednají za vás, když to povolíte na telefonu</string>
     <string name="routines_agents_mcp">telefon jako MCP server</string>
-    <string name="routines_agents_mcp_hint">Claude Code a Codex dostanou telefon jako nástroje (phone), už nastavené</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity a Cursor dostanou telefon jako nástroje (phone), už nastavené</string>
     <string name="routines_agents_background">agenti odpovídají na pozadí</string>
     <string name="routines_agents_background_hint">akce agent: odpovídají oznámením, na které můžete odpovědět; vypnuté otevřou terminál</string>
     <string name="routines_link_phone">počítače vidí oznámení</string>
@@ -223,4 +223,18 @@
     <string name="live_stop">zastavit</string>
     <string name="live_waiting">čeká na tebe v %1$s</string>
     <string name="live_waiting_text">agent pokračuje, až se vrátíš do %1$s</string>
+    <string name="routines_live_allowed">Android povoluje živé aktualizace</string>
+    <string name="routines_live_blocked">Android zatím živé aktualizace nepovoluje</string>
+    <string name="routines_live_allow">povolit</string>
+    <string name="routines_live_try">vyzkoušet</string>
+    <string name="routines_live_try_title">Živá aktualizace</string>
+    <string name="routines_live_try_text">Takhle se zobrazí agent při práci; za 15 sekund zmizí</string>
+    <string name="routines_live_samsung">Na telefonu Galaxy přebírá Now Bar živé aktualizace aplikace, jakmile je Android povolí; pokud stále nic neukazuje, zapni živá oznámení pro všechny aplikace v nastavení Samsungu (v One UI 8 v možnostech pro vývojáře).</string>
+    <string name="routines_live_old">živé aktualizace potřebují Android 16</string>
+    <string name="routines_mcp_for">nastaveno pro %1$s</string>
+    <string name="routines_mcp_none">žádný z těchto agentů ještě není nainstalovaný</string>
+    <string name="routines_cues">zavibrovat, když rutina začne nebo skončí</string>
+    <string name="routines_cues_hint">dvakrát, když začne rutina se stránkou, nerušit nebo skrytými aplikacemi, jednou, když skončí</string>
+    <string name="routines_notes_title">poznámky agentů k aplikacím</string>
+    <string name="routines_notes_none">zatím žádné: agenti si je zapisují, jak poznávají, kde co v aplikaci je</string>
 </resources>

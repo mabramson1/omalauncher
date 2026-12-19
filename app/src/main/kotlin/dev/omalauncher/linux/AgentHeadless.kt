@@ -15,6 +15,9 @@ object AgentHeadless {
             "gemini" -> "gemini -p $q"
             "opencode" -> "opencode run ${if (continuing) "--continue " else ""}$q"
             "qwen" -> "qwen -p $q"
+            "grok" -> "grok --no-auto-update -p $q"
+            "cursor-agent" -> "cursor-agent -p --output-format text $q"
+            "agy" -> "script -qec ${shellQuote("agy -p $q")} /dev/null | tr -d '\\r'"
             else -> null
         }
     }

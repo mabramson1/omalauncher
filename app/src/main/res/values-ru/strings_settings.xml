@@ -178,7 +178,7 @@
     <string name="routines_agents_phone">агенты пользуются телефоном</string>
     <string name="routines_agents_phone_hint">Агенты в Linux читают уведомления, календарь и SMS и действуют за вас, когда вы разрешите на телефоне</string>
     <string name="routines_agents_mcp">телефон как сервер MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code и Codex получают телефон как инструменты (phone), уже настроенные</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity и Cursor получают телефон как инструменты (phone), уже настроенные</string>
     <string name="routines_agents_background">агенты отвечают в фоне</string>
     <string name="routines_agents_background_hint">действия agent: отвечают уведомлением, на которое можно ответить; выкл. — открывают терминал</string>
     <string name="routines_link_phone">компьютеры видят уведомления</string>
@@ -227,4 +227,18 @@
     <string name="live_stop">остановить</string>
     <string name="live_waiting">ждёт тебя в %1$s</string>
     <string name="live_waiting_text">агент продолжит, когда ты вернёшься в %1$s</string>
+    <string name="routines_live_allowed">Android разрешает живые обновления</string>
+    <string name="routines_live_blocked">Android пока не разрешает живые обновления</string>
+    <string name="routines_live_allow">разрешить</string>
+    <string name="routines_live_try">попробовать</string>
+    <string name="routines_live_try_title">Живое обновление</string>
+    <string name="routines_live_try_text">Так выглядит агент за работой; исчезнет через 15 секунд</string>
+    <string name="routines_live_samsung">На Galaxy панель Now Bar показывает живые обновления приложения, как только Android их разрешит; если и тогда ничего нет, включи живые уведомления для всех приложений в настройках Samsung (в One UI 8 — в параметрах разработчика).</string>
+    <string name="routines_live_old">для живых обновлений нужен Android 16</string>
+    <string name="routines_mcp_for">настроено для %1$s</string>
+    <string name="routines_mcp_none">ни один из этих агентов ещё не установлен</string>
+    <string name="routines_cues">вибрация, когда сценарий начинается или заканчивается</string>
+    <string name="routines_cues_hint">два раза, когда начинается сценарий со страницей, «не беспокоить» или скрытыми приложениями, один — когда заканчивается</string>
+    <string name="routines_notes_title">заметки агентов о приложениях</string>
+    <string name="routines_notes_none">пока нет: агенты записывают их, когда узнают, где что в приложении</string>
 </resources>

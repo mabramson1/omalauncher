@@ -194,7 +194,7 @@
     <string name="routines_agents_phone">agenci używają telefonu</string>
     <string name="routines_agents_phone_hint">Agenci w Linuksie czytają powiadomienia, kalendarz i SMS-y oraz działają za ciebie, gdy pozwolisz na telefonie</string>
     <string name="routines_agents_mcp">telefon jako serwer MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code i Codex dostają telefon jako narzędzia (phone), skonfigurowane</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity i Cursor dostają telefon jako narzędzia (phone), skonfigurowane</string>
     <string name="routines_agents_background">agenci odpowiadają w tle</string>
     <string name="routines_agents_background_hint">akcje agent: odpowiadają powiadomieniem, na które możesz odpisać; wyłączone otwierają terminal</string>
     <string name="routines_link_phone">komputery widzą powiadomienia</string>
@@ -243,4 +243,18 @@
     <string name="live_stop">zatrzymaj</string>
     <string name="live_waiting">czeka na ciebie w %1$s</string>
     <string name="live_waiting_text">agent wróci do pracy, gdy wrócisz do %1$s</string>
+    <string name="routines_live_allowed">Android pozwala na aktualizacje na żywo</string>
+    <string name="routines_live_blocked">Android jeszcze nie pozwala na aktualizacje na żywo</string>
+    <string name="routines_live_allow">zezwól</string>
+    <string name="routines_live_try">wypróbuj</string>
+    <string name="routines_live_try_title">Aktualizacja na żywo</string>
+    <string name="routines_live_try_text">Tak wygląda pracujący agent; zniknie za 15 sekund</string>
+    <string name="routines_live_samsung">Na Galaxy pasek Now Bar pokazuje aktualizacje na żywo aplikacji, gdy Android na nie pozwoli; jeśli nadal nic nie widać, włącz powiadomienia na żywo dla wszystkich aplikacji w ustawieniach Samsunga (w One UI 8 w opcjach programisty).</string>
+    <string name="routines_live_old">aktualizacje na żywo wymagają Androida 16</string>
+    <string name="routines_mcp_for">skonfigurowane dla: %1$s</string>
+    <string name="routines_mcp_none">żaden z tych agentów nie jest jeszcze zainstalowany</string>
+    <string name="routines_cues">wibracja, gdy rutyna się zaczyna lub kończy</string>
+    <string name="routines_cues_hint">dwa razy, gdy zaczyna się rutyna ze stroną, trybem nie przeszkadzać lub ukrytymi aplikacjami, raz, gdy się kończy</string>
+    <string name="routines_notes_title">notatki agentów o aplikacjach</string>
+    <string name="routines_notes_none">jeszcze żadnych: agenci zapisują je, gdy uczą się, gdzie co jest w aplikacji</string>
 </resources>

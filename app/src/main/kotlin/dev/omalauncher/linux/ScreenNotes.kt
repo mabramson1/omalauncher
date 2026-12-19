@@ -9,6 +9,9 @@ class ScreenNotes(
     private val dir: File,
 ) {
     @Synchronized
+    fun apps(): List<String> = dir.listFiles { f -> f.name.endsWith(".json") && !f.name.startsWith(".") }?.map { it.name.removeSuffix(".json") }?.sorted().orEmpty()
+
+    @Synchronized
     fun of(pkg: String): List<String> {
         val file = fileOf(pkg) ?: return emptyList()
         if (!file.isFile) return emptyList()

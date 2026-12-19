@@ -177,7 +177,7 @@
     <string name="routines_agents_phone">les agents utilisent le téléphone</string>
     <string name="routines_agents_phone_hint">Les agents dans Linux lisent notifications, agenda et SMS, et agissent pour toi une fois que tu l’autorises sur le téléphone</string>
     <string name="routines_agents_mcp">téléphone comme serveur MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code et Codex reçoivent le téléphone comme outils (phone), configurés pour eux</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity et Cursor reçoivent le téléphone comme outils (phone), configurés pour eux</string>
     <string name="routines_agents_background">les agents répondent en arrière-plan</string>
     <string name="routines_agents_background_hint">les actions agent: répondent par une notification à laquelle tu peux répondre ; désactivé, elles ouvrent un terminal</string>
     <string name="routines_link_phone">les ordinateurs voient les notifications</string>
@@ -226,4 +226,18 @@
     <string name="live_stop">arrêter</string>
     <string name="live_waiting">t\'attend dans %1$s</string>
     <string name="live_waiting_text">l\'agent reprend quand tu reviens dans %1$s</string>
+    <string name="routines_live_allowed">Android autorise les mises à jour en direct</string>
+    <string name="routines_live_blocked">Android n\'autorise pas encore les mises à jour en direct</string>
+    <string name="routines_live_allow">autoriser</string>
+    <string name="routines_live_try">en essayer une</string>
+    <string name="routines_live_try_title">Une mise à jour en direct</string>
+    <string name="routines_live_try_text">Voici comment un agent au travail s\'affiche ; ça part dans 15 secondes</string>
+    <string name="routines_live_samsung">Sur un Galaxy, la Now Bar affiche les mises à jour en direct d\'une app dès qu\'Android les autorise ; si elle n\'en montre toujours aucune, active les notifications en direct pour toutes les apps dans les réglages Samsung (options de développement sous One UI 8).</string>
+    <string name="routines_live_old">les mises à jour en direct demandent Android 16</string>
+    <string name="routines_mcp_for">configuré pour %1$s</string>
+    <string name="routines_mcp_none">aucun de ces agents n\'est encore installé</string>
+    <string name="routines_cues">vibrer quand une routine commence ou finit</string>
+    <string name="routines_cues_hint">deux vibrations quand une routine avec page, ne pas déranger ou apps masquées commence, une quand elle finit</string>
+    <string name="routines_notes_title">notes des agents sur les apps</string>
+    <string name="routines_notes_none">aucune pour l\'instant : les agents en prennent en apprenant où sont les choses dans une app</string>
 </resources>

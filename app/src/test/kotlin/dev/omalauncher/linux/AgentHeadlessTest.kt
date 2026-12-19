@@ -11,6 +11,9 @@ class AgentHeadlessTest {
         assertTrue(AgentHeadless.command("claude", "and tomorrow?", true)!!.startsWith("claude -p --continue "))
         assertEquals("codex exec resume --last 'and tomorrow?'", AgentHeadless.command("codex", "and tomorrow?", true))
         assertEquals("gemini -p 'brief me'", AgentHeadless.command("gemini", "brief me", false))
+        assertEquals("grok --no-auto-update -p 'brief me'", AgentHeadless.command("grok", "brief me", false))
+        assertEquals("cursor-agent -p --output-format text 'brief me'", AgentHeadless.command("cursor-agent", "brief me", false))
+        assertTrue(AgentHeadless.command("agy", "brief me", false)!!.startsWith("script -qec "))
         assertNull("one without a print mode opens a terminal instead", AgentHeadless.command("amp", "brief me", false))
     }
 

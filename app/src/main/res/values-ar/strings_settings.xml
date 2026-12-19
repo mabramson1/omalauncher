@@ -195,7 +195,7 @@
     <string name="routines_agents_phone">الوكلاء يستخدمون الهاتف</string>
     <string name="routines_agents_phone_hint">يقرأ الوكلاء في Linux الإشعارات والتقويم والرسائل، ويتصرفون باسمك بعد أن تسمح على الهاتف</string>
     <string name="routines_agents_mcp">الهاتف كخادم MCP</string>
-    <string name="routines_agents_mcp_hint">يحصل Claude Code وCodex على الهاتف كأدوات (phone)، مُعدّة لهما</string>
+    <string name="routines_agents_mcp_hint">يحصل Claude Code وCodex وGrok وAntigravity وCursor على الهاتف كأدوات (phone)، مُعدّة لهما</string>
     <string name="routines_agents_background">الوكلاء يجيبون في الخلفية</string>
     <string name="routines_agents_background_hint">إجراءات agent: تجيب كإشعار يمكنك الرد عليه؛ عند الإيقاف تفتح طرفية</string>
     <string name="routines_link_phone">الحواسيب ترى الإشعارات</string>
@@ -244,4 +244,18 @@
     <string name="live_stop">إيقاف</string>
     <string name="live_waiting">في انتظارك في %1$s</string>
     <string name="live_waiting_text">يتابع الوكيل عند عودتك إلى %1$s</string>
+    <string name="routines_live_allowed">يسمح أندرويد بعرض التحديثات المباشرة</string>
+    <string name="routines_live_blocked">لا يسمح أندرويد بعرض التحديثات المباشرة بعد</string>
+    <string name="routines_live_allow">سماح</string>
+    <string name="routines_live_try">جرّب واحدًا</string>
+    <string name="routines_live_try_title">تحديث مباشر</string>
+    <string name="routines_live_try_text">هكذا يظهر وكيل أثناء عمله؛ يختفي بعد 15 ثانية</string>
+    <string name="routines_live_samsung">على هواتف Galaxy، يعرض Now Bar التحديثات المباشرة لتطبيق ما بعد أن يسمح بها أندرويد؛ وإن لم يعرض شيئًا، فعّل الإشعارات المباشرة لكل التطبيقات في إعدادات سامسونج (خيارات المطوّر في One UI 8).</string>
+    <string name="routines_live_old">تحتاج التحديثات المباشرة إلى أندرويد 16</string>
+    <string name="routines_mcp_for">مُعدّ لـ %1$s</string>
+    <string name="routines_mcp_none">لم يُثبَّت أي من هؤلاء الوكلاء بعد</string>
+    <string name="routines_cues">اهتزاز عند بدء روتين أو انتهائه</string>
+    <string name="routines_cues_hint">نقرتان عند بدء روتين فيه صفحة أو عدم إزعاج أو تطبيقات مخفية، ونقرة عند انتهائه</string>
+    <string name="routines_notes_title">ملاحظات الوكلاء عن التطبيقات</string>
+    <string name="routines_notes_none">لا شيء بعد: يدوّنها الوكلاء وهم يتعلمون أماكن الأشياء في التطبيق</string>
 </resources>

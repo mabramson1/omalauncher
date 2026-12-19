@@ -190,7 +190,7 @@
     <string name="routines_agents_phone">tác tử dùng điện thoại</string>
     <string name="routines_agents_phone_hint">Tác tử trong Linux đọc thông báo, lịch và tin nhắn, và hành động thay bạn khi bạn cho phép trên điện thoại</string>
     <string name="routines_agents_mcp">điện thoại làm máy chủ MCP</string>
-    <string name="routines_agents_mcp_hint">Claude Code và Codex nhận điện thoại làm công cụ (phone), đã thiết lập sẵn</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity và Cursor nhận điện thoại làm công cụ (phone), đã thiết lập sẵn</string>
     <string name="routines_agents_background">tác tử trả lời trong nền</string>
     <string name="routines_agents_background_hint">hành động agent: trả lời bằng thông báo bạn có thể phản hồi; khi tắt sẽ mở terminal</string>
     <string name="routines_link_phone">máy tính thấy thông báo</string>
@@ -239,4 +239,18 @@
     <string name="live_stop">dừng</string>
     <string name="live_waiting">đang chờ bạn ở %1$s</string>
     <string name="live_waiting_text">tác nhân sẽ tiếp tục khi bạn quay lại %1$s</string>
+    <string name="routines_live_allowed">Android cho phép cập nhật trực tiếp</string>
+    <string name="routines_live_blocked">Android chưa cho phép cập nhật trực tiếp</string>
+    <string name="routines_live_allow">cho phép</string>
+    <string name="routines_live_try">thử một cái</string>
+    <string name="routines_live_try_title">Một cập nhật trực tiếp</string>
+    <string name="routines_live_try_text">Tác nhân đang làm việc sẽ hiện thế này; sau 15 giây sẽ biến mất</string>
+    <string name="routines_live_samsung">Trên Galaxy, Now Bar hiện cập nhật trực tiếp của ứng dụng khi Android cho phép; nếu vẫn không thấy, hãy bật thông báo trực tiếp cho mọi ứng dụng trong cài đặt Samsung (tùy chọn nhà phát triển trên One UI 8).</string>
+    <string name="routines_live_old">cập nhật trực tiếp cần Android 16</string>
+    <string name="routines_mcp_for">đã thiết lập cho %1$s</string>
+    <string name="routines_mcp_none">chưa cài tác nhân nào trong số này</string>
+    <string name="routines_cues">rung khi một thói quen bắt đầu hoặc kết thúc</string>
+    <string name="routines_cues_hint">rung hai lần khi thói quen có trang, không làm phiền hoặc ẩn ứng dụng bắt đầu, một lần khi kết thúc</string>
+    <string name="routines_notes_title">ghi chú của tác nhân về ứng dụng</string>
+    <string name="routines_notes_none">chưa có: tác nhân ghi lại khi biết mọi thứ nằm đâu trong ứng dụng</string>
 </resources>

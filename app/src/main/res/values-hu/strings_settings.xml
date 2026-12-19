@@ -172,7 +172,7 @@
     <string name="routines_agents_phone">az ügynökök használják a telefont</string>
     <string name="routines_agents_phone_hint">A Linuxban futó ügynökök olvassák az értesítéseket, a naptárt és az üzeneteket, és az Ön nevében járnak el, ha a telefonon engedélyezi</string>
     <string name="routines_agents_mcp">a telefon mint MCP-szerver</string>
-    <string name="routines_agents_mcp_hint">A Claude Code és a Codex eszközként (phone) kapja a telefont, beállítva</string>
+    <string name="routines_agents_mcp_hint">A Claude Code, a Codex, a Grok, az Antigravity és a Cursor eszközként (phone) kapja a telefont, beállítva</string>
     <string name="routines_agents_background">az ügynökök a háttérben válaszolnak</string>
     <string name="routines_agents_background_hint">az agent: műveletek válaszolható értesítésben felelnek; kikapcsolva terminált nyitnak</string>
     <string name="routines_link_phone">a számítógépek látják az értesítéseket</string>
@@ -221,4 +221,18 @@
     <string name="live_stop">leállítás</string>
     <string name="live_waiting">vár rád itt: %1$s</string>
     <string name="live_waiting_text">az ügynök folytatja, ha visszatérsz ide: %1$s</string>
+    <string name="routines_live_allowed">az Android engedi az élő frissítéseket</string>
+    <string name="routines_live_blocked">az Android még nem engedi az élő frissítéseket</string>
+    <string name="routines_live_allow">engedélyezés</string>
+    <string name="routines_live_try">kipróbálás</string>
+    <string name="routines_live_try_title">Egy élő frissítés</string>
+    <string name="routines_live_try_text">Így látszik egy dolgozó ügynök; 15 másodperc múlva eltűnik</string>
+    <string name="routines_live_samsung">Galaxy telefonon a Now Bar megjeleníti egy alkalmazás élő frissítéseit, ha az Android engedi; ha továbbra sem mutat semmit, kapcsold be az élő értesítéseket minden alkalmazáshoz a Samsung beállításaiban (One UI 8-on a fejlesztői beállításoknál).</string>
+    <string name="routines_live_old">az élő frissítésekhez Android 16 kell</string>
+    <string name="routines_mcp_for">beállítva: %1$s</string>
+    <string name="routines_mcp_none">ezek közül még egy ügynök sincs telepítve</string>
+    <string name="routines_cues">rezgés, amikor egy rutin indul vagy véget ér</string>
+    <string name="routines_cues_hint">két rezgés, amikor oldallal, ne zavarjanak móddal vagy rejtett alkalmazásokkal járó rutin indul, egy, amikor véget ér</string>
+    <string name="routines_notes_title">az ügynökök jegyzetei az alkalmazásokról</string>
+    <string name="routines_notes_none">még nincs: az ügynökök akkor írják, amikor megtanulják, mi hol van egy alkalmazásban</string>
 </resources>

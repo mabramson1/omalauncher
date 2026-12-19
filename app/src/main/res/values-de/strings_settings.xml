@@ -184,7 +184,7 @@
     <string name="routines_agents_phone">agenten nutzen das handy</string>
     <string name="routines_agents_phone_hint">Agenten in Linux lesen Benachrichtigungen, Kalender und SMS und handeln für dich, sobald du es am Handy erlaubst</string>
     <string name="routines_agents_mcp">handy als MCP-server</string>
-    <string name="routines_agents_mcp_hint">Claude Code und Codex bekommen das Handy als Werkzeuge (phone), für sie eingerichtet</string>
+    <string name="routines_agents_mcp_hint">Claude Code, Codex, Grok, Antigravity und Cursor bekommen das Handy als Werkzeuge (phone), für sie eingerichtet</string>
     <string name="routines_agents_background">agenten antworten im hintergrund</string>
     <string name="routines_agents_background_hint">agent:-aktionen antworten als benachrichtigung, auf die du antworten kannst; aus öffnen sie ein terminal</string>
     <string name="routines_link_phone">computer sehen benachrichtigungen</string>
@@ -233,4 +233,18 @@
     <string name="live_stop">stopp</string>
     <string name="live_waiting">wartet in %1$s auf dich</string>
     <string name="live_waiting_text">der agent macht weiter, sobald du wieder in %1$s bist</string>
+    <string name="routines_live_allowed">Android erlaubt live-updates</string>
+    <string name="routines_live_blocked">Android erlaubt noch keine live-updates</string>
+    <string name="routines_live_allow">erlauben</string>
+    <string name="routines_live_try">eins ausprobieren</string>
+    <string name="routines_live_try_title">Ein Live-Update</string>
+    <string name="routines_live_try_text">So zeigt sich ein Agent bei der Arbeit; nach 15 Sekunden ist es weg</string>
+    <string name="routines_live_samsung">Auf einem Galaxy übernimmt die Now Bar die live-updates einer app, sobald Android sie erlaubt; zeigt sie dann noch keine, schalte live-benachrichtigungen für alle apps in den Samsung-einstellungen ein (unter One UI 8 in den entwickleroptionen).</string>
+    <string name="routines_live_old">live-updates brauchen Android 16</string>
+    <string name="routines_mcp_for">eingerichtet für %1$s</string>
+    <string name="routines_mcp_none">keiner dieser agenten ist schon installiert</string>
+    <string name="routines_cues">kurz vibrieren, wenn eine routine beginnt oder endet</string>
+    <string name="routines_cues_hint">zweimal, wenn eine mit seite, nicht stören oder versteckten apps beginnt, einmal, wenn sie endet</string>
+    <string name="routines_notes_title">notizen der agenten zu apps</string>
+    <string name="routines_notes_none">noch keine: agenten schreiben sie, wenn sie lernen, wo in einer app was ist</string>
 </resources>

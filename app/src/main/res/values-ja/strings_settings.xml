@@ -175,7 +175,7 @@
     <string name="routines_agents_phone">エージェントがスマホを使う</string>
     <string name="routines_agents_phone_hint">Linux内のエージェントが通知・カレンダー・SMSを読み、スマホで許可すればあなたとして操作します</string>
     <string name="routines_agents_mcp">スマホをMCPサーバーに</string>
-    <string name="routines_agents_mcp_hint">Claude CodeとCodexにスマホをツール（phone）として設定します</string>
+    <string name="routines_agents_mcp_hint">Claude Code・Codex・Grok・Antigravity・Cursorにスマホをツール（phone）として設定します</string>
     <string name="routines_agents_background">エージェントがバックグラウンドで回答</string>
     <string name="routines_agents_background_hint">agent: アクションは返信できる通知で回答します。オフだとターミナルを開きます</string>
     <string name="routines_link_phone">パソコンに通知を表示</string>
@@ -224,4 +224,18 @@
     <string name="live_stop">停止</string>
     <string name="live_waiting">%1$s で待っています</string>
     <string name="live_waiting_text">%1$s に戻るとエージェントが続けます</string>
+    <string name="routines_live_allowed">Android でライブ アップデートが許可されています</string>
+    <string name="routines_live_blocked">Android でライブ アップデートがまだ許可されていません</string>
+    <string name="routines_live_allow">許可</string>
+    <string name="routines_live_try">試す</string>
+    <string name="routines_live_try_title">ライブ アップデート</string>
+    <string name="routines_live_try_text">エージェントの作業中はこう表示されます。15 秒で消えます</string>
+    <string name="routines_live_samsung">Galaxy では、Android が許可するとアプリのライブ アップデートが Now Bar に出ます。それでも出ない場合は、Samsung の設定ですべてのアプリのライブ通知をオンにしてください（One UI 8 では開発者向けオプション）。</string>
+    <string name="routines_live_old">ライブ アップデートには Android 16 が必要です</string>
+    <string name="routines_mcp_for">%1$s に設定済み</string>
+    <string name="routines_mcp_none">これらのエージェントはまだインストールされていません</string>
+    <string name="routines_cues">ルーティンの開始・終了時に振動</string>
+    <string name="routines_cues_hint">ページ・おやすみモード・非表示アプリを含むルーティンの開始時に 2 回、終了時に 1 回</string>
+    <string name="routines_notes_title">エージェントのアプリメモ</string>
+    <string name="routines_notes_none">まだありません。エージェントがアプリの配置を覚えると残します</string>
 </resources>

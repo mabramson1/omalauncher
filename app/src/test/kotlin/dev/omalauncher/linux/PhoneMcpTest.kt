@@ -12,6 +12,7 @@ import org.junit.Test
 
 class PhoneMcpTest {
     private val asked = ArrayList<List<String>>()
+    private var game = false
     private val mcp =
         PhoneMcp(
             "1.20.0.4",
@@ -23,6 +24,7 @@ class PhoneMcpTest {
             screen = { words ->
                 asked += listOf("screen") + words
                 when {
+                    words.isEmpty() && game -> PhoneBridge.Answer.Error("Game lists nothing in the window in front; `omalauncher screen shot` shows it")
                     words.isEmpty() -> PhoneBridge.Answer.OkJson("{\"app\":\"Chat\"}")
                     words.first() == "shot" -> PhoneBridge.Answer.Ok(Obj(mapOf("path" to Str("/tmp/s.jpg"))), ScreenShot(byteArrayOf(1, 2, 3), 1080, 2400, "image/jpeg"))
                     else -> PhoneBridge.Answer.Ok(null)
@@ -59,6 +61,13 @@ class PhoneMcpTest {
     @Test fun aShotComesBackAsAPicture() {
         val out = call("""{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"phone_screen_act","arguments":{"action":"shot"}}}""")
         assertTrue(out, out.contains("{\"type\":\"image\",\"data\":\"AQID\",\"mimeType\":\"image/jpeg\"}"))
+    }
+
+    @Test fun readingAGameGivesItsPicture() {
+        game = true
+        val out = call("""{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"phone_screen","arguments":{}}}""")
+        assertTrue(out, out.contains("\"mimeType\":\"image/jpeg\""))
+        assertEquals(listOf(listOf("screen"), listOf("screen", "shot")), asked)
     }
 
     @Test fun setupAddsAndRemovesIt() {

@@ -54,7 +54,7 @@ internal class PhoneMcp(
                 "phone_send_text" -> act(listOf("sms", "send", text("to").orEmpty(), text("text").orEmpty()))
                 "phone_reply_notification" -> act(listOf("notification", "reply", text("key").orEmpty(), text("text").orEmpty()))
                 "phone_notify" -> act(listOfNotNull("notify", text("title").orEmpty(), text("text")))
-                "phone_screen" -> screen(emptyList())
+                "phone_screen" -> screen(emptyList()).let { if (it.text.contains(ScreenCommands.UNLISTED_MARK)) screen(listOf("shot")) else it }
                 "phone_screen_act" -> screen(listOf(text("action").orEmpty()) + ((a["args"] as? Lst)?.items.orEmpty().map(::word)))
                 "phone_task" -> screen(listOf("run", text("name").orEmpty()))
                 else -> PhoneBridge.Answer.Usage("no tool $name")

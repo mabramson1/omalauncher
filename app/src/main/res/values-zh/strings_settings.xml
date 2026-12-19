@@ -175,7 +175,7 @@
     <string name="routines_agents_phone">智能体可使用手机</string>
     <string name="routines_agents_phone_hint">Linux 里的智能体可读取通知、日历和短信，并在你于手机上允许后代你操作</string>
     <string name="routines_agents_mcp">手机作为 MCP 服务器</string>
-    <string name="routines_agents_mcp_hint">为 Claude Code 和 Codex 配置好手机工具（phone）</string>
+    <string name="routines_agents_mcp_hint">为 Claude Code、Codex、Grok、Antigravity 和 Cursor 配置好手机工具（phone）</string>
     <string name="routines_agents_background">智能体在后台回复</string>
     <string name="routines_agents_background_hint">agent: 动作以可回复的通知作答；关闭时会打开终端</string>
     <string name="routines_link_phone">电脑可看到通知</string>
@@ -224,4 +224,18 @@
     <string name="live_stop">停止</string>
     <string name="live_waiting">在 %1$s 等你</string>
     <string name="live_waiting_text">回到 %1$s 后代理会继续</string>
+    <string name="routines_live_allowed">Android 允许显示实时更新</string>
+    <string name="routines_live_blocked">Android 尚未允许显示实时更新</string>
+    <string name="routines_live_allow">允许</string>
+    <string name="routines_live_try">试一条</string>
+    <string name="routines_live_try_title">实时更新</string>
+    <string name="routines_live_try_text">代理工作时就会这样显示，15 秒后消失</string>
+    <string name="routines_live_samsung">在 Galaxy 上，Android 允许后 Now Bar 就会显示应用的实时更新；若仍未显示，请在三星设置中开启所有应用的实时通知（One UI 8 在开发者选项中）。</string>
+    <string name="routines_live_old">实时更新需要 Android 16</string>
+    <string name="routines_mcp_for">已为 %1$s 配置</string>
+    <string name="routines_mcp_none">这些代理都还没安装</string>
+    <string name="routines_cues">例程开始或结束时振动</string>
+    <string name="routines_cues_hint">含页面、勿扰或隐藏应用的例程开始时振两下，结束时振一下</string>
+    <string name="routines_notes_title">代理记下的应用笔记</string>
+    <string name="routines_notes_none">还没有：代理熟悉应用的位置后会记下来</string>
 </resources>
