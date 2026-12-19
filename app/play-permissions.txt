@@ -10,6 +10,7 @@ android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 android.permission.INTERNET
 android.permission.POST_NOTIFICATIONS
+android.permission.POST_PROMOTED_NOTIFICATIONS
 android.permission.READ_CALENDAR
 android.permission.READ_CONTACTS
 android.permission.RECORD_AUDIO

@@ -234,4 +234,8 @@
     <string name="routines_tasks_forget">forget</string>
     <string name="action_task">run a saved screen task</string>
     <string name="action_task_hint">the task\'s name</string>
+    <string name="live_channel">Live updates</string>
+    <string name="live_task">Running the saved task…</string>
+    <string name="routines_live">live updates in the now bar</string>
+    <string name="routines_live_hint">While an agent works (in the background, by voice in other apps, or a saved task), it shows in Samsung\'s Now Bar and the status bar chip. Android 16 or later; on Samsung, allow it under lock screen › Now Bar.</string>
 </resources>

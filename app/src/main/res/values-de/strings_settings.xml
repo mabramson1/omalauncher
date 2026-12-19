@@ -226,4 +226,8 @@
     <string name="routines_tasks_forget">vergessen</string>
     <string name="action_task">gespeicherte bildschirm-aufgabe ausführen</string>
     <string name="action_task_hint">name der aufgabe</string>
+    <string name="live_channel">Live-Updates</string>
+    <string name="live_task">Gespeicherte Aufgabe läuft…</string>
+    <string name="routines_live">live-updates in der now bar</string>
+    <string name="routines_live_hint">Während ein Agent arbeitet (im Hintergrund, per Sprache in anderen Apps oder eine gespeicherte Aufgabe), zeigt es sich in Samsungs Now Bar und als Chip in der Statusleiste. Ab Android 16; bei Samsung unter Sperrbildschirm › Now Bar erlauben.</string>
 </resources>

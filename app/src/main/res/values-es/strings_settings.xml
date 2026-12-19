@@ -219,4 +219,8 @@
     <string name="routines_tasks_forget">olvidar</string>
     <string name="action_task">ejecutar una tarea de pantalla guardada</string>
     <string name="action_task_hint">el nombre de la tarea</string>
+    <string name="live_channel">Actualizaciones en vivo</string>
+    <string name="live_task">Ejecutando la tarea guardada…</string>
+    <string name="routines_live">actualizaciones en vivo en la now bar</string>
+    <string name="routines_live_hint">Mientras un agente trabaja (en segundo plano, por voz en otras apps o una tarea guardada), aparece en la Now Bar de Samsung y en el chip de la barra de estado. Android 16 o posterior; en Samsung, permítelo en Pantalla de bloqueo › Now Bar.</string>
 </resources>

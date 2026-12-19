@@ -214,4 +214,8 @@
     <string name="routines_tasks_forget">elfelejtés</string>
     <string name="action_task">mentett képernyős feladat futtatása</string>
     <string name="action_task_hint">a feladat neve</string>
+    <string name="live_channel">Élő frissítések</string>
+    <string name="live_task">A mentett feladat fut…</string>
+    <string name="routines_live">élő frissítések a now barban</string>
+    <string name="routines_live_hint">Amíg egy ügynök dolgozik (a háttérben, hanggal más appokban vagy egy mentett feladat), megjelenik a Samsung Now Barban és az állapotsor címkéjén. Android 16 vagy újabb; Samsungon engedélyezze a Zárolási képernyő › Now Bar alatt.</string>
 </resources>

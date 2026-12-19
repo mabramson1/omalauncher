@@ -265,6 +265,7 @@ private val AGENT_SWITCHES =
         Triple(Style.AGENTS_PHONE, R.string.routines_agents_phone, R.string.routines_agents_phone_hint),
         Triple(Style.AGENTS_MCP, R.string.routines_agents_mcp, R.string.routines_agents_mcp_hint),
         Triple(Style.AGENTS_BACKGROUND, R.string.routines_agents_background, R.string.routines_agents_background_hint),
+        Triple(Style.LIVE_UPDATES, R.string.routines_live, R.string.routines_live_hint),
         Triple(Style.LINK_PHONE, R.string.routines_link_phone, R.string.routines_link_phone_hint),
     )
 

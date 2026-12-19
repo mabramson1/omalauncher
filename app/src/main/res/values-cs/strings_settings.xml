@@ -216,4 +216,8 @@
     <string name="routines_tasks_forget">zapomenout</string>
     <string name="action_task">spustit uloženou úlohu</string>
     <string name="action_task_hint">název úlohy</string>
+    <string name="live_channel">Živé aktualizace</string>
+    <string name="live_task">Spouštím uloženou úlohu…</string>
+    <string name="routines_live">živé aktualizace v Now Baru</string>
+    <string name="routines_live_hint">Když agent pracuje (na pozadí, hlasem v jiných aplikacích nebo uložená úloha), zobrazí se v Now Baru Samsungu a ve štítku stavového řádku. Android 16 nebo novější; na Samsungu to povolte v Zamykací obrazovka › Now Bar.</string>
 </resources>

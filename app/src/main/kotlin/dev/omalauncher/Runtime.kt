@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.app.PendingIntent
 import android.net.Uri
 import android.util.Log
 import android.view.KeyEvent
@@ -66,6 +67,7 @@ import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
+import dev.omalauncher.system.LiveUpdates
 import dev.omalauncher.system.Routines
 import dev.omalauncher.terminal.TerminalLibrary
 import dev.omalauncher.theme.Style
@@ -184,7 +186,12 @@ class Runtime(
 
     fun runScreenTask(name: String) {
         scope.launch {
-            val answer = screenCommands.run(listOf("run", name))
+            liveUpdates.show(TASK_LIVE, name, context.getString(R.string.live_task), chip = name)
+            val answer = try {
+                screenCommands.run(listOf("run", name))
+            } finally {
+                liveUpdates.clear(TASK_LIVE)
+            }
             if (answer.text.startsWith("ok")) return@launch
             val why = answer.text.substringAfter(": ")
             val steps = screenTasks.steps(name).orEmpty().joinToString("\n") { "omalauncher screen " + it.joinToString(" ") { w -> if (' ' in w) "\"$w\"" else w } }
@@ -225,7 +232,22 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker).also(::showVoiceLive) }
+
+    val liveUpdates = LiveUpdates(context) { style.style[Style.LIVE_UPDATES] }
+
+    private fun showVoiceLive(session: VoiceSession) {
+        scope.launch {
+            snapshotFlow { if (session.busy) (session.agent?.name to session.steps.lastOrNull()?.trim()) else null }.collect { working ->
+                if (working == null) {
+                    liveUpdates.clear(VOICE_LIVE)
+                } else {
+                    val tap = PendingIntent.getActivity(context, VOICE_LIVE.hashCode(), VoiceActivity.back(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                    liveUpdates.show(VOICE_LIVE, working.first ?: context.getString(R.string.activity_voice), working.second ?: context.getString(R.string.agent_thinking), chip = working.first, tap = tap)
+                }
+            }
+        }
+    }
     val voice by voiceSession
 
     init {
@@ -278,6 +300,7 @@ class Runtime(
             prompt = { agentPrompt(it) },
             shell = { command, seconds -> widgets.services.cmd(command, seconds) },
             fallback = { ask -> routines.fire("ask:$ask") },
+            live = { style.style[Style.LIVE_UPDATES] },
         )
     val routines: Routines =
         Routines(
@@ -974,6 +997,8 @@ class Runtime(
 
     companion object {
         private const val TAG = "runtime"
+        private const val VOICE_LIVE = "voice"
+        private const val TASK_LIVE = "task"
         private const val ROUTINE_SHELL_SECONDS = 120
         private const val MCP_SETUP_SECONDS = 120
         private const val SETUP_DONE = "setup_done"

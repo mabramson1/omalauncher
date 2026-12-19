@@ -237,4 +237,8 @@
     <string name="routines_tasks_forget">انسَ</string>
     <string name="action_task">تشغيل مهمة شاشة محفوظة</string>
     <string name="action_task_hint">اسم المهمة</string>
+    <string name="live_channel">التحديثات المباشرة</string>
+    <string name="live_task">جارٍ تشغيل المهمة المحفوظة…</string>
+    <string name="routines_live">تحديثات مباشرة في شريط Now</string>
+    <string name="routines_live_hint">أثناء عمل الوكيل (في الخلفية، أو بالصوت في تطبيقات أخرى، أو مهمة محفوظة) يظهر في شريط Now من Samsung وفي شارة شريط الحالة. Android 16 أو أحدث؛ على Samsung اسمح به من شاشة القفل › Now Bar.</string>
 </resources>

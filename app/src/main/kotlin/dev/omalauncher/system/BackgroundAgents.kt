@@ -24,6 +24,7 @@ class BackgroundAgents(
     private val prompt: (String) -> String,
     private val shell: suspend (String, Int) -> ShellResult,
     private val fallback: (String) -> Unit,
+    private val live: () -> Boolean = { false },
 ) {
     private val nm = context.getSystemService(NotificationManager::class.java)
     private val ids = AtomicInteger(BASE_ID)
@@ -72,6 +73,7 @@ class BackgroundAgents(
                 .setOngoing(working)
         if (working) {
             builder.setProgress(0, 0, true)
+            LiveUpdates.promote(builder, name, live())
         } else {
             val input = RemoteInput.Builder(REPLY).setLabel(context.getString(R.string.agent_reply_hint)).build()
             val reply =

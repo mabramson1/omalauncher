@@ -233,4 +233,8 @@
     <string name="routines_tasks_forget">삭제</string>
     <string name="action_task">저장된 화면 작업 실행</string>
     <string name="action_task_hint">작업 이름</string>
+    <string name="live_channel">실시간 업데이트</string>
+    <string name="live_task">저장된 작업 실행 중…</string>
+    <string name="routines_live">now bar에 실시간 업데이트</string>
+    <string name="routines_live_hint">에이전트가 작업하는 동안(백그라운드, 다른 앱에서 음성으로, 저장된 작업) 삼성 Now Bar와 상태 표시줄 칩에 표시됩니다. Android 16 이상, 삼성에서는 잠금 화면 › Now Bar에서 허용하세요.</string>
 </resources>

@@ -219,4 +219,8 @@
     <string name="routines_tasks_forget">esquecer</string>
     <string name="action_task">executar uma tarefa de tela salva</string>
     <string name="action_task_hint">o nome da tarefa</string>
+    <string name="live_channel">Atualizações ao vivo</string>
+    <string name="live_task">Executando a tarefa salva…</string>
+    <string name="routines_live">atualizações ao vivo na now bar</string>
+    <string name="routines_live_hint">Enquanto um agente trabalha (em segundo plano, por voz em outros apps ou uma tarefa salva), ele aparece na Now Bar da Samsung e no chip da barra de status. Android 16 ou mais recente; na Samsung, permita em Tela de bloqueio › Now Bar.</string>
 </resources>

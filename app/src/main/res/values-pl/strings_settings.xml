@@ -236,4 +236,8 @@
     <string name="routines_tasks_forget">zapomnij</string>
     <string name="action_task">uruchom zapisane zadanie</string>
     <string name="action_task_hint">nazwa zadania</string>
+    <string name="live_channel">Aktualizacje na żywo</string>
+    <string name="live_task">Uruchamiam zapisane zadanie…</string>
+    <string name="routines_live">aktualizacje na żywo w now bar</string>
+    <string name="routines_live_hint">Gdy agent pracuje (w tle, głosem w innych aplikacjach lub zapisane zadanie), widać to w Now Bar Samsunga i w chipie na pasku stanu. Android 16 lub nowszy; na Samsungu zezwól w Ekran blokady › Now Bar.</string>
 </resources>

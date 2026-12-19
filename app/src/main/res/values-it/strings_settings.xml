@@ -219,4 +219,8 @@
     <string name="routines_tasks_forget">dimentica</string>
     <string name="action_task">esegui un’attività salvata</string>
     <string name="action_task_hint">il nome dell’attività</string>
+    <string name="live_channel">Aggiornamenti dal vivo</string>
+    <string name="live_task">Attività salvata in corso…</string>
+    <string name="routines_live">aggiornamenti dal vivo nella now bar</string>
+    <string name="routines_live_hint">Mentre un agente lavora (in background, a voce in altre app o un’attività salvata), compare nella Now Bar di Samsung e nel chip della barra di stato. Android 16 o successivo; su Samsung consentilo in Schermata di blocco › Now Bar.</string>
 </resources>
