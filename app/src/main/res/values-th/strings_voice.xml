@@ -151,4 +151,8 @@
     <string name="voice_fast_hint">Claude จะตอบด้วย Haiku และ Codex คิดน้อยลง คำตอบและขั้นตอนบนหน้าจอจึงมาเร็วขึ้นมาก แต่วางแผนไม่ละเอียดเท่า เอเจนต์อื่นยังเหมือนเดิม</string>
     <string name="voice_orb_awake">เปิดหน้าจอไว้ขณะที่เอเจนต์ทำงาน</string>
     <string name="voice_orb_wait">รอเมื่อฉันสลับแอป</string>
+    <string name="voice_orb_notes">เอเจนต์จดบันทึกของแต่ละแอป</string>
+    <string name="voice_orb_keep_going">ทำต่อโดยไม่หยุดหลังแต่ละตา</string>
+    <string name="voice_orb_keep_going_hint">หลังรอบที่ทำงานบนหน้าจอ เอเจนต์จะได้รับคำสั่งให้ทำต่อ สูงสุด 40 ครั้ง จนกว่าจะบอกว่าเสร็จหรือต้องการคุณ หยุดได้ด้วยการแตะลูกแก้วสองครั้งหรือเขย่า</string>
+    <string name="voice_orb_shake">เขย่าโทรศัพท์เพื่อหยุดเอเจนต์</string>
 </resources>

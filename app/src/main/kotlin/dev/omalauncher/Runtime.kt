@@ -130,6 +130,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.mutableLongStateOf
 import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.voice.Orb
+import dev.omalauncher.linux.ScreenNotes
 
 class Runtime(
     private val context: Context,
@@ -183,7 +184,7 @@ class Runtime(
             proot.guestFile(path)?.takeIf { it.parentFile?.isDirectory == true }?.let { file ->
                 runCatching { file.writeBytes(png) }.getOrNull()?.let { proot.guestFs.normalize(path) }
             }
-        }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() })
+        }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) })
     }
 
     var screenUsedAt by mutableLongStateOf(0L)
@@ -197,6 +198,8 @@ class Runtime(
     }
 
     val screenTasks by lazy { ScreenTasks(File(context.filesDir, "screen-tasks")) }
+
+    val screenNotes by lazy { ScreenNotes(File(context.filesDir, "screen-notes")) }
 
     private var taskJob: Job? = null
 
@@ -271,7 +274,7 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker).also(::showVoiceLive) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) { since -> screenUsedAt > since }.also(::showVoiceLive) }
 
     val liveUpdates = LiveUpdates(context) { style.style[Style.LIVE_UPDATES] }
 

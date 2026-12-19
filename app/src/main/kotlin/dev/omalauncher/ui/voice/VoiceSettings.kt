@@ -170,6 +170,12 @@ internal fun VoiceSettings(
             Setting(stringResource(R.string.voice_orb_flash)) { Row { OnOff(session.orb(Orb.Flash)) { session.useOrb(Orb.Flash, it) } } }
             Setting(stringResource(R.string.voice_orb_awake)) { Row { OnOff(session.orb(Orb.Awake)) { session.useOrb(Orb.Awake, it) } } }
             Setting(stringResource(R.string.voice_orb_wait)) { Row { OnOff(session.orb(Orb.Wait)) { session.useOrb(Orb.Wait, it) } } }
+            Setting(stringResource(R.string.voice_orb_notes)) { Row { OnOff(session.orb(Orb.Notes)) { session.useOrb(Orb.Notes, it) } } }
+            Setting(stringResource(R.string.voice_orb_shake)) { Row { OnOff(session.orb(Orb.Shake)) { session.useOrb(Orb.Shake, it) } } }
+            Setting(stringResource(R.string.voice_orb_keep_going)) {
+                Row { OnOff(session.orb(Orb.KeepGoing)) { session.useOrb(Orb.KeepGoing, it) } }
+                BasicText(stringResource(R.string.voice_orb_keep_going_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            }
             Setting(stringResource(R.string.voice_fast)) {
                 Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
                 BasicText(stringResource(R.string.voice_fast_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))

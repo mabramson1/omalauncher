@@ -135,6 +135,12 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   says at which step it stopped if the app changed
        omalauncher screen tasks | forget <name>
                                   the saved tasks; forgets one
+       omalauncher screen note <text> | notes | unnote <n>
+                                  keeps a note for the app in front (where its
+                                  buttons are, what gets past its intro); its
+                                  listings and pictures carry its notes from
+                                  then on, so keep what you learn; notes lists
+                                  them, unnote forgets one by its number
        omalauncher screen notifications | quick
                                   pulls down the notifications or the quick
                                   settings; back closes them

@@ -154,4 +154,8 @@
     <string name="voice_fast_hint">Claude odpovídá modelem Haiku a Codex méně přemýšlí, takže odpovědi i kroky na obrazovce přijdou mnohem dřív, s méně pečlivým plánem. Ostatní agenti zůstanou, jak jsou.</string>
     <string name="voice_orb_awake">nechat obrazovku zapnutou, dokud na ní agent pracuje</string>
     <string name="voice_orb_wait">počkat na mě, když přepnu aplikaci</string>
+    <string name="voice_orb_notes">agenti si vedou poznámky ke každé aplikaci</string>
+    <string name="voice_orb_keep_going">pokračovat bez zastavení po každém tahu</string>
+    <string name="voice_orb_keep_going_hint">po tahu na obrazovce dostane agent pokyn pokračovat, až 40krát, dokud neřekne, že je hotovo nebo tě potřebuje; zastavíš ho dvojitým klepnutím na kouli nebo zatřesením</string>
+    <string name="voice_orb_shake">zatřesením telefonu zastavit agenta</string>
 </resources>

@@ -151,4 +151,8 @@
     <string name="voice_fast_hint">Claude は Haiku で答え、Codex は考える量を減らすので、返答や画面上の操作がずっと速くなりますが、計画は粗くなります。ほかのエージェントは変わりません。</string>
     <string name="voice_orb_awake">エージェントが操作中は画面をオンのままにする</string>
     <string name="voice_orb_wait">アプリを切り替えたら待つ</string>
+    <string name="voice_orb_notes">エージェントがアプリごとにメモを残す</string>
+    <string name="voice_orb_keep_going">一手ごとに止まらずに続ける</string>
+    <string name="voice_orb_keep_going_hint">画面を操作したターンの後、エージェントに続行を指示します（最大 40 回、完了またはあなたの判断が必要になるまで）。オーブをダブルタップするか振ると止まります</string>
+    <string name="voice_orb_shake">スマホを振ってエージェントを停止</string>
 </resources>

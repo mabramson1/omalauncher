@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.os.SystemClock
 import kotlinx.coroutines.flow.collectLatest
+import dev.omalauncher.system.ShakeToStop
 
 class ScreenAgent : AccessibilityService() {
     private val runtime get() = (application as? App)?.runtime
@@ -102,6 +103,10 @@ class ScreenAgent : AccessibilityService() {
     private val flashed by lazy { Overlay(this, movable = true, passThrough = true) }
 
     private val awakeHolder by lazy { Overlay(this, keepsScreenOn = true, passThrough = true) }
+
+    private val shake by lazy {
+        ShakeToStop(this) { main.post { runtime?.stopEverything() } }
+    }
 
     @MainThread
     private fun showFlash(area: Rect) {
@@ -162,16 +167,16 @@ class ScreenAgent : AccessibilityService() {
         scope.launch { snapshotFlow { awake && overApp && VoiceActivity.front == null && voice.unseen != null }.collect { if (it) showAnswer(voice) else answer.hide() } }
         scope.launch { snapshotFlow { voice.talkHere }.collect(::useButton) }
         scope.launch {
-            snapshotFlow { Triple(voice.orb(Orb.Awake), voice.busy, rt.screenUsedAt) }.collectLatest { (on, busy, used) ->
+            snapshotFlow { Triple(voice.busy, rt.screenUsedAt, voice.orb(Orb.Awake) to voice.orb(Orb.Shake)) }.collectLatest { (busy, used, wanted) ->
+                val (keepAwake, shakeStops) = wanted
                 val left = used + AWAKE_MS - SystemClock.uptimeMillis()
-                if (on && (busy || left > 0)) {
-                    awakeHolder.show { TapOutline(1.dp, 1.dp) }
-                    if (!busy) {
-                        delay(left)
-                        awakeHolder.hide()
-                    }
-                } else {
+                val working = busy || left > 0
+                if (keepAwake && working) awakeHolder.show { TapOutline(1.dp, 1.dp) } else awakeHolder.hide()
+                shake.listen(shakeStops && working)
+                if (working && !busy) {
+                    delay(left)
                     awakeHolder.hide()
+                    shake.listen(false)
                 }
             }
         }
@@ -259,6 +264,7 @@ class ScreenAgent : AccessibilityService() {
         answer.destroy()
         flashed.destroy()
         awakeHolder.destroy()
+        shake.listen(false)
         cardFor?.reply?.complete(ScreenApps.Reply.None)
         card?.destroy()
         card = null

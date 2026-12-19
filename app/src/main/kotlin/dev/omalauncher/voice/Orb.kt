@@ -16,4 +16,7 @@ enum class Orb(
     Fast("orbFast", "fast", false),
     Awake("orbAwake", "awake", true),
     Wait("orbWait", "wait", true),
+    Notes("orbNotes", "notes", true),
+    KeepGoing("orbKeepGoing", "keepGoing", false),
+    Shake("orbShake", "shake", true),
 }

@@ -6,6 +6,7 @@ import android.net.Uri
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.compose.runtime.getValue
@@ -27,6 +28,7 @@ import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -43,6 +45,7 @@ class VoiceSession(
     private val proot: Proot,
     private val agents: AgentStore,
     private val speaker: Speaker,
+    private val screenUsedSince: (Long) -> Boolean = { false },
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
@@ -434,10 +437,23 @@ class VoiceSession(
         scheduleIdleStop()
     }
 
-    fun ask(text: String) {
+    private var autoTurns = 0
+
+    private var turnFrom = 0L
+
+    private val keepingOn get() = orb(Orb.KeepGoing) && autoTurns < MAX_AUTO_TURNS && screenUsedSince(turnFrom)
+
+    fun ask(text: String) = ask(text, auto = false)
+
+    private fun ask(
+        text: String,
+        auto: Boolean,
+    ) {
         val said = text.trim()
         if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return
         if (agent == null) return
+        if (!auto) autoTurns = 0
+        turnFrom = SystemClock.uptimeMillis()
         seen()
         notice = null
         hushed = false
@@ -524,6 +540,7 @@ class VoiceSession(
     }
 
     fun stop() {
+        autoTurns = MAX_AUTO_TURNS
         speaker.stop()
         for (a in approvals.toList()) if (a.choices != null) reply(a.id, null) else answer(a.id, false)
         if (turns > 0) link?.cancel()
@@ -904,7 +921,13 @@ class VoiceSession(
                     if (turns == 0) {
                         settle()
                         tell(notice ?: answerTo(transcript))
-                        if (brief && prompted) {
+                        if (e.error == null && !e.cancelled && approvals.isEmpty() && keepingOn) {
+                            autoTurns++
+                            scope.launch {
+                                delay(KEEP_GOING_MS)
+                                if (turns == 0 && phase == Phase.Idle && autoTurns > 0) ask(KEEP_GOING, auto = true)
+                            }
+                        } else if (brief && prompted) {
                             unseen = notice ?: answerTo(transcript)
                             if (e.error == null && !e.cancelled) say(spoken(R.string.voice_say_done))
                         }
@@ -1083,6 +1106,11 @@ class VoiceSession(
 
     companion object {
         private const val TAG = "voice"
+        private const val MAX_AUTO_TURNS = 40
+        private const val KEEP_GOING_MS = 600L
+        private const val KEEP_GOING =
+            "Keep going with the next moves on the screen, without asking me. When it's finished, or you need me to decide something, " +
+                "say so in a sentence and don't touch the screen in that turn."
 
         /**
          * An agent's error that it isn't signed in: Claude's "Not logged in", Grok's "Authentication required", Hermes's

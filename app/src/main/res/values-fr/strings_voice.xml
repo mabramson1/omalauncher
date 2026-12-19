@@ -153,4 +153,8 @@
     <string name="voice_fast_hint">Claude répond avec Haiku et Codex réfléchit moins : les réponses et les étapes à l\'écran arrivent bien plus vite, avec des plans moins soignés. Les autres agents ne changent pas.</string>
     <string name="voice_orb_awake">garder l\'écran allumé pendant qu\'un agent s\'en sert</string>
     <string name="voice_orb_wait">m\'attendre quand je change d\'app</string>
+    <string name="voice_orb_notes">les agents gardent des notes par app</string>
+    <string name="voice_orb_keep_going">continuer sans s\'arrêter après chaque coup</string>
+    <string name="voice_orb_keep_going_hint">après un tour à l\'écran, l\'agent est invité à continuer, jusqu\'à 40 fois, jusqu\'à ce qu\'il dise avoir fini ou avoir besoin de toi ; arrête-le d\'un double appui sur l\'orbe ou en secouant</string>
+    <string name="voice_orb_shake">secouer le téléphone pour arrêter un agent</string>
 </resources>

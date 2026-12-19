@@ -153,4 +153,8 @@
     <string name="voice_fast_hint">Claude risponde con Haiku e Codex ragiona meno, così risposte e passi sullo schermo arrivano molto prima, con piani meno accurati. Gli altri agenti restano come sono.</string>
     <string name="voice_orb_awake">tieni lo schermo acceso mentre un agente lo usa</string>
     <string name="voice_orb_wait">aspettami quando cambio app</string>
+    <string name="voice_orb_notes">gli agenti tengono note per ogni app</string>
+    <string name="voice_orb_keep_going">continua senza fermarti dopo ogni mossa</string>
+    <string name="voice_orb_keep_going_hint">dopo un turno sullo schermo, all\'agente viene detto di continuare, fino a 40 volte, finché dice di aver finito o di aver bisogno di te; fermalo con un doppio tocco sulla sfera o scuotendo</string>
+    <string name="voice_orb_shake">scuoti il telefono per fermare un agente</string>
 </resources>

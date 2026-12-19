@@ -196,4 +196,8 @@
     <string name="voice_fast_hint">Claude odpowiada modelem Haiku, a Codex mniej myśli, więc odpowiedzi i kroki na ekranie przychodzą dużo szybciej, z mniej starannym planem. Inni agenci się nie zmieniają.</string>
     <string name="voice_orb_awake">nie wygaszaj ekranu, gdy agent na nim pracuje</string>
     <string name="voice_orb_wait">czekaj, gdy przełączę aplikację</string>
+    <string name="voice_orb_notes">agenci prowadzą notatki dla każdej aplikacji</string>
+    <string name="voice_orb_keep_going">graj dalej bez zatrzymywania po każdym ruchu</string>
+    <string name="voice_orb_keep_going_hint">po turze na ekranie agent dostaje polecenie, by grać dalej, do 40 razy, aż powie, że skończył lub cię potrzebuje; zatrzymasz go, stukając kulę dwa razy lub potrząsając</string>
+    <string name="voice_orb_shake">potrząśnij telefonem, by zatrzymać agenta</string>
 </resources>

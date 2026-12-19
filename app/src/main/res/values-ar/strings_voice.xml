@@ -198,4 +198,8 @@
     <string name="voice_fast_hint">يجيب Claude عبر Haiku ويفكّر Codex أقل، فتصل الردود والخطوات على الشاشة أسرع بكثير، بخطط أقل دقة. يبقى الوكلاء الآخرون كما هم.</string>
     <string name="voice_orb_awake">أبقِ الشاشة مضاءة ما دام وكيل يعمل عليها</string>
     <string name="voice_orb_wait">انتظرني عندما أنتقل إلى تطبيق آخر</string>
+    <string name="voice_orb_notes">يحتفظ الوكلاء بملاحظات لكل تطبيق</string>
+    <string name="voice_orb_keep_going">تابع دون توقف بعد كل خطوة</string>
+    <string name="voice_orb_keep_going_hint">بعد دور عمل فيه على الشاشة، يُطلب من الوكيل المتابعة حتى 40 مرة، إلى أن يقول إنه انتهى أو يحتاجك؛ أوقفه بنقرتين على الكرة أو بهزّ الهاتف</string>
+    <string name="voice_orb_shake">هزّ الهاتف لإيقاف الوكيل</string>
 </resources>

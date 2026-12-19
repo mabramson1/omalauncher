@@ -688,6 +688,23 @@ class ScreenCommandsTest {
         }
     }
 
+    @Test fun notesComeWithTheAppsListingsAndPictures() {
+        val dir = java.nio.file.Files.createTempDirectory("notes").toFile()
+        val game = ScreenApp("org.chat", "Chat")
+        screen.frontApp = game
+        val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, notes = ScreenNotes(dir))
+        runBlocking {
+            assertTrue(c.run(listOf("note", "Play", "hand", "is", "at", "72%", "90%")).text.contains("\"notes\":[\"Play hand is at 72% 90%\"]"))
+            c.run(listOf("note", "Skip the intro with tap 50% 50%"))
+            assertTrue(c.run(listOf("dump")).text.contains("\"notes\":[\"Play hand is at 72% 90%\",\"Skip the intro with tap 50% 50%\"]"))
+            assertTrue(c.run(listOf("shot")).text.contains("\"notes\":"))
+            assertTrue(c.run(listOf("unnote", "1")).text.contains("\"notes\":[\"Skip the intro with tap 50% 50%\"]"))
+            assertTrue(c.run(listOf("unnote", "5")).text.startsWith("usage:"))
+            assertTrue(c.run(listOf("note")).text.startsWith("usage:"))
+        }
+        dir.deleteRecursively()
+    }
+
     @Test fun pointsCanBePercentages() {
         screen.blank = true
         assertEquals("ok", run("tap", "50%", "100%"))

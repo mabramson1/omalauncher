@@ -194,4 +194,8 @@
     <string name="voice_fast_hint">Claude answers with Haiku and Codex thinks less, so replies and steps on the screen come much sooner, with less careful plans. Other agents stay as they are.</string>
     <string name="voice_orb_awake">keep the screen on while an agent works it</string>
     <string name="voice_orb_wait">wait for me when I switch apps</string>
+    <string name="voice_orb_notes">agents keep notes for each app</string>
+    <string name="voice_orb_keep_going">keep going without stopping after each move</string>
+    <string name="voice_orb_keep_going_hint">after a turn that worked the screen, the agent is told to go on, up to 40 times, until it says it\'s finished or needs you; stop it with a double tap on the orb or a shake</string>
+    <string name="voice_orb_shake">shake the phone to stop an agent</string>
 </resources>

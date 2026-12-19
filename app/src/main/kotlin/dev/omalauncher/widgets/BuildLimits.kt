@@ -85,6 +85,8 @@ internal class BuildLimits(
                 "to get past an intro, a splash or a \"tap to start\" screen, `do 'tap 50% 50%'`, and for a Skip, Continue or Play button tap where the picture shows it. " +
                 "Don't use `back` for that, as it can leave the game. " +
                 "When the user goes to another app while you work, the next command waits until they're back (up to a minute and a half) and then goes on, so don't open the app again yourself. " +
+                "When you work out where something is in an app, above all a game that lists nothing, keep it: `omalauncher screen note \"Play hand is at 72% 90%\"` saves a note for the app in front, " +
+                "and its listings and pictures carry `notes` from then on, so next time you can tap without looking first; `screen notes` lists them and `screen unnote 2` forgets a wrong one. " +
                 "When the user asks you to remember how to do something you just did on the screen (\"save that as coffee\"), " +
                 "run `omalauncher screen save coffee`: it keeps the steps since the last `omalauncher screen open`, by the text on what was tapped, " +
                 "and `omalauncher screen run coffee` (or a routine's `task: coffee`) does them again without you. `omalauncher screen tasks` lists them. " +

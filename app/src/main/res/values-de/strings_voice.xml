@@ -152,4 +152,8 @@
     <string name="voice_fast_hint">Claude antwortet mit Haiku und Codex denkt weniger nach, so kommen antworten und schritte auf dem bildschirm viel früher, mit weniger gründlichen plänen. andere agenten bleiben, wie sie sind.</string>
     <string name="voice_orb_awake">bildschirm anlassen, solange ein agent damit arbeitet</string>
     <string name="voice_orb_wait">auf mich warten, wenn ich die app wechsle</string>
+    <string name="voice_orb_notes">agenten führen notizen zu jeder app</string>
+    <string name="voice_orb_keep_going">weitermachen, ohne nach jedem zug anzuhalten</string>
+    <string name="voice_orb_keep_going_hint">nach einem zug auf dem bildschirm soll der agent weitermachen, bis zu 40-mal, bis er sagt, dass er fertig ist oder dich braucht; doppeltippen auf die kugel oder schütteln stoppt ihn</string>
+    <string name="voice_orb_shake">handy schütteln stoppt einen agenten</string>
 </resources>

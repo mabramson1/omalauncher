@@ -187,4 +187,8 @@
     <string name="voice_fast_hint">Claude trả lời bằng Haiku và Codex suy nghĩ ít hơn, nên câu trả lời và các bước trên màn hình đến nhanh hơn nhiều, với kế hoạch kém cẩn thận hơn. Các tác nhân khác giữ nguyên.</string>
     <string name="voice_orb_awake">giữ màn hình sáng khi tác nhân đang dùng</string>
     <string name="voice_orb_wait">chờ khi tôi chuyển ứng dụng</string>
+    <string name="voice_orb_notes">tác nhân ghi chú cho từng ứng dụng</string>
+    <string name="voice_orb_keep_going">tiếp tục không dừng sau mỗi nước</string>
+    <string name="voice_orb_keep_going_hint">sau một lượt thao tác màn hình, tác nhân được bảo tiếp tục, tối đa 40 lần, cho đến khi nói đã xong hoặc cần bạn; dừng bằng cách chạm hai lần vào quả cầu hoặc lắc máy</string>
+    <string name="voice_orb_shake">lắc điện thoại để dừng tác nhân</string>
 </resources>

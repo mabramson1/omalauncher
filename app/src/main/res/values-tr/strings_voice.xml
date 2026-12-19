@@ -152,4 +152,8 @@
     <string name="voice_fast_hint">Claude, Haiku ile yanıtlar ve Codex daha az düşünür; yanıtlar ve ekrandaki adımlar çok daha çabuk gelir, planlar daha az özenli olur. Diğer ajanlar aynı kalır.</string>
     <string name="voice_orb_awake">bir ajan kullanırken ekranı açık tut</string>
     <string name="voice_orb_wait">uygulama değiştirince beni bekle</string>
+    <string name="voice_orb_notes">ajanlar her uygulama için not tutar</string>
+    <string name="voice_orb_keep_going">her hamleden sonra durmadan devam et</string>
+    <string name="voice_orb_keep_going_hint">ekranda çalıştığı bir turdan sonra ajana devam etmesi söylenir, en fazla 40 kez, bittiğini ya da sana ihtiyacı olduğunu söyleyene dek; küreye çift dokunarak ya da sallayarak durdur</string>
+    <string name="voice_orb_shake">ajanı durdurmak için telefonu salla</string>
 </resources>

@@ -151,4 +151,8 @@
     <string name="voice_fast_hint">Claude 改用 Haiku 回答，Codex 思考得少一些，所以回覆和螢幕上的步驟會快很多，但規劃沒那麼周到。其他代理不變。</string>
     <string name="voice_orb_awake">代理操作時保持螢幕開啟</string>
     <string name="voice_orb_wait">我切換應用程式時等我</string>
+    <string name="voice_orb_notes">代理為每個應用程式記筆記</string>
+    <string name="voice_orb_keep_going">每一步後不停下，繼續進行</string>
+    <string name="voice_orb_keep_going_hint">代理在操作螢幕的一輪之後會被要求繼續，最多 40 次，直到它說完成或需要你；點兩下光球或搖一搖即可停止</string>
+    <string name="voice_orb_shake">搖一搖手機停止代理</string>
 </resources>

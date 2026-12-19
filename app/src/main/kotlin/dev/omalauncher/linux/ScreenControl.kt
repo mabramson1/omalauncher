@@ -57,14 +57,14 @@ data class ScreenView(
         return rows.any { row -> row.click && node.said.all { it in row.text || it in row.desc } }
     }
 
-    fun json(): String {
+    fun json(notes: List<String> = emptyList()): String {
         val lines = nodes.withIndex().filterNot { repeatsItsRow(it.value) }.mapNotNull { (at, _) -> Json.write(line(at)) }
-        return Json.write(head()).orEmpty().removeSuffix("}") + ",\"nodes\":[\n" + lines.joinToString(",\n") + "\n]}"
+        return Json.write(head(notes)).orEmpty().removeSuffix("}") + ",\"nodes\":[\n" + lines.joinToString(",\n") + "\n]}"
     }
 
     internal fun line(at: Int): Value = nodes[at].json(ids[at])
 
-    private fun head(): Value =
+    private fun head(notes: List<String>): Value =
         Obj(
             mapOf(
                 "app" to Str(app.pkg),
@@ -72,7 +72,7 @@ data class ScreenView(
                 "width" to Num(width.toDouble()),
                 "height" to Num(height.toDouble()),
                 "keyboard" to bool(keyboard),
-            ) + if (cut) mapOf("cut" to bool(true)) else emptyMap(),
+            ) + (if (cut) mapOf("cut" to bool(true)) else emptyMap()) + (if (notes.isNotEmpty()) mapOf("notes" to Lst(notes.map(::Str))) else emptyMap()),
         )
 }
 

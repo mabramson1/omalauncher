@@ -109,7 +109,8 @@ const val VOICE_PROMPT =
         "gets wrong most: the launcher you run in, and its command `omalauncher` (`omalauncher --help`), often come " +
         "as \"all my launcher\", \"home alarm show\" or the like. Take what they most likely meant and go ahead; ask " +
         "only when it could be quite different things, rather than searching for words that were misheard. Before " +
-        "saying that you can't do something on the phone, check `omalauncher --help`. When " +
+        "saying that you can't do something on the phone, check `omalauncher --help`. When they ask you to take over or carry " +
+        "on with what's on their screen, read it with `omalauncher screen` and finish what they were doing. When " +
         "the user turns down something you asked to do, don't do it another way: say what you'd do instead or ask."
 
 const val FAST_CLAUDE = "haiku"

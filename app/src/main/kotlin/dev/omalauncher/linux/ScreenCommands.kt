@@ -22,6 +22,8 @@ class ScreenCommands(
     private val waitForUser: () -> Boolean = { false },
     private val waiting: (ScreenApp?) -> Unit = {},
     private val used: () -> Unit = {},
+    private val notes: ScreenNotes? = null,
+    private val useNotes: () -> Boolean = { true },
 ) {
     private var working: ScreenApp? = null
 
@@ -98,6 +100,7 @@ class ScreenCommands(
     ): Answer {
         if (word == "run") return runTask(c, rest)
         if (word == "do") return batch(c, rest)
+        if (word == "note" || word == "notes" || word == "unnote") return note(c, word, rest)
         val replay = if (word in ACTS && !replaying) replayable(c, word, rest) else null
         return when (word) {
             "dump" -> if (rest.isNotEmpty()) Answer.Usage("screen dump: no arguments") else dump(c)
@@ -190,7 +193,7 @@ class ScreenCommands(
         }
         if (shotAfter != null) return shot(c, shotAfter.drop(1))
         val view = c.read() ?: return Answer.Error(unread(c))
-        if (view.nodes.isNotEmpty()) return Answer.OkJson(view.json())
+        if (view.nodes.isNotEmpty()) return Answer.OkJson(view.json(notesOf(view.app.pkg)))
         return shot(c, emptyList(), mapOf("note" to Str("${view.app.label} lists nothing, so this is a picture of it instead")))
     }
 
@@ -224,7 +227,7 @@ class ScreenCommands(
 
     private suspend fun dump(c: ScreenControl): Answer {
         val view = c.read() ?: return Answer.Error(unread(c))
-        return if (view.nodes.isEmpty()) Answer.Error("${view.app.label} $BLANK") else Answer.OkJson(view.json())
+        return if (view.nodes.isEmpty()) Answer.Error("${view.app.label} $BLANK") else Answer.OkJson(view.json(notesOf(view.app.pkg)))
     }
 
     private suspend fun shot(
@@ -238,7 +241,26 @@ class ScreenCommands(
         val picture = (if (png) c.shot() else c.quickShot()) ?: return Answer.Error("Android gave no screenshot (Android 11 or later takes them)")
         val written = save(path, picture.bytes) ?: return Answer.Error("screen shot: can't write $path")
         val fields = mapOf("path" to Str(written), "width" to Num(picture.width.toDouble()), "height" to Num(picture.height.toDouble()))
-        return Answer.Ok(Obj(fields + note), picture)
+        val known = c.front()?.let { notesOf(it.pkg) }.orEmpty().takeIf { it.isNotEmpty() }?.let { mapOf("notes" to Lst(it.map(::Str))) }.orEmpty()
+        return Answer.Ok(Obj(fields + note + known), picture)
+    }
+
+    private fun notesOf(pkg: String): List<String> = if (useNotes()) notes?.of(pkg).orEmpty() else emptyList()
+
+    private suspend fun note(
+        c: ScreenControl,
+        word: String,
+        rest: List<String>,
+    ): Answer {
+        val n = notes ?: return Answer.Error("this launcher keeps no screen notes")
+        val app = c.front() ?: c.read()?.app ?: return Answer.Error(unread(c))
+        val after =
+            when (word) {
+                "note" -> n.add(app.pkg, rest.joinToString(" ")) ?: return Answer.Usage(NOTE_USAGE)
+                "unnote" -> rest.singleOrNull()?.toIntOrNull()?.let { n.remove(app.pkg, it) } ?: return Answer.Usage("screen unnote <number>: one of the notes screen notes lists for the app in front, counted from 1")
+                else -> if (rest.isNotEmpty()) return Answer.Usage("screen notes: no arguments; it lists the notes for the app in front") else n.of(app.pkg)
+            }
+        return Answer.Ok(Obj(mapOf("app" to Str(app.label), "notes" to Lst(after.map(::Str)))))
     }
 
     private suspend fun open(
@@ -519,14 +541,15 @@ class ScreenCommands(
 
     companion object {
         private val PLACES = ScreenPlace.entries.map { it.word }
-        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget")
-        private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget")
-        private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget")
+        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget", "note", "notes", "unnote")
+        private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget", "note", "notes", "unnote")
+        private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget", "note", "notes", "unnote")
         private const val DO_USAGE = "screen do '<step>' '<step>'…: screen commands without the word screen, each in quotes, such as do 'tap Search' 'type \"pizza near me\"' 'key enter'; runs them in order, stops at the first that doesn't work, and lists the screen after the last, or takes a picture where it lists nothing or the last step is shot"
         private const val MAX_RECORDED = 60
         private const val REPLAY_TRIES = 8
         private const val REPLAY_STEP_MS = 1_000L
         private const val SAME_TASK_MS = 60_000L
+        private const val NOTE_USAGE = "screen note <text>: a note for the app in front, such as where its buttons are (\"Play hand is at 72% 90%\"), that comes with its listings and pictures from then on"
         private const val CAUSED_MS = 2_500L
         private const val NO_TASKS = "this launcher keeps no saved screen tasks"
         private const val SAVE_USAGE = "screen save <name>: keeps what was done on the screen since the last screen open as a task, a name of letters, digits, spaces, - and _"

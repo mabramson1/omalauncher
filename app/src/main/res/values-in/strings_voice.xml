@@ -151,4 +151,8 @@
     <string name="voice_fast_hint">Claude menjawab dengan Haiku dan Codex berpikir lebih sedikit, jadi balasan dan langkah di layar datang jauh lebih cepat, dengan rencana yang kurang cermat. Agen lain tetap seperti biasa.</string>
     <string name="voice_orb_awake">layar tetap menyala selama agen memakainya</string>
     <string name="voice_orb_wait">tunggu saat aku pindah aplikasi</string>
+    <string name="voice_orb_notes">agen menyimpan catatan untuk tiap aplikasi</string>
+    <string name="voice_orb_keep_going">lanjut tanpa berhenti setelah tiap langkah</string>
+    <string name="voice_orb_keep_going_hint">setelah giliran di layar, agen diminta lanjut, hingga 40 kali, sampai ia bilang selesai atau butuh kamu; hentikan dengan ketuk dua kali bola atau goyangkan ponsel</string>
+    <string name="voice_orb_shake">goyangkan ponsel untuk menghentikan agen</string>
 </resources>

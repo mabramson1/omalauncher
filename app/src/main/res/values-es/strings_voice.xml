@@ -153,4 +153,8 @@
     <string name="voice_fast_hint">Claude responde con Haiku y Codex piensa menos, así que las respuestas y los pasos en pantalla llegan mucho antes, con planes menos cuidadosos. Los demás agentes siguen igual.</string>
     <string name="voice_orb_awake">mantener la pantalla encendida mientras un agente la usa</string>
     <string name="voice_orb_wait">esperarme cuando cambie de app</string>
+    <string name="voice_orb_notes">los agentes guardan notas de cada app</string>
+    <string name="voice_orb_keep_going">seguir sin parar tras cada jugada</string>
+    <string name="voice_orb_keep_going_hint">tras un turno en la pantalla, se le pide al agente que siga, hasta 40 veces, hasta que diga que terminó o que te necesita; páralo con doble toque en el orbe o agitando</string>
+    <string name="voice_orb_shake">agitar el teléfono para parar al agente</string>
 </resources>
