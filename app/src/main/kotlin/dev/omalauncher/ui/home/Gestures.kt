@@ -384,7 +384,7 @@ fun GesturesScreen(
                     GestureAction.APP to stringResource(R.string.gestures_open_app),
                     GestureAction.RUN to stringResource(R.string.gestures_run_command),
                     GestureAction.ASK to stringResource(R.string.gestures_ask_agent),
-                ) + panels
+                ) + panels.filterNot { it.first == WidgetEngine.DRAWER }
         for ((label, current, set) in
             listOf(
                 Triple(R.string.gestures_double_tap, gestures.doubleTap) { c: String -> gestures.doubleTap = c },
