@@ -220,7 +220,7 @@ class Runtime(
             val view = c?.read()?.takeIf { it.app.pkg != context.packageName && it.nodes.isNotEmpty() }
             val about =
                 view?.let {
-                    val shot = c.shot()?.let { picture -> withContext(Dispatchers.IO) { File(context.cacheDir, "asked-screen.png").also { f -> f.writeBytes(picture.png) } } }
+                    val shot = c.shot()?.let { picture -> withContext(Dispatchers.IO) { File(context.cacheDir, "asked-screen.png").also { f -> f.writeBytes(picture.bytes) } } }
                     shot?.let { f -> voice.attachPicture(Uri.fromFile(f), "image/png") }
                     VoiceSession.About(context.getString(R.string.voice_note_screen, it.app.label), screenPrompt(it.app.label, it.json(), shot != null))
                 }
