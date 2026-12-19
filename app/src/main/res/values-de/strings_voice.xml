@@ -133,4 +133,7 @@
     <string name="voice_screen_why">android lässt einen agenten den bildschirm nur über eine bedienungshilfe sehen. schalte die von omalauncher in der liste ein, die sich öffnet: dann liest der agent den bildschirm und tippt und schreibt nur in apps, die du erlaubst. dieselbe bedienungshilfe sperrt den bildschirm beim doppeltippen</string>
     <string name="voice_note_screen">zum bildschirm in %1$s · frag, was du willst</string>
     <string name="voice_note_task">%1$s zu ende bringen · die gespeicherte aufgabe ist hängen geblieben</string>
+    <string name="voice_button_talks">bedienungshilfen-taste spricht hier</string>
+    <string name="voice_button_setup">taste wählen</string>
+    <string name="voice_button_hint">über einer app hört die bedienungshilfen-taste von android direkt dort mit der blase zu, statt diesen bildschirm zu öffnen. schalte ihre verknüpfung für Omalauncher mit „taste wählen“ ein.</string>
 </resources>

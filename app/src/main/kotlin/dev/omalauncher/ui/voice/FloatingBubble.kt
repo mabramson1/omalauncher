@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,8 @@ class FloatingBubble(
     private var pressed by mutableStateOf(false)
     private var overBin by mutableStateOf(false)
     private var talk: (() -> Unit)? = null
+
+    private var talkWhenShown = false
 
     private var right = true
     private var down = BubbleSize.START
@@ -87,7 +90,14 @@ class FloatingBubble(
     }
 
     @MainThread
+    fun talkNow() {
+        val t = talk
+        if (orb.shown && t != null) t() else talkWhenShown = true
+    }
+
+    @MainThread
     fun hide() {
+        talkWhenShown = false
         main.removeCallbacks(hold)
         settling?.cancel()
         pressed = false
@@ -246,6 +256,12 @@ class FloatingBubble(
         CompositionLocalProvider(LocalActivityResultRegistryOwner provides noResults) {
             val t = rememberTalk(rt.voice, speech)
             SideEffect { talk = t }
+            LaunchedEffect(t) {
+                if (talkWhenShown) {
+                    talkWhenShown = false
+                    t()
+                }
+            }
             BubbleOrb(rt.voice, speech, speaker, pressed)
         }
     }

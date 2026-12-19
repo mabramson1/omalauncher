@@ -175,4 +175,7 @@
     <string name="voice_screen_why">android lets an agent see the screen only through an accessibility service. turn on omalauncher\'s in the list that opens: the agent then reads the screen, and taps and types only in apps you allow. the same service locks the screen on double tap</string>
     <string name="voice_note_screen">about the screen in %1$s · ask anything</string>
     <string name="voice_note_task">finishing %1$s · the saved task stopped</string>
+    <string name="voice_button_talks">accessibility button talks here</string>
+    <string name="voice_button_setup">choose button</string>
+    <string name="voice_button_hint">over an app, android\'s accessibility button listens right there with the bubble instead of opening this screen. turn on its shortcut for Omalauncher with \"choose button\".</string>
 </resources>

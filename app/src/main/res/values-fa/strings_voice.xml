@@ -175,4 +175,7 @@
     <string name="voice_screen_why">android فقط از طریق سرویس دسترس‌پذیری به عامل اجازه دیدن صفحه را می‌دهد. سرویس omalauncher را در فهرستی که باز می‌شود روشن کنید: آن‌وقت عامل صفحه را می‌خواند و فقط در برنامه‌هایی که اجازه بدهید ضربه می‌زند و تایپ می‌کند. همین سرویس با دو ضربه صفحه را قفل می‌کند</string>
     <string name="voice_note_screen">دربارهٔ صفحهٔ %1$s · هر چه می‌خواهی بپرس</string>
     <string name="voice_note_task">تکمیل %1$s · کار ذخیره‌شده متوقف شد</string>
+    <string name="voice_button_talks">دکمهٔ دسترس‌پذیری همین‌جا گوش می‌دهد</string>
+    <string name="voice_button_setup">انتخاب دکمه</string>
+    <string name="voice_button_hint">روی هر برنامه، دکمهٔ دسترس‌پذیری اندروید همان‌جا با حباب گوش می‌دهد و این صفحه را باز نمی‌کند. میان‌برش را برای Omalauncher با «انتخاب دکمه» روشن کن.</string>
 </resources>

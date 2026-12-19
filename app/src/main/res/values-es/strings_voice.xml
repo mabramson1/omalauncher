@@ -134,4 +134,7 @@
     <string name="voice_screen_why">android solo deja que un agente vea la pantalla con un servicio de accesibilidad. activa el de omalauncher en la lista que se abre: el agente lee la pantalla y toca y escribe solo en las apps que permitas. el mismo servicio bloquea la pantalla al tocar dos veces</string>
     <string name="voice_note_screen">sobre la pantalla de %1$s · pregunta lo que sea</string>
     <string name="voice_note_task">terminando %1$s · la tarea guardada se detuvo</string>
+    <string name="voice_button_talks">el botón de accesibilidad habla aquí</string>
+    <string name="voice_button_setup">elegir botón</string>
+    <string name="voice_button_hint">sobre una app, el botón de accesibilidad de android escucha ahí mismo con la burbuja en vez de abrir esta pantalla. activa su acceso directo para Omalauncher con «elegir botón».</string>
 </resources>

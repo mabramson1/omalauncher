@@ -168,4 +168,7 @@
     <string name="voice_screen_why">android chỉ cho agent xem màn hình qua một dịch vụ hỗ trợ tiếp cận. hãy bật dịch vụ của omalauncher trong danh sách vừa mở: agent sẽ đọc màn hình, và chỉ chạm, gõ trong các ứng dụng bạn cho phép. cùng dịch vụ đó khóa màn hình khi chạm hai lần</string>
     <string name="voice_note_screen">về màn hình trong %1$s · hỏi gì cũng được</string>
     <string name="voice_note_task">đang hoàn tất %1$s · tác vụ đã lưu bị dừng</string>
+    <string name="voice_button_talks">nút hỗ trợ tiếp cận nói ngay tại đây</string>
+    <string name="voice_button_setup">chọn nút</string>
+    <string name="voice_button_hint">trên một ứng dụng, nút hỗ trợ tiếp cận của android nghe ngay tại chỗ với bong bóng thay vì mở màn hình này. bật phím tắt của nó cho Omalauncher bằng \"chọn nút\".</string>
 </resources>

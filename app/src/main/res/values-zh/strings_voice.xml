@@ -132,4 +132,7 @@
     <string name="voice_screen_why">android 只允许智能体通过无障碍服务查看屏幕。请在打开的列表中开启 omalauncher 的服务：之后智能体会读取屏幕，并只在你允许的应用中点按和输入。同一个服务也会在双击时锁屏</string>
     <string name="voice_note_screen">关于 %1$s 的屏幕 · 随便问</string>
     <string name="voice_note_task">正在完成 %1$s · 已保存的任务中途停止</string>
+    <string name="voice_button_talks">无障碍按钮就地对话</string>
+    <string name="voice_button_setup">选择按钮</string>
+    <string name="voice_button_hint">在应用上方，Android 无障碍按钮会直接用气泡聆听，而不是打开此界面。用“选择按钮”为 Omalauncher 打开它的快捷方式。</string>
 </resources>

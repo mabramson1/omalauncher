@@ -1,6 +1,8 @@
 package dev.omalauncher
 
+import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -90,6 +92,13 @@ class ScreenAgent : AccessibilityService() {
 
     private val noApp = Runnable { overApp = access.reader.showsApp() }
 
+    private var usesButton = false
+
+    private val button =
+        object : AccessibilityButtonController.AccessibilityButtonCallback() {
+            override fun onClicked(controller: AccessibilityButtonController) = buttonPressed()
+        }
+
     private val lookAgain =
         Runnable {
             awake = !access.locked()
@@ -119,6 +128,31 @@ class ScreenAgent : AccessibilityService() {
         val voice = runtime?.voice ?: return
         scope.launch { snapshotFlow { bubbleWanted(voice) }.collect { if (it) bubble.show() else bubble.hide() } }
         scope.launch { snapshotFlow { awake && overApp && VoiceActivity.front == null && voice.unseen != null }.collect { if (it) showAnswer(voice) else answer.hide() } }
+        scope.launch { snapshotFlow { voice.buttonTalks }.collect(::useButton) }
+    }
+
+    @MainThread
+    private fun useButton(on: Boolean) {
+        if (on == usesButton) return
+        val info = serviceInfo ?: return
+        val flag = AccessibilityServiceInfo.FLAG_REQUEST_ACCESSIBILITY_BUTTON
+        info.flags = if (on) info.flags or flag else info.flags and flag.inv()
+        serviceInfo = info
+        if (on) accessibilityButtonController.registerAccessibilityButtonCallback(button, main) else accessibilityButtonController.unregisterAccessibilityButtonCallback(button)
+        usesButton = on
+    }
+
+    @MainThread
+    private fun buttonPressed() {
+        val rt = runtime ?: return
+        val voice = rt.voice
+        val here = overApp && VoiceActivity.front == null && voice.homeBubble
+        when {
+            !here -> if (voice.phase == VoiceSession.Phase.Off) rt.openVoice() else rt.backToVoice()
+            voice.phase == VoiceSession.Phase.Off && !voice.wakeHere() -> rt.openVoice()
+            voice.typing -> rt.backToVoice()
+            else -> bubble.talkNow()
+        }
     }
 
     private fun showAnswer(voice: VoiceSession) =
@@ -165,6 +199,8 @@ class ScreenAgent : AccessibilityService() {
     }
 
     private fun gone() {
+        if (usesButton) runCatching { accessibilityButtonController.unregisterAccessibilityButtonCallback(button) }
+        usesButton = false
         screenEvents?.let { runCatching { unregisterReceiver(it) } }
         screenEvents = null
         scope.cancel()

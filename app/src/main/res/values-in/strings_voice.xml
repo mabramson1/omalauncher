@@ -132,4 +132,7 @@
     <string name="voice_screen_why">android hanya mengizinkan agen melihat layar lewat layanan aksesibilitas. aktifkan milik omalauncher di daftar yang terbuka: agen lalu membaca layar, dan mengetuk serta mengetik hanya di aplikasi yang kamu izinkan. layanan yang sama mengunci layar saat ketuk dua kali</string>
     <string name="voice_note_screen">tentang layar di %1$s · tanya apa saja</string>
     <string name="voice_note_task">menyelesaikan %1$s · tugas tersimpan berhenti</string>
+    <string name="voice_button_talks">tombol aksesibilitas bicara di sini</string>
+    <string name="voice_button_setup">pilih tombol</string>
+    <string name="voice_button_hint">di atas aplikasi, tombol aksesibilitas android langsung mendengarkan di sana dengan gelembung, bukan membuka layar ini. aktifkan pintasannya untuk Omalauncher lewat \"pilih tombol\".</string>
 </resources>

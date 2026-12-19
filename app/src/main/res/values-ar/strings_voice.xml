@@ -179,4 +179,7 @@
     <string name="voice_screen_why">لا يسمح android للوكيل برؤية الشاشة إلا عبر خدمة إمكانية الوصول. فعّل خدمة omalauncher في القائمة التي تُفتح: عندها يقرأ الوكيل الشاشة، وينقر ويكتب فقط في التطبيقات التي تسمح بها. الخدمة نفسها تقفل الشاشة عند النقر المزدوج</string>
     <string name="voice_note_screen">عن الشاشة في %1$s · اسأل أي شيء</string>
     <string name="voice_note_task">إكمال %1$s · توقفت المهمة المحفوظة</string>
+    <string name="voice_button_talks">زر إمكانية الوصول يتحدث هنا</string>
+    <string name="voice_button_setup">اختر الزر</string>
+    <string name="voice_button_hint">فوق أي تطبيق، يستمع زر إمكانية الوصول في أندرويد في مكانه مع الفقاعة بدلًا من فتح هذه الشاشة. فعّل اختصاره لـ Omalauncher عبر \"اختر الزر\".</string>
 </resources>

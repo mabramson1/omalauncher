@@ -133,4 +133,7 @@
     <string name="voice_screen_why">android, bir ajanın ekranı yalnızca bir erişilebilirlik hizmetiyle görmesine izin verir. açılan listede omalauncher\'ınkini aç: ajan ekranı okur, yalnızca izin verdiğin uygulamalarda dokunur ve yazar. aynı hizmet çift dokunmayla ekranı kilitler</string>
     <string name="voice_note_screen">%1$s ekranı hakkında · ne istersen sor</string>
     <string name="voice_note_task">%1$s tamamlanıyor · kayıtlı görev durdu</string>
+    <string name="voice_button_talks">erişilebilirlik düğmesi burada konuşur</string>
+    <string name="voice_button_setup">düğmeyi seç</string>
+    <string name="voice_button_hint">bir uygulamanın üstündeyken android\'in erişilebilirlik düğmesi bu ekranı açmak yerine baloncukla orada dinler. Omalauncher kısayolunu \"düğmeyi seç\" ile aç.</string>
 </resources>
