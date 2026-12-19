@@ -135,4 +135,16 @@
     <string name="voice_talk_here">พูดตรงนั้นเลย</string>
     <string name="voice_talk_here_button">ตั้งค่าปุ่มการช่วยเหลือพิเศษ</string>
     <string name="voice_talk_here_hint">เมื่ออยู่บนแอป แตะบับเบิลเพื่อฟังตรงนั้นและบับเบิลจะแสดงว่ากำลังคิด กดค้างเพื่อเปิดหน้านี้ ปุ่มการช่วยเหลือพิเศษของ android ทำแบบเดียวกันเมื่อกำหนดให้กับการเข้าถึงหน้าจอของ Omalauncher</string>
+    <string name="voice_say_done">เรียบร้อย</string>
+    <string name="voice_orb_listening">กำลังฟัง…</string>
+    <string name="voice_orb_screen">ส่งหน้าจอไปด้วย</string>
+    <string name="voice_orb_caption">คำบรรยายด้านบน</string>
+    <string name="voice_orb_follow_up">ฟังต่อหลังตอบ</string>
+    <string name="voice_orb_brief">ตอบด้วยเสียงสั้นๆ บนแอป</string>
+    <string name="voice_orb_double_stop">แตะลูกแก้วสองครั้งเพื่อหยุด</string>
+    <string name="voice_orb_flash">ไฮไลต์สิ่งที่เอเจนต์จะแตะ</string>
+    <string name="voice_wake_word">คำปลุก</string>
+    <string name="voice_wake_hint">พูดขณะหน้าจอเปิดและปลดล็อกอยู่ ลูกแก้วจะฟังตรงนั้นเลย ระบบจดจำบนโทรศัพท์นี้แบบออฟไลน์ด้วยโมเดลขนาด %1$s และจะมีการแจ้งเตือนแบบเงียบขณะที่ฟังอยู่</string>
+    <string name="wake_channel">คำปลุก</string>
+    <string name="wake_listening">รอฟัง \"%1$s\"</string>
 </resources>

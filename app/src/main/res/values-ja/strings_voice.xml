@@ -135,4 +135,16 @@
     <string name="voice_talk_here">その場で話す</string>
     <string name="voice_talk_here_button">ユーザー補助ボタンを設定</string>
     <string name="voice_talk_here_hint">アプリの上でバブルをタップするとその場で聞き取り、バブルが考え中を表示します。長押しでこの画面を開きます。Android のユーザー補助ボタンを Omalauncher の画面アクセスに割り当てると同じ動作になります。</string>
+    <string name="voice_say_done">完了しました。</string>
+    <string name="voice_orb_listening">聞き取り中…</string>
+    <string name="voice_orb_screen">画面も一緒に送る</string>
+    <string name="voice_orb_caption">上部に字幕</string>
+    <string name="voice_orb_follow_up">回答後にもう一度聞く</string>
+    <string name="voice_orb_brief">アプリ上では短く話す</string>
+    <string name="voice_orb_double_stop">オーブをダブルタップで停止</string>
+    <string name="voice_orb_flash">エージェントがタップする場所を枠で示す</string>
+    <string name="voice_wake_word">ウェイクワード</string>
+    <string name="voice_wake_hint">画面がオンでロック解除中に言うと、オーブがその場で聞き取ります。認識はこのスマホ上でオフラインで行います（モデル %1$s）。聞いている間は控えめな通知が表示されます。</string>
+    <string name="wake_channel">ウェイクワード</string>
+    <string name="wake_listening">「%1$s」を待っています</string>
 </resources>

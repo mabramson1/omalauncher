@@ -136,6 +136,7 @@ class MainActivity : ComponentActivity() {
         runtime.routines.foreground = true
         runtime.routines.tick()
         runtime.wm.focus(null)
+        WakeWordService.sync(this)
         runtime.keyboard.imagePicker = imagePicker
         asks.resumed(runtime)
         removeStaleWindowTasks()

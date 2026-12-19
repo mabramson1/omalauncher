@@ -137,4 +137,16 @@
     <string name="voice_talk_here">parler sur place</string>
     <string name="voice_talk_here_button">configurer le bouton d\'accessibilité</string>
     <string name="voice_talk_here_hint">au-dessus d\'une app, un appui sur la bulle écoute sur place et la bulle montre qu\'elle réfléchit ; maintiens-la pour ouvrir cet écran. le bouton d\'accessibilité d\'android fait pareil une fois attribué à l\'accès à l\'écran d\'Omalauncher.</string>
+    <string name="voice_say_done">C\'est fait.</string>
+    <string name="voice_orb_listening">à l\'écoute…</string>
+    <string name="voice_orb_screen">joindre l\'écran</string>
+    <string name="voice_orb_caption">légende en haut</string>
+    <string name="voice_orb_follow_up">réécouter après une réponse</string>
+    <string name="voice_orb_brief">réponses parlées courtes sur les apps</string>
+    <string name="voice_orb_double_stop">toucher deux fois l\'orbe pour arrêter</string>
+    <string name="voice_orb_flash">entourer ce que les agents touchent</string>
+    <string name="voice_wake_word">mot d\'activation</string>
+    <string name="voice_wake_hint">dis-le écran allumé et déverrouillé : l\'orbe écoute sur place. il est reconnu sur ce téléphone même, hors ligne, avec un modèle de %1$s ; une notification discrète reste affichée pendant l\'écoute.</string>
+    <string name="wake_channel">mot d\'activation</string>
+    <string name="wake_listening">à l\'écoute de « %1$s »</string>
 </resources>

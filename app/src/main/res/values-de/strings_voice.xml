@@ -136,4 +136,16 @@
     <string name="voice_talk_here">an ort und stelle sprechen</string>
     <string name="voice_talk_here_button">bedienungshilfen-taste einrichten</string>
     <string name="voice_talk_here_hint">über einer app hört ein tipp auf die blase direkt dort zu, und die blase zeigt, dass sie nachdenkt; halte sie gedrückt, um diesen bildschirm zu öffnen. die bedienungshilfen-taste von android macht dasselbe, sobald du sie dem bildschirmzugriff von Omalauncher gibst.</string>
+    <string name="voice_say_done">Fertig.</string>
+    <string name="voice_orb_listening">hört zu…</string>
+    <string name="voice_orb_screen">bildschirm mitschicken</string>
+    <string name="voice_orb_caption">untertitel oben</string>
+    <string name="voice_orb_follow_up">nach einer antwort weiter zuhören</string>
+    <string name="voice_orb_brief">kurze gesprochene antworten über apps</string>
+    <string name="voice_orb_double_stop">doppeltippen auf die kugel stoppt</string>
+    <string name="voice_orb_flash">umranden, was agenten antippen</string>
+    <string name="voice_wake_word">aktivierungswort</string>
+    <string name="voice_wake_hint">sag es, während der bildschirm an und entsperrt ist: die kugel hört direkt dort zu. erkannt wird es auf diesem handy selbst, offline, mit einem modell von %1$s; solange es zuhört, bleibt eine leise benachrichtigung.</string>
+    <string name="wake_channel">aktivierungswort</string>
+    <string name="wake_listening">wartet auf „%1$s“</string>
 </resources>

@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
 import android.os.Build
@@ -65,6 +66,8 @@ internal class ScreenAccess(
 
         @MainThread
         fun launch(app: LinuxApp)
+
+        suspend fun flash(area: Rect)
     }
 
     val reader = ScreenReader(service)
@@ -98,6 +101,7 @@ internal class ScreenAccess(
 
     override suspend fun tap(id: Int): Boolean {
         val n = reader.node(id) ?: return false
+        ours.flash(Rect().also(n::getBoundsInScreen))
         if (!n.onWebPage() && n.upTo { it.isClickable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
         val (x, y) = uncovered(n) ?: return false
         return tap(x, y)
@@ -106,10 +110,14 @@ internal class ScreenAccess(
     override suspend fun tap(
         x: Int,
         y: Int,
-    ): Boolean = gesture(point(x, y), TAP_MS)
+    ): Boolean {
+        ours.flash(around(x, y))
+        return gesture(point(x, y), TAP_MS)
+    }
 
     override suspend fun hold(id: Int): Boolean {
         val n = reader.node(id) ?: return false
+        ours.flash(Rect().also(n::getBoundsInScreen))
         if (n.upTo { it.isLongClickable }?.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) == true) return true
         val (x, y) = uncovered(n) ?: return false
         return hold(x, y)
@@ -118,7 +126,18 @@ internal class ScreenAccess(
     override suspend fun hold(
         x: Int,
         y: Int,
-    ): Boolean = gesture(point(x, y), HOLD_MS)
+    ): Boolean {
+        ours.flash(around(x, y))
+        return gesture(point(x, y), HOLD_MS)
+    }
+
+    private fun around(
+        x: Int,
+        y: Int,
+    ): Rect {
+        val r = (POINT_DP * service.resources.displayMetrics.density / 2).toInt()
+        return Rect(x - r, y - r, x + r, y + r)
+    }
 
     override suspend fun swipe(
         from: Pair<Int, Int>,
@@ -449,6 +468,7 @@ internal class ScreenAccess(
         const val WITHHELD_MS = 1_000L
         const val WEB_VIEW = "android.webkit.WebView"
         const val TAP_MS = 50L
+        const val POINT_DP = 48
         const val HOLD_MS = 700L
         const val SCROLL_MS = 400L
         const val FLICK = 0.25f

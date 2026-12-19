@@ -1,8 +1,11 @@
 package dev.omalauncher.ui.voice
 
+import android.Manifest
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,7 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
 import dev.omalauncher.ScreenAgent
+import dev.omalauncher.WakeWordService
 import dev.omalauncher.system.AppLanguage
+import dev.omalauncher.system.hasPermission
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BelowAnchorStart
@@ -46,10 +52,12 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.ScreenAccessRow
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.voice.ModelFiles
+import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.ParakeetModel
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.SupertonicModel
 import dev.omalauncher.voice.VoiceSession
+import dev.omalauncher.voice.WakeWordModel
 import java.util.Locale
 
 @Composable
@@ -145,8 +153,7 @@ internal fun VoiceSettings(
             }
             Setting(stringResource(R.string.voice_talk_here)) {
                 Row {
-                    Chip(stringResource(R.string.style_on), if (session.talkHere) Palette.accent else Palette.muted) { session.useTalkHere(true) }
-                    Chip(stringResource(R.string.style_off), if (session.talkHere) Palette.muted else Palette.accent) { session.useTalkHere(false) }
+                    OnOff(session.talkHere) { session.useOrb(Orb.Here, it) }
                     if (session.talkHere) {
                         Chip(stringResource(R.string.voice_talk_here_button), Palette.accent) {
                             runCatching { context.startActivity(ScreenAgent.settings()) }
@@ -155,7 +162,14 @@ internal fun VoiceSettings(
                 }
                 BasicText(stringResource(R.string.voice_talk_here_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
             }
+            if (session.talkHere) {
+                for ((o, name) in ORB_SWITCHES) {
+                    Setting(stringResource(name)) { Row { OnOff(session.orb(o)) { session.useOrb(o, it) } } }
+                }
+            }
+            Setting(stringResource(R.string.voice_orb_flash)) { Row { OnOff(session.orb(Orb.Flash)) { session.useOrb(Orb.Flash, it) } } }
         }
+        if (WakeWordService.declared(context)) WakeWordSetting(session)
 
         Reading(shown)
 
@@ -354,6 +368,56 @@ private fun Setting(
 ) = Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
     BasicText(name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
     value()
+}
+
+@Composable
+private fun WakeWordSetting(session: VoiceSession) {
+    val context = LocalContext.current
+    val files = WakeWordModel.files
+    val downloaded = remember(files.changes) { files.downloaded(context) }
+    val on = session.orb(Orb.WakeWord)
+    val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { WakeWordService.sync(context) }
+    LaunchedEffect(on, downloaded, session.wakePhrase) { WakeWordService.sync(context) }
+    Setting(stringResource(R.string.voice_wake_word)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row {
+                OnOff(on) {
+                    session.useOrb(Orb.WakeWord, it)
+                    if (it && !downloaded && !files.downloading) files.download(context)
+                    if (it && !context.hasPermission(Manifest.permission.RECORD_AUDIO)) mic.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }
+            if (on) {
+                Row { for (p in WakeWordModel.Phrase.entries) Chip(p.said, if (p == session.wakePhrase) Palette.accent else Palette.muted) { session.useWakePhrase(p) } }
+                when {
+                    files.downloading -> Note(if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Palette.muted)
+                    !downloaded -> {
+                        files.error?.let { Note(stringResource(R.string.voice_parakeet_failed, it), Palette.red) }
+                        BracketAction(stringResource(R.string.voice_parakeet_download), Palette.accent) { files.download(context) }
+                    }
+                }
+            }
+            Note(stringResource(R.string.voice_wake_hint, files.size(context, files.size)), Palette.muted)
+        }
+    }
+}
+
+private val ORB_SWITCHES =
+    listOf(
+        Orb.Screen to R.string.voice_orb_screen,
+        Orb.Caption to R.string.voice_orb_caption,
+        Orb.FollowUp to R.string.voice_orb_follow_up,
+        Orb.Brief to R.string.voice_orb_brief,
+        Orb.DoubleStop to R.string.voice_orb_double_stop,
+    )
+
+@Composable
+private fun OnOff(
+    on: Boolean,
+    set: (Boolean) -> Unit,
+) {
+    Chip(stringResource(R.string.style_on), if (on) Palette.accent else Palette.muted) { set(true) }
+    Chip(stringResource(R.string.style_off), if (on) Palette.muted else Palette.accent) { set(false) }
 }
 
 @Composable

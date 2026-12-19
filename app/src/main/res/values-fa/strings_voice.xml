@@ -178,4 +178,16 @@
     <string name="voice_talk_here">همین‌جا صحبت کن</string>
     <string name="voice_talk_here_button">تنظیم دکمهٔ دسترس‌پذیری</string>
     <string name="voice_talk_here_hint">روی هر برنامه، یک ضربه روی حباب همان‌جا گوش می‌دهد و حباب نشان می‌دهد در حال فکر کردن است؛ برای باز کردن این صفحه نگهش دار. دکمهٔ دسترس‌پذیری اندروید هم وقتی آن را به دسترسی صفحهٔ Omalauncher بدهی همین کار را می‌کند.</string>
+    <string name="voice_say_done">انجام شد.</string>
+    <string name="voice_orb_listening">در حال گوش دادن…</string>
+    <string name="voice_orb_screen">صفحه را هم بفرست</string>
+    <string name="voice_orb_caption">زیرنویس در بالا</string>
+    <string name="voice_orb_follow_up">پس از پاسخ دوباره گوش بده</string>
+    <string name="voice_orb_brief">پاسخ‌های گفتاری کوتاه روی برنامه‌ها</string>
+    <string name="voice_orb_double_stop">دو ضربه روی گوی برای توقف</string>
+    <string name="voice_orb_flash">مشخص کردن جایی که عامل‌ها ضربه می‌زنند</string>
+    <string name="voice_wake_word">کلمهٔ بیدارباش</string>
+    <string name="voice_wake_hint">وقتی صفحه روشن و باز است آن را بگو: گوی همان‌جا گوش می‌دهد. تشخیص روی همین گوشی و آفلاین با مدلی %1$s انجام می‌شود؛ تا وقتی گوش می‌دهد یک اعلان بی‌صدا می‌ماند.</string>
+    <string name="wake_channel">کلمهٔ بیدارباش</string>
+    <string name="wake_listening">منتظر «%1$s»</string>
 </resources>

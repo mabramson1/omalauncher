@@ -177,4 +177,16 @@
     <string name="voice_talk_here">그 자리에서 말하기</string>
     <string name="voice_talk_here_button">접근성 버튼 설정</string>
     <string name="voice_talk_here_hint">앱 위에서 버블을 탭하면 그 자리에서 듣고 버블이 생각 중임을 보여줍니다. 길게 누르면 이 화면이 열립니다. Android 접근성 버튼을 Omalauncher 화면 접근에 지정하면 똑같이 동작합니다.</string>
+    <string name="voice_say_done">완료했어요.</string>
+    <string name="voice_orb_listening">듣는 중…</string>
+    <string name="voice_orb_screen">화면도 함께 보내기</string>
+    <string name="voice_orb_caption">상단 자막</string>
+    <string name="voice_orb_follow_up">답변 후 다시 듣기</string>
+    <string name="voice_orb_brief">앱 위에서는 짧게 말하기</string>
+    <string name="voice_orb_double_stop">오브를 두 번 탭해 중지</string>
+    <string name="voice_orb_flash">에이전트가 탭할 곳 표시</string>
+    <string name="voice_wake_word">호출어</string>
+    <string name="voice_wake_hint">화면이 켜져 있고 잠금 해제된 상태에서 말하면 오브가 그 자리에서 듣습니다. 이 휴대폰에서 오프라인으로 %1$s 모델로 인식하며, 듣는 동안 조용한 알림이 표시됩니다.</string>
+    <string name="wake_channel">호출어</string>
+    <string name="wake_listening">\"%1$s\" 기다리는 중</string>
 </resources>

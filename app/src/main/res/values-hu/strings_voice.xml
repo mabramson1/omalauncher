@@ -136,4 +136,16 @@
     <string name="voice_talk_here">beszéd helyben</string>
     <string name="voice_talk_here_button">kisegítő gomb beállítása</string>
     <string name="voice_talk_here_hint">egy alkalmazás felett a buborékra koppintva ott helyben figyel, és a buborék mutatja, hogy gondolkodik; tartsd lenyomva ennek a képernyőnek a megnyitásához. az android kisegítő gombja ugyanezt teszi, ha az Omalauncher képernyő-hozzáféréséhez rendeled.</string>
+    <string name="voice_say_done">Kész.</string>
+    <string name="voice_orb_listening">figyelek…</string>
+    <string name="voice_orb_screen">a képernyő is menjen</string>
+    <string name="voice_orb_caption">felirat felül</string>
+    <string name="voice_orb_follow_up">válasz után újra figyel</string>
+    <string name="voice_orb_brief">rövid hangos válaszok alkalmazások felett</string>
+    <string name="voice_orb_double_stop">dupla koppintás a gömbre: leállítás</string>
+    <string name="voice_orb_flash">kiemeli, hova koppintanak az ügynökök</string>
+    <string name="voice_wake_word">ébresztőszó</string>
+    <string name="voice_wake_hint">mondd ki, amikor a képernyő be van kapcsolva és fel van oldva: a gömb ott helyben figyel. a felismerés ezen a telefonon, offline történik egy %1$s méretű modellel; amíg figyel, egy csendes értesítés látható.</string>
+    <string name="wake_channel">ébresztőszó</string>
+    <string name="wake_listening">várom: „%1$s”</string>
 </resources>

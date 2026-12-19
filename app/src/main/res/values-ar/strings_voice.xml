@@ -182,4 +182,16 @@
     <string name="voice_talk_here">التحدث في المكان</string>
     <string name="voice_talk_here_button">إعداد زر إمكانية الوصول</string>
     <string name="voice_talk_here_hint">فوق أي تطبيق، النقر على الفقاعة يستمع في مكانه وتُظهر الفقاعة أنها تفكر؛ اضغط مطولًا لفتح هذه الشاشة. يفعل زر إمكانية الوصول في أندرويد الشيء نفسه بعد تعيينه للوصول إلى الشاشة في Omalauncher.</string>
+    <string name="voice_say_done">تم.</string>
+    <string name="voice_orb_listening">أستمع…</string>
+    <string name="voice_orb_screen">أرسل الشاشة معها</string>
+    <string name="voice_orb_caption">شرح في الأعلى</string>
+    <string name="voice_orb_follow_up">استمع مجددًا بعد الإجابة</string>
+    <string name="voice_orb_brief">ردود منطوقة قصيرة فوق التطبيقات</string>
+    <string name="voice_orb_double_stop">انقر مرتين على الكرة للإيقاف</string>
+    <string name="voice_orb_flash">حدّد ما ينقره الوكلاء</string>
+    <string name="voice_wake_word">كلمة التنبيه</string>
+    <string name="voice_wake_hint">قلها والشاشة مضاءة وغير مقفلة: تستمع الكرة في مكانها. تُسمع على هذا الهاتف نفسه دون إنترنت، بنموذج حجمه %1$s؛ ويبقى إشعار هادئ ما دام يستمع.</string>
+    <string name="wake_channel">كلمة التنبيه</string>
+    <string name="wake_listening">في انتظار «%1$s»</string>
 </resources>

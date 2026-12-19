@@ -14,11 +14,17 @@
     <!-- Widgets' android.steps, only after a tap on steps("request"); the step counter counts only while an app listens.
          Play takes a build with it only after a health apps declaration, so the Play build doesn't have it yet. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!-- The wake word listens in a microphone foreground service, which Play allows only with a declaration. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
 
     <application>
+        <service
+            android:name="dev.omalauncher.WakeWordService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <!-- Play allows an accessibility service only with a declaration, so only this build has the screen agent and double-tap lock. -->
         <service
             android:name="dev.omalauncher.ScreenAgent"

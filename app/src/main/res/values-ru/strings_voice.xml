@@ -138,4 +138,16 @@
     <string name="voice_talk_here">говорить на месте</string>
     <string name="voice_talk_here_button">настроить кнопку спец. возможностей</string>
     <string name="voice_talk_here_hint">поверх приложения нажатие на пузырь слушает прямо там, и пузырь показывает, что думает; удерживай, чтобы открыть этот экран. кнопка спец. возможностей android делает то же самое, если назначить её доступу к экрану Omalauncher.</string>
+    <string name="voice_say_done">Готово.</string>
+    <string name="voice_orb_listening">слушаю…</string>
+    <string name="voice_orb_screen">отправлять и экран</string>
+    <string name="voice_orb_caption">подпись сверху</string>
+    <string name="voice_orb_follow_up">слушать снова после ответа</string>
+    <string name="voice_orb_brief">короткие ответы голосом поверх приложений</string>
+    <string name="voice_orb_double_stop">двойное касание шара — стоп</string>
+    <string name="voice_orb_flash">обводить, куда нажимают агенты</string>
+    <string name="voice_wake_word">слово активации</string>
+    <string name="voice_wake_hint">скажи его, когда экран включён и разблокирован: шар слушает прямо там. распознавание идёт на самом телефоне, офлайн, моделью %1$s; пока он слушает, висит тихое уведомление.</string>
+    <string name="wake_channel">слово активации</string>
+    <string name="wake_listening">жду «%1$s»</string>
 </resources>

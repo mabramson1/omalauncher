@@ -135,4 +135,16 @@
     <string name="voice_talk_here">就地對話</string>
     <string name="voice_talk_here_button">設定無障礙按鈕</string>
     <string name="voice_talk_here_hint">在應用程式上方，點一下泡泡就會直接聆聽，泡泡會顯示思考中；長按可開啟此畫面。把 Android 無障礙按鈕指定給 Omalauncher 的螢幕存取後，它也會這樣運作。</string>
+    <string name="voice_say_done">完成。</string>
+    <string name="voice_orb_listening">聆聽中…</string>
+    <string name="voice_orb_screen">一併傳送螢幕</string>
+    <string name="voice_orb_caption">頂部字幕</string>
+    <string name="voice_orb_follow_up">回答後再聆聽</string>
+    <string name="voice_orb_brief">在應用程式上方簡短語音回覆</string>
+    <string name="voice_orb_double_stop">點兩下光球即停止</string>
+    <string name="voice_orb_flash">標示代理要點的位置</string>
+    <string name="voice_wake_word">喚醒詞</string>
+    <string name="voice_wake_hint">在螢幕亮起且已解鎖時說出它：光球會就地聆聽。辨識在這支手機上離線進行，模型大小 %1$s；聆聽期間會保留一則安靜的通知。</string>
+    <string name="wake_channel">喚醒詞</string>
+    <string name="wake_listening">正在等待「%1$s」</string>
 </resources>

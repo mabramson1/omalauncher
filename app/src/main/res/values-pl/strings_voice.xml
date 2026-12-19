@@ -180,4 +180,16 @@
     <string name="voice_talk_here">mów w miejscu</string>
     <string name="voice_talk_here_button">ustaw przycisk ułatwień dostępu</string>
     <string name="voice_talk_here_hint">nad aplikacją dotknięcie bańki słucha od razu, a bańka pokazuje, że myśli; przytrzymaj ją, aby otworzyć ten ekran. przycisk ułatwień dostępu androida działa tak samo, gdy przypiszesz go do dostępu do ekranu Omalauncher.</string>
+    <string name="voice_say_done">Gotowe.</string>
+    <string name="voice_orb_listening">słucham…</string>
+    <string name="voice_orb_screen">wysyłaj też ekran</string>
+    <string name="voice_orb_caption">napis u góry</string>
+    <string name="voice_orb_follow_up">słuchaj dalej po odpowiedzi</string>
+    <string name="voice_orb_brief">krótkie odpowiedzi głosowe nad aplikacjami</string>
+    <string name="voice_orb_double_stop">stuknij kulę dwa razy, aby zatrzymać</string>
+    <string name="voice_orb_flash">obrysuj to, co stukają agenci</string>
+    <string name="voice_wake_word">słowo wybudzające</string>
+    <string name="voice_wake_hint">powiedz je, gdy ekran jest włączony i odblokowany: kula słucha od razu. rozpoznawanie odbywa się na telefonie, offline, modelem %1$s; podczas słuchania widać ciche powiadomienie.</string>
+    <string name="wake_channel">słowo wybudzające</string>
+    <string name="wake_listening">czekam na „%1$s”</string>
 </resources>

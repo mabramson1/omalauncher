@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.voice
 
+import android.Manifest
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.RectF
@@ -28,11 +29,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
+import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.system.hasPermission
 import dev.omalauncher.ui.Overlay
+import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
 import kotlin.math.hypot
@@ -45,6 +51,8 @@ class FloatingBubble(
     private val main = Handler(Looper.getMainLooper())
     private val orb = Overlay(context, movable = true, onTouch = ::touch)
     private val bin = Overlay(context, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+    private val caption = Overlay(context, Gravity.TOP or Gravity.CENTER_HORIZONTAL, passThrough = true)
+    private var captionText by mutableStateOf<String?>(null)
     private val density = context.resources.displayMetrics.density
     private val side get() = (BubbleSize.SIDE.value * density).roundToInt()
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
@@ -54,6 +62,10 @@ class FloatingBubble(
     private var talk: (() -> Unit)? = null
 
     private var talkWhenShown = false
+
+    private var speech: Speech? = null
+
+    private var single: Runnable? = null
 
     private var right = true
     private var down = BubbleSize.START
@@ -91,6 +103,8 @@ class FloatingBubble(
 
     @MainThread
     fun talkNow() {
+        val rt = runtime() ?: return
+        if (rt.voice.orb(Orb.Screen) && speech?.listening != true) rt.lookForVoice()
         val t = talk
         if (orb.shown && t != null) t() else talkWhenShown = true
     }
@@ -98,6 +112,10 @@ class FloatingBubble(
     @MainThread
     fun hide() {
         talkWhenShown = false
+        single?.let(main::removeCallbacks)
+        single = null
+        captionText = null
+        caption.hide()
         main.removeCallbacks(hold)
         settling?.cancel()
         pressed = false
@@ -128,6 +146,7 @@ class FloatingBubble(
         hide()
         orb.destroy()
         bin.destroy()
+        caption.destroy()
     }
 
     private fun screen(): Pair<Int, Int> {
@@ -233,10 +252,58 @@ class FloatingBubble(
     private fun tap() {
         val rt = runtime() ?: return
         val voice = rt.voice
-        when {
-            voice.talkHere && (voice.phase != VoiceSession.Phase.Off || voice.wakeHere()) -> talk?.invoke()
-            voice.phase == VoiceSession.Phase.Off || voice.typing -> open()
-            else -> talk?.invoke()
+        if (!voice.talkHere) {
+            if (voice.phase == VoiceSession.Phase.Off || voice.typing) open() else talk?.invoke()
+            return
+        }
+        val stoppable = voice.orb(Orb.DoubleStop) && (voice.busy || rt.speaker.speaking)
+        if (!stoppable) return talkHere(rt)
+        single?.let {
+            main.removeCallbacks(it)
+            single = null
+            return stopAll(rt)
+        }
+        single =
+            Runnable {
+                single = null
+                talkHere(rt)
+            }.also { main.postDelayed(it, ViewConfiguration.getDoubleTapTimeout().toLong()) }
+    }
+
+    private fun talkHere(rt: Runtime) {
+        if (rt.voice.phase == VoiceSession.Phase.Off && !rt.voice.wakeHere()) return open()
+        talkNow()
+    }
+
+    private fun stopAll(rt: Runtime) {
+        orb.haptic(HapticFeedbackConstants.CONTEXT_CLICK)
+        speech?.cancel()
+        rt.voice.stop()
+    }
+
+    private fun followUp(
+        voice: VoiceSession,
+        s: Speech,
+    ) {
+        if (s.listening || !context.hasPermission(Manifest.permission.RECORD_AUDIO)) return
+        s.start(hold = true, quietStop = voice.sendAfter.takeIf { it > 0 } ?: FOLLOW_UP_QUIET_MS, waitStop = FOLLOW_UP_MS) { heard ->
+            if (heard.isNotBlank()) voice.askWhenAttached(heard)
+        }
+    }
+
+    @Composable
+    private fun captionFor(
+        voice: VoiceSession,
+        s: Speech,
+    ): String? {
+        if (!voice.talkHere || !voice.orb(Orb.Caption)) return null
+        val listening = stringResource(R.string.voice_orb_listening)
+        val thinking = stringResource(R.string.voice_thinking)
+        return when {
+            s.listening -> s.text.ifBlank { listening }
+            voice.phase == VoiceSession.Phase.Approval -> voice.approvals.firstOrNull()?.label
+            voice.busy -> voice.steps.lastOrNull()?.trim()?.ifEmpty { null } ?: thinking
+            else -> null
         }
     }
 
@@ -257,9 +324,40 @@ class FloatingBubble(
     private fun Bubble(rt: Runtime) {
         val speaker = rt.speaker
         val speech = remember { Speech(context.applicationContext) { speaker.locale } }
-        DisposableEffect(speech) { onDispose { speech.cancel() } }
+        DisposableEffect(speech) {
+            this@FloatingBubble.speech = speech
+            onDispose {
+                speech.cancel()
+                if (this@FloatingBubble.speech === speech) this@FloatingBubble.speech = null
+            }
+        }
+        val voice = rt.voice
+        val shownCaption = captionFor(voice, speech)
+        SideEffect { captionText = shownCaption }
+        LaunchedEffect(shownCaption != null) { if (shownCaption != null) caption.show { captionText?.let { OrbCaption(it) } } else caption.hide() }
+        LaunchedEffect(voice) {
+            var wasBusy = voice.busy
+            var pending = false
+            var wasAsking = false
+            snapshotFlow { Triple(voice.busy, voice.phase == VoiceSession.Phase.Approval, speaker.speaking) }.collect { (busy, asking, speaking) ->
+                val finished = wasBusy && !busy
+                val asked = asking && !wasAsking
+                wasBusy = busy
+                wasAsking = asking
+                if (!voice.talkHere) {
+                    pending = false
+                    return@collect
+                }
+                if (finished && voice.orb(Orb.Brief)) orb.haptic(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK)
+                if ((finished || asked) && voice.orb(Orb.FollowUp)) pending = true
+                if (pending && !speaking) {
+                    pending = false
+                    followUp(voice, speech)
+                }
+            }
+        }
         CompositionLocalProvider(LocalActivityResultRegistryOwner provides noResults) {
-            val t = rememberTalk(rt.voice, speech)
+            val t = rememberTalk(voice, speech, voice::askWhenAttached)
             SideEffect { talk = t }
             LaunchedEffect(t) {
                 if (talkWhenShown) {
@@ -279,5 +377,7 @@ class FloatingBubble(
     private companion object {
         val BIN_GAP = 24.dp
         const val SNAP_MS = 250L
+        const val FOLLOW_UP_MS = 5_000L
+        const val FOLLOW_UP_QUIET_MS = 2_000L
     }
 }

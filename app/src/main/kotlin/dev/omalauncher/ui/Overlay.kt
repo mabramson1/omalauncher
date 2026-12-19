@@ -32,6 +32,7 @@ class Overlay(
     private val wide: Boolean = false,
     private val movable: Boolean = false,
     private val keepsScreenOn: Boolean = false,
+    private val passThrough: Boolean = false,
     private val onTouch: ((MotionEvent) -> Boolean)? = null,
 ) : LifecycleOwner,
     SavedStateRegistryOwner,
@@ -144,7 +145,7 @@ class Overlay(
     private fun flags(on: Boolean): Int {
         var f = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         if (movable) f = f or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-        if (!on) f = f or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        if (!on || passThrough) f = f or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         return f
     }
 }

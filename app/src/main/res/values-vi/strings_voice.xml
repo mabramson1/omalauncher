@@ -171,4 +171,16 @@
     <string name="voice_talk_here">nói tại chỗ</string>
     <string name="voice_talk_here_button">thiết lập nút hỗ trợ tiếp cận</string>
     <string name="voice_talk_here_hint">trên một ứng dụng, chạm vào bong bóng để nghe ngay tại chỗ và bong bóng hiện đang suy nghĩ; giữ để mở màn hình này. nút hỗ trợ tiếp cận của android cũng làm vậy khi bạn gán nó cho quyền truy cập màn hình của Omalauncher.</string>
+    <string name="voice_say_done">Xong.</string>
+    <string name="voice_orb_listening">đang nghe…</string>
+    <string name="voice_orb_screen">gửi kèm màn hình</string>
+    <string name="voice_orb_caption">phụ đề ở trên</string>
+    <string name="voice_orb_follow_up">nghe tiếp sau khi trả lời</string>
+    <string name="voice_orb_brief">trả lời ngắn bằng giọng trên ứng dụng</string>
+    <string name="voice_orb_double_stop">chạm hai lần vào quả cầu để dừng</string>
+    <string name="voice_orb_flash">viền chỗ tác nhân sắp chạm</string>
+    <string name="voice_wake_word">từ đánh thức</string>
+    <string name="voice_wake_hint">nói khi màn hình đang bật và đã mở khóa: quả cầu sẽ nghe ngay tại chỗ. việc nhận dạng diễn ra ngay trên điện thoại, ngoại tuyến, bằng mô hình %1$s; khi đang nghe sẽ có một thông báo im lặng.</string>
+    <string name="wake_channel">từ đánh thức</string>
+    <string name="wake_listening">đang chờ \"%1$s\"</string>
 </resources>

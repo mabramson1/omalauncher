@@ -110,6 +110,7 @@ class Speech(
         partial = ""
         text = ""
         listening = true
+        claim?.invoke()
         retried = false
         heard()
         when {
@@ -588,5 +589,9 @@ class Speech(
 
         /** The phone has one microphone, and a second recognizer would get nothing. */
         private var active: Speech? = null
+
+        @Volatile var claim: (() -> Unit)? = null
+
+        val listeningAnywhere: Boolean get() = active?.listening == true
     }
 }

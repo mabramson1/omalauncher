@@ -138,4 +138,16 @@
     <string name="voice_talk_here">mluvit na místě</string>
     <string name="voice_talk_here_button">nastavit tlačítko přístupnosti</string>
     <string name="voice_talk_here_hint">nad aplikací klepnutí na bublinu poslouchá přímo tam a bublina ukazuje, že přemýšlí; podržením otevřeš tuto obrazovku. tlačítko přístupnosti androidu dělá totéž, když ho přiřadíš přístupu k obrazovce Omalauncheru.</string>
+    <string name="voice_say_done">Hotovo.</string>
+    <string name="voice_orb_listening">poslouchám…</string>
+    <string name="voice_orb_screen">poslat i obrazovku</string>
+    <string name="voice_orb_caption">popisek nahoře</string>
+    <string name="voice_orb_follow_up">po odpovědi znovu poslouchat</string>
+    <string name="voice_orb_brief">krátké mluvené odpovědi nad aplikacemi</string>
+    <string name="voice_orb_double_stop">dvojitým klepnutím na kouli zastavit</string>
+    <string name="voice_orb_flash">zvýraznit, kam agenti klepnou</string>
+    <string name="voice_wake_word">probouzecí slovo</string>
+    <string name="voice_wake_hint">řekni ho, když je obrazovka zapnutá a odemčená: koule poslouchá přímo tam. rozpoznává se v telefonu offline modelem o velikosti %1$s; během poslechu zůstává tiché oznámení.</string>
+    <string name="wake_channel">probouzecí slovo</string>
+    <string name="wake_listening">čekám na „%1$s“</string>
 </resources>

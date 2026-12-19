@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
@@ -21,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.unit.dp
 import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.linux.ScreenControl
 import dev.omalauncher.system.ScreenAccess
@@ -30,9 +32,12 @@ import dev.omalauncher.ui.Overlay
 import dev.omalauncher.ui.voice.AnswerCard
 import dev.omalauncher.ui.voice.FloatingBubble
 import dev.omalauncher.ui.voice.ScreenAskCard
+import dev.omalauncher.ui.voice.TapOutline
+import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.VoiceSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -77,10 +82,30 @@ class ScreenAgent : AccessibilityService() {
                 override fun launch(app: LinuxApp) {
                     runtime?.launch(app)
                 }
+
+                override suspend fun flash(area: Rect) {
+                    if (runtime?.voice?.orb(Orb.Flash) != true || area.isEmpty) return
+                    withContext(Dispatchers.Main) { showFlash(area) }
+                    try {
+                        delay(FLASH_MS)
+                    } finally {
+                        withContext(NonCancellable + Dispatchers.Main) { flashed.hide() }
+                    }
+                }
             },
         )
 
     private var screenEvents: BroadcastReceiver? = null
+
+    private val flashed by lazy { Overlay(this, movable = true, passThrough = true) }
+
+    @MainThread
+    private fun showFlash(area: Rect) {
+        val d = resources.displayMetrics.density
+        flashed.hide()
+        flashed.show { TapOutline((area.width() / d).dp, (area.height() / d).dp) }
+        flashed.place(area.left, area.top)
+    }
 
     private var overApp by mutableStateOf(false)
 
@@ -207,6 +232,7 @@ class ScreenAgent : AccessibilityService() {
         main.removeCallbacks(noApp)
         bubble.destroy()
         answer.destroy()
+        flashed.destroy()
         cardFor?.reply?.complete(ScreenApps.Reply.None)
         card?.destroy()
         card = null
@@ -260,6 +286,13 @@ class ScreenAgent : AccessibilityService() {
         }
 
         @MainThread
+        fun heard(): Boolean {
+            val agent = connected ?: return false
+            agent.buttonPressed()
+            return true
+        }
+
+        @MainThread
         fun lock(): Boolean = connected?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) == true
 
         @MainThread
@@ -268,6 +301,7 @@ class ScreenAgent : AccessibilityService() {
         fun settings(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         private const val ASIDE_MS = 600L
+        private const val FLASH_MS = 350L
         private const val LOOK_AGAIN_MS = 150L
         private const val NO_APP_MS = 700L
     }

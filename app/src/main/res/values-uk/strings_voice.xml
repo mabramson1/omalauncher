@@ -138,4 +138,16 @@
     <string name="voice_talk_here">говорити на місці</string>
     <string name="voice_talk_here_button">налаштувати кнопку спец. можливостей</string>
     <string name="voice_talk_here_hint">поверх застосунку дотик до бульбашки слухає просто там, і бульбашка показує, що думає; утримуй, щоб відкрити цей екран. кнопка спец. можливостей android робить те саме, якщо призначити її доступу до екрана Omalauncher.</string>
+    <string name="voice_say_done">Готово.</string>
+    <string name="voice_orb_listening">слухаю…</string>
+    <string name="voice_orb_screen">надсилати й екран</string>
+    <string name="voice_orb_caption">підпис угорі</string>
+    <string name="voice_orb_follow_up">слухати знову після відповіді</string>
+    <string name="voice_orb_brief">короткі голосові відповіді поверх застосунків</string>
+    <string name="voice_orb_double_stop">подвійний дотик до кулі — стоп</string>
+    <string name="voice_orb_flash">обводити, куди натискають агенти</string>
+    <string name="voice_wake_word">слово активації</string>
+    <string name="voice_wake_hint">скажи його, коли екран увімкнено й розблоковано: куля слухає просто там. розпізнавання відбувається на самому телефоні, офлайн, моделлю %1$s; поки вона слухає, лишається тихе сповіщення.</string>
+    <string name="wake_channel">слово активації</string>
+    <string name="wake_listening">чекаю на «%1$s»</string>
 </resources>

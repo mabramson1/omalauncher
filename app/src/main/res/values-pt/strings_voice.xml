@@ -137,4 +137,16 @@
     <string name="voice_talk_here">falar no lugar</string>
     <string name="voice_talk_here_button">configurar botão de acessibilidade</string>
     <string name="voice_talk_here_hint">sobre um app, um toque na bolha escuta ali mesmo e a bolha mostra que está pensando; segure para abrir esta tela. o botão de acessibilidade do android faz o mesmo depois que você o atribui ao acesso à tela do Omalauncher.</string>
+    <string name="voice_say_done">Pronto.</string>
+    <string name="voice_orb_listening">ouvindo…</string>
+    <string name="voice_orb_screen">enviar a tela junto</string>
+    <string name="voice_orb_caption">legenda no topo</string>
+    <string name="voice_orb_follow_up">ouvir de novo após responder</string>
+    <string name="voice_orb_brief">respostas faladas curtas sobre apps</string>
+    <string name="voice_orb_double_stop">toque duas vezes no orbe para parar</string>
+    <string name="voice_orb_flash">destacar o que os agentes tocam</string>
+    <string name="voice_wake_word">palavra de ativação</string>
+    <string name="voice_wake_hint">diga com a tela ligada e desbloqueada: o orbe escuta ali mesmo. o reconhecimento é feito neste telefone, offline, com um modelo de %1$s; enquanto escuta fica uma notificação silenciosa.</string>
+    <string name="wake_channel">palavra de ativação</string>
+    <string name="wake_listening">aguardando \"%1$s\"</string>
 </resources>

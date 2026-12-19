@@ -217,6 +217,15 @@ class Runtime(
         }
     }
 
+    fun lookForVoice() {
+        scope.launch {
+            val c = ScreenAgent.control?.takeUnless { it.locked() } ?: return@launch
+            val view = c.read()?.takeIf { it.app.pkg != context.packageName && it.nodes.isNotEmpty() } ?: return@launch
+            val shot = c.shot()?.let { picture -> withContext(Dispatchers.IO) { File(context.cacheDir, "orb-screen.png").also { f -> f.writeBytes(picture.png) } } }
+            voice.lookAt(VoiceSession.About(context.getString(R.string.voice_note_screen, view.app.label), screenPrompt(view.app.label, view.json(), shot != null)), shot?.let(Uri::fromFile))
+        }
+    }
+
     private fun voiceAbout(about: VoiceSession.About?) {
         runCatching { context.startActivity(VoiceActivity.asking(context, about)) }.onFailure { Log.w(TAG, "can't open voice", it) }
     }

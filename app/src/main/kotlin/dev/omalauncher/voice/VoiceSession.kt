@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.BuildConfig
 import dev.omalauncher.R
@@ -26,6 +27,7 @@ import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -148,6 +150,7 @@ class VoiceSession(
         uri: Uri,
         mime: String? = null,
         keep: Any? = null,
+        then: (Attachment.Picture) -> Unit = {},
     ) {
         attaching++
         scope.launch {
@@ -163,7 +166,9 @@ class VoiceSession(
                 notice = str(R.string.voice_attach_failed)
                 return@launch
             }
-            attached += Attachment.Picture(file, guest)
+            val picture = Attachment.Picture(file, guest)
+            attached += picture
+            then(picture)
         }
     }
 
@@ -297,8 +302,19 @@ class VoiceSession(
     var homeBubble by mutableStateOf(saved?.optBoolean("homeBubble", true) ?: true)
         private set
 
-    var talkHere by mutableStateOf(saved?.optBoolean("talkHere", false) ?: false)
+    private val orbs = Orb.entries.associateWith { mutableStateOf(saved?.optBoolean(it.key, it.default) ?: it.default) }
+
+    fun orb(o: Orb): Boolean = orbs.getValue(o).value
+
+    internal var wakePhrase by mutableStateOf(WakeWordModel.Phrase.entries.firstOrNull { it.name == saved?.optString("wakePhrase") } ?: WakeWordModel.Phrase.HeyOma)
         private set
+
+    internal fun useWakePhrase(p: WakeWordModel.Phrase) {
+        wakePhrase = p
+        saveSettings()
+    }
+
+    val talkHere get() = orb(Orb.Here)
 
     init {
         speaker.use(language, voice, rate)
@@ -331,10 +347,39 @@ class VoiceSession(
         saveSettings()
     }
 
-    fun useTalkHere(on: Boolean) {
-        talkHere = on
+    fun useOrb(
+        o: Orb,
+        on: Boolean,
+    ) {
+        orbs.getValue(o).value = on
         saveSettings()
     }
+
+    fun askWhenAttached(text: String) {
+        if (attaching == 0) return ask(text)
+        scope.launch {
+            snapshotFlow { attaching }.first { it == 0 }
+            ask(text)
+        }
+    }
+
+    private var looked: Attachment.Picture? = null
+
+    fun lookAt(
+        a: About,
+        picture: Uri?,
+    ) {
+        looked?.takeIf { it in attached }?.let(::detach)
+        looked = null
+        val old = about
+        if (old != null && aboutNoted && transcript.lastOrNull() == Entry("note", old.note)) transcript.removeAt(transcript.lastIndex)
+        about = a
+        aboutNoted = false
+        noteAbout()
+        picture?.let { attachPicture(it, "image/png") { p -> looked = p } }
+    }
+
+    private val brief get() = orb(Orb.Here) && orb(Orb.Brief) && screens == 0 && !typing
 
     @MainThread
     fun wakeHere(): Boolean {
@@ -421,6 +466,7 @@ class VoiceSession(
         turns++
         val parts = attached.toList()
         attached.clear()
+        looked = null
         for (a in parts) {
             transcript +=
                 when (a) {
@@ -856,6 +902,10 @@ class VoiceSession(
                     if (turns == 0) {
                         settle()
                         tell(notice ?: answerTo(transcript))
+                        if (brief && prompted) {
+                            unseen = notice ?: answerTo(transcript)
+                            if (e.error == null && !e.cancelled) say(spoken(R.string.voice_say_done))
+                        }
                         scheduleIdleStop()
                     }
                 }
@@ -909,15 +959,18 @@ class VoiceSession(
         while (true) {
             val m = SENTENCE.find(buffer) ?: break
             if (m.range.last + 1 == buffer.length && !final && !buffer.endsWith("\n")) break
-            say(buffer.substring(0, m.range.last + 1))
+            say(buffer.substring(0, m.range.last + 1), reply = true)
             buffer = buffer.substring(m.range.last + 1)
         }
-        if (final && buffer.isNotBlank()) say(buffer)
+        if (final && buffer.isNotBlank()) say(buffer, reply = true)
         if (final) buffer = ""
     }
 
-    private fun say(text: String) {
-        if (typing || hushed) return
+    private fun say(
+        text: String,
+        reply: Boolean = false,
+    ) {
+        if (typing || hushed || (reply && brief)) return
         val clean = spokenText(text)
         if (clean.isEmpty()) return
         speaker.speak(clean)
@@ -1001,7 +1054,7 @@ class VoiceSession(
     private fun saveSettings() =
         writeFile(
             settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "sendAfter" to sendAfter, "homeBubble" to homeBubble, "talkHere" to talkHere).toString(),
+            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "sendAfter" to sendAfter, "homeBubble" to homeBubble, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
         )
 
     private fun writeFile(

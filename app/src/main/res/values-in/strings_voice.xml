@@ -135,4 +135,16 @@
     <string name="voice_talk_here">bicara di tempat</string>
     <string name="voice_talk_here_button">atur tombol aksesibilitas</string>
     <string name="voice_talk_here_hint">di atas aplikasi, ketuk gelembung untuk langsung mendengarkan di sana dan gelembung menunjukkan sedang berpikir; tahan untuk membuka layar ini. tombol aksesibilitas android melakukan hal yang sama setelah kamu berikan ke akses layar Omalauncher.</string>
+    <string name="voice_say_done">Selesai.</string>
+    <string name="voice_orb_listening">mendengarkan…</string>
+    <string name="voice_orb_screen">sertakan layar</string>
+    <string name="voice_orb_caption">keterangan di atas</string>
+    <string name="voice_orb_follow_up">dengarkan lagi setelah menjawab</string>
+    <string name="voice_orb_brief">balasan suara singkat di atas aplikasi</string>
+    <string name="voice_orb_double_stop">ketuk dua kali bola untuk berhenti</string>
+    <string name="voice_orb_flash">tandai yang diketuk agen</string>
+    <string name="voice_wake_word">kata pemicu</string>
+    <string name="voice_wake_hint">ucapkan saat layar menyala dan tidak terkunci: bola langsung mendengarkan di sana. dikenali di ponsel ini sendiri, offline, dengan model %1$s; selama mendengarkan ada notifikasi senyap.</string>
+    <string name="wake_channel">kata pemicu</string>
+    <string name="wake_listening">menunggu \"%1$s\"</string>
 </resources>

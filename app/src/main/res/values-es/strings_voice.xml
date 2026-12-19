@@ -137,4 +137,16 @@
     <string name="voice_talk_here">hablar en el sitio</string>
     <string name="voice_talk_here_button">configurar botón de accesibilidad</string>
     <string name="voice_talk_here_hint">sobre una app, un toque en la burbuja escucha ahí mismo y la burbuja muestra que está pensando; mantenla pulsada para abrir esta pantalla. el botón de accesibilidad de android hace lo mismo cuando se lo asignas al acceso a la pantalla de Omalauncher.</string>
+    <string name="voice_say_done">Listo.</string>
+    <string name="voice_orb_listening">escuchando…</string>
+    <string name="voice_orb_screen">enviar también la pantalla</string>
+    <string name="voice_orb_caption">subtítulo arriba</string>
+    <string name="voice_orb_follow_up">volver a escuchar tras responder</string>
+    <string name="voice_orb_brief">respuestas habladas cortas sobre apps</string>
+    <string name="voice_orb_double_stop">doble toque en el orbe para parar</string>
+    <string name="voice_orb_flash">resaltar lo que tocan los agentes</string>
+    <string name="voice_wake_word">palabra de activación</string>
+    <string name="voice_wake_hint">dila con la pantalla encendida y desbloqueada: el orbe escucha ahí mismo. se reconoce en este teléfono, sin conexión, con un modelo de %1$s; mientras escucha queda una notificación silenciosa.</string>
+    <string name="wake_channel">palabra de activación</string>
+    <string name="wake_listening">esperando «%1$s»</string>
 </resources>

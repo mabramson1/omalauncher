@@ -178,4 +178,16 @@
     <string name="voice_talk_here">talk in place</string>
     <string name="voice_talk_here_button">set up accessibility button</string>
     <string name="voice_talk_here_hint">over an app, a tap on the bubble listens right there and the bubble shows it thinking; hold it to open this screen. android\'s accessibility button does the same once you give it to Omalauncher\'s screen access.</string>
+    <string name="voice_say_done">Done.</string>
+    <string name="voice_orb_listening">listening…</string>
+    <string name="voice_orb_screen">send the screen along</string>
+    <string name="voice_orb_caption">caption at the top</string>
+    <string name="voice_orb_follow_up">listen again after an answer</string>
+    <string name="voice_orb_brief">short spoken replies over apps</string>
+    <string name="voice_orb_double_stop">double-tap the orb to stop</string>
+    <string name="voice_orb_flash">outline what agents tap</string>
+    <string name="voice_wake_word">wake word</string>
+    <string name="voice_wake_hint">say it while the screen is on and unlocked: the orb listens right there. it\'s heard on this phone itself, offline, from a %1$s model; a quiet notification stays while it listens.</string>
+    <string name="wake_channel">wake word</string>
+    <string name="wake_listening">listening for “%1$s”</string>
 </resources>
