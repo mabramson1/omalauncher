@@ -552,6 +552,18 @@ class Runtime(
         mcpRegistered = on
         scope.launch {
             runCatching { widgets.services.cmd(McpSetup.command(on), MCP_SETUP_SECONDS) }.onFailure { mcpRegistered = null }
+            val hasCursor = agents.installed.any { it.bin == "cursor-agent" }
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val cursor = File(proot.home, McpSetup.CURSOR)
+                    if (hasCursor || cursor.isFile) {
+                        McpSetup.mcpServersJson(cursor.takeIf { it.isFile }?.readText(), on)?.let { text ->
+                            cursor.parentFile?.mkdirs()
+                            cursor.writeText(text)
+                        }
+                    }
+                }
+            }.onFailure { Log.w(TAG, "can't set up cursor's mcp.json", it) }
         }
     }
 

@@ -56,5 +56,20 @@ class PhoneMcpTest {
         assertTrue(McpSetup.command(true).contains("claude mcp add --scope user phone -- omalauncher mcp"))
         assertTrue(McpSetup.command(true).contains("[mcp_servers.phone]"))
         assertTrue(McpSetup.command(false).contains("claude mcp remove --scope user phone"))
+        assertTrue(McpSetup.command(true).contains("grok mcp add phone -- omalauncher mcp"))
+        assertTrue(McpSetup.command(true).contains("agy mcp add phone omalauncher mcp"))
+        assertTrue(McpSetup.command(false).contains("agy mcp remove phone"))
+    }
+
+    @Test fun cursorsFileKeepsItsOtherServers() {
+        val fresh = McpSetup.mcpServersJson(null, true)!!
+        assertEquals("""{"mcpServers":{"phone":{"command":"omalauncher","args":["mcp"]}}}""", fresh)
+        assertNull("already there", McpSetup.mcpServersJson(fresh, true))
+        val theirs = """{"mcpServers":{"github":{"command":"npx","args":["gh"]}},"x":1}"""
+        val both = McpSetup.mcpServersJson(theirs, true)!!
+        assertTrue(both, both.contains("github") && both.contains("phone") && both.contains("\"x\":1"))
+        assertEquals("""{"mcpServers":{"github":{"command":"npx","args":["gh"]}},"x":1}""", McpSetup.mcpServersJson(both, false))
+        assertNull("nothing to remove", McpSetup.mcpServersJson(null, false))
+        assertNull("not JSON is left alone", McpSetup.mcpServersJson("{oops", true))
     }
 }
