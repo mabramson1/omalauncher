@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
+import android.os.Bundle
 import dev.omalauncher.R
 
 class LiveUpdates(
@@ -55,11 +56,16 @@ class LiveUpdates(
             on: Boolean,
         ): Notification.Builder {
             if (!on || Build.VERSION.SDK_INT < 36) return builder
-            builder.setRequestPromotedOngoing(true)
+            if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
+                builder.setRequestPromotedOngoing(true)
+            } else {
+                builder.addExtras(Bundle().apply { putBoolean(PROMOTED_EXTRA, true) })
+            }
             chip?.takeIf { it.isNotBlank() }?.let { builder.setShortCriticalText(it.take(CHIP)) }
             return builder
         }
 
         private const val CHIP = 12
+        private const val PROMOTED_EXTRA = "android.requestPromotedOngoing"
     }
 }
