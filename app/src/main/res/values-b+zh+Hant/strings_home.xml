@@ -86,4 +86,5 @@
     <string name="home_stack_with">堆疊到</string>
     <string name="home_stack_none">此頁面沒有其他小工具可堆疊</string>
     <string name="home_stack_next">堆疊中的下一個小工具</string>
+    <string name="home_back_to_voice">返回語音</string>
 </resources>

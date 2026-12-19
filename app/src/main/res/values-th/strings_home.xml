@@ -76,4 +76,5 @@
     <string name="home_stack_with">ซ้อนกับ</string>
     <string name="home_stack_none">ไม่มีวิดเจ็ตอื่นในหน้านี้ให้ซ้อนด้วย</string>
     <string name="home_stack_next">วิดเจ็ตถัดไปในกอง</string>
+    <string name="home_back_to_voice">กลับไปที่เสียง</string>
 </resources>

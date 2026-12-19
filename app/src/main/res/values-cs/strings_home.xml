@@ -82,4 +82,5 @@
     <string name="home_stack_with">stohovat s</string>
     <string name="home_stack_none">na této stránce není jiný widget ke stohování</string>
     <string name="home_stack_next">další widget ve stohu</string>
+    <string name="home_back_to_voice">zpět k hlasu</string>
 </resources>

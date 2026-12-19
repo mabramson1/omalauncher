@@ -114,4 +114,5 @@
     <string name="home_stack_none">không có tiện ích nào khác trên trang này để xếp chồng</string>
     <string name="home_stack_next">tiện ích tiếp theo trong ngăn xếp</string>
     <string name="home_create_wallpaper">hình nền</string>
+    <string name="home_back_to_voice">quay lại giọng nói</string>
 </resources>

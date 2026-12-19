@@ -7,7 +7,7 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.linux.PhiScrub
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.theme.Style
-import dev.omalauncher.system.ScreenLock
+import dev.omalauncher.ScreenAgent
 import dev.omalauncher.SettingsPage
 
 sealed interface GestureAction {
@@ -97,7 +97,7 @@ internal fun Runtime.gestureAction(
 ): (() -> Unit)? =
     when (val action = GestureAction.parse(choice)) {
         GestureAction.Nothing -> null
-        GestureAction.Lock -> if (gestures.canLock) ({ if (!ScreenLock.lock()) onLockOff() }) else null
+        GestureAction.Lock -> if (gestures.canLock) ({ if (!ScreenAgent.lock()) onLockOff() }) else null
         GestureAction.Drawer -> ({ state.open() })
         GestureAction.Voice -> ({ openVoice() })
         GestureAction.Settings -> ({ state.show() })

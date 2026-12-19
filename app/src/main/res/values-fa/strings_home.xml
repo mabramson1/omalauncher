@@ -116,4 +116,5 @@
     <string name="home_stack_none">ویجت دیگری در این صفحه برای روی هم گذاشتن نیست</string>
     <string name="home_stack_next">ویجت بعدی در دسته</string>
     <string name="home_create_wallpaper">کاغذدیواری</string>
+    <string name="home_back_to_voice">بازگشت به صدا</string>
 </resources>
