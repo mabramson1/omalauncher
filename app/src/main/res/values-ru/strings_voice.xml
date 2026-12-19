@@ -151,7 +151,7 @@
     <string name="wake_channel">слово активации</string>
     <string name="wake_listening">жду «%1$s»</string>
     <string name="voice_fast">быстрые ответы</string>
-    <string name="voice_fast_hint">Claude отвечает моделью Haiku, а Codex меньше думает, поэтому ответы и шаги на экране приходят гораздо быстрее, но планы менее продуманные. Остальные агенты не меняются.</string>
+    <string name="voice_fast_hint">Claude отвечает моделью Haiku, а Codex меньше думает, поэтому ответы и шаги на экране приходят гораздо быстрее, но планы менее продуманные. Antigravity, Grok и Cursor переходят на более быструю модель или меньше думают, если это доступно; остальные не меняются.</string>
     <string name="voice_orb_awake">не гасить экран, пока агент с ним работает</string>
     <string name="voice_orb_wait">ждать, когда я переключаю приложение</string>
     <string name="voice_orb_notes">агенты ведут заметки по каждому приложению</string>

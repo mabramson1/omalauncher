@@ -150,7 +150,7 @@
     <string name="wake_channel">parola di attivazione</string>
     <string name="wake_listening">in attesa di «%1$s»</string>
     <string name="voice_fast">risposte rapide</string>
-    <string name="voice_fast_hint">Claude risponde con Haiku e Codex ragiona meno, così risposte e passi sullo schermo arrivano molto prima, con piani meno accurati. Gli altri agenti restano come sono.</string>
+    <string name="voice_fast_hint">Claude risponde con Haiku e Codex ragiona meno, così risposte e passi sullo schermo arrivano molto prima, con piani meno accurati. Antigravity, Grok e Cursor passano a un modello più veloce o ragionano meno dove lo offrono; gli altri restano come sono.</string>
     <string name="voice_orb_awake">tieni lo schermo acceso mentre un agente lo usa</string>
     <string name="voice_orb_wait">aspettami quando cambio app</string>
     <string name="voice_orb_notes">gli agenti tengono note per ogni app</string>

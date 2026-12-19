@@ -149,7 +149,7 @@
     <string name="wake_channel">uyandırma sözcüğü</string>
     <string name="wake_listening">\"%1$s\" bekleniyor</string>
     <string name="voice_fast">hızlı yanıtlar</string>
-    <string name="voice_fast_hint">Claude, Haiku ile yanıtlar ve Codex daha az düşünür; yanıtlar ve ekrandaki adımlar çok daha çabuk gelir, planlar daha az özenli olur. Diğer ajanlar aynı kalır.</string>
+    <string name="voice_fast_hint">Claude, Haiku ile yanıtlar ve Codex daha az düşünür; yanıtlar ve ekrandaki adımlar çok daha çabuk gelir, planlar daha az özenli olur. Antigravity, Grok ve Cursor sunuyorsa daha hızlı bir modele geçer ya da daha az düşünür; diğerleri aynı kalır.</string>
     <string name="voice_orb_awake">bir ajan kullanırken ekranı açık tut</string>
     <string name="voice_orb_wait">uygulama değiştirince beni bekle</string>
     <string name="voice_orb_notes">ajanlar her uygulama için not tutar</string>

@@ -120,6 +120,40 @@ class AgentLinkTest {
         )
     }
 
+    @Test fun fastRepliesPickAQuickerModelAndLessThinkingWhereAnAcpAgentOffersThem() {
+        val link = AcpLink(write, "agy acp").apply { fast = true }
+        link.open(null)
+        link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
+        val options =
+            """[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"gemini-3.5-pro","options":[{"value":"gemini-3.5-pro","name":"Gemini 3.5 Pro"},{"value":"gemini-3.5-flash","name":"Gemini 3.5 Flash"}]},""" +
+                """{"id":"effort","name":"Thinking","category":"thought_level","type":"select","currentValue":"high","options":[{"value":"high","name":"High"},{"value":"low","name":"Low"}]}]"""
+        link.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":$options}}""")
+        val sets = written.filter { it.optString("method") == "session/set_config_option" }.map { it.getJSONObject("params").let { p -> p.getString("configId") + "=" + p.getString("value") } }
+        assertEquals(listOf("effort=low", "model=gemini-3.5-flash"), sets)
+
+        written.clear()
+        val older = AcpLink(write, "grok agent stdio").apply { fast = true }
+        older.open(null)
+        older.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
+        older.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"g1","models":{"currentModelId":"grok-4","availableModels":[{"modelId":"grok-4","name":"Grok 4"},{"modelId":"grok-4-fast","name":"Grok 4 Fast"}]}}}""")
+        assertEquals("grok-4-fast", written.single { it.optString("method") == "session/set_model" }.getJSONObject("params").getString("modelId"))
+
+        written.clear()
+        val slow = AcpLink(write, "agy acp")
+        slow.open(null)
+        slow.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
+        slow.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":${options.replace("\"currentValue\":\"gemini-3.5-pro\"", "\"currentValue\":\"gemini-3.5-flash\"").replace("\"currentValue\":\"high\"", "\"currentValue\":\"low\"")}}}""")
+        val back = written.filter { it.optString("method") == "session/set_config_option" }.map { it.getJSONObject("params").let { p -> p.getString("configId") + "=" + p.getString("value") } }
+        assertEquals("turning fast replies off puts back what they changed", listOf("model=gemini-3.5-pro", "effort=high"), back)
+
+        written.clear()
+        val untouched = AcpLink(write, "agy acp")
+        untouched.open(null)
+        untouched.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
+        untouched.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":$options}}""")
+        assertTrue(written.none { it.optString("method").startsWith("session/set_") })
+    }
+
     @Test fun acpAsksAboutAnEditNamedInItsDiff() {
         val link = AcpLink(write, "hermes-acp")
         // Hermes 0.23.1: no locations, the path in rawInput.arguments and in the diff, and a title of its own.

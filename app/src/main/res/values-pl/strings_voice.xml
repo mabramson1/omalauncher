@@ -193,7 +193,7 @@
     <string name="wake_channel">słowo wybudzające</string>
     <string name="wake_listening">czekam na „%1$s”</string>
     <string name="voice_fast">szybkie odpowiedzi</string>
-    <string name="voice_fast_hint">Claude odpowiada modelem Haiku, a Codex mniej myśli, więc odpowiedzi i kroki na ekranie przychodzą dużo szybciej, z mniej starannym planem. Inni agenci się nie zmieniają.</string>
+    <string name="voice_fast_hint">Claude odpowiada modelem Haiku, a Codex mniej myśli, więc odpowiedzi i kroki na ekranie przychodzą dużo szybciej, z mniej starannym planem. Antigravity, Grok i Cursor przechodzą na szybszy model lub mniej myślą, jeśli to oferują; reszta się nie zmienia.</string>
     <string name="voice_orb_awake">nie wygaszaj ekranu, gdy agent na nim pracuje</string>
     <string name="voice_orb_wait">czekaj, gdy przełączę aplikację</string>
     <string name="voice_orb_notes">agenci prowadzą notatki dla każdej aplikacji</string>

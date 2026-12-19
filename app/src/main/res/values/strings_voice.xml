@@ -191,7 +191,7 @@
     <string name="wake_channel">wake word</string>
     <string name="wake_listening">listening for “%1$s”</string>
     <string name="voice_fast">fast replies</string>
-    <string name="voice_fast_hint">Claude answers with Haiku and Codex thinks less, so replies and steps on the screen come much sooner, with less careful plans. Other agents stay as they are.</string>
+    <string name="voice_fast_hint">Claude answers with Haiku and Codex thinks less, so replies and steps on the screen come much sooner, with less careful plans. Antigravity, Grok and Cursor switch to a quicker model or less thinking where they offer one; the rest stay as they are.</string>
     <string name="voice_orb_awake">keep the screen on while an agent works it</string>
     <string name="voice_orb_wait">wait for me when I switch apps</string>
     <string name="voice_orb_notes">agents keep notes for each app</string>

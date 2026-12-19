@@ -149,7 +149,7 @@
     <string name="wake_channel">ébresztőszó</string>
     <string name="wake_listening">várom: „%1$s”</string>
     <string name="voice_fast">gyors válaszok</string>
-    <string name="voice_fast_hint">A Claude a Haiku modellel válaszol, a Codex kevesebbet gondolkodik, így a válaszok és a képernyős lépések sokkal hamarabb jönnek, kevésbé alapos tervvel. A többi ügynök nem változik.</string>
+    <string name="voice_fast_hint">A Claude a Haiku modellel válaszol, a Codex kevesebbet gondolkodik, így a válaszok és a képernyős lépések sokkal hamarabb jönnek, kevésbé alapos tervvel. Az Antigravity, a Grok és a Cursor gyorsabb modellre vált vagy kevesebbet gondolkodik, ahol ezt kínálja; a többi nem változik.</string>
     <string name="voice_orb_awake">a képernyő maradjon bekapcsolva, amíg egy ügynök dolgozik rajta</string>
     <string name="voice_orb_wait">várjon meg, ha alkalmazást váltok</string>
     <string name="voice_orb_notes">az ügynökök jegyzetet vezetnek minden alkalmazásról</string>

@@ -117,6 +117,12 @@ const val FAST_CLAUDE = "haiku"
 
 const val FAST_EFFORT = "low"
 
+private val LOW_EFFORT = setOf("minimal", "low")
+
+private val sped = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>()
+
+private val FAST_MODEL = Regex("\\b(flash|fast|lite|mini|haiku|turbo)\\b", RegexOption.IGNORE_CASE)
+
 val VOICE_LINKS: Map<String, (write: (String) -> Unit) -> AgentLink> =
     mapOf(
         "claude" to ::ClaudeLink,
@@ -362,7 +368,10 @@ class AcpLink(
             val id = session
             if (id != null) {
                 loading = true
-                call("session/load", json("sessionId" to id, "cwd" to cwd, "mcpServers" to JSONArray())) { _, e -> loaded(e) }
+                call("session/load", json("sessionId" to id, "cwd" to cwd, "mcpServers" to JSONArray())) { result, e ->
+                    if (e == null) speedUp(result)
+                    loaded(e)
+                }
             } else {
                 newSession()
             }
@@ -376,9 +385,49 @@ class AcpLink(
             val id = result?.optString("sessionId")?.takeIf { it.isNotEmpty() }
             if (id == null) return@call listOf(LinkEvent.Failed(error?.let(::reason).orEmpty()))
             session = id
+            speedUp(result)
             listOf(LinkEvent.Session(id)) + becomeReady()
         }
     }
+
+    private fun speedUp(result: JSONObject?) {
+        val id = session ?: return
+        if (result == null) return
+        val options = result.optJSONArray("configOptions")?.objects().orEmpty()
+        if (!fast) {
+            for (o in options) {
+                val key = serve + "/" + o.optString("id")
+                val (quick, before) = sped.remove(key) ?: continue
+                if (o.optString("currentValue") == quick) call("session/set_config_option", json("sessionId" to id, "configId" to o.optString("id"), "value" to before)) { _, _ -> emptyList() }
+            }
+            val models = result.optJSONObject("models") ?: return
+            val (quick, before) = sped.remove("$serve/model") ?: return
+            if (models.optString("currentModelId") == quick) call("session/set_model", json("sessionId" to id, "modelId" to before)) { _, _ -> emptyList() }
+            return
+        }
+        val chosen =
+            listOfNotNull(
+                options.firstOrNull { it.optString("category") == "thought_level" }?.let { o -> o to choices(o).firstOrNull { it.optString("value").lowercase() in LOW_EFFORT } },
+                options.firstOrNull { it.optString("category") == "model" }?.let { o -> o to choices(o).firstOrNull { FAST_MODEL.containsMatchIn(it.optString("value") + " " + it.optString("name")) } },
+            ).filter { it.second != null }
+        for ((option, value) in chosen) {
+            val quick = value!!.optString("value")
+            val current = option.optString("currentValue")
+            if (current == quick) continue
+            sped[serve + "/" + option.optString("id")] = quick to current
+            call("session/set_config_option", json("sessionId" to id, "configId" to option.optString("id"), "value" to quick)) { _, _ -> emptyList() }
+        }
+        if (chosen.any { it.first.optString("category") == "model" }) return
+        val models = result.optJSONObject("models") ?: return
+        val model = models.optJSONArray("availableModels")?.objects()?.firstOrNull { FAST_MODEL.containsMatchIn(it.optString("modelId") + " " + it.optString("name")) } ?: return
+        val current = models.optString("currentModelId")
+        if (current == model.optString("modelId")) return
+        sped["$serve/model"] = model.optString("modelId") to current
+        call("session/set_model", json("sessionId" to id, "modelId" to model.optString("modelId"))) { _, _ -> emptyList() }
+    }
+
+    private fun choices(option: JSONObject): List<JSONObject> =
+        option.optJSONArray("options")?.objects().orEmpty().flatMap { o -> o.optJSONArray("options")?.objects() ?: listOf(o) }
 
     private fun loaded(error: JSONObject?): List<LinkEvent> {
         loading = false

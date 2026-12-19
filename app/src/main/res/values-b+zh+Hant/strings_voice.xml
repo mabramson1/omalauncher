@@ -148,7 +148,7 @@
     <string name="wake_channel">喚醒詞</string>
     <string name="wake_listening">正在等待「%1$s」</string>
     <string name="voice_fast">快速回覆</string>
-    <string name="voice_fast_hint">Claude 改用 Haiku 回答，Codex 思考得少一些，所以回覆和螢幕上的步驟會快很多，但規劃沒那麼周到。其他代理不變。</string>
+    <string name="voice_fast_hint">Claude 改用 Haiku 回答，Codex 思考得少一些，所以回覆和螢幕上的步驟會快很多，但規劃沒那麼周到。Antigravity、Grok 和 Cursor 在支援時會改用較快的模型或減少思考；其餘不變。</string>
     <string name="voice_orb_awake">代理操作時保持螢幕開啟</string>
     <string name="voice_orb_wait">我切換應用程式時等我</string>
     <string name="voice_orb_notes">代理為每個應用程式記筆記</string>
