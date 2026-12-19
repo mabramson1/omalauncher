@@ -134,7 +134,7 @@
     <string name="voice_screen_why">android ne laisse un agent voir l\'écran que via un service d\'accessibilité. active celui d\'omalauncher dans la liste qui s\'ouvre : l\'agent lit alors l\'écran, et touche et écrit seulement dans les apps que tu autorises. le même service verrouille l\'écran en appuyant deux fois</string>
     <string name="voice_note_screen">à propos de l’écran de %1$s · demande ce que tu veux</string>
     <string name="voice_note_task">finir %1$s · la tâche enregistrée s’est arrêtée</string>
-    <string name="voice_button_talks">le bouton d\'accessibilité parle ici</string>
-    <string name="voice_button_setup">choisir le bouton</string>
-    <string name="voice_button_hint">au-dessus d\'une app, le bouton d\'accessibilité d\'android écoute sur place avec la bulle au lieu d\'ouvrir cet écran. active son raccourci pour Omalauncher avec « choisir le bouton ».</string>
+    <string name="voice_talk_here">parler sur place</string>
+    <string name="voice_talk_here_button">configurer le bouton d\'accessibilité</string>
+    <string name="voice_talk_here_hint">au-dessus d\'une app, un appui sur la bulle écoute sur place et la bulle montre qu\'elle réfléchit ; maintiens-la pour ouvrir cet écran. le bouton d\'accessibilité d\'android fait pareil une fois attribué à l\'accès à l\'écran d\'Omalauncher.</string>
 </resources>

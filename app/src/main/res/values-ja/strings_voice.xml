@@ -132,7 +132,7 @@
     <string name="voice_screen_why">android ではエージェントが画面を見るにはユーザー補助サービスが必要です。開いた一覧で omalauncher のサービスをオンにしてください。エージェントは画面を読み取り、許可したアプリでのみタップや入力をします。同じサービスがダブルタップで画面をロックします</string>
     <string name="voice_note_screen">%1$s の画面について · 何でも聞いてください</string>
     <string name="voice_note_task">%1$s を仕上げ中 · 保存したタスクが止まりました</string>
-    <string name="voice_button_talks">ユーザー補助ボタンでその場で話す</string>
-    <string name="voice_button_setup">ボタンを選ぶ</string>
-    <string name="voice_button_hint">アプリの上では、Android のユーザー補助ボタンがこの画面を開かずにバブルでその場で聞き取ります。「ボタンを選ぶ」で Omalauncher のショートカットをオンにしてください。</string>
+    <string name="voice_talk_here">その場で話す</string>
+    <string name="voice_talk_here_button">ユーザー補助ボタンを設定</string>
+    <string name="voice_talk_here_hint">アプリの上でバブルをタップするとその場で聞き取り、バブルが考え中を表示します。長押しでこの画面を開きます。Android のユーザー補助ボタンを Omalauncher の画面アクセスに割り当てると同じ動作になります。</string>
 </resources>

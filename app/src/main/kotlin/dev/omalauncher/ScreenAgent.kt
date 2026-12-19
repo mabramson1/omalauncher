@@ -128,7 +128,7 @@ class ScreenAgent : AccessibilityService() {
         val voice = runtime?.voice ?: return
         scope.launch { snapshotFlow { bubbleWanted(voice) }.collect { if (it) bubble.show() else bubble.hide() } }
         scope.launch { snapshotFlow { awake && overApp && VoiceActivity.front == null && voice.unseen != null }.collect { if (it) showAnswer(voice) else answer.hide() } }
-        scope.launch { snapshotFlow { voice.buttonTalks }.collect(::useButton) }
+        scope.launch { snapshotFlow { voice.talkHere }.collect(::useButton) }
     }
 
     @MainThread
@@ -150,7 +150,6 @@ class ScreenAgent : AccessibilityService() {
         when {
             !here -> if (voice.phase == VoiceSession.Phase.Off) rt.openVoice() else rt.backToVoice()
             voice.phase == VoiceSession.Phase.Off && !voice.wakeHere() -> rt.openVoice()
-            voice.typing -> rt.backToVoice()
             else -> bubble.talkNow()
         }
     }

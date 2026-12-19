@@ -132,7 +132,7 @@
     <string name="voice_screen_why">android 只允許 AI 代理透過無障礙服務查看螢幕。請在開啟的清單中開啟 omalauncher 的服務：之後 AI 代理會讀取螢幕，並只在你允許的應用程式中點按和輸入。同一個服務也會在雙擊時鎖定螢幕</string>
     <string name="voice_note_screen">關於 %1$s 的畫面 · 隨便問</string>
     <string name="voice_note_task">完成 %1$s · 已儲存的工作中途停止</string>
-    <string name="voice_button_talks">無障礙按鈕就地對話</string>
-    <string name="voice_button_setup">選擇按鈕</string>
-    <string name="voice_button_hint">在應用程式上方，Android 無障礙按鈕會直接用泡泡聆聽，而不是開啟此畫面。用「選擇按鈕」為 Omalauncher 開啟它的捷徑。</string>
+    <string name="voice_talk_here">就地對話</string>
+    <string name="voice_talk_here_button">設定無障礙按鈕</string>
+    <string name="voice_talk_here_hint">在應用程式上方，點一下泡泡就會直接聆聽，泡泡會顯示思考中；長按可開啟此畫面。把 Android 無障礙按鈕指定給 Omalauncher 的螢幕存取後，它也會這樣運作。</string>
 </resources>

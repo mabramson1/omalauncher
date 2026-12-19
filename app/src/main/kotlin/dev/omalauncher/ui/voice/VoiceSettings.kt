@@ -143,17 +143,17 @@ internal fun VoiceSettings(
             Setting(stringResource(R.string.voice_screen)) {
                 ScreenAccessRow(stringResource(R.string.voice_screen_on), stringResource(R.string.voice_screen_off), stringResource(R.string.voice_screen_why))
             }
-            Setting(stringResource(R.string.voice_button_talks)) {
+            Setting(stringResource(R.string.voice_talk_here)) {
                 Row {
-                    Chip(stringResource(R.string.style_on), if (session.buttonTalks) Palette.accent else Palette.muted) { session.letButtonTalk(true) }
-                    Chip(stringResource(R.string.style_off), if (session.buttonTalks) Palette.muted else Palette.accent) { session.letButtonTalk(false) }
-                    if (session.buttonTalks) {
-                        Chip(stringResource(R.string.voice_button_setup), Palette.accent) {
+                    Chip(stringResource(R.string.style_on), if (session.talkHere) Palette.accent else Palette.muted) { session.useTalkHere(true) }
+                    Chip(stringResource(R.string.style_off), if (session.talkHere) Palette.muted else Palette.accent) { session.useTalkHere(false) }
+                    if (session.talkHere) {
+                        Chip(stringResource(R.string.voice_talk_here_button), Palette.accent) {
                             runCatching { context.startActivity(ScreenAgent.settings()) }
                         }
                     }
                 }
-                BasicText(stringResource(R.string.voice_button_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                BasicText(stringResource(R.string.voice_talk_here_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
             }
         }
 

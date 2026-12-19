@@ -232,7 +232,12 @@ class FloatingBubble(
 
     private fun tap() {
         val rt = runtime() ?: return
-        if (rt.voice.phase == VoiceSession.Phase.Off || rt.voice.typing) open() else talk?.invoke()
+        val voice = rt.voice
+        when {
+            voice.talkHere && (voice.phase != VoiceSession.Phase.Off || voice.wakeHere()) -> talk?.invoke()
+            voice.phase == VoiceSession.Phase.Off || voice.typing -> open()
+            else -> talk?.invoke()
+        }
     }
 
     private val noResults =

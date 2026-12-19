@@ -135,7 +135,7 @@
     <string name="voice_screen_why">android dovolí agentovi vidět obrazovku jen přes službu přístupnosti. zapněte tu od omalauncheru v seznamu, který se otevře: agent pak čte obrazovku a klepá a píše jen v aplikacích, které povolíte. stejná služba zamyká obrazovku dvojím klepnutím</string>
     <string name="voice_note_screen">o obrazovce v %1$s · ptejte se na cokoli</string>
     <string name="voice_note_task">dokončení %1$s · uložená úloha se zastavila</string>
-    <string name="voice_button_talks">tlačítko přístupnosti mluví tady</string>
-    <string name="voice_button_setup">vybrat tlačítko</string>
-    <string name="voice_button_hint">nad aplikací poslouchá tlačítko přístupnosti Androidu přímo tam s bublinou, místo aby otevřelo tuto obrazovku. zapni jeho zkratku pro Omalauncher přes „vybrat tlačítko“.</string>
+    <string name="voice_talk_here">mluvit na místě</string>
+    <string name="voice_talk_here_button">nastavit tlačítko přístupnosti</string>
+    <string name="voice_talk_here_hint">nad aplikací klepnutí na bublinu poslouchá přímo tam a bublina ukazuje, že přemýšlí; podržením otevřeš tuto obrazovku. tlačítko přístupnosti androidu dělá totéž, když ho přiřadíš přístupu k obrazovce Omalauncheru.</string>
 </resources>

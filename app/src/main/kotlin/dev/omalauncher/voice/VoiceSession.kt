@@ -297,7 +297,7 @@ class VoiceSession(
     var homeBubble by mutableStateOf(saved?.optBoolean("homeBubble", true) ?: true)
         private set
 
-    var buttonTalks by mutableStateOf(saved?.optBoolean("buttonTalks", false) ?: false)
+    var talkHere by mutableStateOf(saved?.optBoolean("talkHere", false) ?: false)
         private set
 
     init {
@@ -331,8 +331,8 @@ class VoiceSession(
         saveSettings()
     }
 
-    fun letButtonTalk(on: Boolean) {
-        buttonTalks = on
+    fun useTalkHere(on: Boolean) {
+        talkHere = on
         saveSettings()
     }
 
@@ -1001,7 +1001,7 @@ class VoiceSession(
     private fun saveSettings() =
         writeFile(
             settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "sendAfter" to sendAfter, "homeBubble" to homeBubble, "buttonTalks" to buttonTalks).toString(),
+            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "sendAfter" to sendAfter, "homeBubble" to homeBubble, "talkHere" to talkHere).toString(),
         )
 
     private fun writeFile(

@@ -132,7 +132,7 @@
     <string name="voice_screen_why">android ให้เอเจนต์มองเห็นหน้าจอได้ผ่านบริการการช่วยเหลือพิเศษเท่านั้น เปิดบริการของ omalauncher ในรายการที่เปิดขึ้นมา แล้วเอเจนต์จะอ่านหน้าจอ และแตะและพิมพ์เฉพาะในแอปที่คุณอนุญาต บริการเดียวกันนี้ล็อกหน้าจอเมื่อแตะสองครั้ง</string>
     <string name="voice_note_screen">เกี่ยวกับหน้าจอใน %1$s · ถามอะไรก็ได้</string>
     <string name="voice_note_task">กำลังทำ %1$s ให้เสร็จ · งานที่บันทึกไว้หยุดลง</string>
-    <string name="voice_button_talks">ปุ่มการช่วยเหลือพิเศษพูดได้ที่นี่</string>
-    <string name="voice_button_setup">เลือกปุ่ม</string>
-    <string name="voice_button_hint">เมื่ออยู่บนแอป ปุ่มการช่วยเหลือพิเศษของ android จะฟังตรงนั้นด้วยบับเบิลแทนการเปิดหน้านี้ เปิดทางลัดของ Omalauncher ได้ที่ \"เลือกปุ่ม\"</string>
+    <string name="voice_talk_here">พูดตรงนั้นเลย</string>
+    <string name="voice_talk_here_button">ตั้งค่าปุ่มการช่วยเหลือพิเศษ</string>
+    <string name="voice_talk_here_hint">เมื่ออยู่บนแอป แตะบับเบิลเพื่อฟังตรงนั้นและบับเบิลจะแสดงว่ากำลังคิด กดค้างเพื่อเปิดหน้านี้ ปุ่มการช่วยเหลือพิเศษของ android ทำแบบเดียวกันเมื่อกำหนดให้กับการเข้าถึงหน้าจอของ Omalauncher</string>
 </resources>
