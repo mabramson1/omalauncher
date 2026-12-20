@@ -38,6 +38,7 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.ui.Overlay
+import dev.omalauncher.Skydive
 import dev.omalauncher.voice.BargeIn
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Speech
@@ -108,6 +109,7 @@ class FloatingBubble(
     @MainThread
     fun talkNow() {
         val rt = runtime() ?: return
+        if (rt.skydive.state != Skydive.State.Off) return orb.haptic(HapticFeedbackConstants.CONTEXT_CLICK)
         if (rt.voice.orb(Orb.Screen) && speech?.listening != true) rt.lookForVoice()
         val t = talk
         if (orb.shown && t != null) t() else talkWhenShown = true

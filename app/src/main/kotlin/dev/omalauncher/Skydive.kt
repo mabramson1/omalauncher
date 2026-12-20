@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.util.Base64
 import android.util.Log
+import android.widget.Toast
 import androidx.annotation.MainThread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -72,6 +73,12 @@ class Skydive(
 
     private var listening = false
 
+    private var connected = false
+
+    private var retries = 0
+
+    private var greeted = false
+
     private val heard = StringBuilder()
 
     private val calls = HashMap<String, Job>()
@@ -105,10 +112,14 @@ class Skydive(
         if (!audio.allowed) return fail(context.getString(R.string.skydive_no_mic))
         lines.clear()
         heard.clear()
+        connected = false
         handle = null
         model = LiveProtocol.MODEL
         state = State.Connecting
+        retries = 0
+        greeted = false
         SkydiveService.start(context)
+        listening = audio.start { pcm -> if (setUp) socket?.send(LiveProtocol.audio(Base64.encodeToString(pcm, Base64.NO_WRAP))) }
         ScreenAgent.skydive(true)
         connect(key)
         return true
@@ -141,7 +152,9 @@ class Skydive(
 
     private fun fail(reason: String): Boolean {
         error = reason
+        val shown = state != State.Off
         stop()
+        if (shown) Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
         return false
     }
 
@@ -177,16 +190,24 @@ class Skydive(
         when (e) {
             LiveEvent.Ready -> {
                 setUp = true
+                connected = true
+                retries = 0
                 state = State.Listening
-                if (!listening) listening = audio.start { pcm -> if (setUp) socket?.send(LiveProtocol.audio(Base64.encodeToString(pcm, Base64.NO_WRAP))) }
                 if (frames == null) frames = scope.launch { watch() }
+                if (!greeted) {
+                    greeted = true
+                    socket?.send(LiveProtocol.text(HELLO))
+                }
             }
             is LiveEvent.Audio -> if (state != State.Acting) state = State.Speaking
             LiveEvent.Interrupted -> {
                 audio.flush()
                 state = State.Listening
             }
-            LiveEvent.TurnDone -> if (state != State.Acting) state = State.Listening
+            LiveEvent.TurnDone -> {
+                heard.clear()
+                if (state != State.Acting) state = State.Listening
+            }
             is LiveEvent.Heard -> {
                 heard.append(' ').append(e.text)
                 say(true, e.text)
@@ -232,9 +253,16 @@ class Skydive(
                 resume = false
                 connect(key)
             }
-            !listening && model == LiveProtocol.MODEL && MODEL_PROBLEM.containsMatchIn(reason) -> {
+            !connected && model == LiveProtocol.MODEL && MODEL_PROBLEM.containsMatchIn(reason) -> {
                 model = LiveProtocol.FALLBACK_MODEL
                 connect(key)
+            }
+            connected && retries < MAX_RETRIES && !REFUSED.containsMatchIn(reason) -> {
+                retries++
+                scope.launch {
+                    delay(RETRY_MS * retries)
+                    if (state != State.Off && socket == null) connect(key)
+                }
             }
             else -> fail(context.getString(R.string.skydive_closed, reason.ifBlank { closed.code.toString() }))
         }
@@ -378,6 +406,10 @@ class Skydive(
         private const val MAX_LINES = 40
         private const val MAX_MESSAGE = 8 * 1024 * 1024
         private const val DOT = 40
+        private const val MAX_RETRIES = 3
+        private const val RETRY_MS = 1_000L
+        private val REFUSED = Regex("api key|quota|exhausted|billing|permission|invalid", RegexOption.IGNORE_CASE)
+        private const val HELLO = "(The user just turned you on. Say hi in a few words and ask what to do.)"
         private val POINT = Regex("^\\d+(\\.\\d+)?%?$")
         private val MODEL_PROBLEM = Regex("model|not found|not supported|permission|unavailable", RegexOption.IGNORE_CASE)
         val SENSITIVE = Regex("\\b(send|post|delete|remove|erase|pay|purchase|buy|order|checkout|check out|confirm|uninstall|transfer|subscribe|submit|place order|book)\\b", RegexOption.IGNORE_CASE)

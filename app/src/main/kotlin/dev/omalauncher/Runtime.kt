@@ -219,7 +219,11 @@ class Runtime(
 
     val geminiLive by lazy { GeminiLive(context) { ScreenAgent.control } }
 
-    private val skydiveHolder = lazy { Skydive(context, scope) { screenCommands } }
+    private val skydiveCommands: ScreenCommands by lazy {
+        ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, screenApps, save = { _, _ -> null }, tasks = screenTasks, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) })
+    }
+
+    private val skydiveHolder = lazy { Skydive(context, scope) { skydiveCommands } }
 
     val skydive by skydiveHolder
 
