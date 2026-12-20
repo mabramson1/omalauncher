@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -119,142 +120,165 @@ internal fun VoiceSettings(
     DialogFrame(onDismiss) {
         BasicText(stringResource(R.string.voice_voice), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
         Column(Modifier.heightIn(max = (configuration.screenHeightDp * SCROLL_PART).dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            var pickLanguage by remember { mutableStateOf(false) }
-            Setting(stringResource(R.string.voice_language)) {
-                Box {
-                    Pick(if (language == null) stringResource(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) else AppLanguage.name(language)) { pickLanguage = true }
-                    if (pickLanguage) {
-                        ChoicePopup(
-                            options = listOf<String?>(null) + languages,
-                            selected = language,
-                            position = BelowAnchorStart,
-                            onDismiss = { pickLanguage = false },
-                            onPick = { use(language = it, voice = null) },
-                            label = { it?.let(AppLanguage::name) ?: resources.getString(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) },
-                        )
-                    }
-                }
-            }
-
-            Recognition(speaker.locale)
-
-            Setting(stringResource(R.string.voice_send_after)) {
-                Row {
-                    for (ms in VoiceSession.SEND_AFTER) {
-                        val label = if (ms == 0L) stringResource(R.string.voice_send_after_off) else stringResource(R.string.voice_seconds, (ms / 1000).toInt())
-                        Chip(label, if (ms == session.sendAfter) Palette.accent else Palette.muted) { session.useSendAfter(ms) }
-                    }
-                }
-            }
-
-            Setting(stringResource(R.string.voice_home_bubble)) {
-                Row {
-                    Chip(stringResource(R.string.style_on), if (session.homeBubble) Palette.accent else Palette.muted) { session.showHomeBubble(true) }
-                    Chip(stringResource(R.string.style_off), if (session.homeBubble) Palette.muted else Palette.accent) { session.showHomeBubble(false) }
-                }
-            }
-
-            if (ScreenAgent.declared(context)) {
-                Setting(stringResource(R.string.voice_screen)) {
-                    ScreenAccessRow(stringResource(R.string.voice_screen_on), stringResource(R.string.voice_screen_off), stringResource(R.string.voice_screen_why))
-                }
-                Setting(stringResource(R.string.voice_talk_here)) {
-                    Row {
-                        OnOff(session.talkHere) { session.useOrb(Orb.Here, it) }
-                        if (session.talkHere) {
-                            Chip(stringResource(R.string.voice_talk_here_button), Palette.accent) {
-                                runCatching { context.startActivity(ScreenAgent.settings()) }
-                            }
-                        }
-                    }
-                    BasicText(stringResource(R.string.voice_talk_here_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-                }
-                if (session.talkHere) {
-                    for ((o, name) in ORB_SWITCHES) {
-                        Setting(stringResource(name)) { Row { OnOff(session.orb(o)) { session.useOrb(o, it) } } }
-                    }
-                }
-                Setting(stringResource(R.string.voice_orb_flash)) { Row { OnOff(session.orb(Orb.Flash)) { session.useOrb(Orb.Flash, it) } } }
-                Setting(stringResource(R.string.voice_orb_awake)) { Row { OnOff(session.orb(Orb.Awake)) { session.useOrb(Orb.Awake, it) } } }
-                Setting(stringResource(R.string.voice_orb_wait)) { Row { OnOff(session.orb(Orb.Wait)) { session.useOrb(Orb.Wait, it) } } }
-                Setting(stringResource(R.string.voice_orb_notes)) { Row { OnOff(session.orb(Orb.Notes)) { session.useOrb(Orb.Notes, it) } } }
-                Setting(stringResource(R.string.voice_orb_shake)) { Row { OnOff(session.orb(Orb.Shake)) { session.useOrb(Orb.Shake, it) } } }
-                Setting(stringResource(R.string.voice_orb_keep_going)) {
-                    Row { OnOff(session.orb(Orb.KeepGoing)) { session.useOrb(Orb.KeepGoing, it) } }
-                    BasicText(stringResource(R.string.voice_orb_keep_going_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-                }
-                Setting(stringResource(R.string.voice_fast)) {
-                    Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
-                    BasicText(stringResource(R.string.voice_fast_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-                }
-                OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
-                if (session.orb(Orb.Skydive) && skydive != null) SkydiveSetting(skydive)
-                for ((o, name, hint) in SCREEN_EXTRAS) OrbSwitch(session, o, name, hint)
-            }
-            for ((o, name, hint) in EXTRAS) {
-                if (o == Orb.Watch && !session.orb(Orb.Video)) continue
-                OrbSwitch(session, o, name, hint)
-            }
-            if (session.orb(Orb.History)) HistorySetting(session, tasks.takeIf { ScreenAgent.declared(context) })
-            if (WakeWordService.declared(context)) WakeWordSetting(session)
-
-            Reading(shown)
-
-            if (bySupertonic) {
-                SupertonicVoice(session.voice) { use(voice = it) }
-            } else if (voices.isNotEmpty()) {
-                var pickVoice by remember { mutableStateOf(false) }
-                // The engine's names (de-de-x-deb-local) say nothing to most. A voice and its online twin
-                // (de-de-x-deb-network) share the number.
-                val labels =
-                    remember(voices) {
-                        val numbers = HashMap<String, Int>()
-                        val count = HashMap<String, Int>()
-                        voices.associate { v ->
-                            val region = v.locale.getDisplayCountry(launcher).ifEmpty { AppLanguage.name(v.locale.language) }
-                            val twin = region + "|" + v.name.substringAfter("-x-", v.name).substringBeforeLast('-')
-                            val n = numbers.getOrPut(twin) { (count[region] ?: 0).plus(1).also { count[region] = it } }
-                            v.name to (if (v.isNetworkConnectionRequired) "$region $n · ${resources.getString(R.string.voice_online)}" else "$region $n")
-                        }
-                    }
-                val current = voices.firstOrNull { it.name == session.voice }
-                // A stand-in like Google's "de-DE-language" is left out of the engine's list.
-                val chosen by produceState<String?>(null, voices, current, session.language) {
-                    value = if (current != null) null else speaker.current()?.let { v -> labels[v.name] ?: v.locale.getDisplayCountry(launcher).ifEmpty { null } }
-                }
-                val default = chosen?.let { stringResource(R.string.voice_default_named, it) } ?: stringResource(R.string.voice_default)
-                Setting(stringResource(R.string.voice_voice)) {
+            Section(stringResource(R.string.voice_section_speech), open = true) {
+                var pickLanguage by remember { mutableStateOf(false) }
+                Setting(stringResource(R.string.voice_language)) {
                     Box {
-                        Pick(current?.let { labels[it.name] } ?: default) { pickVoice = true }
-                        if (pickVoice) {
+                        Pick(if (language == null) stringResource(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) else AppLanguage.name(language)) { pickLanguage = true }
+                        if (pickLanguage) {
                             ChoicePopup(
-                                options = listOf<android.speech.tts.Voice?>(null) + voices,
-                                selected = current,
+                                options = listOf<String?>(null) + languages,
+                                selected = language,
                                 position = BelowAnchorStart,
-                                onDismiss = { pickVoice = false },
-                                onPick = { use(voice = it?.name) },
-                                label = { v -> v?.let { labels[it.name] } ?: default },
-                                sublabel = { v -> v?.name.orEmpty() },
+                                onDismiss = { pickLanguage = false },
+                                onPick = { use(language = it, voice = null) },
+                                label = { it?.let(AppLanguage::name) ?: resources.getString(R.string.voice_language_launcher, AppLanguage.name(launcher.language)) },
                             )
                         }
                     }
                 }
-            }
 
-            Setting(stringResource(R.string.voice_speed)) {
-                Row {
-                    for (r in RATES) {
-                        Chip("${r.toString().removeSuffix(".0")}×", if (r == session.rate) Palette.accent else Palette.muted) { use(rate = r) }
+                Recognition(speaker.locale)
+                Setting(stringResource(R.string.voice_send_after)) {
+                    Row {
+                        for (ms in VoiceSession.SEND_AFTER) {
+                            val label = if (ms == 0L) stringResource(R.string.voice_send_after_off) else stringResource(R.string.voice_seconds, (ms / 1000).toInt())
+                            Chip(label, if (ms == session.sendAfter) Palette.accent else Palette.muted) { session.useSendAfter(ms) }
+                        }
+                    }
+                }
+
+                Reading(shown)
+
+                if (bySupertonic) {
+                    SupertonicVoice(session.voice) { use(voice = it) }
+                } else if (voices.isNotEmpty()) {
+                    var pickVoice by remember { mutableStateOf(false) }
+                    // The engine's names (de-de-x-deb-local) say nothing to most. A voice and its online twin
+                    // (de-de-x-deb-network) share the number.
+                    val labels =
+                        remember(voices) {
+                            val numbers = HashMap<String, Int>()
+                            val count = HashMap<String, Int>()
+                            voices.associate { v ->
+                                val region = v.locale.getDisplayCountry(launcher).ifEmpty { AppLanguage.name(v.locale.language) }
+                                val twin = region + "|" + v.name.substringAfter("-x-", v.name).substringBeforeLast('-')
+                                val n = numbers.getOrPut(twin) { (count[region] ?: 0).plus(1).also { count[region] = it } }
+                                v.name to (if (v.isNetworkConnectionRequired) "$region $n · ${resources.getString(R.string.voice_online)}" else "$region $n")
+                            }
+                        }
+                    val current = voices.firstOrNull { it.name == session.voice }
+                    // A stand-in like Google's "de-DE-language" is left out of the engine's list.
+                    val chosen by produceState<String?>(null, voices, current, session.language) {
+                        value = if (current != null) null else speaker.current()?.let { v -> labels[v.name] ?: v.locale.getDisplayCountry(launcher).ifEmpty { null } }
+                    }
+                    val default = chosen?.let { stringResource(R.string.voice_default_named, it) } ?: stringResource(R.string.voice_default)
+                    Setting(stringResource(R.string.voice_voice)) {
+                        Box {
+                            Pick(current?.let { labels[it.name] } ?: default) { pickVoice = true }
+                            if (pickVoice) {
+                                ChoicePopup(
+                                    options = listOf<android.speech.tts.Voice?>(null) + voices,
+                                    selected = current,
+                                    position = BelowAnchorStart,
+                                    onDismiss = { pickVoice = false },
+                                    onPick = { use(voice = it?.name) },
+                                    label = { v -> v?.let { labels[it.name] } ?: default },
+                                    sublabel = { v -> v?.name.orEmpty() },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Setting(stringResource(R.string.voice_speed)) {
+                    Row {
+                        for (r in RATES) {
+                            Chip("${r.toString().removeSuffix(".0")}×", if (r == session.rate) Palette.accent else Palette.muted) { use(rate = r) }
+                        }
+                    }
+                }
+
+                if (!reads) {
+                    BasicText(stringResource(R.string.voice_no_voice, AppLanguage.name(speaker.locale.language)), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+                }
+                BracketAction(stringResource(R.string.voice_tts_settings), Palette.accent) {
+                    val settings = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(settings) }.onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
+            Section(stringResource(R.string.voice_section_conversation)) {
+                Setting(stringResource(R.string.voice_fast)) {
+                    Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
+                    BasicText(stringResource(R.string.voice_fast_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                }
+                for ((o, name, hint) in CONVERSATION) OrbSwitch(session, o, name, hint)
+                if (session.orb(Orb.History)) HistorySetting(session, tasks.takeIf { ScreenAgent.declared(context) })
+            }
+            if (ScreenAgent.declared(context)) {
+                Section(stringResource(R.string.voice_section_orb)) {
+                    Setting(stringResource(R.string.voice_home_bubble)) {
+                        Row {
+                            Chip(stringResource(R.string.style_on), if (session.homeBubble) Palette.accent else Palette.muted) { session.showHomeBubble(true) }
+                            Chip(stringResource(R.string.style_off), if (session.homeBubble) Palette.muted else Palette.accent) { session.showHomeBubble(false) }
+                        }
+                    }
+
+                    Setting(stringResource(R.string.voice_screen)) {
+                        ScreenAccessRow(stringResource(R.string.voice_screen_on), stringResource(R.string.voice_screen_off), stringResource(R.string.voice_screen_why))
+                    }
+                    Setting(stringResource(R.string.voice_talk_here)) {
+                        Row {
+                            OnOff(session.talkHere) { session.useOrb(Orb.Here, it) }
+                            if (session.talkHere) {
+                                Chip(stringResource(R.string.voice_talk_here_button), Palette.accent) {
+                                    runCatching { context.startActivity(ScreenAgent.settings()) }
+                                }
+                            }
+                        }
+                        BasicText(stringResource(R.string.voice_talk_here_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    }
+                    if (session.talkHere) {
+                        for ((o, name) in ORB_SWITCHES) {
+                            Setting(stringResource(name)) { Row { OnOff(session.orb(o)) { session.useOrb(o, it) } } }
+                        }
+                    }
+                    Setting(stringResource(R.string.voice_orb_flash)) { Row { OnOff(session.orb(Orb.Flash)) { session.useOrb(Orb.Flash, it) } } }
+                    Setting(stringResource(R.string.voice_orb_awake)) { Row { OnOff(session.orb(Orb.Awake)) { session.useOrb(Orb.Awake, it) } } }
+                    Setting(stringResource(R.string.voice_orb_wait)) { Row { OnOff(session.orb(Orb.Wait)) { session.useOrb(Orb.Wait, it) } } }
+                    Setting(stringResource(R.string.voice_orb_notes)) { Row { OnOff(session.orb(Orb.Notes)) { session.useOrb(Orb.Notes, it) } } }
+                    Setting(stringResource(R.string.voice_orb_shake)) { Row { OnOff(session.orb(Orb.Shake)) { session.useOrb(Orb.Shake, it) } } }
+                    Setting(stringResource(R.string.voice_orb_keep_going)) {
+                        Row { OnOff(session.orb(Orb.KeepGoing)) { session.useOrb(Orb.KeepGoing, it) } }
+                        BasicText(stringResource(R.string.voice_orb_keep_going_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    }
+                    for ((o, name, hint) in SCREEN_EXTRAS) OrbSwitch(session, o, name, hint)
+                }
+                Section(stringResource(R.string.voice_section_skydive)) {
+                    OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
+                    if (session.orb(Orb.Skydive) && skydive != null) {
+                        SkydiveSetting(skydive)
+                        OrbSwitch(session, Orb.SkydiveIdle, R.string.skydive_idle_setting, R.string.skydive_idle_setting_hint)
+                    }
+                }
+            } else {
+                Section(stringResource(R.string.voice_section_orb)) {
+                    Setting(stringResource(R.string.voice_home_bubble)) {
+                        Row {
+                            Chip(stringResource(R.string.style_on), if (session.homeBubble) Palette.accent else Palette.muted) { session.showHomeBubble(true) }
+                            Chip(stringResource(R.string.style_off), if (session.homeBubble) Palette.muted else Palette.accent) { session.showHomeBubble(false) }
+                        }
                     }
                 }
             }
-
-            if (!reads) {
-                BasicText(stringResource(R.string.voice_no_voice, AppLanguage.name(speaker.locale.language)), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+            Section(stringResource(R.string.voice_gemini_button)) { OrbSwitch(session, Orb.Gemini, R.string.voice_gemini, R.string.voice_gemini_hint) }
+            Section(stringResource(R.string.voice_section_video)) {
+                OrbSwitch(session, Orb.Video, R.string.voice_video, R.string.voice_video_hint)
+                if (session.orb(Orb.Video)) OrbSwitch(session, Orb.Watch, R.string.voice_watch, R.string.voice_watch_hint)
             }
-            BracketAction(stringResource(R.string.voice_tts_settings), Palette.accent) {
-                val settings = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(settings) }.onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            Section(stringResource(R.string.voice_section_more)) {
+                OrbSwitch(session, Orb.Share, R.string.voice_share, R.string.voice_share_hint)
+                if (WakeWordService.declared(context)) WakeWordSetting(session)
             }
         }
     }
@@ -442,19 +466,28 @@ private val SCREEN_EXTRAS =
         Triple(Orb.FastPath, R.string.voice_orb_fast_path, R.string.voice_orb_fast_path_hint),
     )
 
-private val EXTRAS =
+private val CONVERSATION =
     listOf(
         Triple(Orb.AutoModel, R.string.voice_auto_model, R.string.voice_auto_model_hint),
-        Triple(Orb.Gemini, R.string.voice_gemini, R.string.voice_gemini_hint),
         Triple(Orb.Conversation, R.string.voice_conversation, R.string.voice_conversation_hint),
         Triple(Orb.BargeIn, R.string.voice_barge_in, R.string.voice_barge_in_hint),
         Triple(Orb.CheckIn, R.string.voice_check_in, R.string.voice_check_in_hint),
         Triple(Orb.LiveReply, R.string.voice_live_reply, R.string.voice_live_reply_hint),
-        Triple(Orb.Video, R.string.voice_video, R.string.voice_video_hint),
-        Triple(Orb.Watch, R.string.voice_watch, R.string.voice_watch_hint),
-        Triple(Orb.Share, R.string.voice_share, R.string.voice_share_hint),
         Triple(Orb.History, R.string.voice_history, R.string.voice_history_hint),
     )
+
+@Composable
+private fun Section(
+    title: String,
+    open: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    var shown by rememberSaveable(title) { mutableStateOf(open) }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        BasicText((if (shown) "▾ " else "▸ ") + title, Modifier.fillMaxWidth().clickable { shown = !shown }.padding(vertical = 4.dp), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+        if (shown) content()
+    }
+}
 
 @Composable
 private fun OrbSwitch(

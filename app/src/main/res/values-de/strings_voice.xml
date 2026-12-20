@@ -235,4 +235,17 @@
     <string name="skydive_no_mic">Skydive braucht das mikrofon: erlaube es dem launcher.</string>
     <string name="skydive_closed">Skydive hat gestoppt: %1$s</string>
     <string name="skydive_note">Skydive ist an: rede mit ihm; es sieht den bildschirm und handelt. Stopp es über die pille oben.</string>
+    <string name="skydive_idle">Skydive hat nach 2 ruhigen minuten gestoppt, um guthaben zu sparen.</string>
+    <string name="skydive_idle_setting">Guthaben sparen</string>
+    <string name="skydive_idle_setting_hint">Stoppt nach 2 minuten ohne gespräch und pausiert bild und mikrofon, solange der bildschirm aus oder gesperrt ist.</string>
+    <string name="skydive_voice">Geminis stimme</string>
+    <string name="skydive_voice_default">standard</string>
+    <string name="skydive_language">In der sprache des handys sprechen</string>
+    <string name="skydive_language_hint">Aus lässt Gemini die sprache aus dem wählen, was du sagst.</string>
+    <string name="voice_section_speech">Sprache</string>
+    <string name="voice_section_conversation">Gespräch</string>
+    <string name="voice_section_orb">Kugel und bildschirm-agent</string>
+    <string name="voice_section_skydive">Skydive (live mit Gemini)</string>
+    <string name="voice_section_video">Video</string>
+    <string name="voice_section_more">Mehr</string>
 </resources>

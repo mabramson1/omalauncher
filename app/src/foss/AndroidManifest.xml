@@ -29,6 +29,24 @@
             android:name="dev.omalauncher.SkydiveService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <service
+            android:name="dev.omalauncher.SkydiveTile"
+            android:exported="true"
+            android:icon="@drawable/voice"
+            android:label="@string/skydive_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name="dev.omalauncher.SkydiveActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/skydive_title"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <!-- Play allows an accessibility service only with a declaration, so only this build has the screen agent and double-tap lock. -->
         <service
             android:name="dev.omalauncher.ScreenAgent"

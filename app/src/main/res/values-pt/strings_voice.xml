@@ -236,4 +236,17 @@
     <string name="skydive_no_mic">O Skydive precisa do microfone: permite-o ao launcher.</string>
     <string name="skydive_closed">O Skydive parou: %1$s</string>
     <string name="skydive_note">O Skydive está ligado: fala com ele; vê o ecrã e age. Para-o a partir da cápsula no topo.</string>
+    <string name="skydive_idle">O Skydive parou após 2 minutos em silêncio para poupar créditos.</string>
+    <string name="skydive_idle_setting">Poupança de créditos</string>
+    <string name="skydive_idle_setting_hint">Para após 2 minutos sem conversa e pausa a imagem e o microfone com o ecrã desligado ou bloqueado.</string>
+    <string name="skydive_voice">Voz do Gemini</string>
+    <string name="skydive_voice_default">predefinida</string>
+    <string name="skydive_language">Falar a língua do telemóvel</string>
+    <string name="skydive_language_hint">Desligado, o Gemini escolhe a língua pelo que dizes.</string>
+    <string name="voice_section_speech">Fala</string>
+    <string name="voice_section_conversation">Conversa</string>
+    <string name="voice_section_orb">Orbe e agente de ecrã</string>
+    <string name="voice_section_skydive">Skydive (ao vivo com o Gemini)</string>
+    <string name="voice_section_video">Vídeo</string>
+    <string name="voice_section_more">Mais</string>
 </resources>

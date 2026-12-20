@@ -19,6 +19,23 @@ class LiveProtocolTest {
         assertFalse(JSONObject(LiveProtocol.setup("m", "x", null)).getJSONObject("setup").getJSONObject("sessionResumption").has("handle"))
     }
 
+    @Test fun aChosenVoiceAndLanguageGoInTheSpeechConfig() {
+        val speech = JSONObject(LiveProtocol.setup("m", "x", null, "Kore", "de-DE")).getJSONObject("setup").getJSONObject("generationConfig").getJSONObject("speechConfig")
+        assertEquals("Kore", speech.getJSONObject("voiceConfig").getJSONObject("prebuiltVoiceConfig").getString("voiceName"))
+        assertEquals("de-DE", speech.getString("languageCode"))
+        assertFalse(JSONObject(LiveProtocol.setup("m", "x", null)).getJSONObject("setup").getJSONObject("generationConfig").has("speechConfig"))
+    }
+
+    @Test fun aShortLivedTokenIsAskedForOnceAndUsedInsteadOfTheKey() {
+        val request = JSONObject(LiveProtocol.tokenRequest(0L))
+        assertEquals(1, request.getInt("uses"))
+        assertEquals("1970-01-01T00:30:00Z", request.getString("expireTime"))
+        assertEquals("1970-01-01T00:01:00Z", request.getString("newSessionExpireTime"))
+        assertEquals("auth_tokens/abc", LiveProtocol.tokenName("""{"name":"auth_tokens/abc"}"""))
+        assertEquals(null, LiveProtocol.tokenName("{}"))
+        assertTrue(LiveProtocol.tokenUrl("auth_tokens/abc").endsWith("Constrained?access_token=auth_tokens%2Fabc"))
+    }
+
     @Test fun inputGoesAsRealtimeAudioAndVideo() {
         assertEquals("audio/pcm;rate=16000", JSONObject(LiveProtocol.audio("AA")).getJSONObject("realtimeInput").getJSONObject("audio").getString("mimeType"))
         assertEquals("image/jpeg", JSONObject(LiveProtocol.frame("BB")).getJSONObject("realtimeInput").getJSONObject("video").getString("mimeType"))

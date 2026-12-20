@@ -234,4 +234,17 @@
     <string name="skydive_no_mic">Skydive butuh mikrofon: izinkan untuk launcher.</string>
     <string name="skydive_closed">Skydive berhenti: %1$s</string>
     <string name="skydive_note">Skydive aktif: bicaralah; ia melihat layar dan bertindak. Hentikan dari pil di atas.</string>
+    <string name="skydive_idle">Skydive berhenti setelah 2 menit hening untuk menghemat kredit.</string>
+    <string name="skydive_idle_setting">Penghemat kredit</string>
+    <string name="skydive_idle_setting_hint">Berhenti setelah 2 menit tanpa bicara, dan menjeda gambar serta mikrofon saat layar mati atau terkunci.</string>
+    <string name="skydive_voice">Suara Gemini</string>
+    <string name="skydive_voice_default">bawaan</string>
+    <string name="skydive_language">Bicara dalam bahasa ponsel</string>
+    <string name="skydive_language_hint">Mati membuat Gemini memilih bahasa dari ucapanmu.</string>
+    <string name="voice_section_speech">Ucapan</string>
+    <string name="voice_section_conversation">Percakapan</string>
+    <string name="voice_section_orb">Orb dan agen layar</string>
+    <string name="voice_section_skydive">Skydive (langsung dengan Gemini)</string>
+    <string name="voice_section_video">Video</string>
+    <string name="voice_section_more">Lainnya</string>
 </resources>

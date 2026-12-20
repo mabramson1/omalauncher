@@ -3,6 +3,8 @@ package dev.omalauncher.ui.voice
 import android.content.Intent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -27,6 +29,7 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SkydiveSetting(skydive: Skydive) {
     val context = LocalContext.current
@@ -56,6 +59,17 @@ internal fun SkydiveSetting(skydive: Skydive) {
             }
         }
         skydive.error?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
+        BasicText(stringResource(R.string.skydive_voice), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        FlowRow {
+            Chip(stringResource(R.string.skydive_voice_default), if (skydive.voice == null) Palette.accent else Palette.muted) { skydive.useVoice(null) }
+            for (v in Skydive.VOICES) Chip(v, if (skydive.voice == v) Palette.accent else Palette.muted) { skydive.useVoice(v) }
+        }
+        BasicText(stringResource(R.string.skydive_language), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Row {
+            Chip(stringResource(R.string.style_on), if (skydive.matchLanguage) Palette.accent else Palette.muted) { skydive.useLanguage(true) }
+            Chip(stringResource(R.string.style_off), if (skydive.matchLanguage) Palette.muted else Palette.accent) { skydive.useLanguage(false) }
+        }
+        BasicText(stringResource(R.string.skydive_language_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
     }
 }
 

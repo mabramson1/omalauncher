@@ -132,6 +132,11 @@ interface ScreenControl {
 
     suspend fun glance(): ByteArray? = shot()?.bytes
 
+    suspend fun glance(
+        edge: Int,
+        quality: Int,
+    ): ByteArray? = glance()
+
     suspend fun quickShot(): ScreenShot? = shot()
 
     fun nodeApp(id: Int): ScreenApp?

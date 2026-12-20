@@ -281,4 +281,17 @@
     <string name="skydive_no_mic">يحتاج Skydive إلى الميكروفون: اسمح به للمشغّل.</string>
     <string name="skydive_closed">توقف Skydive: %1$s</string>
     <string name="skydive_note">Skydive يعمل: تحدث إليه؛ يرى الشاشة وينفّذ. أوقفه من الشريط في الأعلى.</string>
+    <string name="skydive_idle">توقف Skydive بعد دقيقتين من الهدوء لتوفير الرصيد.</string>
+    <string name="skydive_idle_setting">موفّر الرصيد</string>
+    <string name="skydive_idle_setting_hint">يتوقف بعد دقيقتين بلا كلام، ويوقف الصورة والميكروفون مؤقتًا أثناء إطفاء الشاشة أو قفلها.</string>
+    <string name="skydive_voice">صوت Gemini</string>
+    <string name="skydive_voice_default">افتراضي</string>
+    <string name="skydive_language">تحدّث بلغة الهاتف</string>
+    <string name="skydive_language_hint">عند الإيقاف يختار Gemini اللغة مما تقوله.</string>
+    <string name="voice_section_speech">الكلام</string>
+    <string name="voice_section_conversation">المحادثة</string>
+    <string name="voice_section_orb">الكرة ووكيل الشاشة</string>
+    <string name="voice_section_skydive">Skydive (مباشر مع Gemini)</string>
+    <string name="voice_section_video">الفيديو</string>
+    <string name="voice_section_more">المزيد</string>
 </resources>

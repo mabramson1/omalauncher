@@ -3,8 +3,17 @@ package dev.omalauncher
 import android.content.Context
 import android.graphics.Rect
 import android.util.Base64
+import android.app.KeyguardManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
+import androidx.annotation.WorkerThread
+import dev.omalauncher.net.openHttp
+import java.util.Locale
 import androidx.annotation.MainThread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -36,6 +45,9 @@ class Skydive(
     private val context: Context,
     private val scope: CoroutineScope,
     private val commands: () -> ScreenCommands,
+    private val notesOf: (String) -> List<String> = { emptyList() },
+    private val taskNames: () -> List<String> = { emptyList() },
+    private val idleStop: () -> Boolean = { true },
 ) {
     enum class State { Off, Connecting, Listening, Speaking, Acting }
 
@@ -83,9 +95,38 @@ class Skydive(
 
     private val calls = HashMap<String, Job>()
 
-    private var lastFrame = 0
+    private var lastLook: IntArray? = null
 
     private var lastFrameAt = 0L
+
+    var startedAt by mutableStateOf(0L)
+        private set
+
+    @Volatile private var paused = false
+
+    private var lastActive = 0L
+
+    private var frontApp: String? = null
+
+    private var useToken = true
+
+    private var plainSpeech = false
+
+    var voice by mutableStateOf(prefs.getString(VOICE, null))
+        private set
+
+    var matchLanguage by mutableStateOf(prefs.getBoolean(LANGUAGE, true))
+        private set
+
+    fun useVoice(name: String?) {
+        voice = name
+        prefs.edit().apply { if (name == null) remove(VOICE) else putString(VOICE, name) }.apply()
+    }
+
+    fun useLanguage(on: Boolean) {
+        matchLanguage = on
+        prefs.edit().putBoolean(LANGUAGE, on).apply()
+    }
 
     fun saveKey(key: String) {
         val clean = key.trim()
@@ -118,8 +159,14 @@ class Skydive(
         state = State.Connecting
         retries = 0
         greeted = false
+        useToken = true
+        plainSpeech = false
+        frontApp = null
+        lastLook = null
+        startedAt = SystemClock.uptimeMillis()
+        lastActive = startedAt
         SkydiveService.start(context)
-        listening = audio.start { pcm -> if (setUp) socket?.send(LiveProtocol.audio(Base64.encodeToString(pcm, Base64.NO_WRAP))) }
+        listening = audio.start { pcm -> if (setUp && !paused) socket?.send(LiveProtocol.audio(Base64.encodeToString(pcm, Base64.NO_WRAP))) }
         ScreenAgent.skydive(true)
         connect(key)
         return true
@@ -159,12 +206,16 @@ class Skydive(
     }
 
     private fun connect(key: String) {
+        val instruction = instruction()
+        val speech = if (plainSpeech) null else voice
+        val language = if (plainSpeech || !matchLanguage) null else Locale.getDefault().toLanguageTag()
         scope.launch(Dispatchers.IO) {
             val closed =
                 try {
-                    val ws = WebSocket.connect(LiveProtocol.url(key), maxMessage = MAX_MESSAGE)
+                    val url = (if (useToken) token(key)?.let(LiveProtocol::tokenUrl) else null) ?: LiveProtocol.url(key).also { useToken = false }
+                    val ws = WebSocket.connect(url, maxMessage = MAX_MESSAGE)
                     socket = ws
-                    ws.send(LiveProtocol.setup(model, INSTRUCTION, handle))
+                    ws.send(LiveProtocol.setup(model, instruction, handle, speech, language))
                     ws.listen(onText = ::received, onBinary = { received(it.toString(Charsets.UTF_8)) })
                 } catch (e: IOException) {
                     Log.w(TAG, "the live connection failed", e)
@@ -172,6 +223,29 @@ class Skydive(
                 }
             withContext(Dispatchers.Main) { closed(key, closed) }
         }
+    }
+
+    @WorkerThread
+    private fun token(key: String): String? =
+        runCatching {
+            val c = openHttp(LiveProtocol.TOKENS)
+            try {
+                c.requestMethod = "POST"
+                c.doOutput = true
+                c.setRequestProperty("Content-Type", "application/json")
+                c.setRequestProperty("x-goog-api-key", key)
+                c.outputStream.use { it.write(LiveProtocol.tokenRequest(System.currentTimeMillis()).toByteArray()) }
+                if (c.responseCode != 200) return@runCatching null
+                LiveProtocol.tokenName(c.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8))
+            } finally {
+                c.disconnect()
+            }
+        }.onFailure { Log.w(TAG, "no short-lived token", it) }.getOrNull()
+
+    private fun instruction(): String {
+        val tasks = taskNames()
+        val saved = if (tasks.isEmpty()) "" else " Saved tasks that run in seconds with the screen tool, \"run <name>\": ${tasks.joinToString(", ")}."
+        return INSTRUCTION + saved
     }
 
     private fun received(message: String) {
@@ -187,6 +261,7 @@ class Skydive(
     @MainThread
     private fun handle(e: LiveEvent) {
         if (state == State.Off) return
+        if (e is LiveEvent.Heard || e is LiveEvent.Said || e is LiveEvent.Call || e is LiveEvent.Audio) lastActive = SystemClock.uptimeMillis()
         when (e) {
             LiveEvent.Ready -> {
                 setUp = true
@@ -253,6 +328,14 @@ class Skydive(
                 resume = false
                 connect(key)
             }
+            !connected && useToken -> {
+                useToken = false
+                connect(key)
+            }
+            !connected && !plainSpeech && (voice != null || matchLanguage) && SPEECH_PROBLEM.containsMatchIn(reason) -> {
+                plainSpeech = true
+                connect(key)
+            }
             !connected && model == LiveProtocol.MODEL && MODEL_PROBLEM.containsMatchIn(reason) -> {
                 model = LiveProtocol.FALLBACK_MODEL
                 connect(key)
@@ -270,21 +353,60 @@ class Skydive(
 
     private suspend fun watch() {
         while (scope.isActive && state != State.Off) {
-            sendFrame(force = false)
+            val power = context.getSystemService(PowerManager::class.java)
+            val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+            paused = idleStop() && (power?.isInteractive == false || locked)
+            val now = SystemClock.uptimeMillis()
+            if (idleStop() && now - lastActive > IDLE_MS && calls.isEmpty() && review == null) {
+                fail(context.getString(R.string.skydive_idle))
+                return
+            }
+            if (!paused) {
+                noteApp()
+                sendFrame(force = false)
+            }
             delay(FRAME_MS)
         }
     }
 
-    private suspend fun sendFrame(force: Boolean) {
+    private fun noteApp() {
         if (!setUp) return
+        val front = ScreenAgent.control?.front() ?: return
+        if (front.pkg == frontApp || front.pkg == context.packageName) return
+        frontApp = front.pkg
+        val notes = notesOf(front.pkg)
+        if (notes.isNotEmpty()) socket?.send(LiveProtocol.text("(Now in ${front.label}. Notes saved for this app: ${notes.joinToString("; ")})"))
+    }
+
+    private suspend fun sendFrame(force: Boolean) {
+        if (!setUp || paused) return
         val c = ScreenAgent.control?.takeUnless { it.locked() } ?: return
-        val bytes = c.glance() ?: return
-        val hash = bytes.contentHashCode()
-        val now = System.currentTimeMillis()
-        if (!force && hash == lastFrame && now - lastFrameAt < SAME_FRAME_MS) return
-        lastFrame = hash
+        val bytes = c.glance(FRAME_EDGE, FRAME_QUALITY) ?: return
+        val look = withContext(Dispatchers.Default) { look(bytes) }
+        val now = SystemClock.uptimeMillis()
+        if (!force && look != null && lastLook?.let { same(it, look) } == true && now - lastFrameAt < SAME_FRAME_MS) return
+        lastLook = look
         lastFrameAt = now
         socket?.send(LiveProtocol.frame(Base64.encodeToString(bytes, Base64.NO_WRAP)))
+    }
+
+    private fun look(jpeg: ByteArray): IntArray? {
+        val bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, BitmapFactory.Options().apply { inSampleSize = LOOK_SAMPLE }) ?: return null
+        val tiny = Bitmap.createScaledBitmap(bitmap, LOOK_SIDE, LOOK_SIDE, true)
+        val pixels = IntArray(LOOK_SIDE * LOOK_SIDE)
+        tiny.getPixels(pixels, 0, LOOK_SIDE, 0, 0, LOOK_SIDE, LOOK_SIDE)
+        if (tiny !== bitmap) tiny.recycle()
+        bitmap.recycle()
+        return IntArray(pixels.size) { i -> pixels[i].let { (Color.red(it) * 3 + Color.green(it) * 6 + Color.blue(it)) / 10 } }
+    }
+
+    private fun same(
+        a: IntArray,
+        b: IntArray,
+    ): Boolean {
+        var changed = 0
+        for (i in a.indices) if (kotlin.math.abs(a[i] - b[i]) > LOOK_STEP) changed++
+        return changed * 100 < a.size * LOOK_CHANGED_PERCENT
     }
 
     private suspend fun tool(
@@ -400,7 +522,18 @@ class Skydive(
         private const val TAG = "skydive"
         private const val KEY = "key"
         private const val FRAME_MS = 1_000L
-        private const val SAME_FRAME_MS = 5_000L
+        private const val SAME_FRAME_MS = 10_000L
+        private const val FRAME_EDGE = 1024
+        private const val FRAME_QUALITY = 70
+        private const val LOOK_SAMPLE = 8
+        private const val LOOK_SIDE = 24
+        private const val LOOK_STEP = 24
+        private const val LOOK_CHANGED_PERCENT = 2
+        private const val IDLE_MS = 2 * 60_000L
+        private const val VOICE = "voice"
+        private const val LANGUAGE = "language"
+        val VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
+        private val SPEECH_PROBLEM = Regex("voice|language|speech", RegexOption.IGNORE_CASE)
         private const val REVIEW_MS = 30_000L
         private const val MAX_RESULT = 6_000
         private const val MAX_LINES = 40
@@ -420,6 +553,8 @@ class Skydive(
                 "Work one step at a time: act, look at the next frame or the tool's result, then go on, saying in a few words what you did. " +
                 "Before tapping, call read_screen to get exact numbered targets. When the user asks where to tap or how to do something themselves, point with highlight instead of tapping. " +
                 "Ask out loud before sending a message, posting, deleting, paying, buying, ordering, confirming, uninstalling, or typing a password, and only then call the tool with confirmed=true. " +
-                "If an app asks the user to allow you on the phone, tell them to tap allow. For Balatro, use the game tool to pick the best hand."
+                "If an app asks the user to allow you on the phone, tell them to tap allow. For Balatro, use the game tool to pick the best hand. " +
+                "When you work out something about an app that would make the next time quicker, keep it with the screen tool, \"note <text>\", while that app is in front; " +
+                "when the user wants something you just did again later, save it with \"save <name>\"."
     }
 }

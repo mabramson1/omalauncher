@@ -371,13 +371,18 @@ internal class ScreenAccess(
         }
     }
 
-    override suspend fun glance(): ByteArray? {
+    override suspend fun glance(): ByteArray? = glance(GLANCE_EDGE, GLANCE_QUALITY)
+
+    override suspend fun glance(
+        edge: Int,
+        quality: Int,
+    ): ByteArray? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val bitmap = capture() ?: delay(SHOT_AGAIN_MS).let { capture() } ?: return null
         return withContext(Dispatchers.Default) {
-            val scale = GLANCE_EDGE.toFloat() / maxOf(bitmap.width, bitmap.height)
+            val scale = edge.toFloat() / maxOf(bitmap.width, bitmap.height)
             val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
-            ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, GLANCE_QUALITY, it) }.toByteArray().also {
+            ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, quality, it) }.toByteArray().also {
                 if (small !== bitmap) small.recycle()
                 bitmap.recycle()
             }

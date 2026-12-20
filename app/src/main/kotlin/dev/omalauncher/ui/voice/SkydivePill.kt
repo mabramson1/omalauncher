@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.voice
 
+import android.os.SystemClock
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -20,6 +21,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +39,7 @@ import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
+import kotlinx.coroutines.delay
 
 @Composable
 fun SkydivePill(skydive: Skydive) {
@@ -62,6 +65,15 @@ fun SkydivePill(skydive: Skydive) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(8.dp).background(dot, LauncherStyle.shape(4.dp)))
             BasicText(state, Modifier.clickable { open = !open }, style = Mono.copy(fontSize = TextSize.Small))
+            if (skydive.startedAt > 0L) {
+                val elapsed by produceState(0L, skydive.startedAt) {
+                    while (true) {
+                        value = (SystemClock.uptimeMillis() - skydive.startedAt) / 1000
+                        delay(1000)
+                    }
+                }
+                BasicText("%d:%02d".format(elapsed / 60, elapsed % 60), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            }
             Spacer(Modifier.weight(1f, fill = false))
             BracketAction(stringResource(R.string.skydive_stop), Palette.red) { skydive.stop() }
         }

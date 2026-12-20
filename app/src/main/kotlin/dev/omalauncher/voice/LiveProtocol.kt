@@ -46,17 +46,43 @@ object LiveProtocol {
     const val IN_RATE = 16_000
     const val OUT_RATE = 24_000
 
+    const val TOKEN_ENDPOINT = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained"
+    const val TOKENS = "https://generativelanguage.googleapis.com/v1alpha/auth_tokens"
+
     fun url(key: String) = "$ENDPOINT?key=" + java.net.URLEncoder.encode(key, "UTF-8")
+
+    fun tokenUrl(token: String) = "$TOKEN_ENDPOINT?access_token=" + java.net.URLEncoder.encode(token, "UTF-8")
+
+    fun tokenRequest(nowMs: Long): String =
+        JSONObject()
+            .put("uses", 1)
+            .put("expireTime", java.time.Instant.ofEpochMilli(nowMs + TOKEN_LIFE_MS).toString())
+            .put("newSessionExpireTime", java.time.Instant.ofEpochMilli(nowMs + TOKEN_START_MS).toString())
+            .toString()
+
+    fun tokenName(response: String): String? = runCatching { JSONObject(response).optString("name") }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    private const val TOKEN_LIFE_MS = 30 * 60_000L
+    private const val TOKEN_START_MS = 60_000L
 
     fun setup(
         model: String,
         instruction: String,
         handle: String?,
+        voice: String? = null,
+        language: String? = null,
     ): String {
+        val generation = JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
+        if (voice != null || language != null) {
+            val speech = JSONObject()
+            voice?.let { speech.put("voiceConfig", JSONObject().put("prebuiltVoiceConfig", JSONObject().put("voiceName", it))) }
+            language?.let { speech.put("languageCode", it) }
+            generation.put("speechConfig", speech)
+        }
         val setup =
             JSONObject()
                 .put("model", "models/$model")
-                .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("AUDIO")))
+                .put("generationConfig", generation)
                 .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", instruction))))
                 .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools())))
                 .put("inputAudioTranscription", JSONObject())

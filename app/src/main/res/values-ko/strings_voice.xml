@@ -276,4 +276,17 @@
     <string name="skydive_no_mic">Skydive에는 마이크가 필요합니다: 런처에 허용하세요.</string>
     <string name="skydive_closed">Skydive가 멈췄습니다: %1$s</string>
     <string name="skydive_note">Skydive가 켜졌습니다: 말을 걸면 화면을 보고 작업합니다. 위쪽 알약에서 멈출 수 있어요.</string>
+    <string name="skydive_idle">Skydive가 2분간 조용해서 크레딧을 아끼려고 멈췄습니다.</string>
+    <string name="skydive_idle_setting">크레딧 절약</string>
+    <string name="skydive_idle_setting_hint">2분간 대화가 없으면 멈추고, 화면이 꺼지거나 잠기면 화면 전송과 마이크를 일시 중지합니다.</string>
+    <string name="skydive_voice">Gemini 목소리</string>
+    <string name="skydive_voice_default">기본</string>
+    <string name="skydive_language">휴대폰 언어로 말하기</string>
+    <string name="skydive_language_hint">끄면 Gemini가 말하는 내용으로 언어를 고릅니다.</string>
+    <string name="voice_section_speech">음성</string>
+    <string name="voice_section_conversation">대화</string>
+    <string name="voice_section_orb">오브와 화면 에이전트</string>
+    <string name="voice_section_skydive">Skydive (Gemini와 실시간)</string>
+    <string name="voice_section_video">동영상</string>
+    <string name="voice_section_more">더 보기</string>
 </resources>

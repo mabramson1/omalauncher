@@ -113,6 +113,8 @@ import dev.omalauncher.ui.tile
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.apps.recentApps
 import dev.omalauncher.ui.rememberPixelPainter
+import dev.omalauncher.ScreenAgent
+import dev.omalauncher.voice.Orb
 
 enum class PromptRequest { Type, Send, Listen, Release }
 
@@ -360,6 +362,16 @@ internal fun PromptBar(
                         speech.cancel()
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
+                    onSwipeUp =
+                        if (runtime.voice.orb(Orb.Skydive) && ScreenAgent.declared(context) && runtime.skydive.hasKey) {
+                            {
+                                speech.cancel()
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                runtime.startSkydive()
+                            }
+                        } else {
+                            null
+                        },
                 )
             }
             if (agentsOpen) AgentsMenu(runtime, onDismiss = { agentsOpen = false }, onManage = ::manageAgents)
@@ -386,7 +398,9 @@ private fun MicButton(
     onHold: () -> Unit,
     onRelease: () -> Unit,
     onCancel: () -> Unit,
+    onSwipeUp: (() -> Unit)? = null,
 ) {
+    val swipeUp by rememberUpdatedState(onSwipeUp)
     val tap by rememberUpdatedState(onTap)
     val hold by rememberUpdatedState(onHold)
     val release by rememberUpdatedState(onRelease)
@@ -426,7 +440,13 @@ private fun MicButton(
                                 }
                                 val p = change.position
                                 val outside = p.x < -slop || p.y < -slop || p.x > size.width + slop || p.y > size.height + slop
-                                if (outside && !cancelled) {
+                                val up = swipeUp
+                                if (up != null && p.y < -slop) {
+                                    if (p.y < -slop * 2 && !cancelled) {
+                                        cancelled = true
+                                        up()
+                                    }
+                                } else if (outside && !cancelled) {
                                     cancelled = true
                                     cancel()
                                 }

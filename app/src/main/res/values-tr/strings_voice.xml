@@ -235,4 +235,17 @@
     <string name="skydive_no_mic">Skydive mikrofon ister: başlatıcıya izin ver.</string>
     <string name="skydive_closed">Skydive durdu: %1$s</string>
     <string name="skydive_note">Skydive açık: onunla konuş; ekranı görür ve işlem yapar. Üstteki kapsülden durdur.</string>
+    <string name="skydive_idle">Skydive kredi tasarrufu için 2 sessiz dakikadan sonra durdu.</string>
+    <string name="skydive_idle_setting">Kredi tasarrufu</string>
+    <string name="skydive_idle_setting_hint">2 dakika konuşma olmazsa durur, ekran kapalı veya kilitliyken görüntüyü ve mikrofonu duraklatır.</string>
+    <string name="skydive_voice">Gemini\'ın sesi</string>
+    <string name="skydive_voice_default">varsayılan</string>
+    <string name="skydive_language">Telefonun dilinde konuş</string>
+    <string name="skydive_language_hint">Kapalıyken Gemini dili söylediklerinden seçer.</string>
+    <string name="voice_section_speech">Konuşma</string>
+    <string name="voice_section_conversation">Sohbet</string>
+    <string name="voice_section_orb">Küre ve ekran ajanı</string>
+    <string name="voice_section_skydive">Skydive (Gemini ile canlı)</string>
+    <string name="voice_section_video">Video</string>
+    <string name="voice_section_more">Daha fazla</string>
 </resources>

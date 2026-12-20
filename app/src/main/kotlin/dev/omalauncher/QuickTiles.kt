@@ -88,3 +88,30 @@ class ScreenTile : TileService() {
         const val SHADE_MS = 650L
     }
 }
+
+class SkydiveTile : TileService() {
+    private val runtime get() = (application as? App)?.runtime
+
+    override fun onStartListening() {
+        val tile = qsTile ?: return
+        tile.state = if (runtime?.skydive?.state?.let { it != Skydive.State.Off } == true) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.updateTile()
+    }
+
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    override fun onClick() {
+        val r = runtime ?: return
+        if (r.skydive.state != Skydive.State.Off) {
+            r.skydive.stop()
+            onStartListening()
+            return
+        }
+        val intent = Intent(this, SkydiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (Build.VERSION.SDK_INT >= 34) {
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
+    }
+}
