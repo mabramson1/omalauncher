@@ -115,6 +115,7 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.home.MicIcon
 import dev.omalauncher.ui.home.VoiceIcon
+import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Parakeet
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.Speech
@@ -291,6 +292,9 @@ fun VoiceScreen(
                         }
                     }
                 }
+                if (ready && session.orb(Orb.Video) && !session.feed.live) {
+                    Chip("○ " + stringResource(R.string.voice_video_button), Palette.muted) { session.videoOn(true) }
+                }
                 if (ready) {
                     TopIcon(Icons.Gear, stringResource(R.string.voice_voice)) {
                         // Listening while samples play would hear them.
@@ -299,6 +303,7 @@ fun VoiceScreen(
                     }
                 }
             }
+            if (ready && session.feed.live) VideoPanel(session, shown)
 
             if (installing != null) {
                 val state = session.installState
@@ -491,7 +496,7 @@ fun VoiceScreen(
 
         viewing?.let { path -> ImageViewer(path, viewed) { viewing = null } }
         if (tuning) {
-            VoiceSettings(session, speaker) {
+            VoiceSettings(session, speaker, runtime.screenTasks) {
                 tuning = false
                 speaker.stop()
             }

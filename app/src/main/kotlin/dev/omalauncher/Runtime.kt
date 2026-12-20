@@ -26,6 +26,8 @@ import dev.omalauncher.apps.AppUsage
 import dev.omalauncher.apps.androidAppKey
 import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.ScreenStep
+import dev.omalauncher.voice.VideoFeed
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
 import dev.omalauncher.linux.AppRemoval
@@ -184,11 +186,36 @@ class Runtime(
             proot.guestFile(path)?.takeIf { it.parentFile?.isDirectory == true }?.let { file ->
                 runCatching { file.writeBytes(png) }.getOrNull()?.let { proot.guestFs.normalize(path) }
             }
-        }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) })
+        }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, doing = { step -> scope.launch { screenStep = step to System.currentTimeMillis() } }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) }, held = { screenHeld })
     }
 
     var screenUsedAt by mutableLongStateOf(0L)
         private set
+
+    private var screenStep by mutableStateOf<Pair<ScreenStep, Long>?>(null)
+
+    var screenHeld by mutableStateOf(false)
+        private set
+
+    fun holdScreen(on: Boolean) {
+        screenHeld = on
+    }
+
+    private fun stepText(step: ScreenStep): String? =
+        when (step.word) {
+            "open" -> step.target?.let { context.getString(R.string.live_step_open, it) }
+            "tap", "hold" -> step.target?.let { context.getString(R.string.live_step_tap, it) } ?: context.getString(R.string.live_step_tap_spot)
+            "type", "fill" -> step.target?.let { context.getString(R.string.live_step_type, it) }
+            "scroll", "swipe" -> context.getString(R.string.live_step_scroll)
+            else -> null
+        }
+
+    private fun fastPath(said: String): String? {
+        if (!ScreenAgent.declared(context)) return null
+        val name = screenTasks.match(said) ?: return null
+        runScreenTask(name)
+        return name
+    }
 
     private fun showWaiting(app: ScreenApp?) {
         if (app == null) return liveUpdates.clear(WAIT_LIVE)
@@ -207,6 +234,7 @@ class Runtime(
         taskJob?.cancel()
         taskJob = null
         screenCommands.stop()
+        screenHeld = false
         if (voiceSession.isInitialized()) voice.stop()
         for (tag in listOf(WAIT_LIVE, TASK_LIVE, VOICE_LIVE)) liveUpdates.clear(tag)
     }
@@ -247,7 +275,12 @@ class Runtime(
         }
     }
 
+    private var lookedAt = 0L
+
     fun lookForVoice() {
+        val now = SystemClock.uptimeMillis()
+        if (now - lookedAt < LOOK_AGAIN_MS) return
+        lookedAt = now
         scope.launch {
             val c = ScreenAgent.control?.takeUnless { it.locked() } ?: return@launch
             val glance = async { c.glance() }
@@ -276,18 +309,38 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }).also(::showVoiceLive) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath).also(::showVoiceLive).also(::sampleScreen) }
+
+    private fun sampleScreen(session: VoiceSession) {
+        scope.launch {
+            snapshotFlow { session.feed.live && session.feed.source == VideoFeed.Source.Screen }.collectLatest { on ->
+                while (on) {
+                    delay(SCREEN_FRAME_MS)
+                    val c = ScreenAgent.control?.takeUnless { it.locked() } ?: continue
+                    if (c.front()?.pkg == context.packageName) continue
+                    c.glance()?.let { session.feed.add(it) }
+                }
+            }
+        }
+    }
 
     val liveUpdates = LiveUpdates(context, { style.style[Style.LIVE_UPDATES] }, { style.style[Style.LIVE_TIMER] }, { style.style[Style.LIVE_SAMSUNG] })
 
     private fun showVoiceLive(session: VoiceSession) {
         scope.launch {
-            snapshotFlow { if (session.busy) (session.agent?.name to session.steps.lastOrNull()?.trim()) else null }.collect { working ->
+            snapshotFlow {
+                if (!session.busy) return@snapshotFlow null
+                val recent = screenStep?.takeIf { style.style[Style.LIVE_STEPS] && System.currentTimeMillis() - it.second < STEP_SHOWN_MS && it.second >= session.since }
+                val step = recent?.first?.let(::stepText) ?: session.steps.lastOrNull()?.trim()
+                Triple(session.agent?.name, if (screenHeld) context.getString(R.string.live_paused) else step, screenHeld)
+            }.collect { working ->
                 if (working == null) {
                     liveUpdates.clear(VOICE_LIVE)
+                    screenHeld = false
                 } else {
                     val tap = PendingIntent.getActivity(context, VOICE_LIVE.hashCode(), VoiceActivity.back(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                    liveUpdates.show(VOICE_LIVE, working.first ?: context.getString(R.string.activity_voice), working.second ?: context.getString(R.string.agent_thinking), chip = working.first, tap = tap, stop = stopAction())
+                    val extra = if (session.orb(Orb.LiveReply)) VoiceLiveAction.actions(context, held = working.third, screen = ScreenAgent.declared(context)) else emptyList()
+                    liveUpdates.show(VOICE_LIVE, working.first ?: context.getString(R.string.activity_voice), working.second ?: context.getString(R.string.agent_thinking), chip = working.first, tap = tap, stop = stopAction(), extra = extra)
                 }
             }
         }
@@ -1042,6 +1095,9 @@ class Runtime(
     companion object {
         private const val TAG = "runtime"
         private const val VOICE_LIVE = "voice"
+        private const val STEP_SHOWN_MS = 30_000L
+        private const val LOOK_AGAIN_MS = 1_500L
+        private const val SCREEN_FRAME_MS = 1_000L
         private const val TASK_LIVE = "task"
         private const val STOP_REQUEST = 6101
         private const val WAIT_LIVE = "wait"

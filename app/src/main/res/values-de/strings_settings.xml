@@ -254,4 +254,15 @@
     <string name="routines_live_timer_hint">Live-updates zählen hoch, wie lange der agent schon arbeitet.</string>
     <string name="routines_live_samsung_card">Samsungs kartenstil</string>
     <string name="routines_live_samsung_card_hint">Schickt auch One UIs eigene Now-Bar-felder mit, die manche One-UI-versionen als reichere karte zeigen. Probier eine aus; schalte es aus, wenn die Now Bar sie nicht mehr zeigt.</string>
+    <string name="live_step_open">öffnet %1$s</string>
+    <string name="live_step_tap">tippt auf %1$s</string>
+    <string name="live_step_tap_spot">tippt auf den bildschirm</string>
+    <string name="live_step_type">tippt %1$s</string>
+    <string name="live_step_scroll">scrollt</string>
+    <string name="live_paused">pausiert: wartet auf dich</string>
+    <string name="live_pause">pause</string>
+    <string name="live_go_on">weiter</string>
+    <string name="routines_live_steps">was er gerade tut</string>
+    <string name="routines_live_steps_hint">Das live-update zeigt den aktuellen schritt des agenten, etwa eine app öffnen oder auf einen knopf tippen.</string>
+    <string name="routines_tasks_schedule">planen</string>
 </resources>

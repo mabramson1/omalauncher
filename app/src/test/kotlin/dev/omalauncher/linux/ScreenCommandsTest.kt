@@ -740,4 +740,54 @@ class ScreenCommandsTest {
         assertTrue(text, text.startsWith("ok\n{\"path\":\"/tmp/screen-1234.jpg\""))
         assertTrue(run("do", "shot", "tap 0").startsWith("usage:"))
     }
+    @Test fun aKnownGameGoesStraightToAPicture() {
+        screen.blank = true
+        screen.frontApp = chat
+        val c = commands()
+        val first = runBlocking { c.run(listOf("do", "tap 10 20")) }.text
+        assertTrue(first, first.contains("Game mode"))
+        val firstReads = screen.reads
+        val again = runBlocking { c.run(listOf("do", "tap 10 20")) }.text
+        assertTrue(again, again.startsWith("ok\n{\"path\"") && again.contains("Game mode"))
+        assertEquals(firstReads - 1, screen.reads - firstReads)
+    }
+
+    @Test fun undoGoesBackOrClearsWhatWasTyped() {
+        val c = commands()
+        runBlocking {
+            c.run(listOf("tap", "0"))
+            assertTrue(c.run(listOf("undo")).text.contains("\"did\":\"went back\""))
+            c.run(listOf("type", "hi"))
+            assertTrue(c.run(listOf("undo")).text.contains("\"did\":\"cleared the field\""))
+            assertTrue(c.run(listOf("undo")).text.startsWith("error: nothing done"))
+        }
+        assertEquals(listOf("tap 0", "back", "type hi", "fill "), screen.done)
+        val off = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, useUndo = { false })
+        assertTrue(runBlocking { off.run(listOf("undo")) }.text.startsWith("error: undo is off"))
+    }
+
+    @Test fun aPauseHoldsTheScreenUntilTheUserGoesOn() {
+        var held = true
+        val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = {
+            clock += it
+            if (clock > 10_000) held = false
+        }, held = { held })
+        assertTrue(runBlocking { c.run(listOf("tap", "0")) }.text.startsWith("ok"))
+        assertEquals(listOf("tap 0"), screen.done)
+        val stuck = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, held = { true })
+        assertTrue(runBlocking { stuck.run(listOf("tap", "0")) }.text.startsWith("error: the user paused you"))
+    }
+
+    @Test fun eachActSaysWhatItsDoing() {
+        val steps = ArrayList<ScreenStep>()
+        val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, doing = { steps += it })
+        runBlocking {
+            c.run(listOf("open", "org.chat"))
+            c.run(listOf("tap", "0"))
+            c.run(listOf("type", "on my way"))
+            c.run(listOf("tap", "50%", "50%"))
+            c.run(listOf("dump"))
+        }
+        assertEquals(listOf(ScreenStep("open", "org.chat"), ScreenStep("tap", "Send"), ScreenStep("type", "on my way"), ScreenStep("tap", null)), steps)
+    }
 }

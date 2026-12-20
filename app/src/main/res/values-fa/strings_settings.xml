@@ -261,4 +261,15 @@
     <string name="routines_live_timer_hint">به‌روزرسانی‌های زنده نشان می‌دهند عامل چه مدت است کار می‌کند.</string>
     <string name="routines_live_samsung_card">سبک کارت سامسونگ</string>
     <string name="routines_live_samsung_card_hint">فیلدهای مخصوص Now Bar در One UI را هم می‌فرستد که برخی نسخه‌های One UI آن را به شکل کارتی کامل‌تر نشان می‌دهند. یکی را امتحان کن؛ اگر Now Bar دیگر نشانش نداد، خاموشش کن.</string>
+    <string name="live_step_open">در حال باز کردن %1$s</string>
+    <string name="live_step_tap">در حال زدن روی %1$s</string>
+    <string name="live_step_tap_spot">در حال زدن روی صفحه</string>
+    <string name="live_step_type">در حال تایپ %1$s</string>
+    <string name="live_step_scroll">در حال پیمایش</string>
+    <string name="live_paused">متوقف: منتظر توست</string>
+    <string name="live_pause">توقف</string>
+    <string name="live_go_on">ادامه</string>
+    <string name="routines_live_steps">کاری که همین حالا می‌کند</string>
+    <string name="routines_live_steps_hint">به‌روزرسانی زنده گام فعلی عامل را نشان می‌دهد، مثل باز کردن یک برنامه یا زدن یک دکمه.</string>
+    <string name="routines_tasks_schedule">زمان‌بندی</string>
 </resources>

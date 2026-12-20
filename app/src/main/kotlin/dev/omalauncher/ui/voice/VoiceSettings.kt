@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
 import dev.omalauncher.ScreenAgent
 import dev.omalauncher.WakeWordService
+import dev.omalauncher.linux.ScreenTasks
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.theme.LauncherStyle
@@ -67,6 +68,7 @@ import androidx.compose.foundation.layout.heightIn
 internal fun VoiceSettings(
     session: VoiceSession,
     speaker: Speaker,
+    tasks: ScreenTasks? = null,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -183,7 +185,13 @@ internal fun VoiceSettings(
                     Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
                     BasicText(stringResource(R.string.voice_fast_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
                 }
+                for ((o, name, hint) in SCREEN_EXTRAS) OrbSwitch(session, o, name, hint)
             }
+            for ((o, name, hint) in EXTRAS) {
+                if (o == Orb.Watch && !session.orb(Orb.Video)) continue
+                OrbSwitch(session, o, name, hint)
+            }
+            if (session.orb(Orb.History)) HistorySetting(session, tasks.takeIf { ScreenAgent.declared(context) })
             if (WakeWordService.declared(context)) WakeWordSetting(session)
 
             Reading(shown)
@@ -419,6 +427,38 @@ private fun WakeWordSetting(session: VoiceSession) {
 }
 
 private const val SCROLL_PART = 0.7f
+
+private val SCREEN_EXTRAS =
+    listOf(
+        Triple(Orb.Warm, R.string.voice_orb_warm, R.string.voice_orb_warm_hint),
+        Triple(Orb.Game, R.string.voice_orb_game, R.string.voice_orb_game_hint),
+        Triple(Orb.Solver, R.string.voice_orb_solver, R.string.voice_orb_solver_hint),
+        Triple(Orb.AutoNotes, R.string.voice_orb_auto_notes, R.string.voice_orb_auto_notes_hint),
+        Triple(Orb.Undo, R.string.voice_orb_undo, R.string.voice_orb_undo_hint),
+        Triple(Orb.FastPath, R.string.voice_orb_fast_path, R.string.voice_orb_fast_path_hint),
+    )
+
+private val EXTRAS =
+    listOf(
+        Triple(Orb.AutoModel, R.string.voice_auto_model, R.string.voice_auto_model_hint),
+        Triple(Orb.CheckIn, R.string.voice_check_in, R.string.voice_check_in_hint),
+        Triple(Orb.LiveReply, R.string.voice_live_reply, R.string.voice_live_reply_hint),
+        Triple(Orb.Video, R.string.voice_video, R.string.voice_video_hint),
+        Triple(Orb.Watch, R.string.voice_watch, R.string.voice_watch_hint),
+        Triple(Orb.Share, R.string.voice_share, R.string.voice_share_hint),
+        Triple(Orb.History, R.string.voice_history, R.string.voice_history_hint),
+    )
+
+@Composable
+private fun OrbSwitch(
+    session: VoiceSession,
+    o: Orb,
+    name: Int,
+    hint: Int,
+) = Setting(stringResource(name)) {
+    Row { OnOff(session.orb(o)) { session.useOrb(o, it) } }
+    BasicText(stringResource(hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+}
 
 private val ORB_SWITCHES =
     listOf(

@@ -276,4 +276,5 @@
     <string name="licenses_use_jetbrains_mono">chữ số trong hình nền digital eye</string>
     <string name="tile_screen">Hỏi về màn hình</string>
     <string name="assist_label">Tác tử Omalauncher+</string>
+    <string name="share_to_voice">hỏi bằng giọng nói</string>
 </resources>

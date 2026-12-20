@@ -46,7 +46,10 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.linux.agentPrompt
+import androidx.compose.runtime.snapshotFlow
+import dev.omalauncher.voice.Orb
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -78,6 +81,7 @@ class ShareActivity : ComponentActivity() {
                             scrubbed = runtime.style.style[Style.SCRUB_PHI],
                             onDismiss = ::finish,
                             onComputer = shared.text?.takeIf { runtime.style.style[Style.LINK_PHONE] }?.let { text -> { toComputer(text) } },
+                            onVoice = if (runtime.voice.orb(Orb.Share) && runtime.voice.canTalk) { ask -> toVoice(shared, names, ask) } else null,
                         ) { ask -> send(shared, names, ask) }
                     } else if (backup != null) {
                         ImportDialog(names.single(), onDismiss = ::finish, onAsk = { asking = true }) { importBackup(backup) }
@@ -99,6 +103,33 @@ class ShareActivity : ComponentActivity() {
             if (ok) {
                 runtime.backups.importCopied(copy)
                 runtime.openSettings()
+            }
+            finish()
+        }
+    }
+
+    private fun toVoice(
+        shared: Shared,
+        names: List<String>,
+        ask: String,
+    ) {
+        val voice = runtime.voice
+        lifecycleScope.launch {
+            listOfNotNull(shared.subject, shared.text).joinToString("\n").takeIf { it.isNotBlank() }?.let(voice::attachText)
+            val pictures = shared.uris.filter { runCatching { contentResolver.getType(it) }.getOrNull()?.startsWith("image/") == true }
+            for (uri in pictures) voice.attachPicture(uri, contentResolver.getType(uri))
+            val others = shared.uris.filter { it !in pictures }
+            if (others.isNotEmpty()) {
+                val paths = withContext(Dispatchers.IO) { copyIn(Shared(null, null, others), others.map(::nameOf)) }
+                if (paths.isNotEmpty()) voice.attachText("Shared files, in this Linux:\n" + paths.joinToString("\n"))
+            }
+            snapshotFlow { voice.attaching }.first { it == 0 }
+            if (ask.isBlank()) {
+                runtime.openVoice()
+            } else {
+                voice.wake()
+                voice.askWhenAttached(ask)
+                runtime.backToVoice()
             }
             finish()
         }
@@ -210,6 +241,7 @@ private fun ShareDialog(
     scrubbed: Boolean,
     onDismiss: () -> Unit,
     onComputer: (() -> Unit)?,
+    onVoice: ((String) -> Unit)?,
     onSend: (String) -> Unit,
 ) {
     var ask by remember { mutableStateOf("") }
@@ -236,6 +268,7 @@ private fun ShareDialog(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             BracketAction(stringResource(R.string.store_cancel), Palette.muted, onClick = onDismiss)
             if (onComputer != null) BracketAction(stringResource(R.string.share_to_computer), Palette.muted, onClick = onComputer)
+            if (onVoice != null) BracketAction(stringResource(R.string.share_to_voice), Palette.accent) { onVoice(ask) }
             BracketAction(stringResource(R.string.share_send), Palette.accent) { onSend(ask) }
         }
     }

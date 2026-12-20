@@ -276,4 +276,5 @@
     <string name="licenses_use_jetbrains_mono">цифри в шпалерах digital eye</string>
     <string name="tile_screen">Запитати про екран</string>
     <string name="assist_label">Агент Omalauncher+</string>
+    <string name="share_to_voice">спитати голосом</string>
 </resources>

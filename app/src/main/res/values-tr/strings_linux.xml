@@ -266,4 +266,5 @@
     <string name="licenses_use_jetbrains_mono">digital eye duvar kâğıdındaki rakamlar</string>
     <string name="tile_screen">Ekran hakkında sor</string>
     <string name="assist_label">Omalauncher+ ajanı</string>
+    <string name="share_to_voice">sesle sor</string>
 </resources>

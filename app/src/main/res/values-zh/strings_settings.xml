@@ -245,4 +245,15 @@
     <string name="routines_live_timer_hint">实时更新会显示代理已工作多久。</string>
     <string name="routines_live_samsung_card">三星卡片样式</string>
     <string name="routines_live_samsung_card_hint">同时发送 One UI 专用的 Now Bar 字段，部分 One UI 版本会显示为更丰富的卡片。试一个看看；如果 Now Bar 不再显示，就关掉。</string>
+    <string name="live_step_open">正在打开 %1$s</string>
+    <string name="live_step_tap">正在点按 %1$s</string>
+    <string name="live_step_tap_spot">正在点按屏幕</string>
+    <string name="live_step_type">正在输入 %1$s</string>
+    <string name="live_step_scroll">正在滚动</string>
+    <string name="live_paused">已暂停：等你</string>
+    <string name="live_pause">暂停</string>
+    <string name="live_go_on">继续</string>
+    <string name="routines_live_steps">正在做什么</string>
+    <string name="routines_live_steps_hint">实时更新会显示代理当前的步骤，比如打开应用或点按按钮。</string>
+    <string name="routines_tasks_schedule">定时</string>
 </resources>

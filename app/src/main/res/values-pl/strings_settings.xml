@@ -264,4 +264,15 @@
     <string name="routines_live_timer_hint">Aktualizacje na żywo odliczają, jak długo agent już pracuje.</string>
     <string name="routines_live_samsung_card">styl karty Samsunga</string>
     <string name="routines_live_samsung_card_hint">Wysyła też własne pola Now Bar z One UI, które niektóre wersje One UI pokazują jako bogatszą kartę. Wypróbuj jedną; wyłącz, jeśli Now Bar przestanie ją pokazywać.</string>
+    <string name="live_step_open">otwiera %1$s</string>
+    <string name="live_step_tap">stuka w %1$s</string>
+    <string name="live_step_tap_spot">stuka w ekran</string>
+    <string name="live_step_type">wpisuje %1$s</string>
+    <string name="live_step_scroll">przewija</string>
+    <string name="live_paused">wstrzymano: czeka na ciebie</string>
+    <string name="live_pause">wstrzymaj</string>
+    <string name="live_go_on">dalej</string>
+    <string name="routines_live_steps">co właśnie robi</string>
+    <string name="routines_live_steps_hint">Aktualizacja na żywo pokazuje bieżący krok agenta, np. otwieranie aplikacji albo stuknięcie przycisku.</string>
+    <string name="routines_tasks_schedule">zaplanuj</string>
 </resources>

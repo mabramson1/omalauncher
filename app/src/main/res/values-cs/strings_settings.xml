@@ -244,4 +244,15 @@
     <string name="routines_live_timer_hint">Živé aktualizace ukazují, jak dlouho už agent pracuje.</string>
     <string name="routines_live_samsung_card">styl karty Samsung</string>
     <string name="routines_live_samsung_card_hint">Posílá i vlastní pole Now Bar z One UI, která některé verze One UI zobrazí jako bohatší kartu. Vyzkoušej jednu; když ji Now Bar přestane ukazovat, vypni to.</string>
+    <string name="live_step_open">otevírá %1$s</string>
+    <string name="live_step_tap">ťuká na %1$s</string>
+    <string name="live_step_tap_spot">ťuká na obrazovku</string>
+    <string name="live_step_type">píše %1$s</string>
+    <string name="live_step_scroll">posouvá</string>
+    <string name="live_paused">pozastaveno: čeká na tebe</string>
+    <string name="live_pause">pozastavit</string>
+    <string name="live_go_on">pokračovat</string>
+    <string name="routines_live_steps">co právě dělá</string>
+    <string name="routines_live_steps_hint">Živá aktualizace ukazuje aktuální krok agenta, třeba otevření aplikace nebo klepnutí na tlačítko.</string>
+    <string name="routines_tasks_schedule">naplánovat</string>
 </resources>

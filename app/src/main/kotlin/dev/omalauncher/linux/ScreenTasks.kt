@@ -45,7 +45,24 @@ class ScreenTasks(
 
     private fun fileOf(name: String): File? = name.trim().takeIf(::valid)?.let { File(dir, it + SUFFIX) }
 
+    fun match(said: String): String? {
+        val words = words(said)
+        if (words.isEmpty()) return null
+        val asked = words.joinToString(" ")
+        return names().sortedByDescending { it.length }.firstOrNull { name ->
+            val own = words(name)
+            val n = own.joinToString(" ")
+            n.length >= MIN_MATCH && (asked == n || (words.size <= own.size + MAX_EXTRA && Regex("(^| )${Regex.escape(n)}( |$)").containsMatchIn(asked)))
+        }
+    }
+
+    private fun words(text: String) = text.lowercase().replace(PUNCTUATION, " ").split(Regex("\\s+")).filter { it.isNotEmpty() && it !in FILLER }
+
     companion object {
+        private val PUNCTUATION = Regex("[^\\p{L}\\p{N} ]")
+        private val FILLER = setOf("please", "run", "do", "start", "my", "the", "task", "now", "again", "hey", "oma", "okay", "ok")
+        private const val MIN_MATCH = 3
+        private const val MAX_EXTRA = 1
         private const val SUFFIX = ".json"
         private val NAME = Regex("[\\p{L}\\p{N}][\\p{L}\\p{N} _-]{0,39}")
 

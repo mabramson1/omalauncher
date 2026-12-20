@@ -246,4 +246,15 @@
     <string name="routines_live_timer_hint">Canlı güncellemeler ajanın ne kadar süredir çalıştığını sayar.</string>
     <string name="routines_live_samsung_card">Samsung kart stili</string>
     <string name="routines_live_samsung_card_hint">One UI\'ın kendi Now Bar alanlarını da gönderir; bazı One UI sürümleri bunu daha zengin bir kart olarak gösterir. Birini dene; Now Bar göstermeyi bırakırsa kapat.</string>
+    <string name="live_step_open">%1$s açılıyor</string>
+    <string name="live_step_tap">%1$s dokunuluyor</string>
+    <string name="live_step_tap_spot">ekrana dokunuluyor</string>
+    <string name="live_step_type">%1$s yazılıyor</string>
+    <string name="live_step_scroll">kaydırılıyor</string>
+    <string name="live_paused">duraklatıldı: seni bekliyor</string>
+    <string name="live_pause">duraklat</string>
+    <string name="live_go_on">devam</string>
+    <string name="routines_live_steps">şu an ne yaptığı</string>
+    <string name="routines_live_steps_hint">Canlı güncelleme ajanın o anki adımını gösterir; örneğin bir uygulamayı açmak ya da bir düğmeye dokunmak.</string>
+    <string name="routines_tasks_schedule">zamanla</string>
 </resources>

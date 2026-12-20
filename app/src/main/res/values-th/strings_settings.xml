@@ -241,4 +241,15 @@
     <string name="routines_live_timer_hint">การอัปเดตสดจะนับเวลาที่เอเจนต์ทำงานไปแล้ว</string>
     <string name="routines_live_samsung_card">รูปแบบการ์ดของ Samsung</string>
     <string name="routines_live_samsung_card_hint">ส่งช่องข้อมูล Now Bar ของ One UI ไปด้วย ซึ่ง One UI บางเวอร์ชันจะแสดงเป็นการ์ดที่ละเอียดขึ้น ลองดูสักอัน และปิดไว้หาก Now Bar ไม่แสดงอีก</string>
+    <string name="live_step_open">กำลังเปิด %1$s</string>
+    <string name="live_step_tap">กำลังแตะ %1$s</string>
+    <string name="live_step_tap_spot">กำลังแตะหน้าจอ</string>
+    <string name="live_step_type">กำลังพิมพ์ %1$s</string>
+    <string name="live_step_scroll">กำลังเลื่อน</string>
+    <string name="live_paused">หยุดชั่วคราว: รอคุณอยู่</string>
+    <string name="live_pause">หยุดชั่วคราว</string>
+    <string name="live_go_on">ทำต่อ</string>
+    <string name="routines_live_steps">สิ่งที่กำลังทำอยู่</string>
+    <string name="routines_live_steps_hint">การอัปเดตสดจะบอกขั้นตอนปัจจุบันของเอเจนต์ เช่น เปิดแอปหรือแตะปุ่ม</string>
+    <string name="routines_tasks_schedule">ตั้งเวลา</string>
 </resources>

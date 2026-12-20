@@ -139,6 +139,7 @@ class PhoneBridge(
                     "do" -> act(args.drop(1))
                     "mcp" -> if (!agentsMayUseMcp()) Answer.Denied(MCP_OFF) else mcp.handle(args.getOrNull(1).orEmpty())?.let { Answer.Ok(it) } ?: Answer.Ok(null)
                     "screen" -> withContext(Dispatchers.Default) { screen().run(args.drop(1)) }
+                    "game" -> withContext(Dispatchers.Default) { gameCommand(args.drop(1)) }
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -463,7 +464,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "appwidgets", "android", "do", "mcp", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "game", "appwidgets", "android", "do", "mcp", "version")
         const val MCP_OFF = "agents.mcp is off in style.toml, so the phone's MCP server is off"
         const val PHONE_OFF = "agents.phone is off in style.toml, so agents can't read the phone or act on it"
         const val SOURCE_MS = 10_000L

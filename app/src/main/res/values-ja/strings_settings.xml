@@ -245,4 +245,15 @@
     <string name="routines_live_timer_hint">ライブアップデートにエージェントの作業時間を表示します。</string>
     <string name="routines_live_samsung_card">Samsung のカードスタイル</string>
     <string name="routines_live_samsung_card_hint">One UI 独自の Now Bar 項目も送ります。One UI のバージョンによってはより詳しいカードで表示されます。試して確認し、Now Bar に出なくなったらオフにしてください。</string>
+    <string name="live_step_open">%1$s を開いています</string>
+    <string name="live_step_tap">%1$s をタップしています</string>
+    <string name="live_step_tap_spot">画面をタップしています</string>
+    <string name="live_step_type">%1$s を入力しています</string>
+    <string name="live_step_scroll">スクロールしています</string>
+    <string name="live_paused">一時停止中：あなたを待っています</string>
+    <string name="live_pause">一時停止</string>
+    <string name="live_go_on">続ける</string>
+    <string name="routines_live_steps">今していること</string>
+    <string name="routines_live_steps_hint">ライブアップデートに、アプリを開く・ボタンをタップするなど、エージェントの今の手順を表示します。</string>
+    <string name="routines_tasks_schedule">スケジュール</string>
 </resources>

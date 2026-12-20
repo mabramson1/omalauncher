@@ -242,4 +242,15 @@
     <string name="routines_live_timer_hint">Az élő frissítések mutatják, mióta dolgozik az ügynök.</string>
     <string name="routines_live_samsung_card">Samsung kártyastílus</string>
     <string name="routines_live_samsung_card_hint">A One UI saját Now Bar mezőit is elküldi, amelyeket egyes One UI verziók gazdagabb kártyaként mutatnak. Próbálj ki egyet; kapcsold ki, ha a Now Bar már nem mutatja.</string>
+    <string name="live_step_open">megnyitja: %1$s</string>
+    <string name="live_step_tap">koppint: %1$s</string>
+    <string name="live_step_tap_spot">koppint a képernyőn</string>
+    <string name="live_step_type">gépeli: %1$s</string>
+    <string name="live_step_scroll">görget</string>
+    <string name="live_paused">szüneteltetve: rád vár</string>
+    <string name="live_pause">szünet</string>
+    <string name="live_go_on">folytatás</string>
+    <string name="routines_live_steps">mit csinál éppen</string>
+    <string name="routines_live_steps_hint">Az élő frissítés az ügynök aktuális lépését mutatja, például egy alkalmazás megnyitását vagy egy gomb megérintését.</string>
+    <string name="routines_tasks_schedule">ütemezés</string>
 </resources>

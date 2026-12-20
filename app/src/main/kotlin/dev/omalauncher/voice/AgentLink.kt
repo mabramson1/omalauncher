@@ -62,6 +62,10 @@ abstract class AgentLink(
 ) {
     var fast = false
 
+    open fun retune(quick: Boolean) {
+        fast = quick
+    }
+
     abstract fun command(resume: String?): String
 
     open fun open(resume: String?): List<LinkEvent> = emptyList()
@@ -175,6 +179,12 @@ class ClaudeLink(
     }
 
     override fun prompt(text: String) = send(json("type" to "user", "message" to json("role" to "user", "content" to text)))
+
+    override fun retune(quick: Boolean) {
+        if (quick == fast) return
+        fast = quick
+        send(json("type" to "control_request", "request_id" to "model${System.nanoTime()}", "request" to json("subtype" to "set_model", "model" to if (quick) FAST_CLAUDE else null)))
+    }
 
     override fun cancel() = send(json("type" to "control_request", "request_id" to "stop${System.nanoTime()}", "request" to json("subtype" to "interrupt")))
 
@@ -390,9 +400,28 @@ class AcpLink(
         }
     }
 
+    private var setup: JSONObject? = null
+
+    override fun retune(quick: Boolean) {
+        if (quick == fast) return
+        fast = quick
+        val id = session ?: return
+        if (quick) return speedUp(setup)
+        for (key in sped.keys.filter { it.startsWith("$serve/") }) {
+            val (_, before) = sped.remove(key) ?: continue
+            val option = key.removePrefix("$serve/")
+            if (option == "model") {
+                call("session/set_model", json("sessionId" to id, "modelId" to before)) { _, _ -> emptyList() }
+            } else {
+                call("session/set_config_option", json("sessionId" to id, "configId" to option, "value" to before)) { _, _ -> emptyList() }
+            }
+        }
+    }
+
     private fun speedUp(result: JSONObject?) {
         val id = session ?: return
         if (result == null) return
+        setup = result
         val options = result.optJSONArray("configOptions")?.objects().orEmpty()
         if (!fast) {
             for (o in options) {

@@ -271,4 +271,5 @@
     <string name="licenses_use_jetbrains_mono">cifre dello sfondo digital eye</string>
     <string name="tile_screen">Chiedi sullo schermo</string>
     <string name="assist_label">Agente di Omalauncher+</string>
+    <string name="share_to_voice">chiedi a voce</string>
 </resources>

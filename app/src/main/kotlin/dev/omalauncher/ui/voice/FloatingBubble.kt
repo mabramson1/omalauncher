@@ -213,6 +213,7 @@ class FloatingBubble(
                 held = false
                 pressed = true
                 main.postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
+                warm()
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = e.rawX - startRawX
@@ -277,6 +278,14 @@ class FloatingBubble(
                 single = null
                 talkHere(rt)
             }.also { main.postDelayed(it, ViewConfiguration.getDoubleTapTimeout().toLong()) }
+    }
+
+    private fun warm() {
+        val rt = runtime() ?: return
+        val voice = rt.voice
+        if (!voice.talkHere || !voice.orb(Orb.Warm) || voice.busy || voice.typing) return
+        if (voice.phase == VoiceSession.Phase.Off) voice.wakeHere()
+        if (voice.orb(Orb.Screen) && speech?.listening != true) rt.lookForVoice()
     }
 
     private fun talkHere(rt: Runtime) {

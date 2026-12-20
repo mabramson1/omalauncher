@@ -322,4 +322,5 @@
     <string name="licenses_use_jetbrains_mono">digits in the digital eye wallpaper</string>
     <string name="tile_screen">Ask about screen</string>
     <string name="assist_label">Omalauncher+ agent</string>
+    <string name="share_to_voice">ask by voice</string>
 </resources>

@@ -1319,6 +1319,8 @@ class WidgetEngine(
             and texts are private. The same is an MCP server, `omalauncher mcp` on stdin and stdout, which the launcher
             adds to Claude Code and Codex as "phone" (agents.mcp in style.toml): its tools are phone_notifications,
             phone_calendar, phone_read, phone_send_text, phone_reply_notification, phone_notify and phone_do.
+            `omalauncher game balatro <cards>…` scores every play of a Balatro hand and says the best play, or what to
+            discard (`omalauncher --help`): in Balatro, read the hand off the screen and let it do the arithmetic.
 
             ## Other devices
 

@@ -267,4 +267,5 @@
     <string name="licenses_use_jetbrains_mono">ziffern im hintergrund digital eye</string>
     <string name="tile_screen">Frag zum Bildschirm</string>
     <string name="assist_label">Omalauncher+-Agent</string>
+    <string name="share_to_voice">per stimme fragen</string>
 </resources>

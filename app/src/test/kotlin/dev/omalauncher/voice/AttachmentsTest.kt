@@ -36,4 +36,12 @@ class AttachmentsTest {
         val text = "see\n```kotlin\nval x = 1\n```"
         assertEquals("[The user pasted this:]\n````\n$text\n````", VoiceSession.withAttachments("", listOf(Attachment.Pasted(text))))
     }
+
+    @Test fun recentVideoSaysHowManySecondsItShows() {
+        val sheet = Attachment.Picture(File("/x/video.jpg"), "/root/.cache/video.jpg", video = 8_200)
+        assertEquals(
+            "[What the camera or screen showed over the last 9 seconds, as one picture of frames, oldest first, each labelled with its time: /root/.cache/video.jpg — look at it.]\n\nwhat is this?",
+            VoiceSession.withAttachments("what is this?", listOf(sheet)),
+        )
+    }
 }

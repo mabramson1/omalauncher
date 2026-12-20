@@ -28,6 +28,7 @@ import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.MainScope
@@ -47,6 +48,8 @@ class VoiceSession(
     private val speaker: Speaker,
     private val screenUsedSince: (Long) -> Boolean = { false },
     private val isScreenShot: (String) -> Boolean = { false },
+    private val trail: () -> List<List<String>> = { emptyList() },
+    private val fastPath: (String) -> String? = { null },
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
@@ -80,6 +83,7 @@ class VoiceSession(
         data class Picture(
             val file: File,
             val guestPath: String,
+            val video: Long = 0,
         ) : Attachment
 
         data class Pasted(
@@ -271,6 +275,20 @@ class VoiceSession(
 
     val dir get() = File(context.filesDir, "voice")
 
+    val feed = VideoFeed()
+
+    val history by lazy { TaskHistory(File(dir, "history.json")) }
+
+    private var running: Pair<String, Long>? = null
+
+    private var hinted = false
+
+    private var checkIns: Job? = null
+
+    private var watching: Job? = null
+
+    private var watchTurn = false
+
     /** Not in /tmp, which is emptied as the launcher starts. */
     private fun trace(
         way: Char,
@@ -358,14 +376,57 @@ class VoiceSession(
         orbs.getValue(o).value = on
         saveSettings()
         if (o == Orb.Fast && link?.fast != on && !busy && process != null) stopAgent()
+        if (o == Orb.Watch || o == Orb.Video) watch()
     }
 
     fun askWhenAttached(text: String) {
-        if (attaching == 0) return ask(text)
+        attachVideo()
+        whenAttached { ask(text, auto = false) }
+    }
+
+    private fun whenAttached(then: () -> Unit) {
+        if (attaching == 0) return then()
         scope.launch {
             snapshotFlow { attaching }.first { it == 0 }
-            ask(text)
+            then()
         }
+    }
+
+    fun videoOn(on: Boolean) {
+        feed.live = on && orb(Orb.Video)
+        if (!feed.live) feed.clear()
+        watch()
+    }
+
+    private fun attachVideo() {
+        if (!feed.live) return
+        val frames = feed.recent()
+        if (frames.isEmpty()) return
+        val ages = frames.map(feed::ageOf)
+        val span = ages.first()
+        attaching++
+        scope.launch {
+            val file = withContext(Dispatchers.IO) { VideoSheet.write(frames, ages, File(pictures.dir, "video-${System.currentTimeMillis()}.jpg")) }
+            attaching--
+            val guest = file?.let(pictures::guestPath) ?: return@launch
+            attached += Attachment.Picture(file, guest, video = span.coerceAtLeast(1))
+        }
+    }
+
+    private fun watch() {
+        watching?.cancel()
+        watching = null
+        if (!feed.live || !orb(Orb.Watch)) return
+        watching =
+            scope.launch {
+                while (true) {
+                    delay(WATCH_MS)
+                    if (turns > 0 || approvals.isNotEmpty() || speaker.speaking || Speech.listeningAnywhere || agent == null || process?.isAlive != true) continue
+                    watchTurn = true
+                    attachVideo()
+                    whenAttached { if (turns == 0) ask(WATCH, auto = true) else watchTurn = false }
+                }
+            }
     }
 
     private var looked: Attachment.Picture? = null
@@ -444,7 +505,7 @@ class VoiceSession(
 
     private val keepingOn get() = orb(Orb.KeepGoing) && autoTurns < MAX_AUTO_TURNS && screenUsedSince(turnFrom)
 
-    fun ask(text: String) = ask(text, auto = false)
+    fun ask(text: String) = askWhenAttached(text)
 
     private fun ask(
         text: String,
@@ -454,6 +515,14 @@ class VoiceSession(
         if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return
         if (agent == null) return
         if (!auto) autoTurns = 0
+        val task = if (!auto && approvals.isEmpty() && attached.isEmpty() && turns == 0 && orb(Orb.FastPath)) fastPath(said) else null
+        if (task != null) {
+            transcript += Entry("you", said)
+            transcript += Entry("note", str(R.string.voice_note_fast_path, task))
+            saveTranscript()
+            say(spoken(R.string.voice_say_fast_path, task))
+            return
+        }
         turnFrom = SystemClock.uptimeMillis()
         seen()
         notice = null
@@ -473,6 +542,7 @@ class VoiceSession(
             }
             return
         }
+        if (!auto && turns == 0) running = (said to System.currentTimeMillis()).takeIf { orb(Orb.History) && said.isNotEmpty() }
         if (process?.isAlive != true) start()
         if (process == null) return
         val fresh = turns == 0
@@ -494,7 +564,7 @@ class VoiceSession(
                     is Attachment.Pasted -> Entry("you", a.text)
                 }
         }
-        if (said.isNotEmpty()) transcript += Entry("you", said)
+        if (said.isNotEmpty() && !watchTurn) transcript += Entry("you", said)
         saveTranscript()
         saveSession()
         phase = Phase.Thinking
@@ -507,8 +577,43 @@ class VoiceSession(
         val text = about?.let { "${it.prompt}\n\n$message" } ?: message
         about?.let { aboutSent = it }
         about = null
+        if (orb(Orb.AutoModel)) link?.retune(!auto && quick(said))
         link?.prompt(withNote(text))
+        checkIn()
     }
+
+    private fun quick(said: String) = said.split(Regex("\\s+")).size <= QUICK_WORDS && !TASKY.containsMatchIn(said) && !feed.live
+
+    private fun checkIn() {
+        checkIns?.cancel()
+        if (!orb(Orb.CheckIn) || typing || watchTurn) return
+        checkIns =
+            scope.launch {
+                var quiet = SystemClock.uptimeMillis()
+                while (turns > 0) {
+                    delay(CHECK_STEP_MS)
+                    val now = SystemClock.uptimeMillis()
+                    if (speaker.speaking || phase == Phase.Approval) quiet = now
+                    if (now - quiet >= CHECK_IN_MS && phase == Phase.Working) {
+                        say(if (steps.isEmpty()) spoken(R.string.voice_say_check_in) else spoken(R.string.voice_say_check_in_steps, steps.size))
+                        quiet = now
+                    }
+                }
+            }
+    }
+
+    private fun finishRun(outcome: TaskHistory.Outcome) {
+        val (said, from) = running ?: return
+        running = null
+        history.add(TaskHistory.Run(said, name, from, System.currentTimeMillis() - from, steps.size, outcome, if (screenUsedSince(turnFrom)) trail() else emptyList()))
+    }
+
+    private fun hints(): String? =
+        listOfNotNull(
+            AUTO_NOTES.takeIf { orb(Orb.AutoNotes) },
+            UNDO.takeIf { orb(Orb.Undo) },
+            SOLVER.takeIf { orb(Orb.Solver) },
+        ).takeIf { it.isNotEmpty() }?.joinToString(" ")
 
     private fun noteAbout() {
         val a = about ?: return
@@ -527,7 +632,9 @@ class VoiceSession(
                 else -> null
             }
         toldTyping = typing
-        return if (note == null) said else "($note)\n\n$said"
+        val hint = if (hinted) null else hints().also { hinted = true }
+        val all = listOfNotNull(note, hint).joinToString(" ").ifEmpty { null }
+        return if (all == null) said else "($all)\n\n$said"
     }
 
     fun hush() {
@@ -544,6 +651,7 @@ class VoiceSession(
 
     fun stop() {
         autoTurns = MAX_AUTO_TURNS
+        finishRun(TaskHistory.Outcome.Stopped)
         speaker.stop()
         for (a in approvals.toList()) if (a.choices != null) reply(a.id, null) else answer(a.id, false)
         if (turns > 0) link?.cancel()
@@ -721,6 +829,7 @@ class VoiceSession(
         l.fast = orb(Orb.Fast)
         link = l
         toldTyping = false
+        hinted = false
         sent = 0
         complaints.clear()
         phase = Phase.Starting
@@ -910,7 +1019,18 @@ class VoiceSession(
                     turns = (turns - 1).coerceAtLeast(0)
                     doneAt = System.currentTimeMillis()
                     restarts = 0
-                    val had = reply.isNotBlank() || keptEarly || transcript.lastOrNull()?.who == "image"
+                    val watched = watchTurn
+                    watchTurn = false
+                    if (watched) {
+                        val seen = reply.trim()
+                        reply = ""
+                        buffer = ""
+                        if (!QUIET.containsMatchIn(seen) && seen.isNotEmpty()) {
+                            transcript += Entry("agent", seen)
+                            say(seen)
+                        }
+                    }
+                    val had = reply.isNotBlank() || keptEarly || transcript.lastOrNull()?.who == "image" || watched
                     val said = reply
                     keptEarly = false
                     endReply()
@@ -924,7 +1044,9 @@ class VoiceSession(
                     if (turns == 0) {
                         settle()
                         tell(notice ?: answerTo(transcript))
-                        if (e.error == null && !e.cancelled && approvals.isEmpty() && keepingOn) {
+                        val goingOn = e.error == null && !e.cancelled && approvals.isEmpty() && keepingOn
+                        if (!goingOn) finishRun(if (e.error != null) TaskHistory.Outcome.Failed else if (e.cancelled) TaskHistory.Outcome.Stopped else TaskHistory.Outcome.Done)
+                        if (goingOn) {
                             autoTurns++
                             scope.launch {
                                 delay(KEEP_GOING_MS)
@@ -998,7 +1120,7 @@ class VoiceSession(
         text: String,
         reply: Boolean = false,
     ) {
-        if (typing || hushed || (reply && brief)) return
+        if (typing || hushed || (reply && brief) || (reply && watchTurn)) return
         val clean = spokenText(text)
         if (clean.isEmpty()) return
         speaker.speak(clean)
@@ -1111,6 +1233,24 @@ class VoiceSession(
         private const val TAG = "voice"
         private const val MAX_AUTO_TURNS = 40
         private const val KEEP_GOING_MS = 600L
+        private const val WATCH_MS = 8_000L
+        private const val CHECK_IN_MS = 20_000L
+        private const val CHECK_STEP_MS = 1_000L
+        private const val QUICK_WORDS = 14
+        private val TASKY = Regex("\\b(play|game|win|open|book|order|send|text|message|call|set ?up|install|fix|find|search|go to|finish|complete|write|make|buy|schedule|turn|screen|app|then|and then)\\b", RegexOption.IGNORE_CASE)
+        private val QUIET = Regex("^\\W*(nothing|quiet)\\W*$", RegexOption.IGNORE_CASE)
+        private const val WATCH =
+            "(Watching: the picture is what the camera or screen showed in the last seconds, oldest first, each frame labelled with its time. " +
+                "Speak up only if something there needs the user's attention now or answers what they asked you to watch for, in one short sentence. " +
+                "Otherwise reply with just the word: nothing)"
+        private const val AUTO_NOTES =
+            "When you finish something on the screen and learned what would make the next time quicker in that app (where a button is, an intro or ad to skip, a setting like game speed), " +
+                "keep it in one line with `omalauncher screen note <text>` while the app is in front; skip it when there's nothing new."
+        private const val UNDO = "When the user says undo, reverse your last screen action with `omalauncher screen undo`, once per action to undo."
+        private const val SOLVER =
+            "In Balatro, don't work out hands in your head: read the hand, jokers and hand levels off the screen and run `omalauncher game balatro` (see --help), " +
+                "which scores every play and discard and says the best."
+
         private const val KEEP_GOING =
             "Keep going with the next moves on the screen, without asking me. When it's finished, or you need me to decide something, " +
                 "say so in a sentence and don't touch the screen in that turn."
@@ -1173,7 +1313,13 @@ class VoiceSession(
             val lines = mutableListOf<String>()
             for (a in parts) {
                 when (a) {
-                    is Attachment.Picture -> lines += "[The user attached a picture: ${a.guestPath} — look at it.]"
+                    is Attachment.Picture ->
+                        lines +=
+                            if (a.video > 0) {
+                                "[What the camera or screen showed over the last ${(a.video + 999) / 1000} seconds, as one picture of frames, oldest first, each labelled with its time: ${a.guestPath} — look at it.]"
+                            } else {
+                                "[The user attached a picture: ${a.guestPath} — look at it.]"
+                            }
                     is Attachment.Pasted -> {
                         // Longer than any run of backticks in it, so a code block inside doesn't end the fence.
                         val fence = "`".repeat(maxOf(3, (Regex("`+").findAll(a.text).maxOfOrNull { it.value.length } ?: 0) + 1))

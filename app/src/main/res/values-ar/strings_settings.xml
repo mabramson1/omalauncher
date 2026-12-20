@@ -265,4 +265,15 @@
     <string name="routines_live_timer_hint">تعرض التحديثات المباشرة المدة التي يعمل فيها الوكيل منذ أن بدأ.</string>
     <string name="routines_live_samsung_card">نمط بطاقة سامسونج</string>
     <string name="routines_live_samsung_card_hint">يرسل أيضًا حقول شريط Now Bar الخاصة بـ One UI، والتي تعرضها بعض إصدارات One UI كبطاقة أغنى. جرّب واحدًا لترى؛ وأوقفه إن توقف شريط Now Bar عن عرضه.</string>
+    <string name="live_step_open">يفتح %1$s</string>
+    <string name="live_step_tap">ينقر على %1$s</string>
+    <string name="live_step_tap_spot">ينقر على الشاشة</string>
+    <string name="live_step_type">يكتب %1$s</string>
+    <string name="live_step_scroll">يمرّر</string>
+    <string name="live_paused">متوقف مؤقتًا: بانتظارك</string>
+    <string name="live_pause">إيقاف مؤقت</string>
+    <string name="live_go_on">تابع</string>
+    <string name="routines_live_steps">ما يفعله الآن</string>
+    <string name="routines_live_steps_hint">يعرض التحديث المباشر خطوة الوكيل الحالية، مثل فتح تطبيق أو النقر على زر.</string>
+    <string name="routines_tasks_schedule">جدولة</string>
 </resources>

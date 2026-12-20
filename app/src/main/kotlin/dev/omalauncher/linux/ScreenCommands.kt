@@ -24,7 +24,13 @@ class ScreenCommands(
     private val used: () -> Unit = {},
     private val notes: ScreenNotes? = null,
     private val useNotes: () -> Boolean = { true },
+    private val doing: (ScreenStep) -> Unit = {},
+    private val useGame: () -> Boolean = { true },
+    private val useUndo: () -> Boolean = { true },
+    private val held: () -> Boolean = { false },
 ) {
+    private val games = java.util.Collections.synchronizedSet(HashSet<String>())
+
     private var working: ScreenApp? = null
 
     private var doneAt = 0L
@@ -81,6 +87,10 @@ class ScreenCommands(
         if (c.locked()) return Answer.Error(LOCKED)
         used()
         if (waitForUser()) awayFor(c)?.let { return it }
+        while (held()) {
+            if (late) return Answer.Error(HELD)
+            sleep(WAIT_STEP_MS)
+        }
         c.aside()
         return command(c, word, args.drop(1)).also {
             working = c.front() ?: working
@@ -121,7 +131,9 @@ class ScreenCommands(
         if (word == "run") return runTask(c, rest)
         if (word == "do") return batch(c, rest)
         if (word == "note" || word == "notes" || word == "unnote") return note(c, word, rest)
+        if (word == "undo") return undo(c, rest)
         val replay = if (word in ACTS && !replaying) replayable(c, word, rest) else null
+        if (word in ACTS) doing(ScreenStep(word, stepTarget(word, replay?.drop(1) ?: rest)))
         return when (word) {
             "dump" -> if (rest.isNotEmpty()) Answer.Usage("screen dump: no arguments") else dump(c)
             "shot" -> shot(c, rest)
@@ -146,11 +158,42 @@ class ScreenCommands(
         }
     }
 
-    private fun record(step: List<String>) {
-        if (step.first() == "open") recorded.clear()
-        recorded += step
-        while (recorded.size > MAX_RECORDED) recorded.removeAt(0)
+    private fun stepTarget(
+        word: String,
+        rest: List<String>,
+    ): String? =
+        when (word) {
+            "open" -> rest.firstOrNull()
+            "tap", "hold" -> if (rest.size == 2 && rest[0] == "text") rest[1] else rest.singleOrNull()?.takeIf { it.whole() == null && it.percent() == null }
+            "type", "fill" -> rest.lastOrNull()?.take(STEP_TEXT)
+            else -> null
+        }
+
+    private suspend fun undo(
+        c: ScreenControl,
+        rest: List<String>,
+    ): Answer {
+        if (!useUndo()) return Answer.Error("undo is off in the launcher's voice settings")
+        if (rest.isNotEmpty()) return Answer.Usage("screen undo: no arguments; it reverses the last thing done on the screen")
+        val last = recorded.removeLastOrNull() ?: return Answer.Error("nothing done on the screen since the last screen open is left to undo; screen back goes back a screen")
+        val did =
+            when (last[0]) {
+                "type", "fill" -> act(c, { c.inputApp() }, NO_FIELD, refused = "the field didn't clear; tap it and fill it with \"\"") { c.fill("") }.let { if (it is Answer.Ok) "cleared the field" else return it }
+                "set" -> return Answer.Error("a slider isn't undone by itself; set it back to what it was")
+                else -> if (c.go(ScreenPlace.Back)) "went back" else return Answer.Error("Android didn't take back")
+            }
+        c.settle()
+        return Answer.Ok(Obj(mapOf("undid" to Str(last.joinToString(" ")), "did" to Str(did), "before" to Lst(recorded.takeLast(UNDO_SHOWN).map { Str(it.joinToString(" ")) }))))
     }
+
+    private fun record(step: List<String>) =
+        synchronized(recorded) {
+            if (step.first() == "open") recorded.clear()
+            recorded += step
+            while (recorded.size > MAX_RECORDED) recorded.removeAt(0)
+        }
+
+    fun trail(): List<List<String>> = synchronized(recorded) { recorded.map { it.toList() } }
 
     private suspend fun replayable(
         c: ScreenControl,
@@ -211,11 +254,19 @@ class ScreenCommands(
                 return Answer.Error("step ${i + 1} of ${steps.size} (${rest[i]}) didn't work, so what came after it wasn't done: ${answer.text.substringAfter(": ")}")
             }
         }
-        if (shotAfter != null) return shot(c, shotAfter.drop(1))
+        if (shotAfter != null) return shot(c, shotAfter.drop(1), gameNote(c.front()?.pkg))
+        if (useGame() && c.front()?.pkg?.let { it in games } == true) return shot(c, emptyList(), mapOf("note" to Str(GAME)))
         val view = c.read() ?: return Answer.Error(unread(c))
-        if (view.nodes.isNotEmpty()) return Answer.OkJson(view.json(notesOf(view.app.pkg)))
-        return shot(c, emptyList(), mapOf("note" to Str("${view.app.label} lists nothing, so this is a picture of it instead")))
+        if (view.nodes.isNotEmpty()) {
+            games -= view.app.pkg
+            return Answer.OkJson(view.json(notesOf(view.app.pkg)))
+        }
+        games += view.app.pkg
+        val said = "${view.app.label} lists nothing, so this is a picture of it instead" + if (useGame()) ". $GAME" else ""
+        return shot(c, emptyList(), mapOf("note" to Str(said)))
     }
+
+    private fun gameNote(pkg: String?): Map<String, Value> = if (useGame() && pkg != null && pkg in games) mapOf("note" to Str(GAME)) else emptyMap()
 
     private suspend fun runTask(
         c: ScreenControl,
@@ -247,6 +298,7 @@ class ScreenCommands(
 
     private suspend fun dump(c: ScreenControl): Answer {
         val view = c.read() ?: return Answer.Error(unread(c))
+        if (view.nodes.isEmpty()) games += view.app.pkg else games -= view.app.pkg
         return if (view.nodes.isEmpty()) Answer.Error("${view.app.label} $BLANK") else Answer.OkJson(view.json(notesOf(view.app.pkg)))
     }
 
@@ -565,11 +617,17 @@ class ScreenCommands(
 
     companion object {
         private val PLACES = ScreenPlace.entries.map { it.word }
-        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget", "note", "notes", "unnote")
-        private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget", "note", "notes", "unnote")
-        private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget", "note", "notes", "unnote")
+        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget", "note", "notes", "unnote", "undo")
+        private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget", "note", "notes", "unnote", "undo")
+        private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget", "note", "notes", "unnote", "undo")
         private const val DO_USAGE = "screen do '<step>' '<step>'…: screen commands without the word screen, each in quotes, such as do 'tap Search' 'type \"pizza near me\"' 'key enter'; runs them in order, stops at the first that doesn't work, and lists the screen after the last, or takes a picture where it lists nothing or the last step is shot"
         private const val MAX_RECORDED = 60
+        private const val STEP_TEXT = 40
+        private const val UNDO_SHOWN = 5
+        private const val HELD = "the user paused you from the phone to do something themselves; wait until they say to go on, or ask them"
+        private const val GAME =
+            "Game mode: it's a game, so make each move one `do` that ends in a picture: every tap of the move (pick the cards, then play) and a last 'shot'. " +
+                "Keep going from move to move without asking, and save where its buttons are with screen note so later moves skip looking for them"
         private const val REPLAY_TRIES = 8
         private const val REPLAY_STEP_MS = 1_000L
         private const val SAME_TASK_MS = 60_000L
@@ -620,6 +678,11 @@ class ScreenCommands(
         private const val NO_FIELD = "no text field has the focus; tap one first"
     }
 }
+
+data class ScreenStep(
+    val word: String,
+    val target: String?,
+)
 
 private val Enum<*>.word get() = name.lowercase()
 

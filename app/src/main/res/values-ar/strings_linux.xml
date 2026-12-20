@@ -338,4 +338,5 @@
     <string name="licenses_use_jetbrains_mono">الأرقام في خلفية digital eye</string>
     <string name="tile_screen">اسأل عن الشاشة</string>
     <string name="assist_label">وكيل Omalauncher+</string>
+    <string name="share_to_voice">اسأل بالصوت</string>
 </resources>

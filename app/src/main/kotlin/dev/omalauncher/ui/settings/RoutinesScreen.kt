@@ -73,6 +73,7 @@ fun RoutinesScreen(
     val scrub = LauncherStyle.style[Style.SCRUB_PHI]
     val tiles = LauncherStyle.style[Style.QUICK_TILES]
     var addingRule by remember { mutableStateOf(false) }
+    var scheduling by remember { mutableStateOf<String?>(null) }
     var addingPrompt by remember { mutableStateOf(false) }
     var editingTile by remember { mutableStateOf<Int?>(null) }
     var tileProblem by remember { mutableStateOf<String?>(null) }
@@ -153,13 +154,19 @@ fun RoutinesScreen(
             }
             if (LauncherStyle.style[Style.LINK_PHONE]) BrowserLinkCard(runtime.browserLink)
             AssistantCard()
-            ScreenTasksCard(runtime)
+            ScreenTasksCard(runtime) { scheduling = it }
             ScreenNotesCard(runtime)
         }
     }
     if (addingRule) {
         RuleDialog(runtime, onDismiss = { addingRule = false }) { rule ->
             addingRule = false
+            saveRules(rules + rule)
+        }
+    }
+    scheduling?.let { task ->
+        RuleDialog(runtime, startHours = SCHEDULE_HOURS, startThen = "task:$task", onDismiss = { scheduling = null }) { rule ->
+            scheduling = null
             saveRules(rules + rule)
         }
     }
@@ -220,7 +227,10 @@ private fun assistantHeld(context: Context): Boolean = context.getSystemService(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ScreenTasksCard(runtime: Runtime) {
+private fun ScreenTasksCard(
+    runtime: Runtime,
+    onSchedule: (String) -> Unit,
+) {
     var names by remember { mutableStateOf(runtime.screenTasks.names()) }
     LifecycleResumeEffect(Unit) {
         names = runtime.screenTasks.names()
@@ -233,6 +243,7 @@ private fun ScreenTasksCard(runtime: Runtime) {
             Note(stringResource(R.string.routines_tasks_steps, name, runtime.screenTasks.steps(name)?.size ?: 0))
             FlowRow(Modifier.offset(x = (-8).dp)) {
                 BracketAction(stringResource(R.string.routines_tasks_run), Palette.accent) { runtime.runScreenTask(name) }
+                BracketAction(stringResource(R.string.routines_tasks_schedule), Palette.accent) { onSchedule(name) }
                 BracketAction(stringResource(R.string.routines_tasks_forget), Palette.red) {
                     runtime.screenTasks.forget(name)
                     names = runtime.screenTasks.names()
@@ -303,6 +314,13 @@ private fun LiveUpdatesCard(runtime: Runtime) {
             LauncherStyle.style[Style.LIVE_TIMER],
             turnOn = { style.update { it.with(Style.LIVE_TIMER, true) } },
             turnOff = { style.update { it.with(Style.LIVE_TIMER, false) } },
+        )
+        SwitchRow(
+            stringResource(R.string.routines_live_steps),
+            stringResource(R.string.routines_live_steps_hint),
+            LauncherStyle.style[Style.LIVE_STEPS],
+            turnOn = { style.update { it.with(Style.LIVE_STEPS, true) } },
+            turnOff = { style.update { it.with(Style.LIVE_STEPS, false) } },
         )
         if (runtime.liveUpdates.onSamsung) {
             SwitchRow(
@@ -391,6 +409,7 @@ private val MCP_AGENTS = setOf("claude", "codex", "grok", "agy", "cursor-agent")
 
 private const val LIVE_TRY = "try"
 private const val LIVE_TRY_MS = 15_000L
+private const val SCHEDULE_HOURS = "08:00-08:30"
 private const val LIVE_CHECK_MS = 1_000L
 private const val LIVE_CHIP = 12
 
@@ -434,11 +453,13 @@ private fun ListRow(
 @Composable
 private fun RuleDialog(
     runtime: Runtime,
+    startHours: String = "08:00-17:30",
+    startThen: String = "",
     onDismiss: () -> Unit,
     onAdd: (String) -> Unit,
 ) {
     var days by remember { mutableStateOf("weekdays") }
-    var hours by remember { mutableStateOf("08:00-17:30") }
+    var hours by remember { mutableStateOf(startHours) }
     var page by remember { mutableStateOf("") }
     var near by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var radius by remember { mutableStateOf("400m") }
@@ -450,7 +471,7 @@ private fun RuleDialog(
     var bluetooth by remember { mutableStateOf("") }
     var notified by remember { mutableStateOf("") }
     var charging by remember { mutableStateOf(false) }
-    var then by remember { mutableStateOf("") }
+    var then by remember { mutableStateOf(startThen) }
     val rule =
         listOfNotNull(
             days.trim().takeIf { it.isNotEmpty() },

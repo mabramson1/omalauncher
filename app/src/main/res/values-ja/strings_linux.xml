@@ -261,4 +261,5 @@
     <string name="licenses_use_jetbrains_mono">壁紙 digital eye の数字</string>
     <string name="tile_screen">画面について質問</string>
     <string name="assist_label">Omalauncher+ エージェント</string>
+    <string name="share_to_voice">音声で聞く</string>
 </resources>

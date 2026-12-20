@@ -271,4 +271,5 @@
     <string name="licenses_use_jetbrains_mono">chiffres du fond d\'écran digital eye</string>
     <string name="tile_screen">Demander sur l’écran</string>
     <string name="assist_label">Agent Omalauncher+</string>
+    <string name="share_to_voice">demander à voix haute</string>
 </resources>

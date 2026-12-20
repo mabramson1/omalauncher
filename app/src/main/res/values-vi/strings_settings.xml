@@ -260,4 +260,15 @@
     <string name="routines_live_timer_hint">Cập nhật trực tiếp đếm thời gian tác tử đã làm việc.</string>
     <string name="routines_live_samsung_card">kiểu thẻ của Samsung</string>
     <string name="routines_live_samsung_card_hint">Gửi thêm các trường Now Bar riêng của One UI, mà một số phiên bản One UI hiển thị thành thẻ phong phú hơn. Hãy thử một cái; tắt đi nếu Now Bar không hiện nó nữa.</string>
+    <string name="live_step_open">đang mở %1$s</string>
+    <string name="live_step_tap">đang chạm %1$s</string>
+    <string name="live_step_tap_spot">đang chạm màn hình</string>
+    <string name="live_step_type">đang gõ %1$s</string>
+    <string name="live_step_scroll">đang cuộn</string>
+    <string name="live_paused">tạm dừng: đang chờ bạn</string>
+    <string name="live_pause">tạm dừng</string>
+    <string name="live_go_on">tiếp tục</string>
+    <string name="routines_live_steps">việc đang làm lúc này</string>
+    <string name="routines_live_steps_hint">Cập nhật trực tiếp cho biết bước hiện tại của tác tử, như mở ứng dụng hay chạm một nút.</string>
+    <string name="routines_tasks_schedule">lên lịch</string>
 </resources>

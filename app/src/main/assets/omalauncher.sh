@@ -141,6 +141,9 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   listings and pictures carry its notes from
                                   then on, so keep what you learn; notes lists
                                   them, unnote forgets one by its number
+       omalauncher screen undo
+                                  reverses the last thing done on the screen
+                                  (back, or clears what was typed)
        omalauncher screen notifications | quick
                                   pulls down the notifications or the quick
                                   settings; back closes them
@@ -151,6 +154,15 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   agents" on in its settings (permissions).
                                   Each prints nothing once the screen has
                                   settled
+       omalauncher game balatro <cards>... [joker=<name>]... [level=<hand>:<n>]...
+                       [need=<score>] [discards=<n>]
+                                  scores every play of a Balatro hand (AS 10H
+                                  KD QC.glass 7S.red stone; jokers by name in
+                                  order, or as an effect: joker=+4mult
+                                  joker=x1.5 joker=+30chips) and prints the best
+                                  with its chips, mult and score; with discards
+                                  left and need not reached, which cards to
+                                  throw and the chance of reaching it
        omalauncher-sync call <request>...
                                   a request to a device this phone follows, as
                                   JSON (omalauncher-sync --help lists them)
@@ -289,6 +301,7 @@ case $1 in
     fi
     [ $# -eq 2 ] || usage
     ;;
+  game) [ $# -ge 3 ] || usage ;;
   screen)
     [ "${2-}" != shot ] || [ $# -ne 3 ] || set -- screen shot "$(absolute "$3")"
     ;;

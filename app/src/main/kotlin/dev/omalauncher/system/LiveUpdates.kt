@@ -29,6 +29,7 @@ class LiveUpdates(
         step: Pair<Int, Int>? = null,
         tap: PendingIntent? = null,
         stop: Pair<String, PendingIntent>? = null,
+        extra: List<Notification.Action> = emptyList(),
     ) {
         if (!enabled() || !nm.areNotificationsEnabled()) return
         nm.createNotificationChannel(
@@ -56,6 +57,7 @@ class LiveUpdates(
         if (timer()) builder.setWhen(started).setShowWhen(true).setUsesChronometer(true)
         if (onSamsung && samsungCard() && Build.VERSION.SDK_INT >= 36) builder.addExtras(samsungExtras(title, text, chip))
         tap?.let(builder::setContentIntent)
+        for (action in extra) builder.addAction(action)
         stop?.let { (label, intent) -> builder.addAction(Notification.Action.Builder(null, label, intent).build()) }
         promote(builder, chip, true)
         runCatching { nm.notify(tag, ID, builder.build()) }

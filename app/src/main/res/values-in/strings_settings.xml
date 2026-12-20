@@ -245,4 +245,15 @@
     <string name="routines_live_timer_hint">Pembaruan langsung menghitung berapa lama agen sudah bekerja.</string>
     <string name="routines_live_samsung_card">gaya kartu Samsung</string>
     <string name="routines_live_samsung_card_hint">Juga mengirim kolom Now Bar milik One UI, yang ditampilkan sebagian versi One UI sebagai kartu yang lebih kaya. Coba satu untuk melihatnya; matikan jika Now Bar berhenti menampilkannya.</string>
+    <string name="live_step_open">membuka %1$s</string>
+    <string name="live_step_tap">mengetuk %1$s</string>
+    <string name="live_step_tap_spot">mengetuk layar</string>
+    <string name="live_step_type">mengetik %1$s</string>
+    <string name="live_step_scroll">menggulir</string>
+    <string name="live_paused">dijeda: menunggumu</string>
+    <string name="live_pause">jeda</string>
+    <string name="live_go_on">lanjut</string>
+    <string name="routines_live_steps">apa yang sedang dilakukan</string>
+    <string name="routines_live_steps_hint">Pembaruan langsung menampilkan langkah agen saat ini, seperti membuka aplikasi atau mengetuk tombol.</string>
+    <string name="routines_tasks_schedule">jadwalkan</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="licenses_use_jetbrains_mono">digital eye 배경화면의 숫자</string>
     <string name="tile_screen">화면에 대해 묻기</string>
     <string name="assist_label">Omalauncher+ 에이전트</string>
+    <string name="share_to_voice">음성으로 묻기</string>
 </resources>
