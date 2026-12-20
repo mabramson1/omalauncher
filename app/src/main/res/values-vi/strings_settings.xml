@@ -253,4 +253,7 @@
     <string name="routines_cues_hint">rung hai lần khi thói quen có trang, không làm phiền hoặc ẩn ứng dụng bắt đầu, một lần khi kết thúc</string>
     <string name="routines_notes_title">ghi chú của tác nhân về ứng dụng</string>
     <string name="routines_notes_none">chưa có: tác nhân ghi lại khi biết mọi thứ nằm đâu trong ứng dụng</string>
+    <string name="routines_live_promoted">Android đã biến nó thành cập nhật trực tiếp; nếu không có trong Now Bar thì Samsung đang chặn</string>
+    <string name="routines_live_unqualified">Android giữ nó là thông báo thường, không phải cập nhật trực tiếp</string>
+    <string name="routines_live_missing">bài thử không hiện: có thể thông báo của trình khởi chạy đang tắt</string>
 </resources>

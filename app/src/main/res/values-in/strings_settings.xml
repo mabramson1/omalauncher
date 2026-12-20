@@ -238,4 +238,7 @@
     <string name="routines_cues_hint">dua getar saat rutinitas dengan halaman, jangan ganggu, atau aplikasi tersembunyi mulai, satu saat selesai</string>
     <string name="routines_notes_title">catatan agen tentang aplikasi</string>
     <string name="routines_notes_none">belum ada: agen mencatatnya saat mempelajari letak sesuatu di aplikasi</string>
+    <string name="routines_live_promoted">Android menjadikannya pembaruan langsung; jika tidak ada di Now Bar, Samsung yang menahannya</string>
+    <string name="routines_live_unqualified">Android menjadikannya notifikasi biasa, bukan pembaruan langsung</string>
+    <string name="routines_live_missing">tes tidak muncul: notifikasi mungkin mati untuk peluncur</string>
 </resources>

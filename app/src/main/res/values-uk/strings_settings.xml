@@ -241,4 +241,7 @@
     <string name="routines_cues_hint">двічі, коли починається сценарій зі сторінкою, «не турбувати» чи прихованими застосунками, раз — коли закінчується</string>
     <string name="routines_notes_title">нотатки агентів про застосунки</string>
     <string name="routines_notes_none">поки немає: агенти записують їх, коли дізнаються, де що в застосунку</string>
+    <string name="routines_live_promoted">Android зробив його живим оновленням; якщо його немає в Now Bar, його не пускає Samsung</string>
+    <string name="routines_live_unqualified">Android залишив його звичайним сповіщенням, а не живим оновленням</string>
+    <string name="routines_live_missing">тест не з\'явився: можливо, сповіщення лаунчера вимкнені</string>
 </resources>

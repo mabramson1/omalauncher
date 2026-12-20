@@ -238,4 +238,7 @@
     <string name="routines_cues_hint">含页面、勿扰或隐藏应用的例程开始时振两下，结束时振一下</string>
     <string name="routines_notes_title">代理记下的应用笔记</string>
     <string name="routines_notes_none">还没有：代理熟悉应用的位置后会记下来</string>
+    <string name="routines_live_promoted">Android 已把它设为实时更新；若 Now Bar 没显示，是三星拦下了</string>
+    <string name="routines_live_unqualified">Android 把它当作普通通知，而不是实时更新</string>
+    <string name="routines_live_missing">测试没有出现：启动器的通知可能已关闭</string>
 </resources>

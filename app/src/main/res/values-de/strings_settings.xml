@@ -247,4 +247,7 @@
     <string name="routines_cues_hint">zweimal, wenn eine mit seite, nicht stören oder versteckten apps beginnt, einmal, wenn sie endet</string>
     <string name="routines_notes_title">notizen der agenten zu apps</string>
     <string name="routines_notes_none">noch keine: agenten schreiben sie, wenn sie lernen, wo in einer app was ist</string>
+    <string name="routines_live_promoted">Android hat es zum live-update gemacht; fehlt es in der Now Bar, hält Samsung es zurück</string>
+    <string name="routines_live_unqualified">Android hat es als normale benachrichtigung gelassen, nicht als live-update</string>
+    <string name="routines_live_missing">der test kam nicht: benachrichtigungen sind für den launcher vielleicht aus</string>
 </resources>

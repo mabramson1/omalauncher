@@ -257,4 +257,7 @@
     <string name="routines_cues_hint">dwa razy, gdy zaczyna się rutyna ze stroną, trybem nie przeszkadzać lub ukrytymi aplikacjami, raz, gdy się kończy</string>
     <string name="routines_notes_title">notatki agentów o aplikacjach</string>
     <string name="routines_notes_none">jeszcze żadnych: agenci zapisują je, gdy uczą się, gdzie co jest w aplikacji</string>
+    <string name="routines_live_promoted">Android zrobił z niego aktualizację na żywo; jeśli nie ma jej w Now Bar, wstrzymuje ją Samsung</string>
+    <string name="routines_live_unqualified">Android zostawił je jako zwykłe powiadomienie, nie aktualizację na żywo</string>
+    <string name="routines_live_missing">test się nie pokazał: powiadomienia launchera mogą być wyłączone</string>
 </resources>

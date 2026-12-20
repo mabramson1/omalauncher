@@ -255,4 +255,7 @@
     <string name="routines_cues_hint">two taps when one with a page, dnd or hidden apps starts, one when it ends</string>
     <string name="routines_notes_title">notes agents keep on apps</string>
     <string name="routines_notes_none">none yet: agents keep them as they learn where things are in an app</string>
+    <string name="routines_live_promoted">Android made it a live update; if it isn\'t in the Now Bar, Samsung is holding it back</string>
+    <string name="routines_live_unqualified">Android kept it an ordinary notification, not a live update</string>
+    <string name="routines_live_missing">the test didn\'t show: notifications may be off for the launcher</string>
 </resources>

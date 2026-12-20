@@ -237,4 +237,7 @@
     <string name="routines_cues_hint">dvakrát, když začne rutina se stránkou, nerušit nebo skrytými aplikacemi, jednou, když skončí</string>
     <string name="routines_notes_title">poznámky agentů k aplikacím</string>
     <string name="routines_notes_none">zatím žádné: agenti si je zapisují, jak poznávají, kde co v aplikaci je</string>
+    <string name="routines_live_promoted">Android z ní udělal živou aktualizaci; pokud v Now Bar není, drží ji zpátky Samsung</string>
+    <string name="routines_live_unqualified">Android ho nechal jako běžné oznámení, ne živou aktualizaci</string>
+    <string name="routines_live_missing">test se nezobrazil: spouštěč může mít vypnutá oznámení</string>
 </resources>

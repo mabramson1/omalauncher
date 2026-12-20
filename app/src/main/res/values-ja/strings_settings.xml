@@ -238,4 +238,7 @@
     <string name="routines_cues_hint">ページ・おやすみモード・非表示アプリを含むルーティンの開始時に 2 回、終了時に 1 回</string>
     <string name="routines_notes_title">エージェントのアプリメモ</string>
     <string name="routines_notes_none">まだありません。エージェントがアプリの配置を覚えると残します</string>
+    <string name="routines_live_promoted">Android はライブ アップデートにしました。Now Bar に出ないなら Samsung が止めています</string>
+    <string name="routines_live_unqualified">Android は通常の通知のままにしました（ライブ アップデートではありません）</string>
+    <string name="routines_live_missing">テストが表示されませんでした。ランチャーの通知がオフかもしれません</string>
 </resources>

@@ -235,4 +235,7 @@
     <string name="routines_cues_hint">két rezgés, amikor oldallal, ne zavarjanak móddal vagy rejtett alkalmazásokkal járó rutin indul, egy, amikor véget ér</string>
     <string name="routines_notes_title">az ügynökök jegyzetei az alkalmazásokról</string>
     <string name="routines_notes_none">még nincs: az ügynökök akkor írják, amikor megtanulják, mi hol van egy alkalmazásban</string>
+    <string name="routines_live_promoted">az Android élő frissítéssé tette; ha nincs a Now Barban, a Samsung tartja vissza</string>
+    <string name="routines_live_unqualified">az Android sima értesítésként hagyta, nem élő frissítésként</string>
+    <string name="routines_live_missing">a teszt nem jelent meg: lehet, hogy az indítónál ki vannak kapcsolva az értesítések</string>
 </resources>

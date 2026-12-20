@@ -234,4 +234,7 @@
     <string name="routines_cues_hint">สั่นสองครั้งเมื่อรูทีนที่มีหน้า ห้ามรบกวน หรือแอปที่ซ่อนเริ่ม และหนึ่งครั้งเมื่อจบ</string>
     <string name="routines_notes_title">บันทึกของเอเจนต์เกี่ยวกับแอป</string>
     <string name="routines_notes_none">ยังไม่มี เอเจนต์จะจดไว้เมื่อเรียนรู้ว่าอะไรอยู่ตรงไหนในแอป</string>
+    <string name="routines_live_promoted">Android ทำให้เป็นการอัปเดตแบบสดแล้ว หากไม่อยู่ใน Now Bar แสดงว่า Samsung กันไว้</string>
+    <string name="routines_live_unqualified">Android ให้เป็นการแจ้งเตือนธรรมดา ไม่ใช่การอัปเดตแบบสด</string>
+    <string name="routines_live_missing">การทดสอบไม่แสดง การแจ้งเตือนของตัวเรียกใช้อาจปิดอยู่</string>
 </resources>

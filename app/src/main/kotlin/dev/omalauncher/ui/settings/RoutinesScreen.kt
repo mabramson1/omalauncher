@@ -59,6 +59,7 @@ import android.os.Build
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import dev.omalauncher.system.LiveUpdates
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -257,6 +258,7 @@ private fun LiveUpdatesCard(runtime: Runtime) {
         onPauseOrDispose {}
     }
     val scope = rememberCoroutineScope()
+    var tried by remember { mutableStateOf<LiveUpdates.Promotion?>(null) }
     val title = stringResource(R.string.routines_live_try_title)
     val text = stringResource(R.string.routines_live_try_text)
     Column(Modifier.fillMaxWidth().card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -277,10 +279,22 @@ private fun LiveUpdatesCard(runtime: Runtime) {
             BracketAction(stringResource(R.string.routines_live_try), Palette.muted) {
                 scope.launch {
                     runtime.liveUpdates.show(LIVE_TRY, title, text, chip = title.take(LIVE_CHIP))
-                    delay(LIVE_TRY_MS)
+                    delay(LIVE_CHECK_MS)
+                    tried = runtime.liveUpdates.promotion(LIVE_TRY)
+                    delay(LIVE_TRY_MS - LIVE_CHECK_MS)
                     runtime.liveUpdates.clear(LIVE_TRY)
                 }
             }
+        }
+        tried?.let {
+            val said =
+                when (it) {
+                    LiveUpdates.Promotion.Promoted -> R.string.routines_live_promoted
+                    LiveUpdates.Promotion.NotAllowed -> R.string.routines_live_blocked
+                    LiveUpdates.Promotion.Unqualified -> R.string.routines_live_unqualified
+                    LiveUpdates.Promotion.Missing -> R.string.routines_live_missing
+                }
+            Note(stringResource(said))
         }
         Note(stringResource(R.string.routines_live_samsung))
     }
@@ -360,6 +374,7 @@ private val MCP_AGENTS = setOf("claude", "codex", "grok", "agy", "cursor-agent")
 
 private const val LIVE_TRY = "try"
 private const val LIVE_TRY_MS = 15_000L
+private const val LIVE_CHECK_MS = 1_000L
 private const val LIVE_CHIP = 12
 
 private const val TILES = 3

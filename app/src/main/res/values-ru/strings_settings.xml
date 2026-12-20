@@ -241,4 +241,7 @@
     <string name="routines_cues_hint">два раза, когда начинается сценарий со страницей, «не беспокоить» или скрытыми приложениями, один — когда заканчивается</string>
     <string name="routines_notes_title">заметки агентов о приложениях</string>
     <string name="routines_notes_none">пока нет: агенты записывают их, когда узнают, где что в приложении</string>
+    <string name="routines_live_promoted">Android сделал его живым обновлением; если его нет в Now Bar, его не пускает Samsung</string>
+    <string name="routines_live_unqualified">Android оставил его обычным уведомлением, а не живым обновлением</string>
+    <string name="routines_live_missing">тест не появился: возможно, уведомления лаунчера выключены</string>
 </resources>

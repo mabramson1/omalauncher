@@ -240,4 +240,7 @@
     <string name="routines_cues_hint">deux vibrations quand une routine avec page, ne pas déranger ou apps masquées commence, une quand elle finit</string>
     <string name="routines_notes_title">notes des agents sur les apps</string>
     <string name="routines_notes_none">aucune pour l\'instant : les agents en prennent en apprenant où sont les choses dans une app</string>
+    <string name="routines_live_promoted">Android en a fait une mise à jour en direct ; si elle n\'est pas dans la Now Bar, c\'est Samsung qui la retient</string>
+    <string name="routines_live_unqualified">Android l\'a gardée comme notification ordinaire, pas comme mise à jour en direct</string>
+    <string name="routines_live_missing">le test ne s\'est pas affiché : les notifications sont peut-être coupées pour le launcher</string>
 </resources>

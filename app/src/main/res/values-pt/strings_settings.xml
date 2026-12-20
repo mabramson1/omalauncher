@@ -240,4 +240,7 @@
     <string name="routines_cues_hint">dois toques quando começa uma com página, não perturbe ou apps ocultos, um quando termina</string>
     <string name="routines_notes_title">notas dos agentes sobre apps</string>
     <string name="routines_notes_none">nenhuma ainda: os agentes anotam à medida que aprendem onde fica cada coisa num app</string>
+    <string name="routines_live_promoted">o Android a tornou uma atualização ao vivo; se não está na Now Bar, a Samsung está segurando</string>
+    <string name="routines_live_unqualified">o Android a deixou como notificação comum, não atualização ao vivo</string>
+    <string name="routines_live_missing">o teste não apareceu: as notificações do launcher podem estar desligadas</string>
 </resources>

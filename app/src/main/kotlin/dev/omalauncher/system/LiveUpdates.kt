@@ -37,11 +37,31 @@ class LiveUpdates(
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_PROGRESS)
-        if (step == null) builder.setProgress(0, 0, true) else builder.setProgress(step.second, step.first, false)
+        if (Build.VERSION.SDK_INT >= 36) {
+            val style = Notification.ProgressStyle()
+            if (step == null) style.setProgressIndeterminate(true) else style.setProgressSegments(listOf(Notification.ProgressStyle.Segment(step.second.coerceAtLeast(1)))).setProgress(step.first)
+            builder.setStyle(style)
+        } else if (step == null) {
+            builder.setProgress(0, 0, true)
+        } else {
+            builder.setProgress(step.second, step.first, false)
+        }
         tap?.let(builder::setContentIntent)
         stop?.let { (label, intent) -> builder.addAction(Notification.Action.Builder(null, label, intent).build()) }
         promote(builder, chip, true)
         runCatching { nm.notify(tag, ID, builder.build()) }
+    }
+
+    enum class Promotion { Promoted, NotAllowed, Unqualified, Missing }
+
+    fun promotion(tag: String): Promotion {
+        val posted = runCatching { nm.activeNotifications }.getOrNull()?.firstOrNull { it.tag == tag && it.id == ID }?.notification ?: return Promotion.Missing
+        if (Build.VERSION.SDK_INT < 36) return Promotion.Unqualified
+        return when {
+            posted.flags and Notification.FLAG_PROMOTED_ONGOING != 0 -> Promotion.Promoted
+            !nm.canPostPromotedNotifications() -> Promotion.NotAllowed
+            else -> Promotion.Unqualified
+        }
     }
 
     fun clear(tag: String) {

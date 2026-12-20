@@ -258,4 +258,7 @@
     <string name="routines_cues_hint">نقرتان عند بدء روتين فيه صفحة أو عدم إزعاج أو تطبيقات مخفية، ونقرة عند انتهائه</string>
     <string name="routines_notes_title">ملاحظات الوكلاء عن التطبيقات</string>
     <string name="routines_notes_none">لا شيء بعد: يدوّنها الوكلاء وهم يتعلمون أماكن الأشياء في التطبيق</string>
+    <string name="routines_live_promoted">جعله أندرويد تحديثًا مباشرًا؛ وإن لم يظهر في Now Bar فسامسونج هي التي تحجبه</string>
+    <string name="routines_live_unqualified">أبقاه أندرويد إشعارًا عاديًا وليس تحديثًا مباشرًا</string>
+    <string name="routines_live_missing">لم يظهر الاختبار: قد تكون الإشعارات متوقفة للمشغّل</string>
 </resources>

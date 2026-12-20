@@ -239,4 +239,7 @@
     <string name="routines_cues_hint">sayfa, rahatsız etmeyin ya da gizli uygulama içeren bir rutin başlayınca iki, bitince bir titreşim</string>
     <string name="routines_notes_title">ajanların uygulama notları</string>
     <string name="routines_notes_none">henüz yok: ajanlar bir uygulamada neyin nerede olduğunu öğrendikçe tutar</string>
+    <string name="routines_live_promoted">Android onu canlı güncelleme yaptı; Now Bar\'da yoksa Samsung tutuyor</string>
+    <string name="routines_live_unqualified">Android onu canlı güncelleme değil, sıradan bildirim olarak bıraktı</string>
+    <string name="routines_live_missing">test görünmedi: başlatıcının bildirimleri kapalı olabilir</string>
 </resources>

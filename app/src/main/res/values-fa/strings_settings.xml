@@ -254,4 +254,7 @@
     <string name="routines_cues_hint">دو ضربه وقتی روالی با صفحه، مزاحم نشوید یا برنامه‌های پنهان شروع می‌شود، یکی وقتی تمام می‌شود</string>
     <string name="routines_notes_title">یادداشت‌های عامل‌ها دربارهٔ برنامه‌ها</string>
     <string name="routines_notes_none">هنوز هیچ: عامل‌ها وقتی جای چیزها را در برنامه یاد می‌گیرند یادداشت می‌کنند</string>
+    <string name="routines_live_promoted">اندروید آن را به‌روزرسانی زنده کرد؛ اگر در Now Bar نیست، سامسونگ جلویش را گرفته</string>
+    <string name="routines_live_unqualified">اندروید آن را اعلان معمولی نگه داشت، نه به‌روزرسانی زنده</string>
+    <string name="routines_live_missing">آزمایش نمایش داده نشد: شاید اعلان‌های لانچر خاموش باشد</string>
 </resources>
