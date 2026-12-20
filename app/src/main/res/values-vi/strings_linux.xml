@@ -277,4 +277,7 @@
     <string name="tile_screen">Hỏi về màn hình</string>
     <string name="assist_label">Tác tử Omalauncher+</string>
     <string name="share_to_voice">hỏi bằng giọng nói</string>
+    <string name="packages_missing">còn thiếu (%1$d)</string>
+    <string name="packages_missing_about">từ lần nhập của bạn hoặc widget của bạn cần.</string>
+    <string name="packages_missing_forget">bỏ danh sách</string>
 </resources>

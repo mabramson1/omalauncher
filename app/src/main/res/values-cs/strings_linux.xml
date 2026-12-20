@@ -262,4 +262,7 @@
     <string name="tile_screen">Zeptat se na obrazovku</string>
     <string name="assist_label">Agent Omalauncher+</string>
     <string name="share_to_voice">zeptat se hlasem</string>
+    <string name="packages_missing">chybějící (%1$d)</string>
+    <string name="packages_missing_about">z importu nebo je potřebují tvoje widgety.</string>
+    <string name="packages_missing_forget">zapomenout seznam</string>
 </resources>

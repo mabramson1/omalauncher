@@ -262,4 +262,7 @@
     <string name="tile_screen">詢問這個畫面</string>
     <string name="assist_label">Omalauncher+ 代理程式</string>
     <string name="share_to_voice">用語音問</string>
+    <string name="packages_missing">缺少 (%1$d)</string>
+    <string name="packages_missing_about">來自你的匯入，或你的小工具需要。</string>
+    <string name="packages_missing_forget">捨棄清單</string>
 </resources>

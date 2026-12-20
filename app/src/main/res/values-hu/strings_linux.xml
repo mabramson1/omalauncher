@@ -252,4 +252,7 @@
     <string name="tile_screen">Kérdés a képernyőről</string>
     <string name="assist_label">Omalauncher+ ügynök</string>
     <string name="share_to_voice">kérdezz hanggal</string>
+    <string name="packages_missing">hiányzik (%1$d)</string>
+    <string name="packages_missing_about">az importodból, vagy a widgetjeidnek kell.</string>
+    <string name="packages_missing_forget">lista elvetése</string>
 </resources>

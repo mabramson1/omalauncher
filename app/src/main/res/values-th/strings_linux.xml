@@ -247,4 +247,7 @@
     <string name="tile_screen">ถามเกี่ยวกับหน้าจอ</string>
     <string name="assist_label">เอเจนต์ Omalauncher+</string>
     <string name="share_to_voice">ถามด้วยเสียง</string>
+    <string name="packages_missing">ขาด (%1$d)</string>
+    <string name="packages_missing_about">จากการนำเข้า หรือวิดเจ็ตของคุณต้องใช้</string>
+    <string name="packages_missing_forget">ลืมรายการ</string>
 </resources>

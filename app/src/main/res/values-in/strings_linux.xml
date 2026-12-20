@@ -263,4 +263,7 @@
     <string name="tile_screen">Tanya soal layar</string>
     <string name="assist_label">Agen Omalauncher+</string>
     <string name="share_to_voice">tanya lewat suara</string>
+    <string name="packages_missing">belum terpasang (%1$d)</string>
+    <string name="packages_missing_about">dari impormu, atau dibutuhkan widget kamu.</string>
+    <string name="packages_missing_forget">lupakan daftar</string>
 </resources>

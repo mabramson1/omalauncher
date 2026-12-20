@@ -273,4 +273,7 @@
     <string name="tile_screen">Perguntar sobre a tela</string>
     <string name="assist_label">Agente do Omalauncher+</string>
     <string name="share_to_voice">perguntar por voz</string>
+    <string name="packages_missing">faltando (%1$d)</string>
+    <string name="packages_missing_about">da sua importação ou exigidos pelos seus widgets.</string>
+    <string name="packages_missing_forget">esquecer a lista</string>
 </resources>

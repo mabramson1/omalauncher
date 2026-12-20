@@ -267,4 +267,7 @@
     <string name="tile_screen">Ekran hakkında sor</string>
     <string name="assist_label">Omalauncher+ ajanı</string>
     <string name="share_to_voice">sesle sor</string>
+    <string name="packages_missing">eksik (%1$d)</string>
+    <string name="packages_missing_about">içe aktarmandan ya da widget\'larının gerektirdikleri.</string>
+    <string name="packages_missing_forget">listeyi unut</string>
 </resources>

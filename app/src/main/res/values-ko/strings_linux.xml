@@ -314,4 +314,7 @@
     <string name="tile_screen">화면에 대해 묻기</string>
     <string name="assist_label">Omalauncher+ 에이전트</string>
     <string name="share_to_voice">음성으로 묻기</string>
+    <string name="packages_missing">없음 (%1$d)</string>
+    <string name="packages_missing_about">가져온 목록에 있거나 위젯에 필요한 패키지입니다.</string>
+    <string name="packages_missing_forget">목록 지우기</string>
 </resources>

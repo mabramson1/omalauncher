@@ -323,4 +323,7 @@
     <string name="tile_screen">Ask about screen</string>
     <string name="assist_label">Omalauncher+ agent</string>
     <string name="share_to_voice">ask by voice</string>
+    <string name="packages_missing">missing (%1$d)</string>
+    <string name="packages_missing_about">from your import, or needed by your widgets.</string>
+    <string name="packages_missing_forget">forget the list</string>
 </resources>

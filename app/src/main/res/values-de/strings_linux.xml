@@ -268,4 +268,7 @@
     <string name="tile_screen">Frag zum Bildschirm</string>
     <string name="assist_label">Omalauncher+-Agent</string>
     <string name="share_to_voice">per stimme fragen</string>
+    <string name="packages_missing">fehlen (%1$d)</string>
+    <string name="packages_missing_about">aus deinem import oder von deinen widgets gebraucht.</string>
+    <string name="packages_missing_forget">liste vergessen</string>
 </resources>

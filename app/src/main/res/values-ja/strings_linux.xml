@@ -262,4 +262,7 @@
     <string name="tile_screen">画面について質問</string>
     <string name="assist_label">Omalauncher+ エージェント</string>
     <string name="share_to_voice">音声で聞く</string>
+    <string name="packages_missing">未インストール (%1$d)</string>
+    <string name="packages_missing_about">読み込んだもの、またはウィジェットに必要なもの。</string>
+    <string name="packages_missing_forget">リストを破棄</string>
 </resources>

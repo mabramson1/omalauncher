@@ -339,4 +339,7 @@
     <string name="tile_screen">اسأل عن الشاشة</string>
     <string name="assist_label">وكيل Omalauncher+</string>
     <string name="share_to_voice">اسأل بالصوت</string>
+    <string name="packages_missing">ناقصة (%1$d)</string>
+    <string name="packages_missing_about">من الاستيراد أو تحتاجها أدواتك.</string>
+    <string name="packages_missing_forget">تجاهل القائمة</string>
 </resources>

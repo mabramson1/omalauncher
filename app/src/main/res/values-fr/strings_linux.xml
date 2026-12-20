@@ -272,4 +272,7 @@
     <string name="tile_screen">Demander sur l’écran</string>
     <string name="assist_label">Agent Omalauncher+</string>
     <string name="share_to_voice">demander à voix haute</string>
+    <string name="packages_missing">manquants (%1$d)</string>
+    <string name="packages_missing_about">de ton import, ou nécessaires à tes widgets.</string>
+    <string name="packages_missing_forget">oublier la liste</string>
 </resources>
