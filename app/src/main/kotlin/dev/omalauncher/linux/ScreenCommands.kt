@@ -37,17 +37,37 @@ class ScreenCommands(
 
     private var deadline = 0L
 
-    private val late get() = now() > deadline
+    @Volatile private var stoppedAt = -1L
+
+    private var began = 0L
+
+    private val stopped get() = stoppedAt >= began
+
+    private val late get() = now() > deadline || stopped
+
+    fun stop() {
+        stoppedAt = now()
+    }
+
+    private val shots = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
+
+    fun tookShot(guestPath: String): Boolean = guestPath in shots || SHOT_FILE.matches(guestPath)
 
     internal suspend fun run(args: List<String>): Answer {
         val arrived = now()
         return oneAtATime.withLock {
             deadline = arrived + BUDGET_MS
-            if (late) Answer.Error(LATE) else runAlone(args)
+            began = arrived
+            when {
+                stopped -> Answer.Error(STOPPED)
+                late -> Answer.Error(LATE)
+                else -> runAlone(args).let { if (stopped && !it.text.startsWith("ok")) Answer.Error(STOPPED) else it }
+            }
         }
     }
 
     private suspend fun runAlone(args: List<String>): Answer {
+        if (stopped) return Answer.Error(STOPPED)
         val word = args.firstOrNull()?.takeIf { it.isNotEmpty() } ?: "dump"
         if (word !in WORDS) return Answer.Usage("screen: one of ${WORDS.joinToString(", ")}")
         if (!declared) return Answer.Error(NOT_HERE)
@@ -240,6 +260,10 @@ class ScreenCommands(
         val png = path.endsWith(".png", ignoreCase = true)
         val picture = (if (png) c.shot() else c.quickShot()) ?: return Answer.Error("Android gave no screenshot (Android 11 or later takes them)")
         val written = save(path, picture.bytes) ?: return Answer.Error("screen shot: can't write $path")
+        synchronized(shots) {
+            shots += written
+            while (shots.size > MAX_SHOTS) shots.remove(shots.first())
+        }
         val fields = mapOf("path" to Str(written), "width" to Num(picture.width.toDouble()), "height" to Num(picture.height.toDouble()))
         val known = c.front()?.let { notesOf(it.pkg) }.orEmpty().takeIf { it.isNotEmpty() }?.let { mapOf("notes" to Lst(it.map(::Str))) }.orEmpty()
         return Answer.Ok(Obj(fields + note + known), picture)
@@ -588,6 +612,9 @@ class ScreenCommands(
                 "a dialog that ignores them is kept from agents by its app, so ask the user to answer it"
         private const val STALE = "no such node on the screen any more, or it shows something else by now; run `omalauncher screen` again for fresh ids, or use the text on it if that keeps changing"
         private const val MOVED = "the screen changed while the user was asked; list it again and retry"
+        private val SHOT_FILE = Regex("/tmp/screen-\\d+\\.(jpg|png)")
+        private const val MAX_SHOTS = 100
+        private const val STOPPED = "the user stopped this from the phone; don't go on with it unless they ask again"
         private const val LATE = "the commands before it, or the user's answer, took too long, so nothing was done; try again"
         private const val NOT_TYPED = "the field didn't take the text; one that holds a password already takes only fill"
         private const val NO_FIELD = "no text field has the focus; tap one first"

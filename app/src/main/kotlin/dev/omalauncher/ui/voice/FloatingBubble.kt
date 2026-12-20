@@ -51,7 +51,8 @@ class FloatingBubble(
     private val main = Handler(Looper.getMainLooper())
     private val orb = Overlay(context, movable = true, onTouch = ::touch)
     private val bin = Overlay(context, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-    private val caption = Overlay(context, Gravity.TOP or Gravity.CENTER_HORIZONTAL, passThrough = true)
+    private val caption = Overlay(context, movable = true, passThrough = true)
+    private var captionSize = 0 to 0
     private var captionText by mutableStateOf<String?>(null)
     private val density = context.resources.displayMetrics.density
     private val side get() = (BubbleSize.SIDE.value * density).roundToInt()
@@ -184,6 +185,14 @@ class FloatingBubble(
         x = nx
         y = ny
         orb.place(nx, ny)
+        placeCaption()
+    }
+
+    private fun placeCaption() {
+        val (w, h) = captionSize
+        if (w == 0) return
+        val gap = (CAPTION_GAP_DP * density).roundToInt()
+        caption.place(if (right) x - gap - w else x + side + gap, y + (side - h) / 2)
     }
 
     private fun open() {
@@ -287,8 +296,16 @@ class FloatingBubble(
     ) {
         if (s.listening || !context.hasPermission(Manifest.permission.RECORD_AUDIO)) return
         s.start(hold = true, quietStop = voice.sendAfter.takeIf { it > 0 } ?: FOLLOW_UP_QUIET_MS, waitStop = FOLLOW_UP_MS) { heard ->
-            if (heard.isNotBlank()) voice.askWhenAttached(heard)
+            if (heard.isNotBlank()) said(voice, heard)
         }
+    }
+
+    private fun said(
+        voice: VoiceSession,
+        heard: String,
+    ) {
+        voice.type(false)
+        voice.askWhenAttached(heard)
     }
 
     @Composable
@@ -334,7 +351,18 @@ class FloatingBubble(
         val voice = rt.voice
         val shownCaption = captionFor(voice, speech)
         SideEffect { captionText = shownCaption }
-        LaunchedEffect(shownCaption != null) { if (shownCaption != null) caption.show { captionText?.let { OrbCaption(it) } } else caption.hide() }
+        LaunchedEffect(shownCaption != null) {
+            if (shownCaption == null) return@LaunchedEffect caption.hide()
+            captionSize = 0 to 0
+            caption.show {
+                captionText?.let { text ->
+                    OrbCaption(text) { size ->
+                        captionSize = size
+                        placeCaption()
+                    }
+                }
+            }
+        }
         LaunchedEffect(voice) {
             var wasBusy = voice.busy
             var pending = false
@@ -357,7 +385,7 @@ class FloatingBubble(
             }
         }
         CompositionLocalProvider(LocalActivityResultRegistryOwner provides noResults) {
-            val t = rememberTalk(voice, speech, voice::askWhenAttached)
+            val t = rememberTalk(voice, speech) { heard -> said(voice, heard) }
             SideEffect { talk = t }
             LaunchedEffect(t) {
                 if (talkWhenShown) {
@@ -378,6 +406,7 @@ class FloatingBubble(
         val BIN_GAP = 24.dp
         const val SNAP_MS = 250L
         const val FOLLOW_UP_MS = 5_000L
+        const val CAPTION_GAP_DP = 6
         const val FOLLOW_UP_QUIET_MS = 2_000L
     }
 }

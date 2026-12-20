@@ -179,7 +179,7 @@ class Runtime(
     /** `omalauncher` in the guest; `phone` is its old name. */
     val screenApps by lazy { ScreenApps(context) }
 
-    private val screenCommands by lazy {
+    private val screenCommands: ScreenCommands by lazy {
         ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, screenApps, save = { path, png ->
             proot.guestFile(path)?.takeIf { it.parentFile?.isDirectory == true }?.let { file ->
                 runCatching { file.writeBytes(png) }.getOrNull()?.let { proot.guestFs.normalize(path) }
@@ -206,7 +206,9 @@ class Runtime(
     fun stopEverything() {
         taskJob?.cancel()
         taskJob = null
+        screenCommands.stop()
         if (voiceSession.isInitialized()) voice.stop()
+        for (tag in listOf(WAIT_LIVE, TASK_LIVE, VOICE_LIVE)) liveUpdates.clear(tag)
     }
 
     private fun stopAction(): Pair<String, PendingIntent> = context.getString(R.string.live_stop) to PendingIntent.getActivity(context, STOP_REQUEST, AssistActivity.stopping(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -274,7 +276,7 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) { since -> screenUsedAt > since }.also(::showVoiceLive) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }).also(::showVoiceLive) }
 
     val liveUpdates = LiveUpdates(context) { style.style[Style.LIVE_UPDATES] }
 

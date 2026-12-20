@@ -676,6 +676,27 @@ class ScreenCommandsTest {
         assertEquals(listOf("tap 1", "tap 0"), screen.done)
     }
 
+    @Test fun stoppingEndsAWaitAndRefusesWhatWasAlreadyAsked() {
+        val game = ScreenApp("org.game", "Game")
+        screen.frontApp = game
+        lateinit var c: ScreenCommands
+        c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = {
+            clock += it
+            if (clock > 12_000) c.stop()
+        }, waitForUser = { true })
+        runBlocking {
+            assertEquals("ok", c.run(listOf("tap", "1")).text)
+            clock += 5_000
+            screen.frontApp = ScreenApp("org.mail", "Mail")
+            screen.changedAgo = 1_000
+            assertTrue(c.run(listOf("tap", "0")).text.contains("the user stopped this"))
+            clock += 1
+            screen.frontApp = game
+            assertEquals("ok", c.run(listOf("tap", "0")).text)
+        }
+        assertEquals(listOf("tap 1", "tap 0"), screen.done)
+    }
+
     @Test fun anAppTheAgentOpenedIsNotTheUserLeaving() {
         screen.frontApp = ScreenApp("org.game", "Game")
         val c = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, waitForUser = { true })

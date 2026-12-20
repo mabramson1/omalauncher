@@ -9,7 +9,7 @@ enum class Orb(
     Screen("orbScreen", "screen", true),
     Caption("orbCaption", "caption", true),
     FollowUp("orbFollowUp", "followUp", true),
-    Brief("orbBrief", "brief", true),
+    Brief("orbShortReplies", "brief", false),
     Flash("orbFlash", "flash", true),
     DoubleStop("orbDoubleStop", "doubleStop", true),
     WakeWord("wakeWord", "wakeWord", false),

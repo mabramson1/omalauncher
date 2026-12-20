@@ -46,6 +46,7 @@ class VoiceSession(
     private val agents: AgentStore,
     private val speaker: Speaker,
     private val screenUsedSince: (Long) -> Boolean = { false },
+    private val isScreenShot: (String) -> Boolean = { false },
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
@@ -483,8 +484,10 @@ class VoiceSession(
         turns++
         val parts = attached.toList()
         attached.clear()
+        val glance = looked
         looked = null
         for (a in parts) {
+            if (a === glance) continue
             transcript +=
                 when (a) {
                     is Attachment.Picture -> Entry("you-image", a.file.path + "|" + a.guestPath)
@@ -874,7 +877,7 @@ class VoiceSession(
                 is LinkEvent.Step -> {
                     steps += (if (e.sub) "  " else "") + shown(e.act)
                     while (steps.size > 50) steps.removeAt(0)
-                    for (path in e.images) keepImage(path)
+                    for (path in e.images) if (!isScreenShot(path)) keepImage(path)
                 }
                 is LinkEvent.Ask -> {
                     heardBack = true

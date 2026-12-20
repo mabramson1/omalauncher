@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -19,8 +20,11 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 
 @Composable
-internal fun OrbCaption(text: String) {
-    val shape = LauncherStyle.shape(12.dp)
+internal fun OrbCaption(
+    text: String,
+    sized: (Pair<Int, Int>) -> Unit,
+) {
+    val shape = LauncherStyle.shape(10.dp)
     BasicText(
         text,
         style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small),
@@ -28,12 +32,11 @@ internal fun OrbCaption(text: String) {
         overflow = TextOverflow.Ellipsis,
         modifier =
             Modifier
-                .padding(top = 8.dp, start = 24.dp, end = 24.dp)
-                .widthIn(max = 360.dp)
+                .widthIn(max = 220.dp)
+                .onSizeChanged { sized(it.width to it.height) }
                 .clip(shape)
-                .background(Palette.background)
-                .border(1.dp, Palette.accent, shape)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .background(Palette.background.copy(alpha = 0.8f))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
 
