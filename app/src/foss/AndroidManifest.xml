@@ -25,6 +25,10 @@
             android:name="dev.omalauncher.WakeWordService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <service
+            android:name="dev.omalauncher.SkydiveService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <!-- Play allows an accessibility service only with a declaration, so only this build has the screen agent and double-tap lock. -->
         <service
             android:name="dev.omalauncher.ScreenAgent"

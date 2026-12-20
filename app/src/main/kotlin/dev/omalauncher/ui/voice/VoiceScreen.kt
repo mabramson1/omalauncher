@@ -315,6 +315,15 @@ fun VoiceScreen(
                         }
                     }
                 }
+                if (ready && session.orb(Orb.Skydive) && ScreenAgent.declared(context)) {
+                    Chip(stringResource(R.string.skydive_chip), Palette.accent) {
+                        if (runtime.skydive.hasKey) {
+                            if (!runtime.startSkydive()) session.notice = runtime.skydive.error
+                        } else {
+                            tuning = true
+                        }
+                    }
+                }
                 if (ready && session.orb(Orb.Gemini) && runtime.geminiLive.installed) {
                     Chip(stringResource(R.string.voice_gemini_button), Palette.accent) { runtime.goLive() }
                 }
@@ -522,7 +531,7 @@ fun VoiceScreen(
 
         viewing?.let { path -> ImageViewer(path, viewed) { viewing = null } }
         if (tuning) {
-            VoiceSettings(session, speaker, runtime.screenTasks) {
+            VoiceSettings(session, speaker, runtime.screenTasks, runtime.skydive) {
                 tuning = false
                 speaker.stop()
             }

@@ -1,0 +1,62 @@
+package dev.omalauncher.ui.voice
+
+import android.content.Intent
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.BasicSecureTextField
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import dev.omalauncher.R
+import dev.omalauncher.Skydive
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Palette
+import dev.omalauncher.ui.BracketAction
+import dev.omalauncher.ui.Mono
+import dev.omalauncher.ui.TextSize
+
+@Composable
+internal fun SkydiveSetting(skydive: Skydive) {
+    val context = LocalContext.current
+    val typed = rememberTextFieldState()
+    Column {
+        BasicText(stringResource(if (skydive.hasKey) R.string.skydive_key_saved else R.string.skydive_key_none), style = Mono.copy(color = if (skydive.hasKey) Palette.green else Palette.muted, fontSize = TextSize.Small))
+        if (!skydive.hasKey) {
+            BasicSecureTextField(
+                state = typed,
+                textObfuscationMode = TextObfuscationMode.RevealLastTyped,
+                textStyle = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small),
+                cursorBrush = SolidColor(Palette.accent),
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp).border(1.dp, Palette.muted, LauncherStyle.shape(6.dp)).padding(8.dp),
+            )
+        }
+        Row(Modifier.offset(x = (-8).dp)) {
+            if (skydive.hasKey) {
+                BracketAction(stringResource(R.string.skydive_key_forget), Palette.muted) { skydive.forgetKey() }
+            } else {
+                BracketAction(stringResource(R.string.skydive_key_save), Palette.accent) {
+                    skydive.saveKey(typed.text.toString())
+                    typed.clearText()
+                }
+                BracketAction(stringResource(R.string.skydive_key_get), Palette.muted) {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, KEY_PAGE.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
+        }
+        skydive.error?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
+    }
+}
+
+private const val KEY_PAGE = "https://aistudio.google.com/apikey"

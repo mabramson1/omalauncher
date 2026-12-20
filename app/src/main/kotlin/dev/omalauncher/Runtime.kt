@@ -219,6 +219,16 @@ class Runtime(
 
     val geminiLive by lazy { GeminiLive(context) { ScreenAgent.control } }
 
+    private val skydiveHolder = lazy { Skydive(context, scope) { screenCommands } }
+
+    val skydive by skydiveHolder
+
+    fun startSkydive(): Boolean {
+        if (!ScreenAgent.declared(context) || !skydive.start()) return false
+        VoiceActivity.front?.backInstantly()
+        return true
+    }
+
     fun goLive(): Boolean {
         if (!geminiLive.installed) return false
         scope.launch { geminiLive.start(share = ScreenAgent.control != null) }
@@ -250,6 +260,7 @@ class Runtime(
         taskJob = null
         screenCommands.stop()
         screenHeld = false
+        if (skydiveHolder.isInitialized()) skydive.stop()
         if (voiceSession.isInitialized()) voice.stop()
         for (tag in listOf(WAIT_LIVE, TASK_LIVE, VOICE_LIVE)) liveUpdates.clear(tag)
     }
@@ -324,7 +335,7 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive).also(::showVoiceLive).also(::sampleScreen) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive).also(::showVoiceLive).also(::sampleScreen) }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

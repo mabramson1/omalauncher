@@ -57,6 +57,7 @@ class VoiceSession(
     private val fastPath: (String) -> String? = { null },
     private val geminiLive: () -> Boolean = { false },
     private val goLive: () -> Boolean = { false },
+    private val skydive: () -> Boolean = { false },
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
@@ -550,6 +551,12 @@ class VoiceSession(
         if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return
         if (agent == null) return
         if (!auto) autoTurns = 0
+        if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && SKYDIVE.containsMatchIn(said) && skydive()) {
+            transcript += Entry("you", said)
+            transcript += Entry("note", str(R.string.skydive_note))
+            saveTranscript()
+            return
+        }
         if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Gemini) && GeminiLive.ASKED.containsMatchIn(said) && goLive()) {
             transcript += Entry("you", said)
             transcript += Entry("note", str(R.string.voice_note_gemini))
@@ -1290,6 +1297,7 @@ class VoiceSession(
         private const val AUTO_NOTES =
             "When you finish something on the screen and learned what would make the next time quicker in that app (where a button is, an intro or ad to skip, a setting like game speed), " +
                 "keep it in one line with `omalauncher screen note <text>` while the app is in front; skip it when there's nothing new."
+        private val SKYDIVE = Regex("\\b(sky ?dive|skydive mode)\\b", RegexOption.IGNORE_CASE)
         private const val GEMINI_HANDS =
             "Gemini Live is open: the user is talking with Gemini, which sees the screen and answers out loud. You're the hands: do on the screen what the user asks, " +
                 "keep your reply to a few words since Gemini does the talking, and don't repeat what Gemini says."

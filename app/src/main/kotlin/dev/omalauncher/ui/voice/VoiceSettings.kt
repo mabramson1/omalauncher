@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
 import dev.omalauncher.ScreenAgent
+import dev.omalauncher.Skydive
 import dev.omalauncher.WakeWordService
 import dev.omalauncher.linux.ScreenTasks
 import dev.omalauncher.system.AppLanguage
@@ -69,6 +70,7 @@ internal fun VoiceSettings(
     session: VoiceSession,
     speaker: Speaker,
     tasks: ScreenTasks? = null,
+    skydive: Skydive? = null,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -185,6 +187,8 @@ internal fun VoiceSettings(
                     Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
                     BasicText(stringResource(R.string.voice_fast_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
                 }
+                OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
+                if (session.orb(Orb.Skydive) && skydive != null) SkydiveSetting(skydive)
                 for ((o, name, hint) in SCREEN_EXTRAS) OrbSwitch(session, o, name, hint)
             }
             for ((o, name, hint) in EXTRAS) {

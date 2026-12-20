@@ -32,6 +32,8 @@ import dev.omalauncher.ui.Overlay
 import dev.omalauncher.ui.voice.AnswerCard
 import dev.omalauncher.ui.voice.FloatingBubble
 import dev.omalauncher.ui.voice.ScreenAskCard
+import dev.omalauncher.ui.voice.SkydivePill
+import dev.omalauncher.ui.voice.SkydivePointer
 import dev.omalauncher.ui.voice.TapOutline
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.VoiceSession
@@ -101,6 +103,36 @@ class ScreenAgent : AccessibilityService() {
     private var screenEvents: BroadcastReceiver? = null
 
     private val flashed by lazy { Overlay(this, movable = true, passThrough = true) }
+
+    private val pointer by lazy { Overlay(this, movable = true, passThrough = true) }
+
+    private val pill by lazy { Overlay(this, Gravity.TOP, movable = true) }
+
+    private val hidePointer = Runnable { pointer.hide() }
+
+    @MainThread
+    private fun showPointer(
+        area: Rect,
+        label: String?,
+    ) {
+        val d = resources.displayMetrics.density
+        main.removeCallbacks(hidePointer)
+        pointer.hide()
+        pointer.show { SkydivePointer((area.width() / d).dp, (area.height() / d).dp, label) }
+        pointer.place(area.left, area.top)
+        main.postDelayed(hidePointer, POINT_MS)
+    }
+
+    @MainThread
+    private fun showPill(on: Boolean) {
+        val skydive = runtime?.skydive
+        if (on && skydive != null) {
+            if (!pill.shown) pill.show { SkydivePill(skydive) }
+        } else {
+            pill.hide()
+            pointer.hide()
+        }
+    }
 
     private val awakeHolder by lazy { Overlay(this, keepsScreenOn = true, passThrough = true) }
 
@@ -332,8 +364,22 @@ class ScreenAgent : AccessibilityService() {
 
         fun settings(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+        @MainThread
+        fun pointAt(
+            area: Rect,
+            label: String?,
+        ) {
+            connected?.showPointer(area, label)
+        }
+
+        @MainThread
+        fun skydive(on: Boolean) {
+            connected?.showPill(on)
+        }
+
         private const val ASIDE_MS = 600L
         private const val FLASH_MS = 220L
+        private const val POINT_MS = 4_000L
         private const val AWAKE_MS = 30_000L
         private const val LOOK_AGAIN_MS = 150L
         private const val NO_APP_MS = 700L

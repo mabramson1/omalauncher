@@ -35,4 +35,5 @@ enum class Orb(
     Conversation("orbConversation", "conversation", true),
     BargeIn("orbBargeIn", "bargeIn", true),
     Gemini("orbGemini", "gemini", true),
+    Skydive("orbSkydive", "skydive", true),
 }
