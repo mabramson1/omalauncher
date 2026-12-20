@@ -206,4 +206,8 @@
     <string name="voice_conversation_hint">Di mode suara, ia mendengar lagi setelah tiap balasan lisan, jadi kamu tinggal terus bicara. Berhenti setelah 8 detik hening.</string>
     <string name="voice_barge_in">menyela dengan bicara</string>
     <string name="voice_barge_in_hint">Mulailah bicara saat ia berbicara dan ia berhenti untuk mendengar. Paling andal dengan headphone; di speaker, ia menunggu suara yang jelas lebih keras dari suaranya sendiri.</string>
+    <string name="voice_gemini">Gemini Live sebagai mata dan suara</string>
+    <string name="voice_gemini_hint">Tombol Gemini Live di mode suara, dan mengucapkan \"go live\" ke bola, membuka Gemini Live dengan berbagi layar: ia melihat dan bicara secara langsung, gratis. Sementara itu ketuk bola agar agenmu mengerjakan sesuatu; ia diam agar keduanya tak saling menyela.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">membuka Gemini Live: ia melihat dan bicara; ketuk bola saat ada yang perlu dikerjakan</string>
 </resources>

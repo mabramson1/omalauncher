@@ -27,6 +27,7 @@ import dev.omalauncher.apps.androidAppKey
 import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.ScreenStep
+import dev.omalauncher.system.GeminiLive
 import dev.omalauncher.voice.VideoFeed
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
@@ -216,6 +217,14 @@ class Runtime(
             else -> null
         }
 
+    val geminiLive by lazy { GeminiLive(context) { ScreenAgent.control } }
+
+    fun goLive(): Boolean {
+        if (!geminiLive.installed) return false
+        scope.launch { geminiLive.start(share = ScreenAgent.control != null) }
+        return true
+    }
+
     private fun fastPath(said: String): String? {
         if (!ScreenAgent.declared(context)) return null
         val name = screenTasks.match(said) ?: return null
@@ -315,7 +324,7 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath).also(::showVoiceLive).also(::sampleScreen) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive).also(::showVoiceLive).also(::sampleScreen) }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

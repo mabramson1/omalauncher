@@ -206,4 +206,8 @@
     <string name="voice_conversation_hint">音声モードでは、話し終えた返事のたびに再び聞き取るので、そのまま話し続けられます。8秒静かだと止まります。</string>
     <string name="voice_barge_in">話してさえぎる</string>
     <string name="voice_barge_in_hint">話している最中に話し始めると、止まって聞きます。ヘッドホンが最も確実です。スピーカーでは自分の声よりはっきり大きい声を待ちます。</string>
+    <string name="voice_gemini">Gemini Live を目と声に</string>
+    <string name="voice_gemini_hint">音声モードの Gemini Live ボタン、またはオーブに「go live」と言うと、画面を共有して Gemini Live を開きます。リアルタイムで見て話し、無料です。その間オーブをタップするとエージェントが操作します。かぶらないよう黙っています。</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">Gemini Live を開いています：見るのと話すのは Gemini、操作が必要ならオーブをタップ</string>
 </resources>

@@ -206,4 +206,8 @@
     <string name="voice_conversation_hint">在语音模式中，每次说完回复后会再听一次，你只要继续说。安静 8 秒后停止。</string>
     <string name="voice_barge_in">插话打断</string>
     <string name="voice_barge_in_hint">它说话时你一开口，它就停下来听。戴耳机最可靠；用扬声器时会等比它自己的声音明显更大的说话声。</string>
+    <string name="voice_gemini">以 Gemini Live 作为眼睛和声音</string>
+    <string name="voice_gemini_hint">语音模式中的 Gemini Live 按钮，或对球说“go live”，会打开共享屏幕的 Gemini Live：实时看、实时说，免费。同时点按球让你的代理动手；它会保持安静，两者不会抢话。</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">正在打开 Gemini Live：它负责看和说；需要动手时点按球</string>
 </resources>

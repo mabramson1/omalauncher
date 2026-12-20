@@ -208,4 +208,8 @@
     <string name="voice_conversation_hint">En modo de voz vuelve a escuchar tras cada respuesta hablada, así que solo sigues hablando. Para tras 8 segundos de silencio.</string>
     <string name="voice_barge_in">interrumpir hablando</string>
     <string name="voice_barge_in_hint">Empieza a hablar mientras habla y se detiene a escuchar. Más fiable con auriculares; con el altavoz espera una voz claramente más alta que la suya.</string>
+    <string name="voice_gemini">Gemini Live como ojos y voz</string>
+    <string name="voice_gemini_hint">Un botón de Gemini Live en el modo de voz, y decir «go live» al orbe, abren Gemini Live compartiendo la pantalla: ve y habla en tiempo real, gratis. Mientras, toca el orbe para que tu agente haga cosas; se queda callado para que no hablen a la vez.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">abriendo Gemini Live: ve y habla; toca el orbe cuando haya que hacer algo</string>
 </resources>

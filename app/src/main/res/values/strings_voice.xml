@@ -249,4 +249,8 @@
     <string name="voice_conversation_hint">In voice mode, it listens again after each spoken reply, so you just keep talking. It stops after 8 seconds of quiet.</string>
     <string name="voice_barge_in">talk over it</string>
     <string name="voice_barge_in_hint">Start talking while it speaks and it stops to listen. Most reliable with headphones; on the speaker, it waits for clearly louder speech than its own voice.</string>
+    <string name="voice_gemini">Gemini Live as the eyes and voice</string>
+    <string name="voice_gemini_hint">A Gemini Live button in voice mode, and saying \"go live\" to the orb, open Gemini Live sharing the screen: it sees and talks in real time, free. Tap the orb for your agent to do things meanwhile; it keeps quiet so the two don\'t talk over each other.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">opening Gemini Live: it sees and talks; tap the orb when something needs doing</string>
 </resources>

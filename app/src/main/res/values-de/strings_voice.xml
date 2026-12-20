@@ -207,4 +207,8 @@
     <string name="voice_conversation_hint">Im sprachmodus hört er nach jeder gesprochenen antwort wieder zu, du redest einfach weiter. Nach 8 sekunden stille hört er auf.</string>
     <string name="voice_barge_in">dazwischenreden</string>
     <string name="voice_barge_in_hint">Fang an zu reden, während er spricht, und er hört auf, um zuzuhören. Am zuverlässigsten mit kopfhörern; über den lautsprecher wartet er auf deutlich lautere sprache als seine eigene stimme.</string>
+    <string name="voice_gemini">Gemini Live als augen und stimme</string>
+    <string name="voice_gemini_hint">Ein Gemini-Live-knopf im sprachmodus und „go live“ zur kugel öffnen Gemini Live mit geteiltem bildschirm: es sieht und spricht in echtzeit, kostenlos. Tipp währenddessen auf die kugel, damit dein agent dinge erledigt; er bleibt still, damit die beiden sich nicht ins wort fallen.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">öffnet Gemini Live: es sieht und spricht; tipp auf die kugel, wenn etwas zu tun ist</string>
 </resources>

@@ -208,4 +208,8 @@
     <string name="voice_conversation_hint">In modalità vocale torna ad ascoltare dopo ogni risposta parlata, così continui solo a parlare. Si ferma dopo 8 secondi di silenzio.</string>
     <string name="voice_barge_in">interrompere parlando</string>
     <string name="voice_barge_in_hint">Inizia a parlare mentre parla e si ferma ad ascoltare. Più affidabile con le cuffie; con l’altoparlante aspetta una voce chiaramente più forte della sua.</string>
+    <string name="voice_gemini">Gemini Live come occhi e voce</string>
+    <string name="voice_gemini_hint">Un pulsante Gemini Live nella modalità vocale, e dire «go live» alla sfera, aprono Gemini Live condividendo lo schermo: vede e parla in tempo reale, gratis. Intanto tocca la sfera perché il tuo agente faccia le cose; resta in silenzio così i due non si parlano sopra.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">apre Gemini Live: vede e parla; tocca la sfera quando c’è da fare qualcosa</string>
 </resources>

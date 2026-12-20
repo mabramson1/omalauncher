@@ -207,4 +207,8 @@
     <string name="voice_conversation_hint">Ses modunda her sesli yanıttan sonra yeniden dinler, sen sadece konuşmaya devam edersin. 8 saniye sessizlikten sonra durur.</string>
     <string name="voice_barge_in">sözünü kes</string>
     <string name="voice_barge_in_hint">O konuşurken konuşmaya başla, durup dinler. En güvenilir kulaklıkla; hoparlörde kendi sesinden belirgin biçimde yüksek bir konuşma bekler.</string>
+    <string name="voice_gemini">göz ve ses olarak Gemini Live</string>
+    <string name="voice_gemini_hint">Ses modundaki Gemini Live düğmesi ve küreye \"go live\" demek, ekranı paylaşarak Gemini Live\'ı açar: gerçek zamanlı görür ve konuşur, ücretsiz. Bu sırada ajanının işleri yapması için küreye dokun; ikisi birbirinin sözünü kesmesin diye sessiz kalır.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">Gemini Live açılıyor: görür ve konuşur; bir şey yapılması gerektiğinde küreye dokun</string>
 </resources>

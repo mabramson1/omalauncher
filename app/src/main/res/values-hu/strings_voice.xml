@@ -207,4 +207,8 @@
     <string name="voice_conversation_hint">Hangmódban minden kimondott válasz után újra figyel, így csak beszélsz tovább. 8 másodperc csend után leáll.</string>
     <string name="voice_barge_in">közbeszólás</string>
     <string name="voice_barge_in_hint">Kezdj beszélni, miközben beszél, és megáll, hogy figyeljen. Fülhallgatóval a legmegbízhatóbb; hangszórón a sajátjánál jól hallhatóan hangosabb beszédre vár.</string>
+    <string name="voice_gemini">Gemini Live mint szem és hang</string>
+    <string name="voice_gemini_hint">A hangmód Gemini Live gombja és a gömbnek mondott „go live” megnyitja a Gemini Live-ot képernyőmegosztással: valós időben lát és beszél, ingyen. Közben koppints a gömbre, hogy az ügynököd intézze a dolgokat; csendben marad, hogy ne beszéljenek egymás szavába.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">megnyitja a Gemini Live-ot: lát és beszél; koppints a gömbre, ha valamit el kell intézni</string>
 </resources>

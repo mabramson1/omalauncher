@@ -242,4 +242,8 @@
     <string name="voice_conversation_hint">Ở chế độ giọng nói, nó nghe lại sau mỗi câu trả lời bằng lời, bạn chỉ việc nói tiếp. Dừng sau 8 giây im lặng.</string>
     <string name="voice_barge_in">nói chen ngang</string>
     <string name="voice_barge_in_hint">Bắt đầu nói khi nó đang nói và nó sẽ dừng để nghe. Ổn định nhất với tai nghe; khi dùng loa, nó chờ giọng nói to hơn rõ rệt so với giọng của nó.</string>
+    <string name="voice_gemini">Gemini Live làm mắt và giọng nói</string>
+    <string name="voice_gemini_hint">Nút Gemini Live trong chế độ giọng nói, hoặc nói \"go live\" với quả cầu, sẽ mở Gemini Live kèm chia sẻ màn hình: nó nhìn và nói theo thời gian thực, miễn phí. Trong lúc đó chạm quả cầu để tác tử làm việc; nó giữ im lặng để hai bên không nói chồng lên nhau.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">đang mở Gemini Live: nó nhìn và nói; chạm quả cầu khi cần làm gì đó</string>
 </resources>

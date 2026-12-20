@@ -377,7 +377,7 @@ class FloatingBubble(
             }
         }
         LaunchedEffect(voice) {
-            snapshotFlow { speaker.speaking && voice.talkHere && voice.orb(Orb.BargeIn) && !speech.listening && !voice.typing }.collect { on ->
+            snapshotFlow { speaker.speaking && voice.talkHere && voice.orb(Orb.BargeIn) && !speech.listening && !voice.typing && runtime()?.geminiLive?.live() != true }.collect { on ->
                 if (on) {
                     barge.start {
                         voice.hush()

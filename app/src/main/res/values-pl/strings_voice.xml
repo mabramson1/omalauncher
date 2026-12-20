@@ -251,4 +251,8 @@
     <string name="voice_conversation_hint">W trybie głosowym po każdej wypowiedzianej odpowiedzi znów słucha, więc po prostu mówisz dalej. Przestaje po 8 sekundach ciszy.</string>
     <string name="voice_barge_in">przerywaj mówiąc</string>
     <string name="voice_barge_in_hint">Zacznij mówić, gdy on mówi, a przerwie, by słuchać. Najpewniej działa ze słuchawkami; na głośniku czeka na mowę wyraźnie głośniejszą od własnego głosu.</string>
+    <string name="voice_gemini">Gemini Live jako oczy i głos</string>
+    <string name="voice_gemini_hint">Przycisk Gemini Live w trybie głosowym i powiedzenie „go live” do kuli otwierają Gemini Live z udostępnionym ekranem: widzi i mówi na żywo, za darmo. W tym czasie stuknij kulę, by twój agent coś zrobił; milczy, żeby nie mówili naraz.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">otwiera Gemini Live: widzi i mówi; stuknij kulę, gdy trzeba coś zrobić</string>
 </resources>

@@ -209,4 +209,8 @@
     <string name="voice_conversation_hint">V hlasovém režimu po každé vyslovené odpovědi znovu poslouchá, takže prostě mluvíš dál. Po 8 sekundách ticha přestane.</string>
     <string name="voice_barge_in">skočit do řeči</string>
     <string name="voice_barge_in_hint">Začni mluvit, zatímco mluví, a zastaví se, aby poslouchal. Nejspolehlivější se sluchátky; na reproduktoru čeká na řeč zřetelně hlasitější než jeho vlastní hlas.</string>
+    <string name="voice_gemini">Gemini Live jako oči a hlas</string>
+    <string name="voice_gemini_hint">Tlačítko Gemini Live v hlasovém režimu a věta „go live“ kouli otevřou Gemini Live se sdílením obrazovky: vidí a mluví v reálném čase, zdarma. Mezitím klepni na kouli, ať tvůj agent věci udělá; mlčí, aby se ti dva nepřekřikovali.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">otevírá Gemini Live: vidí a mluví; když je potřeba něco udělat, klepni na kouli</string>
 </resources>

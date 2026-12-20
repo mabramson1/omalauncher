@@ -32,6 +32,7 @@ import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
 import kotlinx.coroutines.Dispatchers
+import dev.omalauncher.system.GeminiLive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -54,6 +55,8 @@ class VoiceSession(
     private val isScreenShot: (String) -> Boolean = { false },
     private val trail: () -> List<List<String>> = { emptyList() },
     private val fastPath: (String) -> String? = { null },
+    private val geminiLive: () -> Boolean = { false },
+    private val goLive: () -> Boolean = { false },
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
@@ -547,6 +550,12 @@ class VoiceSession(
         if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return
         if (agent == null) return
         if (!auto) autoTurns = 0
+        if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Gemini) && GeminiLive.ASKED.containsMatchIn(said) && goLive()) {
+            transcript += Entry("you", said)
+            transcript += Entry("note", str(R.string.voice_note_gemini))
+            saveTranscript()
+            return
+        }
         val task = if (!auto && approvals.isEmpty() && attached.isEmpty() && turns == 0 && orb(Orb.FastPath)) fastPath(said) else null
         if (task != null) {
             transcript += Entry("you", said)
@@ -667,7 +676,8 @@ class VoiceSession(
             }
         toldTyping = typing
         val hint = if (hinted) null else hints().also { hinted = true }
-        val all = listOfNotNull(note, hint).joinToString(" ").ifEmpty { null }
+        val live = GEMINI_HANDS.takeIf { orb(Orb.Gemini) && geminiLive() }
+        val all = listOfNotNull(note, live, hint).joinToString(" ").ifEmpty { null }
         return if (all == null) said else "($all)\n\n$said"
     }
 
@@ -1154,7 +1164,7 @@ class VoiceSession(
         text: String,
         reply: Boolean = false,
     ) {
-        if (typing || hushed || (reply && brief) || (reply && watchTurn)) return
+        if (typing || hushed || (reply && brief) || (reply && watchTurn) || (orb(Orb.Gemini) && geminiLive())) return
         val clean = spokenText(text)
         if (clean.isEmpty()) return
         speaker.speak(clean)
@@ -1280,6 +1290,9 @@ class VoiceSession(
         private const val AUTO_NOTES =
             "When you finish something on the screen and learned what would make the next time quicker in that app (where a button is, an intro or ad to skip, a setting like game speed), " +
                 "keep it in one line with `omalauncher screen note <text>` while the app is in front; skip it when there's nothing new."
+        private const val GEMINI_HANDS =
+            "Gemini Live is open: the user is talking with Gemini, which sees the screen and answers out loud. You're the hands: do on the screen what the user asks, " +
+                "keep your reply to a few words since Gemini does the talking, and don't repeat what Gemini says."
         private const val UNDO = "When the user says undo, reverse your last screen action with `omalauncher screen undo`, once per action to undo."
         private const val SOLVER =
             "In Balatro, don't work out hands in your head: read the hand, jokers and hand levels off the screen and run `omalauncher game balatro` (see --help), " +

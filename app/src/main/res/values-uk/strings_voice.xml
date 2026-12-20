@@ -209,4 +209,8 @@
     <string name="voice_conversation_hint">У голосовому режимі після кожної сказаної відповіді знову слухає, тож просто говори далі. Зупиняється після 8 секунд тиші.</string>
     <string name="voice_barge_in">перебивати голосом</string>
     <string name="voice_barge_in_hint">Почни говорити, поки він говорить, і він замовкне, щоб слухати. Найнадійніше з навушниками; через динамік чекає мовлення помітно гучнішого за його власний голос.</string>
+    <string name="voice_gemini">Gemini Live як очі й голос</string>
+    <string name="voice_gemini_hint">Кнопка Gemini Live в голосовому режимі та фраза «go live» кулі відкривають Gemini Live з показом екрана: він бачить і говорить у реальному часі, безплатно. Тим часом торкнися кулі, щоб агент робив справи; він мовчить, щоб вони не перебивали одне одного.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">відкриває Gemini Live: він бачить і говорить; торкнися кулі, коли треба щось зробити</string>
 </resources>

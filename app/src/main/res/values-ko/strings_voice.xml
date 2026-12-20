@@ -248,4 +248,8 @@
     <string name="voice_conversation_hint">음성 모드에서 말로 답한 뒤마다 다시 들으니 계속 말하기만 하면 됩니다. 8초 동안 조용하면 멈춥니다.</string>
     <string name="voice_barge_in">말로 끼어들기</string>
     <string name="voice_barge_in_hint">말하는 도중 말을 시작하면 멈추고 듣습니다. 헤드폰이 가장 확실하고, 스피커에서는 자기 목소리보다 확실히 큰 말소리를 기다립니다.</string>
+    <string name="voice_gemini">Gemini Live를 눈과 목소리로</string>
+    <string name="voice_gemini_hint">음성 모드의 Gemini Live 버튼이나 오브에 \"go live\"라고 말하면 화면을 공유한 채 Gemini Live가 열립니다. 실시간으로 보고 말하며 무료입니다. 그동안 오브를 탭하면 에이전트가 작업하고, 겹치지 않도록 조용히 있습니다.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">Gemini Live 여는 중: 보고 말하는 건 Gemini, 할 일이 있으면 오브를 탭하세요</string>
 </resources>

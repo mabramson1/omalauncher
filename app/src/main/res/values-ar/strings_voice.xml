@@ -253,4 +253,8 @@
     <string name="voice_conversation_hint">في وضع الصوت يستمع مجددًا بعد كل رد منطوق، فتواصل الكلام فقط. يتوقف بعد 8 ثوانٍ من الصمت.</string>
     <string name="voice_barge_in">المقاطعة بالكلام</string>
     <string name="voice_barge_in_hint">ابدأ الكلام أثناء حديثه فيتوقف ليستمع. أكثر موثوقية مع السماعات؛ على مكبر الصوت ينتظر كلامًا أعلى بوضوح من صوته.</string>
+    <string name="voice_gemini">Gemini Live عينين وصوتًا</string>
+    <string name="voice_gemini_hint">زر Gemini Live في وضع الصوت، وقول \"go live\" للكرة، يفتحان Gemini Live مع مشاركة الشاشة: يرى ويتحدث فورًا ومجانًا. انقر الكرة ليقوم وكيلك بالمهام في الأثناء؛ ويبقى صامتًا كي لا يتحدث الاثنان معًا.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">فتح Gemini Live: يرى ويتحدث؛ انقر الكرة حين يلزم تنفيذ شيء</string>
 </resources>

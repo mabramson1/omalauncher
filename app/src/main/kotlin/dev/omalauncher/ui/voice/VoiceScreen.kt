@@ -315,6 +315,9 @@ fun VoiceScreen(
                         }
                     }
                 }
+                if (ready && session.orb(Orb.Gemini) && runtime.geminiLive.installed) {
+                    Chip(stringResource(R.string.voice_gemini_button), Palette.accent) { runtime.goLive() }
+                }
                 if (ready && session.orb(Orb.Video) && !session.feed.live) {
                     Chip("○ " + stringResource(R.string.voice_video_button), Palette.muted) { session.videoOn(true) }
                 }

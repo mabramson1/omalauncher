@@ -206,4 +206,8 @@
     <string name="voice_conversation_hint">ในโหมดเสียง จะฟังอีกครั้งหลังทุกคำตอบที่พูด คุณแค่พูดต่อไป และหยุดหลังเงียบ 8 วินาที</string>
     <string name="voice_barge_in">พูดแทรก</string>
     <string name="voice_barge_in_hint">เริ่มพูดขณะที่มันพูด แล้วมันจะหยุดฟัง ใช้กับหูฟังได้แน่นอนที่สุด ถ้าใช้ลำโพงจะรอเสียงพูดที่ดังกว่าเสียงของมันเองอย่างชัดเจน</string>
+    <string name="voice_gemini">ใช้ Gemini Live เป็นตาและเสียง</string>
+    <string name="voice_gemini_hint">ปุ่ม Gemini Live ในโหมดเสียง และการพูด \"go live\" กับลูกบอล จะเปิด Gemini Live พร้อมแชร์หน้าจอ มันเห็นและพูดได้ทันที ฟรี ระหว่างนั้นแตะลูกบอลให้เอเจนต์ของคุณลงมือทำ มันจะเงียบไว้เพื่อไม่ให้พูดทับกัน</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">กำลังเปิด Gemini Live: มันดูและพูด แตะลูกบอลเมื่อต้องลงมือทำ</string>
 </resources>

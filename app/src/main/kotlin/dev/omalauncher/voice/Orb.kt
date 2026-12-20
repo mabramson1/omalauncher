@@ -34,4 +34,5 @@ enum class Orb(
     FastPath("orbFastPath", "fastPath", true),
     Conversation("orbConversation", "conversation", true),
     BargeIn("orbBargeIn", "bargeIn", true),
+    Gemini("orbGemini", "gemini", true),
 }

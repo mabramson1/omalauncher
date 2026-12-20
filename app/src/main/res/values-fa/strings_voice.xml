@@ -249,4 +249,8 @@
     <string name="voice_conversation_hint">در حالت صدا بعد از هر پاسخ گفتاری دوباره گوش می‌دهد، پس فقط به حرف زدن ادامه بده. بعد از ۸ ثانیه سکوت می‌ایستد.</string>
     <string name="voice_barge_in">وسط حرفش حرف بزن</string>
     <string name="voice_barge_in_hint">وقتی حرف می‌زند شروع به حرف زدن کن تا بایستد و گوش دهد. با هدفون مطمئن‌تر است؛ روی بلندگو منتظر صدایی آشکارا بلندتر از صدای خودش می‌ماند.</string>
+    <string name="voice_gemini">Gemini Live به‌عنوان چشم و صدا</string>
+    <string name="voice_gemini_hint">دکمه Gemini Live در حالت صدا، و گفتن «go live» به گوی، Gemini Live را با اشتراک صفحه باز می‌کنند: بی‌درنگ و رایگان می‌بیند و حرف می‌زند. در همین حین روی گوی بزن تا عاملت کارها را انجام دهد؛ ساکت می‌ماند تا هم‌زمان حرف نزنند.</string>
+    <string name="voice_gemini_button">Gemini Live</string>
+    <string name="voice_note_gemini">در حال باز کردن Gemini Live: می‌بیند و حرف می‌زند؛ وقتی کاری باید انجام شود روی گوی بزن</string>
 </resources>

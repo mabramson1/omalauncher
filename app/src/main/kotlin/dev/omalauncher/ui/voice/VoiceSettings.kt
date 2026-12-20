@@ -441,6 +441,7 @@ private val SCREEN_EXTRAS =
 private val EXTRAS =
     listOf(
         Triple(Orb.AutoModel, R.string.voice_auto_model, R.string.voice_auto_model_hint),
+        Triple(Orb.Gemini, R.string.voice_gemini, R.string.voice_gemini_hint),
         Triple(Orb.Conversation, R.string.voice_conversation, R.string.voice_conversation_hint),
         Triple(Orb.BargeIn, R.string.voice_barge_in, R.string.voice_barge_in_hint),
         Triple(Orb.CheckIn, R.string.voice_check_in, R.string.voice_check_in_hint),
