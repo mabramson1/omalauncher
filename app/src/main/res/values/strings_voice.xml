@@ -245,4 +245,8 @@
     <string name="voice_video_screen">screen</string>
     <string name="voice_video_flip">flip</string>
     <string name="voice_video_off">off</string>
+    <string name="voice_conversation">hands-free conversation</string>
+    <string name="voice_conversation_hint">In voice mode, it listens again after each spoken reply, so you just keep talking. It stops after 8 seconds of quiet.</string>
+    <string name="voice_barge_in">talk over it</string>
+    <string name="voice_barge_in_hint">Start talking while it speaks and it stops to listen. Most reliable with headphones; on the speaker, it waits for clearly louder speech than its own voice.</string>
 </resources>

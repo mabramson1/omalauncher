@@ -202,4 +202,8 @@
     <string name="voice_video_screen">画面</string>
     <string name="voice_video_flip">切り替え</string>
     <string name="voice_video_off">オフ</string>
+    <string name="voice_conversation">ハンズフリー会話</string>
+    <string name="voice_conversation_hint">音声モードでは、話し終えた返事のたびに再び聞き取るので、そのまま話し続けられます。8秒静かだと止まります。</string>
+    <string name="voice_barge_in">話してさえぎる</string>
+    <string name="voice_barge_in_hint">話している最中に話し始めると、止まって聞きます。ヘッドホンが最も確実です。スピーカーでは自分の声よりはっきり大きい声を待ちます。</string>
 </resources>

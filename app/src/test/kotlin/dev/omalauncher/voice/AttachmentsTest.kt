@@ -44,4 +44,9 @@ class AttachmentsTest {
             VoiceSession.withAttachments("what is this?", listOf(sheet)),
         )
     }
+
+    @Test fun aPictureSentWithTheMessageIsntReadFromAFile() {
+        val shot = Attachment.Picture(File("/x/a.jpg"), "/root/.cache/a.jpg")
+        assertEquals("[The user attached a picture, here with the message (also at /root/.cache/a.jpg).]\n\nhi", VoiceSession.withAttachments("hi", listOf(shot), inline = true))
+    }
 }

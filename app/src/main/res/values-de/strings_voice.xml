@@ -203,4 +203,8 @@
     <string name="voice_video_screen">bildschirm</string>
     <string name="voice_video_flip">umdrehen</string>
     <string name="voice_video_off">aus</string>
+    <string name="voice_conversation">freihändiges gespräch</string>
+    <string name="voice_conversation_hint">Im sprachmodus hört er nach jeder gesprochenen antwort wieder zu, du redest einfach weiter. Nach 8 sekunden stille hört er auf.</string>
+    <string name="voice_barge_in">dazwischenreden</string>
+    <string name="voice_barge_in_hint">Fang an zu reden, während er spricht, und er hört auf, um zuzuhören. Am zuverlässigsten mit kopfhörern; über den lautsprecher wartet er auf deutlich lautere sprache als seine eigene stimme.</string>
 </resources>

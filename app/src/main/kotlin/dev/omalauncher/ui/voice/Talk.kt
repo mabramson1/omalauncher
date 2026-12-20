@@ -15,6 +15,7 @@ import dev.omalauncher.voice.VoiceSession
 internal fun rememberTalk(
     session: VoiceSession,
     speech: Speech,
+    waitStop: Long = QUIET_STOP_MS,
     ask: (String) -> Unit = session::ask,
 ): () -> Unit {
     val context = LocalContext.current
@@ -25,7 +26,7 @@ internal fun rememberTalk(
         session.hush()
         // Android's recognizers' own end of speech cuts in at a breath.
         val after = session.sendAfter.takeIf { it > 0 } ?: QUIET_STOP_MS
-        speech.start(hold = true, quietStop = after, waitStop = QUIET_STOP_MS) { heard -> if (heard.isNotBlank()) ask(heard) }
+        speech.start(hold = true, quietStop = after, waitStop = waitStop) { heard -> if (heard.isNotBlank()) ask(heard) }
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) listen() }

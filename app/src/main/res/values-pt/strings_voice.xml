@@ -204,4 +204,8 @@
     <string name="voice_video_screen">ecrã</string>
     <string name="voice_video_flip">virar</string>
     <string name="voice_video_off">desligar</string>
+    <string name="voice_conversation">conversa mãos-livres</string>
+    <string name="voice_conversation_hint">No modo de voz, volta a ouvir depois de cada resposta falada, por isso é só continuares a falar. Para após 8 segundos de silêncio.</string>
+    <string name="voice_barge_in">interromper a falar</string>
+    <string name="voice_barge_in_hint">Começa a falar enquanto ele fala e ele para para ouvir. Mais fiável com auscultadores; no altifalante, espera por uma voz claramente mais alta do que a sua.</string>
 </resources>

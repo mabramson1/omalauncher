@@ -202,4 +202,8 @@
     <string name="voice_video_screen">หน้าจอ</string>
     <string name="voice_video_flip">สลับ</string>
     <string name="voice_video_off">ปิด</string>
+    <string name="voice_conversation">สนทนาแบบแฮนด์ฟรี</string>
+    <string name="voice_conversation_hint">ในโหมดเสียง จะฟังอีกครั้งหลังทุกคำตอบที่พูด คุณแค่พูดต่อไป และหยุดหลังเงียบ 8 วินาที</string>
+    <string name="voice_barge_in">พูดแทรก</string>
+    <string name="voice_barge_in_hint">เริ่มพูดขณะที่มันพูด แล้วมันจะหยุดฟัง ใช้กับหูฟังได้แน่นอนที่สุด ถ้าใช้ลำโพงจะรอเสียงพูดที่ดังกว่าเสียงของมันเองอย่างชัดเจน</string>
 </resources>

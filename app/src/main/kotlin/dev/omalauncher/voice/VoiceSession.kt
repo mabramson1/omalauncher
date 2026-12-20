@@ -1,14 +1,18 @@
 package dev.omalauncher.voice
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.Base64
 import android.util.Log
 import androidx.annotation.MainThread
+import androidx.annotation.WorkerThread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -165,7 +169,7 @@ class VoiceSession(
             val file =
                 withContext(Dispatchers.IO) {
                     pictures.dir.listFiles()?.sortedBy { it.lastModified() }?.dropLast(MAX_PICTURES - 1)?.forEach { it.delete() }
-                    pictures.save(uri, mime).also { Reference.reachabilityFence(keep) }
+                    pictures.save(uri, mime).also { Reference.reachabilityFence(keep) }?.also(::shrink)
                 }
             attaching--
             val guest = file?.let(pictures::guestPath)
@@ -406,11 +410,39 @@ class VoiceSession(
         val span = ages.first()
         attaching++
         scope.launch {
-            val file = withContext(Dispatchers.IO) { VideoSheet.write(frames, ages, File(pictures.dir, "video-${System.currentTimeMillis()}.jpg")) }
+            val file = withContext(Dispatchers.IO) { VideoSheet.write(frames, ages, File(pictures.dir, "video-${System.currentTimeMillis()}.jpg"))?.also(::shrink) }
             attaching--
             val guest = file?.let(pictures::guestPath) ?: return@launch
             attached += Attachment.Picture(file, guest, video = span.coerceAtLeast(1))
         }
+    }
+
+    @WorkerThread
+    private fun shrink(file: File) {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        val side = maxOf(bounds.outWidth, bounds.outHeight)
+        if (side <= 0 || (side <= INLINE_SIDE && file.length() <= INLINE_BYTES)) return
+        var sample = 1
+        while (side / (sample * 2) >= INLINE_SIDE) sample *= 2
+        val decoded = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return
+        val scale = minOf(1f, INLINE_SIDE.toFloat() / maxOf(decoded.width, decoded.height))
+        val sized = if (scale < 1f) Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt(), (decoded.height * scale).toInt(), true) else decoded
+        runCatching { file.outputStream().use { sized.compress(Bitmap.CompressFormat.JPEG, INLINE_QUALITY, it) } }
+        if (sized !== decoded) sized.recycle()
+        decoded.recycle()
+    }
+
+    private fun inlined(p: Attachment.Picture): LinkImage? {
+        val bytes = runCatching { p.file.readBytes() }.getOrNull()?.takeIf { it.size in 1..INLINE_MAX } ?: return null
+        val mime =
+            when {
+                bytes.size > 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() -> "image/jpeg"
+                bytes.size > 4 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte() -> "image/png"
+                bytes.size > 12 && String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP" -> "image/webp"
+                else -> return null
+            }
+        return LinkImage(mime, Base64.encodeToString(bytes, Base64.NO_WRAP), p.guestPath)
     }
 
     private fun watch() {
@@ -573,16 +605,18 @@ class VoiceSession(
             asked = lastEvent
             heardBack = false
         }
-        val message = withAttachments(said, parts)
+        val inline = link?.sees == true
+        val message = withAttachments(said, parts, inline)
         val text = about?.let { "${it.prompt}\n\n$message" } ?: message
         about?.let { aboutSent = it }
         about = null
         if (orb(Orb.AutoModel)) link?.retune(!auto && quick(said))
-        link?.prompt(withNote(text))
+        val images = if (inline) parts.filterIsInstance<Attachment.Picture>().mapNotNull(::inlined) else emptyList()
+        link?.prompt(withNote(text), images)
         checkIn()
     }
 
-    private fun quick(said: String) = said.split(Regex("\\s+")).size <= QUICK_WORDS && !TASKY.containsMatchIn(said) && !feed.live
+    private fun quick(said: String) = said.split(Regex("\\s+")).size <= QUICK_WORDS && !TASKY.containsMatchIn(said)
 
     private fun checkIn() {
         checkIns?.cancel()
@@ -1308,6 +1342,7 @@ class VoiceSession(
         internal fun withAttachments(
             said: String,
             parts: List<Attachment>,
+            inline: Boolean = false,
         ): String {
             if (parts.isEmpty()) return said
             val lines = mutableListOf<String>()
@@ -1315,10 +1350,11 @@ class VoiceSession(
                 when (a) {
                     is Attachment.Picture ->
                         lines +=
-                            if (a.video > 0) {
-                                "[What the camera or screen showed over the last ${(a.video + 999) / 1000} seconds, as one picture of frames, oldest first, each labelled with its time: ${a.guestPath} — look at it.]"
-                            } else {
-                                "[The user attached a picture: ${a.guestPath} — look at it.]"
+                            when {
+                                a.video > 0 && inline -> "[Attached: what the camera or screen showed over the last ${(a.video + 999) / 1000} seconds, as one picture of frames, oldest first, each labelled with its time (also at ${a.guestPath}).]"
+                                a.video > 0 -> "[What the camera or screen showed over the last ${(a.video + 999) / 1000} seconds, as one picture of frames, oldest first, each labelled with its time: ${a.guestPath} — look at it.]"
+                                inline -> "[The user attached a picture, here with the message (also at ${a.guestPath}).]"
+                                else -> "[The user attached a picture: ${a.guestPath} — look at it.]"
                             }
                     is Attachment.Pasted -> {
                         // Longer than any run of backticks in it, so a code block inside doesn't end the fence.
@@ -1334,6 +1370,10 @@ class VoiceSession(
         internal fun said(lines: List<Entry>) = lines.any { it.byUser }
 
         private const val MAX_PICTURES = 30
+        private const val INLINE_SIDE = 1568
+        private const val INLINE_BYTES = 1_500_000L
+        private const val INLINE_MAX = 4_000_000
+        private const val INLINE_QUALITY = 85
 
         const val DEFAULT_RATE = 1.25f
 

@@ -238,4 +238,8 @@
     <string name="voice_video_screen">màn hình</string>
     <string name="voice_video_flip">đổi</string>
     <string name="voice_video_off">tắt</string>
+    <string name="voice_conversation">trò chuyện rảnh tay</string>
+    <string name="voice_conversation_hint">Ở chế độ giọng nói, nó nghe lại sau mỗi câu trả lời bằng lời, bạn chỉ việc nói tiếp. Dừng sau 8 giây im lặng.</string>
+    <string name="voice_barge_in">nói chen ngang</string>
+    <string name="voice_barge_in_hint">Bắt đầu nói khi nó đang nói và nó sẽ dừng để nghe. Ổn định nhất với tai nghe; khi dùng loa, nó chờ giọng nói to hơn rõ rệt so với giọng của nó.</string>
 </resources>

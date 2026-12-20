@@ -202,4 +202,8 @@
     <string name="voice_video_screen">屏幕</string>
     <string name="voice_video_flip">切换镜头</string>
     <string name="voice_video_off">关闭</string>
+    <string name="voice_conversation">免手持对话</string>
+    <string name="voice_conversation_hint">在语音模式中，每次说完回复后会再听一次，你只要继续说。安静 8 秒后停止。</string>
+    <string name="voice_barge_in">插话打断</string>
+    <string name="voice_barge_in_hint">它说话时你一开口，它就停下来听。戴耳机最可靠；用扬声器时会等比它自己的声音明显更大的说话声。</string>
 </resources>

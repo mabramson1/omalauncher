@@ -204,4 +204,8 @@
     <string name="voice_video_screen">écran</string>
     <string name="voice_video_flip">retourner</string>
     <string name="voice_video_off">arrêter</string>
+    <string name="voice_conversation">conversation mains libres</string>
+    <string name="voice_conversation_hint">En mode vocal, il écoute à nouveau après chaque réponse parlée : tu n’as qu’à continuer à parler. Il s’arrête après 8 secondes de silence.</string>
+    <string name="voice_barge_in">lui couper la parole</string>
+    <string name="voice_barge_in_hint">Commence à parler pendant qu’il parle et il s’arrête pour écouter. Plus fiable avec des écouteurs ; sur le haut-parleur, il attend une voix nettement plus forte que la sienne.</string>
 </resources>

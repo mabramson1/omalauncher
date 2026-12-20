@@ -405,4 +405,41 @@ class AgentLinkTest {
         assertEquals(null, AgentLink.parse("Loading model..."))
         assertTrue(ClaudeLink(write).read("Loading model...").isEmpty())
     }
+
+    @Test fun picturesGoWithTheMessageWhereTheAgentTakesThem() {
+        val shot = LinkImage("image/jpeg", "AAAA", "/root/.cache/v.jpg")
+        val claude = ClaudeLink(write)
+        assertTrue(claude.sees)
+        claude.prompt("what is this?", listOf(shot))
+        val content = written.last().getJSONObject("message").getJSONArray("content")
+        assertEquals("base64", content.getJSONObject(0).getJSONObject("source").getString("type"))
+        assertEquals("AAAA", content.getJSONObject(0).getJSONObject("source").getString("data"))
+        assertEquals("what is this?", content.getJSONObject(1).getString("text"))
+        claude.prompt("plain")
+        assertEquals("plain", written.last().getJSONObject("message").getString("content"))
+
+        val codex = CodexLink(write)
+        codex.open(null)
+        codex.read("""{"id":1,"result":{"userAgent":"codex"}}""")
+        codex.prompt("look", listOf(shot))
+        codex.read("""{"id":2,"result":{"thread":{"id":"t1"}}}""")
+        val input = written.last().getJSONObject("params").getJSONArray("input")
+        assertEquals("localImage", input.getJSONObject(1).getString("type"))
+        assertEquals("/root/.cache/v.jpg", input.getJSONObject(1).getString("path"))
+
+        val acp = AcpLink(write, "agy acp")
+        acp.open(null)
+        acp.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentCapabilities":{"promptCapabilities":{"image":true}}}}""")
+        assertTrue(acp.sees)
+        acp.prompt("look", listOf(shot))
+        acp.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"g1"}}""")
+        val prompt = written.last().getJSONObject("params").getJSONArray("prompt")
+        assertEquals("image", prompt.getJSONObject(0).getString("type"))
+        assertEquals("image/jpeg", prompt.getJSONObject(0).getString("mimeType"))
+
+        val blind = AcpLink(write, "grok agent stdio")
+        blind.open(null)
+        blind.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
+        assertFalse(blind.sees)
+    }
 }

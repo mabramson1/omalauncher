@@ -57,10 +57,18 @@ sealed interface LinkEvent {
     ) : LinkEvent
 }
 
+data class LinkImage(
+    val mime: String,
+    val base64: String,
+    val path: String,
+)
+
 abstract class AgentLink(
     protected val write: (String) -> Unit,
 ) {
     var fast = false
+
+    open val sees: Boolean get() = false
 
     open fun retune(quick: Boolean) {
         fast = quick
@@ -70,7 +78,10 @@ abstract class AgentLink(
 
     open fun open(resume: String?): List<LinkEvent> = emptyList()
 
-    abstract fun prompt(text: String)
+    abstract fun prompt(
+        text: String,
+        images: List<LinkImage> = emptyList(),
+    )
 
     abstract fun cancel()
 
@@ -178,7 +189,23 @@ class ClaudeLink(
         return listOf(LinkEvent.Ready)
     }
 
-    override fun prompt(text: String) = send(json("type" to "user", "message" to json("role" to "user", "content" to text)))
+    override val sees get() = true
+
+    override fun prompt(
+        text: String,
+        images: List<LinkImage>,
+    ) {
+        val content: Any =
+            if (images.isEmpty()) {
+                text
+            } else {
+                JSONArray().apply {
+                    for (i in images) put(json("type" to "image", "source" to json("type" to "base64", "media_type" to i.mime, "data" to i.base64)))
+                    put(json("type" to "text", "text" to text))
+                }
+            }
+        send(json("type" to "user", "message" to json("role" to "user", "content" to content)))
+    }
 
     override fun retune(quick: Boolean) {
         if (quick == fast) return
@@ -277,9 +304,12 @@ abstract class RpcLink(
     private val calls = HashMap<Int, (JSONObject?, JSONObject?) -> List<LinkEvent>>()
     private var ready = false
     private var inFlight = false
-    private val queue = ArrayDeque<String>()
+    private val queue = ArrayDeque<Pair<String, List<LinkImage>>>()
 
-    protected abstract fun startTurn(text: String)
+    protected abstract fun startTurn(
+        text: String,
+        images: List<LinkImage>,
+    )
 
     protected abstract fun handle(
         method: String,
@@ -287,8 +317,11 @@ abstract class RpcLink(
         params: JSONObject,
     ): List<LinkEvent>?
 
-    final override fun prompt(text: String) {
-        queue.addLast(text)
+    final override fun prompt(
+        text: String,
+        images: List<LinkImage>,
+    ) {
+        queue.addLast(text to images)
         next()
     }
 
@@ -309,7 +342,8 @@ abstract class RpcLink(
     private fun next() {
         if (!ready || inFlight || queue.isEmpty()) return
         inFlight = true
-        startTurn(queue.removeFirst())
+        val (text, images) = queue.removeFirst()
+        startTurn(text, images)
     }
 
     final override fun read(ev: JSONObject): List<LinkEvent> {
@@ -373,8 +407,9 @@ class AcpLink(
         val fs = json("readTextFile" to false, "writeTextFile" to false)
         // Forms, for questions: without them Hermes asks as a permission request, its choices as "allow" options.
         val capabilities = json("fs" to fs, "terminal" to false, "elicitation" to json("form" to JSONObject()))
-        call("initialize", json("protocolVersion" to 1, "clientCapabilities" to capabilities)) { _, error ->
+        call("initialize", json("protocolVersion" to 1, "clientCapabilities" to capabilities)) { result, error ->
             if (error != null) return@call listOf(LinkEvent.Failed(reason(error)))
+            takesImages = result?.optJSONObject("agentCapabilities")?.optJSONObject("promptCapabilities")?.optBoolean("image") == true
             val id = session
             if (id != null) {
                 loading = true
@@ -467,10 +502,20 @@ class AcpLink(
         return listOf(LinkEvent.ResumeFailed)
     }
 
-    override fun startTurn(text: String) {
+    private var takesImages = false
+
+    override val sees get() = takesImages
+
+    override fun startTurn(
+        text: String,
+        images: List<LinkImage>,
+    ) {
         val said = if (primed) text else "($VOICE_PROMPT)\n\n$text"
         primed = true
-        call("session/prompt", json("sessionId" to session, "prompt" to JSONArray().put(json("type" to "text", "text" to said)))) { result, error ->
+        val prompt = JSONArray()
+        if (takesImages) for (i in images) prompt.put(json("type" to "image", "mimeType" to i.mime, "data" to i.base64))
+        prompt.put(json("type" to "text", "text" to said))
+        call("session/prompt", json("sessionId" to session, "prompt" to prompt)) { result, error ->
             finished(LinkEvent.Done(error = error?.let(::reason), cancelled = result?.optString("stopReason") == "cancelled"))
         }
     }
@@ -628,10 +673,17 @@ class CodexLink(
 
     private fun started(result: JSONObject?) = result?.optJSONObject("thread")?.optString("id")?.takeIf { it.isNotEmpty() }?.also { thread = it }
 
-    override fun startTurn(text: String) {
+    override val sees get() = true
+
+    override fun startTurn(
+        text: String,
+        images: List<LinkImage>,
+    ) {
         message = null
         acts.clear()
-        val params = json("threadId" to thread, "input" to JSONArray().put(json("type" to "text", "text" to text)))
+        val input = JSONArray().put(json("type" to "text", "text" to text))
+        for (i in images) input.put(json("type" to "localImage", "path" to i.path))
+        val params = json("threadId" to thread, "input" to input)
         if (fast) params.put("effort", FAST_EFFORT)
         call("turn/start", params) { result, error ->
             if (error != null) return@call ended(LinkEvent.Done(error = error.optString("message")))
@@ -801,7 +853,10 @@ class PiLink(
         return listOf(LinkEvent.Ready)
     }
 
-    override fun prompt(text: String) {
+    override fun prompt(
+        text: String,
+        images: List<LinkImage>,
+    ) {
         queue.addLast(text)
         next()
     }

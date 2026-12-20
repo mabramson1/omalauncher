@@ -64,6 +64,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -115,6 +116,7 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.home.MicIcon
 import dev.omalauncher.ui.home.VoiceIcon
+import dev.omalauncher.voice.BargeIn
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Parakeet
 import dev.omalauncher.voice.Speaker
@@ -123,6 +125,7 @@ import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.voice.VoiceSession.Phase
 import kotlin.math.min
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -170,6 +173,26 @@ fun VoiceScreen(
     LaunchedEffect(session.voiceAgents.map { it.bin }) { session.wake() }
 
     val talk = rememberTalk(session, speech)
+    val again = rememberTalk(session, speech, waitStop = AGAIN_WAIT_MS)
+    val barge = remember { BargeIn(context.applicationContext) }
+    DisposableEffect(Unit) { onDispose { barge.stop() } }
+    LaunchedEffect(session, shown, canHear) {
+        if (!shown || !canHear) return@LaunchedEffect
+        var answered = session.transcript.count { it.who == "agent" }
+        snapshotFlow { Triple(session.busy || session.approvals.isNotEmpty(), speaker.speaking, speech.listening) }.collectLatest { (busy, speaking, listening) ->
+            if (speaking && !listening && !session.typing && session.orb(Orb.BargeIn)) {
+                barge.start { if (speaker.speaking && !speech.listening) talk() }
+            } else {
+                barge.stop()
+            }
+            val now = session.transcript.count { it.who == "agent" }
+            if (busy || speaking || listening || now <= answered) return@collectLatest
+            answered = now
+            if (!session.orb(Orb.Conversation) || session.typing || session.agent == null) return@collectLatest
+            delay(AGAIN_DELAY_MS)
+            if (!session.busy && !speaker.speaking && !speech.listening) again()
+        }
+    }
 
     LaunchedEffect(opens) {
         if (opens == 0) return@LaunchedEffect
@@ -599,3 +622,6 @@ private fun Missing(
         instead?.let { (label, go) -> BracketAction(label, Palette.muted, onClick = go) }
     }
 }
+
+private const val AGAIN_WAIT_MS = 8_000L
+private const val AGAIN_DELAY_MS = 400L

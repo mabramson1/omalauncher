@@ -205,4 +205,8 @@
     <string name="voice_video_screen">экран</string>
     <string name="voice_video_flip">сменить</string>
     <string name="voice_video_off">выкл.</string>
+    <string name="voice_conversation">разговор без рук</string>
+    <string name="voice_conversation_hint">В голосовом режиме после каждого сказанного ответа снова слушает, так что просто говори дальше. Останавливается после 8 секунд тишины.</string>
+    <string name="voice_barge_in">перебивать голосом</string>
+    <string name="voice_barge_in_hint">Начни говорить, пока он говорит, и он замолчит, чтобы слушать. Надёжнее всего в наушниках; через динамик ждёт речь заметно громче его собственного голоса.</string>
 </resources>

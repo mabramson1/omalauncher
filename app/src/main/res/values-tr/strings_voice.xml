@@ -203,4 +203,8 @@
     <string name="voice_video_screen">ekran</string>
     <string name="voice_video_flip">çevir</string>
     <string name="voice_video_off">kapat</string>
+    <string name="voice_conversation">eller serbest sohbet</string>
+    <string name="voice_conversation_hint">Ses modunda her sesli yanıttan sonra yeniden dinler, sen sadece konuşmaya devam edersin. 8 saniye sessizlikten sonra durur.</string>
+    <string name="voice_barge_in">sözünü kes</string>
+    <string name="voice_barge_in_hint">O konuşurken konuşmaya başla, durup dinler. En güvenilir kulaklıkla; hoparlörde kendi sesinden belirgin biçimde yüksek bir konuşma bekler.</string>
 </resources>

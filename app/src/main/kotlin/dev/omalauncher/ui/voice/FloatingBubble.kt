@@ -38,6 +38,7 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.ui.Overlay
+import dev.omalauncher.voice.BargeIn
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
@@ -65,6 +66,8 @@ class FloatingBubble(
     private var talkWhenShown = false
 
     private var speech: Speech? = null
+
+    private val barge = BargeIn(context)
 
     private var single: Runnable? = null
 
@@ -112,6 +115,7 @@ class FloatingBubble(
 
     @MainThread
     fun hide() {
+        barge.stop()
         talkWhenShown = false
         single?.let(main::removeCallbacks)
         single = null
@@ -369,6 +373,18 @@ class FloatingBubble(
                         captionSize = size
                         placeCaption()
                     }
+                }
+            }
+        }
+        LaunchedEffect(voice) {
+            snapshotFlow { speaker.speaking && voice.talkHere && voice.orb(Orb.BargeIn) && !speech.listening && !voice.typing }.collect { on ->
+                if (on) {
+                    barge.start {
+                        voice.hush()
+                        followUp(voice, speech)
+                    }
+                } else {
+                    barge.stop()
                 }
             }
         }

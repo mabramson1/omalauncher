@@ -204,4 +204,8 @@
     <string name="voice_video_screen">schermo</string>
     <string name="voice_video_flip">gira</string>
     <string name="voice_video_off">spegni</string>
+    <string name="voice_conversation">conversazione a mani libere</string>
+    <string name="voice_conversation_hint">In modalità vocale torna ad ascoltare dopo ogni risposta parlata, così continui solo a parlare. Si ferma dopo 8 secondi di silenzio.</string>
+    <string name="voice_barge_in">interrompere parlando</string>
+    <string name="voice_barge_in_hint">Inizia a parlare mentre parla e si ferma ad ascoltare. Più affidabile con le cuffie; con l’altoparlante aspetta una voce chiaramente più forte della sua.</string>
 </resources>

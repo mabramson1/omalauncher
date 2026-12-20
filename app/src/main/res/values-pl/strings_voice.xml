@@ -247,4 +247,8 @@
     <string name="voice_video_screen">ekran</string>
     <string name="voice_video_flip">odwróć</string>
     <string name="voice_video_off">wyłącz</string>
+    <string name="voice_conversation">rozmowa bez rąk</string>
+    <string name="voice_conversation_hint">W trybie głosowym po każdej wypowiedzianej odpowiedzi znów słucha, więc po prostu mówisz dalej. Przestaje po 8 sekundach ciszy.</string>
+    <string name="voice_barge_in">przerywaj mówiąc</string>
+    <string name="voice_barge_in_hint">Zacznij mówić, gdy on mówi, a przerwie, by słuchać. Najpewniej działa ze słuchawkami; na głośniku czeka na mowę wyraźnie głośniejszą od własnego głosu.</string>
 </resources>

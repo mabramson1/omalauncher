@@ -202,4 +202,8 @@
     <string name="voice_video_screen">layar</string>
     <string name="voice_video_flip">balik</string>
     <string name="voice_video_off">matikan</string>
+    <string name="voice_conversation">percakapan tanpa tangan</string>
+    <string name="voice_conversation_hint">Di mode suara, ia mendengar lagi setelah tiap balasan lisan, jadi kamu tinggal terus bicara. Berhenti setelah 8 detik hening.</string>
+    <string name="voice_barge_in">menyela dengan bicara</string>
+    <string name="voice_barge_in_hint">Mulailah bicara saat ia berbicara dan ia berhenti untuk mendengar. Paling andal dengan headphone; di speaker, ia menunggu suara yang jelas lebih keras dari suaranya sendiri.</string>
 </resources>

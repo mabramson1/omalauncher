@@ -245,4 +245,8 @@
     <string name="voice_video_screen">صفحه</string>
     <string name="voice_video_flip">چرخاندن</string>
     <string name="voice_video_off">خاموش</string>
+    <string name="voice_conversation">گفت‌وگوی بدون دست</string>
+    <string name="voice_conversation_hint">در حالت صدا بعد از هر پاسخ گفتاری دوباره گوش می‌دهد، پس فقط به حرف زدن ادامه بده. بعد از ۸ ثانیه سکوت می‌ایستد.</string>
+    <string name="voice_barge_in">وسط حرفش حرف بزن</string>
+    <string name="voice_barge_in_hint">وقتی حرف می‌زند شروع به حرف زدن کن تا بایستد و گوش دهد. با هدفون مطمئن‌تر است؛ روی بلندگو منتظر صدایی آشکارا بلندتر از صدای خودش می‌ماند.</string>
 </resources>
