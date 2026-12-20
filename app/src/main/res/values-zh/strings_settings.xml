@@ -241,4 +241,8 @@
     <string name="routines_live_promoted">Android 已把它设为实时更新；若 Now Bar 没显示，是三星拦下了</string>
     <string name="routines_live_unqualified">Android 把它当作普通通知，而不是实时更新</string>
     <string name="routines_live_missing">测试没有出现：启动器的通知可能已关闭</string>
+    <string name="routines_live_timer">计时器</string>
+    <string name="routines_live_timer_hint">实时更新会显示代理已工作多久。</string>
+    <string name="routines_live_samsung_card">三星卡片样式</string>
+    <string name="routines_live_samsung_card_hint">同时发送 One UI 专用的 Now Bar 字段，部分 One UI 版本会显示为更丰富的卡片。试一个看看；如果 Now Bar 不再显示，就关掉。</string>
 </resources>

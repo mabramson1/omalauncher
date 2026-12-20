@@ -244,4 +244,8 @@
     <string name="routines_live_promoted">Android зробив його живим оновленням; якщо його немає в Now Bar, його не пускає Samsung</string>
     <string name="routines_live_unqualified">Android залишив його звичайним сповіщенням, а не живим оновленням</string>
     <string name="routines_live_missing">тест не з\'явився: можливо, сповіщення лаунчера вимкнені</string>
+    <string name="routines_live_timer">годинник, що йде</string>
+    <string name="routines_live_timer_hint">Живі оновлення показують, скільки агент уже працює.</string>
+    <string name="routines_live_samsung_card">стиль картки Samsung</string>
+    <string name="routines_live_samsung_card_hint">Також надсилає власні поля Now Bar з One UI, які деякі версії One UI показують як докладнішу картку. Спробуй; вимкни, якщо Now Bar перестане її показувати.</string>
 </resources>

@@ -241,4 +241,8 @@
     <string name="routines_live_promoted">Android menjadikannya pembaruan langsung; jika tidak ada di Now Bar, Samsung yang menahannya</string>
     <string name="routines_live_unqualified">Android menjadikannya notifikasi biasa, bukan pembaruan langsung</string>
     <string name="routines_live_missing">tes tidak muncul: notifikasi mungkin mati untuk peluncur</string>
+    <string name="routines_live_timer">jam yang berjalan</string>
+    <string name="routines_live_timer_hint">Pembaruan langsung menghitung berapa lama agen sudah bekerja.</string>
+    <string name="routines_live_samsung_card">gaya kartu Samsung</string>
+    <string name="routines_live_samsung_card_hint">Juga mengirim kolom Now Bar milik One UI, yang ditampilkan sebagian versi One UI sebagai kartu yang lebih kaya. Coba satu untuk melihatnya; matikan jika Now Bar berhenti menampilkannya.</string>
 </resources>

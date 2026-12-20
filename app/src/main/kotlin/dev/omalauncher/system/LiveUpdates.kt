@@ -12,8 +12,14 @@ import dev.omalauncher.R
 class LiveUpdates(
     private val context: Context,
     private val enabled: () -> Boolean,
+    private val timer: () -> Boolean = { true },
+    private val samsungCard: () -> Boolean = { false },
 ) {
     private val nm = context.getSystemService(NotificationManager::class.java)
+
+    private val since = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    val onSamsung get() = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
     fun show(
         tag: String,
@@ -46,6 +52,9 @@ class LiveUpdates(
         } else {
             builder.setProgress(step.second, step.first, false)
         }
+        val started = since.getOrPut(tag) { System.currentTimeMillis() }
+        if (timer()) builder.setWhen(started).setShowWhen(true).setUsesChronometer(true)
+        if (onSamsung && samsungCard() && Build.VERSION.SDK_INT >= 36) builder.addExtras(samsungExtras(title, text, chip))
         tap?.let(builder::setContentIntent)
         stop?.let { (label, intent) -> builder.addAction(Notification.Action.Builder(null, label, intent).build()) }
         promote(builder, chip, true)
@@ -64,12 +73,29 @@ class LiveUpdates(
         }
     }
 
+    private fun samsungExtras(
+        title: String,
+        text: String?,
+        chip: String?,
+    ) = Bundle().apply {
+        putInt("$ONE_UI.style", 1)
+        putString("$ONE_UI.primaryInfo", title)
+        text?.let { putString("$ONE_UI.secondaryInfo", it) }
+        putString("$ONE_UI.chipExpandedText", chip?.takeIf { it.isNotBlank() } ?: title)
+        putString("$ONE_UI.nowbarPrimaryInfo", title)
+        text?.let { putString("$ONE_UI.nowbarSecondaryInfo", it) }
+        putInt("$ONE_UI.actionType", 1)
+        putInt("$ONE_UI.actionPrimarySet", 0)
+    }
+
     fun clear(tag: String) {
+        since.remove(tag)
         runCatching { nm.cancel(tag, ID) }
     }
 
     companion object {
         private const val CHANNEL = "live"
+        private const val ONE_UI = "android.ongoingActivityNoti"
         private const val ID = 6100
 
         fun promote(

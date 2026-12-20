@@ -261,4 +261,8 @@
     <string name="routines_live_promoted">جعله أندرويد تحديثًا مباشرًا؛ وإن لم يظهر في Now Bar فسامسونج هي التي تحجبه</string>
     <string name="routines_live_unqualified">أبقاه أندرويد إشعارًا عاديًا وليس تحديثًا مباشرًا</string>
     <string name="routines_live_missing">لم يظهر الاختبار: قد تكون الإشعارات متوقفة للمشغّل</string>
+    <string name="routines_live_timer">ساعة تعدّ الوقت</string>
+    <string name="routines_live_timer_hint">تعرض التحديثات المباشرة المدة التي يعمل فيها الوكيل منذ أن بدأ.</string>
+    <string name="routines_live_samsung_card">نمط بطاقة سامسونج</string>
+    <string name="routines_live_samsung_card_hint">يرسل أيضًا حقول شريط Now Bar الخاصة بـ One UI، والتي تعرضها بعض إصدارات One UI كبطاقة أغنى. جرّب واحدًا لترى؛ وأوقفه إن توقف شريط Now Bar عن عرضه.</string>
 </resources>

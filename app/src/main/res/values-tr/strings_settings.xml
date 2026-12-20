@@ -242,4 +242,8 @@
     <string name="routines_live_promoted">Android onu canlı güncelleme yaptı; Now Bar\'da yoksa Samsung tutuyor</string>
     <string name="routines_live_unqualified">Android onu canlı güncelleme değil, sıradan bildirim olarak bıraktı</string>
     <string name="routines_live_missing">test görünmedi: başlatıcının bildirimleri kapalı olabilir</string>
+    <string name="routines_live_timer">işleyen saat</string>
+    <string name="routines_live_timer_hint">Canlı güncellemeler ajanın ne kadar süredir çalıştığını sayar.</string>
+    <string name="routines_live_samsung_card">Samsung kart stili</string>
+    <string name="routines_live_samsung_card_hint">One UI\'ın kendi Now Bar alanlarını da gönderir; bazı One UI sürümleri bunu daha zengin bir kart olarak gösterir. Birini dene; Now Bar göstermeyi bırakırsa kapat.</string>
 </resources>

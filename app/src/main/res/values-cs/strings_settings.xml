@@ -240,4 +240,8 @@
     <string name="routines_live_promoted">Android z ní udělal živou aktualizaci; pokud v Now Bar není, drží ji zpátky Samsung</string>
     <string name="routines_live_unqualified">Android ho nechal jako běžné oznámení, ne živou aktualizaci</string>
     <string name="routines_live_missing">test se nezobrazil: spouštěč může mít vypnutá oznámení</string>
+    <string name="routines_live_timer">běžící hodiny</string>
+    <string name="routines_live_timer_hint">Živé aktualizace ukazují, jak dlouho už agent pracuje.</string>
+    <string name="routines_live_samsung_card">styl karty Samsung</string>
+    <string name="routines_live_samsung_card_hint">Posílá i vlastní pole Now Bar z One UI, která některé verze One UI zobrazí jako bohatší kartu. Vyzkoušej jednu; když ji Now Bar přestane ukazovat, vypni to.</string>
 </resources>

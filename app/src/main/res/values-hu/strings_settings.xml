@@ -238,4 +238,8 @@
     <string name="routines_live_promoted">az Android élő frissítéssé tette; ha nincs a Now Barban, a Samsung tartja vissza</string>
     <string name="routines_live_unqualified">az Android sima értesítésként hagyta, nem élő frissítésként</string>
     <string name="routines_live_missing">a teszt nem jelent meg: lehet, hogy az indítónál ki vannak kapcsolva az értesítések</string>
+    <string name="routines_live_timer">futó óra</string>
+    <string name="routines_live_timer_hint">Az élő frissítések mutatják, mióta dolgozik az ügynök.</string>
+    <string name="routines_live_samsung_card">Samsung kártyastílus</string>
+    <string name="routines_live_samsung_card_hint">A One UI saját Now Bar mezőit is elküldi, amelyeket egyes One UI verziók gazdagabb kártyaként mutatnak. Próbálj ki egyet; kapcsold ki, ha a Now Bar már nem mutatja.</string>
 </resources>

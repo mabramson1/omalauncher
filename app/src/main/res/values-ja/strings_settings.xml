@@ -241,4 +241,8 @@
     <string name="routines_live_promoted">Android はライブ アップデートにしました。Now Bar に出ないなら Samsung が止めています</string>
     <string name="routines_live_unqualified">Android は通常の通知のままにしました（ライブ アップデートではありません）</string>
     <string name="routines_live_missing">テストが表示されませんでした。ランチャーの通知がオフかもしれません</string>
+    <string name="routines_live_timer">経過時間の表示</string>
+    <string name="routines_live_timer_hint">ライブアップデートにエージェントの作業時間を表示します。</string>
+    <string name="routines_live_samsung_card">Samsung のカードスタイル</string>
+    <string name="routines_live_samsung_card_hint">One UI 独自の Now Bar 項目も送ります。One UI のバージョンによってはより詳しいカードで表示されます。試して確認し、Now Bar に出なくなったらオフにしてください。</string>
 </resources>

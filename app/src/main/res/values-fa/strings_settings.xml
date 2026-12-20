@@ -257,4 +257,8 @@
     <string name="routines_live_promoted">اندروید آن را به‌روزرسانی زنده کرد؛ اگر در Now Bar نیست، سامسونگ جلویش را گرفته</string>
     <string name="routines_live_unqualified">اندروید آن را اعلان معمولی نگه داشت، نه به‌روزرسانی زنده</string>
     <string name="routines_live_missing">آزمایش نمایش داده نشد: شاید اعلان‌های لانچر خاموش باشد</string>
+    <string name="routines_live_timer">ساعت در حال شمارش</string>
+    <string name="routines_live_timer_hint">به‌روزرسانی‌های زنده نشان می‌دهند عامل چه مدت است کار می‌کند.</string>
+    <string name="routines_live_samsung_card">سبک کارت سامسونگ</string>
+    <string name="routines_live_samsung_card_hint">فیلدهای مخصوص Now Bar در One UI را هم می‌فرستد که برخی نسخه‌های One UI آن را به شکل کارتی کامل‌تر نشان می‌دهند. یکی را امتحان کن؛ اگر Now Bar دیگر نشانش نداد، خاموشش کن.</string>
 </resources>

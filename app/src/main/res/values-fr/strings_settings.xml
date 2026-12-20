@@ -243,4 +243,8 @@
     <string name="routines_live_promoted">Android en a fait une mise à jour en direct ; si elle n\'est pas dans la Now Bar, c\'est Samsung qui la retient</string>
     <string name="routines_live_unqualified">Android l\'a gardée comme notification ordinaire, pas comme mise à jour en direct</string>
     <string name="routines_live_missing">le test ne s\'est pas affiché : les notifications sont peut-être coupées pour le launcher</string>
+    <string name="routines_live_timer">un chrono qui tourne</string>
+    <string name="routines_live_timer_hint">Les mises à jour en direct comptent depuis combien de temps l’agent travaille.</string>
+    <string name="routines_live_samsung_card">style de carte Samsung</string>
+    <string name="routines_live_samsung_card_hint">Envoie aussi les champs propres à la Now Bar de One UI, que certaines versions de One UI affichent comme une carte plus riche. Essaie-en une ; désactive-le si la Now Bar ne l’affiche plus.</string>
 </resources>

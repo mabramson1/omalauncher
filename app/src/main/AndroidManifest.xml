@@ -84,6 +84,10 @@
         android:label="${appLabel}"
         android:theme="@style/Theme.Omalauncher"
         android:usesCleartextTraffic="true">
+        <!-- One UI 7+ reads this before it shows an app's own Now Bar card fields (android.ongoingActivityNoti.*). -->
+        <meta-data
+            android:name="com.samsung.android.support.ongoing_activity"
+            android:value="true" />
 
         <activity
             android:name=".MainActivity"

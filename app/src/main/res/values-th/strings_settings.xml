@@ -237,4 +237,8 @@
     <string name="routines_live_promoted">Android ทำให้เป็นการอัปเดตแบบสดแล้ว หากไม่อยู่ใน Now Bar แสดงว่า Samsung กันไว้</string>
     <string name="routines_live_unqualified">Android ให้เป็นการแจ้งเตือนธรรมดา ไม่ใช่การอัปเดตแบบสด</string>
     <string name="routines_live_missing">การทดสอบไม่แสดง การแจ้งเตือนของตัวเรียกใช้อาจปิดอยู่</string>
+    <string name="routines_live_timer">นาฬิกาจับเวลา</string>
+    <string name="routines_live_timer_hint">การอัปเดตสดจะนับเวลาที่เอเจนต์ทำงานไปแล้ว</string>
+    <string name="routines_live_samsung_card">รูปแบบการ์ดของ Samsung</string>
+    <string name="routines_live_samsung_card_hint">ส่งช่องข้อมูล Now Bar ของ One UI ไปด้วย ซึ่ง One UI บางเวอร์ชันจะแสดงเป็นการ์ดที่ละเอียดขึ้น ลองดูสักอัน และปิดไว้หาก Now Bar ไม่แสดงอีก</string>
 </resources>

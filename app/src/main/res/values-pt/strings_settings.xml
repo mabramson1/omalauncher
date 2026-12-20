@@ -243,4 +243,8 @@
     <string name="routines_live_promoted">o Android a tornou uma atualização ao vivo; se não está na Now Bar, a Samsung está segurando</string>
     <string name="routines_live_unqualified">o Android a deixou como notificação comum, não atualização ao vivo</string>
     <string name="routines_live_missing">o teste não apareceu: as notificações do launcher podem estar desligadas</string>
+    <string name="routines_live_timer">um relógio a contar</string>
+    <string name="routines_live_timer_hint">As atualizações ao vivo contam há quanto tempo o agente está a trabalhar.</string>
+    <string name="routines_live_samsung_card">estilo de cartão da Samsung</string>
+    <string name="routines_live_samsung_card_hint">Também envia os campos próprios da Now Bar do One UI, que algumas versões do One UI mostram como um cartão mais completo. Experimenta um; desliga se a Now Bar deixar de o mostrar.</string>
 </resources>

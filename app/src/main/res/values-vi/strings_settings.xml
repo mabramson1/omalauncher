@@ -256,4 +256,8 @@
     <string name="routines_live_promoted">Android đã biến nó thành cập nhật trực tiếp; nếu không có trong Now Bar thì Samsung đang chặn</string>
     <string name="routines_live_unqualified">Android giữ nó là thông báo thường, không phải cập nhật trực tiếp</string>
     <string name="routines_live_missing">bài thử không hiện: có thể thông báo của trình khởi chạy đang tắt</string>
+    <string name="routines_live_timer">đồng hồ đếm giờ</string>
+    <string name="routines_live_timer_hint">Cập nhật trực tiếp đếm thời gian tác tử đã làm việc.</string>
+    <string name="routines_live_samsung_card">kiểu thẻ của Samsung</string>
+    <string name="routines_live_samsung_card_hint">Gửi thêm các trường Now Bar riêng của One UI, mà một số phiên bản One UI hiển thị thành thẻ phong phú hơn. Hãy thử một cái; tắt đi nếu Now Bar không hiện nó nữa.</string>
 </resources>

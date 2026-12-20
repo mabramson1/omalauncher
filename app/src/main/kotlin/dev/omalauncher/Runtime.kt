@@ -278,7 +278,7 @@ class Runtime(
 
     private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }).also(::showVoiceLive) }
 
-    val liveUpdates = LiveUpdates(context) { style.style[Style.LIVE_UPDATES] }
+    val liveUpdates = LiveUpdates(context, { style.style[Style.LIVE_UPDATES] }, { style.style[Style.LIVE_TIMER] }, { style.style[Style.LIVE_SAMSUNG] })
 
     private fun showVoiceLive(session: VoiceSession) {
         scope.launch {

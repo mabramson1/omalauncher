@@ -258,4 +258,8 @@
     <string name="routines_live_promoted">Android made it a live update; if it isn\'t in the Now Bar, Samsung is holding it back</string>
     <string name="routines_live_unqualified">Android kept it an ordinary notification, not a live update</string>
     <string name="routines_live_missing">the test didn\'t show: notifications may be off for the launcher</string>
+    <string name="routines_live_timer">a running clock</string>
+    <string name="routines_live_timer_hint">Live updates count up how long the agent has been working.</string>
+    <string name="routines_live_samsung_card">Samsung\'s card style</string>
+    <string name="routines_live_samsung_card_hint">Also sends One UI\'s own Now Bar fields, which some One UI versions show as a richer card. Try one to see; turn it off if the Now Bar stops showing it.</string>
 </resources>

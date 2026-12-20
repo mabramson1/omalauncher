@@ -296,6 +296,23 @@ private fun LiveUpdatesCard(runtime: Runtime) {
                 }
             Note(stringResource(said))
         }
+        val style = runtime.style
+        SwitchRow(
+            stringResource(R.string.routines_live_timer),
+            stringResource(R.string.routines_live_timer_hint),
+            LauncherStyle.style[Style.LIVE_TIMER],
+            turnOn = { style.update { it.with(Style.LIVE_TIMER, true) } },
+            turnOff = { style.update { it.with(Style.LIVE_TIMER, false) } },
+        )
+        if (runtime.liveUpdates.onSamsung) {
+            SwitchRow(
+                stringResource(R.string.routines_live_samsung_card),
+                stringResource(R.string.routines_live_samsung_card_hint),
+                LauncherStyle.style[Style.LIVE_SAMSUNG],
+                turnOn = { style.update { it.with(Style.LIVE_SAMSUNG, true) } },
+                turnOff = { style.update { it.with(Style.LIVE_SAMSUNG, false) } },
+            )
+        }
         Note(stringResource(R.string.routines_live_samsung))
     }
 }
