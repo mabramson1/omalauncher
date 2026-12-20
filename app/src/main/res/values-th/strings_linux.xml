@@ -232,10 +232,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">ไทล์ %1$d: ยังไม่ได้ตั้ง</string>
-    <string name="share_import_title">นำเข้าข้อมูลสำรองนี้?</string>
-    <string name="share_import_body">หน้าโฮม วิดเจ็ต ธีม และการตั้งค่าจากไฟล์นี้จะแทนที่ของเดิม และ Linux ด้วยหากมีในไฟล์และที่นี่ยังไม่ได้ตั้งค่า Linux</string>
-    <string name="share_import">นำเข้า</string>
-    <string name="share_ask_instead">ถามเอเจนต์แทน</string>
     <string name="agent_channel">คำตอบจากเอเจนต์</string>
     <string name="agent_thinking">กำลังทำ…</string>
     <string name="agent_no_answer">เอเจนต์ทำงานเสร็จโดยไม่มีคำตอบ</string>

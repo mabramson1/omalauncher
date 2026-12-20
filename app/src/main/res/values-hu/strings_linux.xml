@@ -237,10 +237,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">%1$d. csempe: nincs beállítva</string>
-    <string name="share_import_title">importálja ezt a biztonsági mentést?</string>
-    <string name="share_import_body">a kezdőképernyő, a widgetek, a téma és a beállítások lecserélik az itteniket, és a Linux is, ha benne van a fájlban, és itt még nincs beállítva</string>
-    <string name="share_import">importálás</string>
-    <string name="share_ask_instead">inkább kérdezze az ügynököt</string>
     <string name="agent_channel">Ügynöki válaszok</string>
     <string name="agent_thinking">Dolgozik rajta…</string>
     <string name="agent_no_answer">Az ügynök válasz nélkül végzett.</string>

@@ -247,10 +247,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Dlaždice %1$d: nenastaveno</string>
-    <string name="share_import_title">importovat tuto zálohu?</string>
-    <string name="share_import_body">domov, widgety, motiv a nastavení z ní nahradí to, co je tady, a také Linux, pokud je v souboru a Linux tu ještě není nastavený</string>
-    <string name="share_import">importovat</string>
-    <string name="share_ask_instead">raději se zeptat agenta</string>
     <string name="agent_channel">Odpovědi agenta</string>
     <string name="agent_thinking">Pracuji na tom…</string>
     <string name="agent_no_answer">Agent skončil bez odpovědi.</string>

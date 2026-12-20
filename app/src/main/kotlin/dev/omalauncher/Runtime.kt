@@ -67,7 +67,6 @@ import dev.omalauncher.linux.matches
 import dev.omalauncher.linux.rootFlags
 import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
-import dev.omalauncher.storage.LauncherBackups
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.system.BackgroundAgents
@@ -395,7 +394,6 @@ class Runtime(
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
     val terminalWindows = TerminalWindows(proot, scope, FontFilesCache { File(context.cacheDir, "terminal-fonts") })
-    val backups = LauncherBackups(context, proot, bootstrap, scope) { installLinux(emptyList()) }
     val backgroundAgents =
         BackgroundAgents(
             context,
@@ -545,12 +543,6 @@ class Runtime(
             scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux) registerMcp() } }
             scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux) registerMcp(force = true) } }
             scope.launch { snapshotFlow { style.style[Style.LINK_PHONE] }.collect { on -> if (on) browserLink.start() else browserLink.stop() } }
-            scope.launch {
-                while (true) {
-                    backups.backUpIfDue()
-                    delay(60 * 60_000L)
-                }
-            }
             if (launcherReady) scope.launch { themes.ensureReleaseRetrying() }
             when {
                 !bootstrap.wanted -> bootstrap.run()

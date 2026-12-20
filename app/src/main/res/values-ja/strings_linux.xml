@@ -242,10 +242,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">タイル %1$d: 未設定</string>
-    <string name="share_import_title">このバックアップを取り込みますか？</string>
-    <string name="share_import_body">ファイルのホーム・ウィジェット・テーマ・設定で置き換えます。ファイルに Linux があり、ここでまだ設定していなければ Linux も</string>
-    <string name="share_import">取り込む</string>
-    <string name="share_ask_instead">代わりにエージェントに聞く</string>
     <string name="agent_channel">エージェントの回答</string>
     <string name="agent_thinking">作業中…</string>
     <string name="agent_no_answer">エージェントは回答なしで終了しました。</string>

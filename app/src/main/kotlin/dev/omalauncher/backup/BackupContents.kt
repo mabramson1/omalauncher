@@ -10,7 +10,7 @@ enum class BackupPart(
     Home("home", listOf("home", "widgets", "widget-state", "widget-picked"), listOf("launcher-managed.json")),
     Keys("keys"),
     Style("style", listOf("style", "themes", "backgrounds")),
-    Settings("settings", singleFiles = listOf("voice/settings.json")),
+    Settings("settings", listOf("screen-tasks", "screen-notes"), listOf("voice/settings.json")),
     LinuxApps("linux-apps", singleFiles = listOf(LinuxAppList.FILE)),
     ;
 
@@ -69,9 +69,11 @@ object BackupContents {
             "editor" to Prefs(keys = mapOf("wrap" to BackupPart.Settings), leftOut = setOf("recent")),
             "speech" to Prefs(BackupPart.Settings),
             "announcements" to Prefs(BackupPart.Settings),
+            "routines" to Prefs(BackupPart.Settings),
+            "stacks" to Prefs(BackupPart.Home),
         )
 
-    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused")
+    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused", "appwidgets", "browser-link")
 
     fun savesFile(path: String): Boolean {
         if (BackupPart.entries.any { path in it.singleFiles }) return true
@@ -83,6 +85,7 @@ object BackupContents {
             "widget-state" -> parts.size == 2 && name.endsWith(".json")
             "style", "home" -> name != "errors.txt" && !name.startsWith(".")
             "themes", "backgrounds", "widget-picked" -> !name.endsWith(".part")
+            "screen-tasks", "screen-notes" -> parts.size == 2 && name.endsWith(".json") && !name.startsWith(".")
             else -> false
         }
     }

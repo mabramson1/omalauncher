@@ -247,10 +247,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">圖塊 %1$d：未設定</string>
-    <string name="share_import_title">要匯入這份備份嗎？</string>
-    <string name="share_import_body">其中的主畫面、小工具、主題和設定會取代這裡的；若檔案含有 Linux 且這裡尚未設定 Linux，也會一併取代</string>
-    <string name="share_import">匯入</string>
-    <string name="share_ask_instead">改為詢問代理程式</string>
     <string name="agent_channel">代理程式的回覆</string>
     <string name="agent_thinking">處理中…</string>
     <string name="agent_no_answer">代理程式已結束，但沒有回覆。</string>

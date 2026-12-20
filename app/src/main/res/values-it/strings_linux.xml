@@ -252,10 +252,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Riquadro %1$d: non impostato</string>
-    <string name="share_import_title">importare questo backup?</string>
-    <string name="share_import_body">home, widget, tema e impostazioni del file sostituiscono quelli di qui, e anche Linux se è nel file e qui non è ancora installato</string>
-    <string name="share_import">importa</string>
-    <string name="share_ask_instead">chiedi all’agente</string>
     <string name="agent_channel">Risposte dell’agente</string>
     <string name="agent_thinking">Ci sto lavorando…</string>
     <string name="agent_no_answer">L’agente ha finito senza risposta.</string>

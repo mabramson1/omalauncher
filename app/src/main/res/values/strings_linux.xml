@@ -299,10 +299,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Tile %1$d: not set</string>
-    <string name="share_import_title">import this backup?</string>
-    <string name="share_import_body">home, widgets, theme and settings from it replace what\'s here, and Linux too if it\'s in the file and Linux isn\'t set up here yet</string>
-    <string name="share_import">import</string>
-    <string name="share_ask_instead">ask the agent instead</string>
     <string name="agent_channel">Agent answers</string>
     <string name="agent_thinking">Working on it…</string>
     <string name="agent_no_answer">The agent finished without an answer.</string>

@@ -243,10 +243,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">图块 %1$d：未设置</string>
-    <string name="share_import_title">导入此备份？</string>
-    <string name="share_import_body">文件中的主屏幕、小组件、主题和设置会替换这里的内容；如果文件里有 Linux 且这里尚未设置，Linux 也会导入</string>
-    <string name="share_import">导入</string>
-    <string name="share_ask_instead">改为询问智能体</string>
     <string name="agent_channel">智能体回复</string>
     <string name="agent_thinking">处理中…</string>
     <string name="agent_no_answer">智能体结束了，但没有回复。</string>

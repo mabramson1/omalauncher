@@ -243,10 +243,6 @@
     <string name="tile_2">Omalauncher 2</string>
     <string name="tile_3">Omalauncher 3</string>
     <string name="tile_unset">Ubin %1$d: belum diatur</string>
-    <string name="share_import_title">impor cadangan ini?</string>
-    <string name="share_import_body">layar utama, widget, tema, dan setelan dari file ini menggantikan yang ada, juga Linux jika ada di file dan belum dipasang di sini</string>
-    <string name="share_import">impor</string>
-    <string name="share_ask_instead">tanya agen saja</string>
     <string name="agent_channel">Jawaban agen</string>
     <string name="agent_thinking">Sedang dikerjakan…</string>
     <string name="agent_no_answer">Agen selesai tanpa jawaban.</string>
