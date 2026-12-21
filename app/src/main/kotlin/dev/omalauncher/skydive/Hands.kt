@@ -1,11 +1,14 @@
 package dev.omalauncher.skydive
 
+import dev.omalauncher.linux.PhoneBridge
+import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenCommands
 import dev.omalauncher.linux.ScreenControl
 import dev.omalauncher.linux.ScreenNode
 import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.linux.gameCommand
 import dev.omalauncher.linux.splitStep
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -18,7 +21,16 @@ internal class Hands(
     private val task: (String) -> List<List<String>>? = { null },
     private val draw: suspend (List<Mark>) -> Unit = {},
     private val now: () -> Long = System::currentTimeMillis,
+    private val habits: Habits? = null,
+    private val frame: (Long) -> Pixels? = { null },
+    private val sleep: suspend (Long) -> Unit = { delay(it) },
 ) {
+    class Played(
+        val did: List<String>,
+        val stopped: String?,
+        val asks: Boolean,
+    )
+
     class Outcome(
         val json: JSONObject,
         val picture: Boolean = false,
@@ -32,15 +44,20 @@ internal class Hands(
 
     private val lately = ArrayDeque<Done>()
 
-    private var view: ScreenView? = null
+    @Volatile private var view: ScreenView? = null
 
-    private var viewAt = 0L
+    @Volatile private var viewAt = 0L
+
+    private var actedAt = 0L
+
+    private var picture: Pixels? = null
 
     private val told = HashSet<String>()
 
     fun reset() {
         synchronized(lately) { lately.clear() }
         view = null
+        picture = null
         told.clear()
     }
 
@@ -84,17 +101,187 @@ internal class Hands(
         for ((i, step) in steps.withIndex()) {
             if (step.isEmpty()) return error("step ${i + 1} is empty or its quotes don't close")
             val where = if (steps.size > 1) "step ${i + 1} of ${steps.size} (${step.joinToString(" ")}): " else ""
+            val v = look(step)
+            val kept = keep(step, v)
             if (!already(step)) {
-                AskFirst.risk(step, look(step), task)?.let { risk ->
+                AskFirst.risk(step, v, task)?.let { risk ->
+                    habits?.askedFirst()
                     ask(risk, confirmed)?.let { no -> return Outcome(seen(no.apply { if (i > 0) put("done_before_it", i) })) }
                 }
-                val answer = commands().run(step).text
+                val quick = blind(step, v) && steps.getOrNull(i + 1)?.let { blind(it, v) } == true
+                val answer = commands().run(step, quick).text
                 if (!answer.startsWith("ok")) return seenOutcome(JSONObject().put("error", where + answer.substringAfter(": ").take(MAX_ERROR)))
                 remember(step, byInstant = false)
+                acted(quick)
             }
+            if (step[0] != "wait") habits?.did(kept)
         }
         return seenOutcome(JSONObject().put("result", "done"))
     }
+
+    private fun acted(quick: Boolean = false) {
+        if (quick) return
+        actedAt = now()
+        viewAt = 0
+        picture = null
+    }
+
+    private fun blind(
+        step: List<String>,
+        v: ScreenView?,
+    ) = v != null && v.nodes.isEmpty() && step.size == 3 && step[0] == "tap" && step.drop(1).all { AskFirst.POINT.matches(it) }
+
+    private suspend fun keep(
+        step: List<String>,
+        v: ScreenView?,
+    ): RouteStep? {
+        if (habits?.recording != true) return null
+        val rest = step.drop(1)
+        return when (step[0]) {
+            "open", "back", "home", "recents", "notifications", "quick", "enter", "key" -> RouteStep(step)
+            "scroll" -> RouteStep(step).takeIf { rest.size == 1 || rest.firstOrNull() == "to" }
+            "type", "fill" -> if (rest.size == 1) RouteStep(step) else v?.let { at(rest.take(1), it)?.let { i -> named(it, i) } }?.let { RouteStep(listOf(step[0], it, rest[1])) }
+            "tap", "hold" -> v?.let { pressed(step[0], rest, it) }
+            else -> null
+        }
+    }
+
+    private suspend fun pressed(
+        word: String,
+        rest: List<String>,
+        v: ScreenView,
+    ): RouteStep? {
+        val i = at(rest, v)
+        if (i != null) named(v, i)?.let { return RouteStep(listOf(word, "text", it), was = switchAt(v, i)) }
+        val (x, y) =
+            when {
+                i != null -> v.nodes[i].bounds.let { (it[0] + it[2]) / 2f / v.width to (it[1] + it[3]) / 2f / v.height }
+                rest.size == 2 && rest.all { AskFirst.POINT.matches(it) } -> {
+                    val (w, h) = control()?.size() ?: (v.width to v.height)
+                    AskFirst.place(rest[0], w).toFloat() / w to AskFirst.place(rest[1], h).toFloat() / h
+                }
+                else -> return null
+            }
+        val p = picture ?: frame(actedAt) ?: control()?.look(SIGHT_EDGE) ?: return null
+        picture = p
+        return Sight.look(p, x, y)?.let { RouteStep(listOf(word, Autopilot.percent(x), Autopilot.percent(y)), sight = it) }
+    }
+
+    private fun at(
+        rest: List<String>,
+        v: ScreenView,
+    ): Int? {
+        if (rest.size == 2 && rest.all { AskFirst.POINT.matches(it) }) {
+            val (w, h) = control()?.size() ?: (v.width to v.height)
+            val x = AskFirst.place(rest[0], w)
+            val y = AskFirst.place(rest[1], h)
+            return v.nodes.withIndex().filter { (_, n) -> n.click && x in n.bounds[0]..n.bounds[2] && y in n.bounds[1]..n.bounds[3] }.minByOrNull { size(it.value) }?.index
+        }
+        rest.singleOrNull()?.toIntOrNull()?.let { id -> return v.ids.indexOf(id).takeIf { it >= 0 } }
+        return only(v, if (rest.size == 2 && rest[0] == "text") rest[1] else rest.joinToString(" "))
+    }
+
+    private fun only(
+        v: ScreenView,
+        label: String,
+    ): Int? {
+        val nodes = v.nodes.withIndex().filter { !it.value.disabled }
+        val hits = nodes.filter { (_, n) -> n.said.any { it.equals(label, true) } }.ifEmpty { nodes.filter { (_, n) -> n.said.any { it.contains(label, true) } } }
+        return hits.filter { it.value.click || it.value.edit }.ifEmpty { hits }.singleOrNull()?.index
+    }
+
+    private fun named(
+        v: ScreenView,
+        i: Int,
+    ): String? = v.nodes[i].said.firstOrNull()?.takeIf { only(v, it) == i }
+
+    private fun switchAt(
+        v: ScreenView,
+        i: Int,
+    ): Boolean? =
+        v.nodes[i].checked ?: v.nodes.withIndex().firstOrNull { (_, n) -> n.checked != null && generateSequence(n.parent) { v.nodes[it].parent }.any { it == i } }?.value?.checked
+
+    suspend fun replay(
+        steps: List<RouteStep>,
+        did: MutableList<String> = ArrayList(),
+    ): Played {
+        for ((i, s) in steps.withIndex()) {
+            val opened = steps.getOrNull(i - 1)?.takeIf { it.words[0] == "open" }
+            val why =
+                when (val first = again(s, if (opened != null) REPLAY_FIRST_MS else REPLAY_WAIT_MS)) {
+                    NOT_THERE -> if (opened == null) first else fromItsStart(opened, s)
+                    else -> first
+                }
+            if (why != null) return Played(did, why.removePrefix(Autopilot.ASKS), why.startsWith(Autopilot.ASKS))
+            did += s.words.filterIndexed { n, w -> n == 0 || w != "text" }.joinToString(" ")
+        }
+        return Played(did, null, asks = false)
+    }
+
+    private suspend fun fromItsStart(
+        opened: RouteStep,
+        next: RouteStep,
+    ): String? {
+        val app = control()?.front()?.pkg
+        commands().run(listOf("back"))
+        acted()
+        if (control()?.front()?.pkg != app) again(opened, REPLAY_WAIT_MS)?.let { return it }
+        return again(next, REPLAY_WAIT_MS)
+    }
+
+    private suspend fun again(
+        s: RouteStep,
+        patience: Long,
+    ): String? {
+        val until = now() + patience
+        while (true) {
+            val v = read()
+            var step: List<String>? = s.words
+            if (s.sight != null) {
+                val spot = Autopilot.place(s.words.drop(1).joinToString(" ")) ?: return NOT_THERE
+                step = control()?.look(SIGHT_EDGE)?.let { Sight.find(it, s.sight, spot.first, spot.second) }?.let { listOf(s.words[0], Autopilot.percent(it.x), Autopilot.percent(it.y)) }
+            } else if (s.words.size == 3) {
+                val i = v?.let { only(it, if (s.words[1] == "text") s.words[2] else s.words[1]) }
+                if (i != null && s.was != null && switchAt(v, i)?.let { it != s.was } == true) return null
+                if (i == null && s.words[0] != "scroll") step = null
+            }
+            var why = NOT_THERE
+            if (step != null) {
+                AskFirst.risk(step, v, task)?.let { return Autopilot.ASKS + it }
+                val answer = commands().run(step)
+                acted()
+                if (answer.text.startsWith("ok")) return null
+                why = answer.text.substringAfter(": ").take(MAX_ERROR)
+                if (answer !is PhoneBridge.Answer.Error) return why
+            }
+            if (now() >= until) return why
+            sleep(REPLAY_STEP_MS)
+        }
+    }
+
+    suspend fun auto(
+        step: List<String>,
+        v: ScreenView?,
+    ): String? {
+        AskFirst.risk(step, v ?: fresh(), task)?.let { return Autopilot.ASKS + it }
+        val answer = commands().run(step).text
+        acted()
+        return if (answer.startsWith("ok")) null else answer.substringAfter(": ").take(MAX_ERROR)
+    }
+
+    suspend fun picture(): Pixels? = control()?.takeUnless { it.locked() }?.look(SIGHT_EDGE, again = false)
+
+    suspend fun listing(): ScreenView? {
+        val age = now() - viewAt
+        return view?.takeIf { age < LISTED_MS && (control()?.quietFor() ?: 0) > age } ?: read()
+    }
+
+    fun recent(): ScreenView? {
+        val age = now() - viewAt
+        return view?.takeIf { age < JUST_READ_MS && (control()?.quietFor() ?: 0) > age }
+    }
+
+    suspend fun told(message: String): Outcome = seenOutcome(JSONObject().put("result", message))
 
     suspend fun instant(
         command: Instant,
@@ -120,6 +307,7 @@ internal class Hands(
             take(named, byInstant = true)
             return null
         }
+        acted()
         return named.joinToString(" ")
     }
 
@@ -254,5 +442,12 @@ internal class Hands(
         const val WAIT_S = 5
         const val WAIT_MAX_S = 20
         const val DOT_PART = 18
+        const val NOT_THERE = "the next button isn't on the screen"
+        const val SIGHT_EDGE = 640
+        const val REPLAY_FIRST_MS = 2_000L
+        const val REPLAY_WAIT_MS = 4_000L
+        const val REPLAY_STEP_MS = 120L
+        const val LISTED_MS = 1_000L
+        const val JUST_READ_MS = 700L
     }
 }

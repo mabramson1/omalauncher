@@ -29,6 +29,9 @@ internal class Ears(
     @Volatile var ready = false
         private set
 
+    @Volatile var speaking = false
+        private set
+
     fun start(): Boolean {
         if (running) return true
         if (!ParakeetModel.used(context, Locale.getDefault())) return false
@@ -56,6 +59,7 @@ internal class Ears(
         } finally {
             Parakeet.giveBack()
             ready = false
+            speaking = false
         }
     }
 
@@ -70,7 +74,6 @@ internal class Ears(
             val phrase = FloatArray(MAX_PHRASE)
             var length = 0
             var tooLong = false
-            var speaking = false
             while (running) {
                 val pcm = queue.poll(POLL_MS, TimeUnit.MILLISECONDS) ?: continue
                 for (i in 0 until pcm.size / 2) {
@@ -111,7 +114,7 @@ internal class Ears(
         const val WINDOW = 512
         const val PAUSE_S = 0.25f
         const val KEEP = RATE / 2 / WINDOW * WINDOW
-        const val MAX_PHRASE = RATE * 4 / WINDOW * WINDOW
+        const val MAX_PHRASE = RATE * 8 / WINDOW * WINDOW
         const val MAX_QUEUED = 200
         const val POLL_MS = 200L
     }

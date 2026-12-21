@@ -90,6 +90,7 @@ object LiveProtocol {
         voice: String? = null,
         language: String? = null,
         plain: Boolean = false,
+        extras: Set<String> = emptySet(),
     ): String {
         val generation = JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
         if (voice != null || language != null) {
@@ -103,7 +104,7 @@ object LiveProtocol {
                 .put("model", "models/$model")
                 .put("generationConfig", generation)
                 .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", instruction))))
-                .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(plain))))
+                .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(plain, extras))))
                 .put("inputAudioTranscription", JSONObject())
                 .put("outputAudioTranscription", JSONObject())
                 .put("contextWindowCompression", JSONObject().put("slidingWindow", JSONObject()))
@@ -156,7 +157,13 @@ object LiveProtocol {
         return out
     }
 
-    private fun tools(plain: Boolean): JSONArray {
+    const val AUTOPILOT = "autopilot"
+    const val THINK = "think"
+
+    private fun tools(
+        plain: Boolean,
+        extras: Set<String>,
+    ): JSONArray {
         fun text(about: String) = JSONObject().put("type", "STRING").put("description", about)
 
         fun flag(about: String) = JSONObject().put("type", "BOOLEAN").put("description", about)
@@ -183,11 +190,38 @@ object LiveProtocol {
         val target = text("What to act on: a number in [brackets] from the screen's listing, a button's exact text, x y in pixels, or percentages like \"50% 30%\"")
         val confirmed = flag("True only after the user said yes to this sensitive step")
         val mark = shape(mapOf("shape" to text("circle, box, arrow, underline or text"), "target" to target, "to" to text("For an arrow, what it points to; it starts at target"), "label" to text("A few words by it")), listOf("target"))
-        return JSONArray()
+        val tools = JSONArray()
+        if (AUTOPILOT in extras) {
+            val rule = shape(mapOf("when" to text("What to watch for: a button's text, or in an app that lists nothing its place such as \"50% 85%\", which it then knows by how it looks right now"), "do" to text("The one step to do then, such as \"back\" or \"scroll down\"; without it, it taps what it saw")), listOf("when"))
+            tools.put(
+                fn(
+                    AUTOPILOT,
+                    "Let the phone do something repetitive by itself, several times a second, in any app or game, while you and the user go on talking: skip every ad, go through pages of next, press a game's button each time it's back, refresh until something shows. It does the first rule that fits, over and over, and you get a message when it ends.",
+                    mapOf(
+                        "rules" to JSONObject().put("type", "ARRAY").put("items", rule).put("description", "1 to 6 rules, the most important first"),
+                        "until" to text("Stop once the screen shows this text, optional"),
+                        "times" to JSONObject().put("type", "INTEGER").put("description", "Stop after this many, optional"),
+                        "minutes" to JSONObject().put("type", "NUMBER").put("description", "At most this long, 5 unless given, 60 at most"),
+                        "stop" to flag("True to turn it off; nothing else is needed then"),
+                    ),
+                ),
+            )
+        }
+        if (THINK in extras) {
+            tools.put(
+                fn(
+                    THINK,
+                    "Ask a slower, smarter AI on the user's own subscription to work something out in the background: hard questions, comparing options, planning, writing something long, research on the web. You get its answer as a message by itself, often after a minute; say you're looking into it and go on.",
+                    mapOf("question" to text("The whole question, with everything it needs to know"), "with_screen" to flag("Send it the texts on the screen too")),
+                    listOf("question"),
+                ),
+            )
+        }
+        return tools
             .put(fn("read_screen", "What's on the screen now: buttons, fields and texts, numbered. Every other tool already answers with this, so use it only when the user changed the screen."))
             .put(fn("tap", "Tap something on the screen.", mapOf("target" to target, "confirmed" to confirmed), listOf("target")))
             .put(fn("type_text", "Type into the focused field, or into target.", mapOf("text" to text("What to type"), "target" to text("The field to type into, optional"), "replace" to flag("Replace what the field holds"), "enter" to flag("Press enter after"), "confirmed" to confirmed), listOf("text")))
-            .put(fn("steps", "Several steps in one go, much faster than one at a time: use it whenever you know the next steps. It stops at the first that doesn't work.", mapOf("steps" to JSONObject().put("type", "ARRAY").put("items", JSONObject().put("type", "STRING")).put("description", "Commands in order, such as open Maps, tap Search, type \"pizza near me\", key enter, wait Directions, scroll down, scroll to Privacy, tap 50% 85%, hold 4, swipe 500 1500 500 500, back, home. Quote texts with spaces."), "confirmed" to confirmed), listOf("steps")))
+            .put(fn("steps", "Several steps in one go, much faster than one at a time: use it whenever you know the next steps, and for every tap of a move in a game. It stops at the first that doesn't work.", mapOf("steps" to JSONObject().put("type", "ARRAY").put("items", JSONObject().put("type", "STRING")).put("description", "Commands in order, such as open Maps, tap Search, type \"pizza near me\", key enter, wait Directions, scroll down, scroll to Privacy, tap 50% 85%, hold 4, swipe 500 1500 500 500, back, home. Quote texts with spaces."), "confirmed" to confirmed), listOf("steps")))
             .put(fn("scroll", "Scroll the screen.", mapOf("direction" to text("up, down, left or right")), listOf("direction")))
             .put(fn("go", "Go back, home, to recent apps, or open notifications.", mapOf("place" to text("back, home, recents or notifications")), listOf("place")))
             .put(fn("open_app", "Open an app by its name, or a link such as https://…, geo:… or tel:….", mapOf("name" to text("The app's name or the link")), listOf("name")))

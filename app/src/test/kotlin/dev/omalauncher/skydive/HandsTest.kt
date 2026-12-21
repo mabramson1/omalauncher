@@ -1,5 +1,6 @@
 package dev.omalauncher.skydive
 
+import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenAnswer
 import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.linux.ScreenCommands
@@ -18,12 +19,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class HandsTest {
     private class Phone : ScreenControl {
         val done = ArrayList<String>()
         var slow = 0
+        var picture: Pixels? = null
+        var after: Phone.(String) -> Unit = {}
         var soon = 0
         var nodes =
             listOf(
@@ -57,12 +63,17 @@ class HandsTest {
 
         override suspend fun inputApp() = app
 
-        override suspend fun tap(id: Int) = done.add("tap $id")
+        override suspend fun tap(id: Int) = done.add("tap $id").also { after("tap $id") }
 
         override suspend fun tap(
             x: Int,
             y: Int,
-        ) = done.add("tap $x $y")
+        ) = done.add("tap $x $y").also { after("tap") }
+
+        override suspend fun look(
+            edge: Int,
+            again: Boolean,
+        ) = picture
 
         override suspend fun hold(id: Int) = done.add("hold $id")
 
@@ -71,7 +82,10 @@ class HandsTest {
             y: Int,
         ) = done.add("hold $x $y")
 
-        override suspend fun open(target: String): String? = null.also { done += "open $target" }
+        override suspend fun open(target: String): String? = null.also {
+                done += "open $target"
+                after("open")
+            }
 
         override fun scrollApp(id: Int?) = app
 
@@ -125,9 +139,14 @@ class HandsTest {
     private var allow = false
     private var clock = 0L
     private var drawn = emptyList<Mark>()
-    private val commands = ScreenCommands(true, { phone }, ScreenConsent { ScreenAnswer.Yes }, save = { _, _ -> null }, swift = true)
+    private val naps = ArrayList<Long>()
+    private val commands = ScreenCommands(true, { phone }, ScreenConsent { ScreenAnswer.Yes }, save = { _, _ -> null }, swift = true, sleep = { naps += it })
+    private val learned = ArrayList<Route>()
+    private val habits by lazy { Habits(Routes(File(folder.root, "r.json")), { clock }) { learned += it } }
 
-    private val hands =
+    @get:Rule val folder = TemporaryFolder()
+
+    private val hands by lazy {
         Hands(
             { commands },
             { phone },
@@ -138,7 +157,10 @@ class HandsTest {
             notesOf = { listOf("send is bottom right") },
             draw = { drawn = it },
             now = { clock },
+            habits = habits,
+            sleep = { clock += it },
         )
+    }
 
     private fun run(
         name: String,
@@ -205,6 +227,89 @@ class HandsTest {
         val outcome = runBlocking { hands.run("tap", JSONObject().put("target", "50% 85%")) }
         assertTrue(outcome.picture)
         assertEquals(listOf("tap 500 1699"), phone.done)
+    }
+
+    private fun learnt(
+        request: String,
+        vararg calls: Pair<String, String>,
+    ): Route {
+        habits.heard(request, "a.home")
+        for ((name, target) in calls) run(name, (if (name == "open_app") "name" else "target") to target)
+        habits.turnOver()
+        habits.heard("thanks", "a.chat")
+        return learned.last()
+    }
+
+    private fun button(
+        label: String,
+        on: Boolean? = null,
+    ) = ScreenNode("Button", label, "", "", listOf(0, 0, 200, 200), click = true, checked = on)
+
+    @Test fun whatItDidByNumberIsReplayedByName() {
+        phone.after = { if (it == "open") nodes = listOf(button("Display"), button("Sound")) else if (it == "tap 0") nodes = listOf(button("Wallpaper"), button("Dark theme", on = false)) }
+        val route = learnt("turn on dark mode", "open_app" to "Settings", "tap" to "0", "tap" to "1")
+        assertEquals("open Settings, tap Display, tap Dark theme", route.shown)
+        assertEquals(false, route.steps[2].was)
+
+        phone.done.clear()
+        phone.after = { if (it == "open") nodes = listOf(button("Sound"), button("Display")) else if (it == "tap 1") nodes = listOf(button("Dark theme", on = false)) }
+        val played = runBlocking { hands.replay(route.steps) }
+        assertNull(played.stopped)
+        assertEquals(listOf("open Settings", "tap 1", "tap 0"), phone.done)
+
+        phone.done.clear()
+        phone.after = { if (it == "open") nodes = listOf(button("Display")) else nodes = listOf(button("Dark theme", on = true)) }
+        assertEquals(3, runBlocking { hands.replay(route.steps) }.did.size)
+        assertEquals("it's on already, so it isn't turned off", listOf("open Settings", "tap 0"), phone.done)
+    }
+
+    @Test fun aReplayStopsBeforeAnythingSensitiveAndWhenItsLost() {
+        val send = listOf(RouteStep(listOf("tap", "text", "Photos")), RouteStep(listOf("tap", "text", "Send")))
+        val played = runBlocking { hands.replay(send) }
+        assertTrue(played.asks)
+        assertEquals("Send", played.stopped)
+        assertEquals(listOf("tap 2"), phone.done)
+        val lost = runBlocking { hands.replay(listOf(RouteStep(listOf("tap", "text", "Archive")))) }
+        assertFalse(lost.asks)
+        assertTrue(lost.did.isEmpty())
+        assertTrue(clock in 3_500..5_000)
+    }
+
+    @Test fun whatNeededAYesIsLeftOutOfWhatItRemembers() {
+        allow = true
+        habits.heard("show my photos and send", "a.home")
+        run("tap", "target" to "Photos")
+        run("tap", "target" to "Send", "confirmed" to true)
+        habits.turnOver()
+        habits.end()
+        assertEquals("tap Photos", learned.single().shown)
+        assertTrue(learned.single().more)
+    }
+
+    @Test fun aGamesButtonIsRememberedByItsLookAndMovesGoInABlink() {
+        fun game(at: Int) =
+            Pixels(320, 640, IntArray(320 * 640) { i ->
+                val x = i % 320
+                val y = i / 320
+                if (x in at..at + 70 && y in 520..560) (if ((x - at) / 14 % 2 == (y - 520) / 14 % 2) 0xffffff else 0xc02020) else 0x204020
+            })
+        phone.nodes = emptyList()
+        phone.picture = game(120)
+        habits.heard("start a round", "a.game")
+        hands.let { h -> runBlocking { h.run("steps", JSONObject().put("steps", JSONArray(listOf("tap 48% 84%", "tap 48% 84%", "tap 48% 84%")))) } }
+        assertEquals(listOf(70L, 70L), naps)
+        habits.turnOver()
+        habits.end()
+        val route = learned.single()
+        assertEquals(3, route.steps.count { it.sight != null })
+
+        phone.done.clear()
+        phone.picture = game(180)
+        assertNull(runBlocking { hands.replay(route.steps.take(1)) }.stopped)
+        val x = phone.done.single().split(' ')[1].toInt()
+        assertTrue("$x", x in 640..700)
+        phone.picture = Pixels(320, 640, IntArray(320 * 640) { 0x204020 })
+        assertEquals("the next button isn't on the screen", runBlocking { hands.replay(route.steps.take(1)) }.stopped)
     }
 
     @Test fun drawingsFindWhatTheyPointAt() {

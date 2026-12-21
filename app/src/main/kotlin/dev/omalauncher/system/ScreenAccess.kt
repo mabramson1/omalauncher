@@ -22,6 +22,7 @@ import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
 import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.linux.OpenableApp
+import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.linux.ScreenControl
 import dev.omalauncher.linux.ScreenKey
@@ -398,6 +399,26 @@ internal class ScreenAccess(
             }
         }
     }
+
+    override suspend fun look(
+        edge: Int,
+        again: Boolean,
+    ): Pixels? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val bitmap = capture() ?: (if (again) delay(SHOT_AGAIN_MS).let { capture() } else null) ?: return null
+        return withContext(Dispatchers.Default) {
+            val scale = edge.toFloat() / maxOf(bitmap.width, bitmap.height)
+            val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
+            val argb = IntArray(small.width * small.height)
+            small.getPixels(argb, 0, small.width, 0, 0, small.width, small.height)
+            Pixels(small.width, small.height, argb).also {
+                if (small !== bitmap) small.recycle()
+                bitmap.recycle()
+            }
+        }
+    }
+
+    override fun quietFor(): Long = SystemClock.uptimeMillis() - changedAt
 
     @RequiresApi(Build.VERSION_CODES.R)
     private suspend fun capture(): Bitmap? =

@@ -79,6 +79,13 @@ class LiveProtocolTest {
         assertTrue(JSONObject(LiveProtocol.audioPaused()).getJSONObject("realtimeInput").getBoolean("audioStreamEnd"))
     }
 
+    @Test fun theAutopilotAndTheThinkerAreOfferedOnlyWhenTheyAreOn() {
+        fun names(extras: Set<String>) =
+            JSONObject(LiveProtocol.setup("m", "x", null, extras = extras)).getJSONObject("setup").getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("name") } }
+        assertFalse(names(emptySet()).any { it == LiveProtocol.AUTOPILOT || it == LiveProtocol.THINK })
+        assertTrue(names(setOf(LiveProtocol.AUTOPILOT, LiveProtocol.THINK)).containsAll(listOf(LiveProtocol.AUTOPILOT, LiveProtocol.THINK, "tap")))
+    }
+
     @Test fun aFailedConnectionNeverShowsTheKey() {
         val shown = LiveProtocol.withoutSecrets("HTTP 403 for ${LiveProtocol.url("AIzaSecret")}: Forbidden, or ${LiveProtocol.tokenUrl("auth_tokens/abc")}")
         assertFalse(shown, "AIzaSecret" in shown || "abc" in shown)

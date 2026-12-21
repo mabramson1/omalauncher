@@ -317,4 +317,21 @@
     <string name="skydive_any_app_hint">Off, it asks once for each new app. On, it doesn\'t, so it\'s hands-free. Either way it still asks before it sends, pays, deletes or posts.</string>
     <string name="skydive_log_share">share last session\'s log</string>
     <string name="skydive_log_hint">What was said, what it did and how long each step took. What it typed into apps is left out. It stays on the phone until you share it.</string>
+    <string name="skydive_memory_setting">skydive remembers how</string>
+    <string name="skydive_memory_setting_hint">once it has done something for you, the phone does it by itself the next time you ask, without waiting for gemini. it knows buttons by their text, or by how they look in games. it still stops before sending, buying or deleting.</string>
+    <string name="skydive_routes_none">nothing remembered yet. ask for something, and if you don\'t correct it, it\'s kept here.</string>
+    <string name="skydive_routes">remembered: %1$d</string>
+    <string name="skydive_routes_forget_all">forget all</string>
+    <string name="skydive_routes_show">show</string>
+    <string name="skydive_routes_hide">hide</string>
+    <string name="skydive_routes_forget">forget</string>
+    <string name="skydive_autopilot_setting">skydive autopilot</string>
+    <string name="skydive_autopilot_setting_hint">ask for something repetitive, like skip every ad or keep pressing next, and the phone does it by itself several times a second, in any app or game. say stop to end it.</string>
+    <string name="skydive_think_setting">skydive asks your agent</string>
+    <string name="skydive_think_setting_hint">for hard questions, gemini passes the question on to your default agent, on its own subscription, and keeps talking while it thinks. the texts on the screen go along when they matter.</string>
+    <string name="skydive_think_setting_none">for hard questions, gemini passes the question on to an agent such as claude or codex. set one up in the agents settings first.</string>
+    <string name="skydive_numbers_setting">skydive sees numbered buttons</string>
+    <string name="skydive_numbers_setting_hint">draws each button\'s number on the picture gemini gets, so it taps the right one sooner. you don\'t see them.</string>
+    <string name="skydive_strip_setting">skydive sees movement</string>
+    <string name="skydive_strip_setting_hint">when the screen moves, each picture also shows the two moments before it, so gemini can tell where things are going. takes more pictures, so it uses a bit more battery.</string>
 </resources>

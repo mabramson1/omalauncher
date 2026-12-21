@@ -183,6 +183,13 @@ interface ScreenControl {
         quality: Int,
     ): ByteArray? = glance()
 
+    suspend fun look(
+        edge: Int,
+        again: Boolean = true,
+    ): Pixels? = null
+
+    fun quietFor(): Long = 0
+
     suspend fun quickShot(): ScreenShot? = shot()
 
     fun nodeApp(id: Int): ScreenApp?

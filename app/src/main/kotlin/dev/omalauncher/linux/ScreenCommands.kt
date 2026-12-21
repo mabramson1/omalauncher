@@ -62,15 +62,26 @@ class ScreenCommands(
         seen = view
     }
 
-    private suspend fun calm(c: ScreenControl) = if (swift) c.settleSoon() else c.settle()
+    private var hasty = false
+
+    private suspend fun calm(c: ScreenControl) =
+        when {
+            hasty -> sleep(HASTY_MS)
+            swift -> c.settleSoon()
+            else -> c.settle()
+        }
 
     private val shots = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
 
     fun tookShot(guestPath: String): Boolean = guestPath in shots || SHOT_FILE.matches(guestPath)
 
-    internal suspend fun run(args: List<String>): Answer {
+    internal suspend fun run(
+        args: List<String>,
+        quick: Boolean = false,
+    ): Answer {
         val arrived = now()
         return oneAtATime.withLock {
+            hasty = quick
             deadline = arrived + BUDGET_MS
             began = arrived
             when {
@@ -652,6 +663,7 @@ class ScreenCommands(
         private val KEY_USAGE = "screen key <key>: one of ${ScreenKey.entries.joinToString(", ") { it.word }}"
         private const val NOTHING = "nothing on the screen to read; is it on and unlocked?"
         private const val WAIT_STEP_MS = 500L
+        private const val HASTY_MS = 70L
         private const val MAX_LISTED = 6
         private const val SCROLL_USAGE = "screen scroll up|down|left|right [id] | to <text>: the list a node of the last dump is in, or the screen's biggest; to looks for a text, down to the end and then up"
         private const val SCROLLS_MAX = 25

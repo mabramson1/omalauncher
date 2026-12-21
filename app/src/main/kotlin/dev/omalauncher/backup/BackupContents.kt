@@ -10,7 +10,7 @@ enum class BackupPart(
     Home("home", listOf("home", "widgets", "widget-state", "widget-picked"), listOf("launcher-managed.json")),
     Keys("keys"),
     Style("style", listOf("style", "themes", "backgrounds")),
-    Settings("settings", listOf("screen-tasks", "screen-notes"), listOf("voice/settings.json")),
+    Settings("settings", listOf("screen-tasks", "screen-notes", "skydive-routes"), listOf("voice/settings.json")),
     LinuxApps("linux-apps", singleFiles = listOf(LinuxAppList.FILE)),
     ;
 
@@ -85,7 +85,7 @@ object BackupContents {
             "widget-state" -> parts.size == 2 && name.endsWith(".json")
             "style", "home" -> name != "errors.txt" && !name.startsWith(".")
             "themes", "backgrounds", "widget-picked" -> !name.endsWith(".part")
-            "screen-tasks", "screen-notes" -> parts.size == 2 && name.endsWith(".json") && !name.startsWith(".")
+            "screen-tasks", "screen-notes", "skydive-routes" -> parts.size == 2 && name.endsWith(".json") && !name.startsWith(".")
             else -> false
         }
     }

@@ -72,6 +72,7 @@ import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
+import dev.omalauncher.skydive.Routes
 import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.system.LiveUpdates
@@ -232,7 +233,19 @@ class Runtime(
         ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, skydiveConsent, save = { _, _ -> null }, tasks = screenTasks, swift = true, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) })
     }
 
-    private val skydiveHolder = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }, { voice.orb(Orb.SkydiveInstant) }, { voice.orb(Orb.SkydiveTouch) }, screenTasks::steps) }
+    private val skydiveHolder = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }, { voice.orb(Orb.SkydiveInstant) }, { voice.orb(Orb.SkydiveTouch) }, screenTasks::steps, skydiveExtras()) }
+
+    private fun skydiveExtras() =
+        Skydive.Extras(
+            memory = { voice.orb(Orb.SkydiveMemory) },
+            autopilot = { voice.orb(Orb.SkydiveAutopilot) },
+            strip = { voice.orb(Orb.SkydiveStrip) },
+            numbers = { voice.orb(Orb.SkydiveNumbers) },
+            think = { voice.orb(Orb.SkydiveThink) },
+            routes = Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
+            thinker = { backgroundAgents.thinker },
+            ask = { question -> backgroundAgents.think(question) },
+        )
 
     val skydive by skydiveHolder
 
