@@ -250,4 +250,5 @@
     <string name="voice_section_skydive">Skydive (вживую с Gemini)</string>
     <string name="voice_section_video">Видео</string>
     <string name="voice_section_more">Ещё</string>
+    <string name="voice_message_waits">сообщение получит %1$s, когда это закончится</string>
 </resources>

@@ -283,4 +283,5 @@
     <string name="voice_section_skydive">Skydive (trực tiếp với Gemini)</string>
     <string name="voice_section_video">Video</string>
     <string name="voice_section_more">Thêm</string>
+    <string name="voice_message_waits">tin nhắn của bạn sẽ đến %1$s khi việc này xong</string>
 </resources>

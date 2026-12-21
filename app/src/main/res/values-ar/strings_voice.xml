@@ -294,4 +294,5 @@
     <string name="voice_section_skydive">Skydive (مباشر مع Gemini)</string>
     <string name="voice_section_video">الفيديو</string>
     <string name="voice_section_more">المزيد</string>
+    <string name="voice_message_waits">ستصل رسالتك إلى %1$s عند انتهاء هذا</string>
 </resources>

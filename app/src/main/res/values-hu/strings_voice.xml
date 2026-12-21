@@ -248,4 +248,5 @@
     <string name="voice_section_skydive">Skydive (élőben a Geminivel)</string>
     <string name="voice_section_video">Videó</string>
     <string name="voice_section_more">Továbbiak</string>
+    <string name="voice_message_waits">az üzeneted akkor jut el ide: %1$s, ha ez kész</string>
 </resources>

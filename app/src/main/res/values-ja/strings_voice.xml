@@ -247,4 +247,5 @@
     <string name="voice_section_skydive">Skydive（Gemini とライブ）</string>
     <string name="voice_section_video">動画</string>
     <string name="voice_section_more">その他</string>
+    <string name="voice_message_waits">これが終わるとメッセージが%1$sに届きます</string>
 </resources>

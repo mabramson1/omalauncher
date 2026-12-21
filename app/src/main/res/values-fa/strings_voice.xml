@@ -290,4 +290,5 @@
     <string name="voice_section_skydive">Skydive (زنده با Gemini)</string>
     <string name="voice_section_video">ویدیو</string>
     <string name="voice_section_more">بیشتر</string>
+    <string name="voice_message_waits">پیامت پس از پایان این کار به %1$s می‌رسد</string>
 </resources>

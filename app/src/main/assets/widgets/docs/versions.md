@@ -54,3 +54,4 @@ higher than the file needs only shuts out older launchers: a store widget at the
 - **33**: `android.acceleration`, `android.environment`, `android.compass`, `android.steps` and `steps("request")`, and `spin` in `android.motion`
 - **34**: `pixelIcons`, whether the launcher draws its icons in pixels, and `Image { src: "pixel:gear" }`, its pixel icons
 - **35**: `android.orb`, the voice orb's switches and saved screen tasks, and `orb(...)`, which changes them
+- **35**: a panel's `bar`, how the prompt bar under it looks

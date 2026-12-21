@@ -289,4 +289,5 @@
     <string name="voice_section_skydive">Skydive (Gemini와 실시간)</string>
     <string name="voice_section_video">동영상</string>
     <string name="voice_section_more">더 보기</string>
+    <string name="voice_message_waits">이 작업이 끝나면 메시지가 %1$s에 전달됩니다</string>
 </resources>

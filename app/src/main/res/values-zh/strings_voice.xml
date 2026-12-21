@@ -247,4 +247,5 @@
     <string name="voice_section_skydive">Skydive（与 Gemini 实时）</string>
     <string name="voice_section_video">视频</string>
     <string name="voice_section_more">更多</string>
+    <string name="voice_message_waits">这项完成后，你的消息会发给 %1$s</string>
 </resources>

@@ -300,4 +300,6 @@
     <string name="skydive_game_setting">Game mode</string>
     <string name="skydive_game_setting_hint">In games it sends every frame and stops narrating, so moves come faster. For Balatro it chains the picked cards in one go.</string>
     <string name="skydive_bubble_hint">Double-tap the orb in any app to start or stop Skydive.</string>
+    <!-- Under the steps while a message sent mid-task waits; %1$s is the agent, like Claude Code. -->
+    <string name="voice_message_waits">your message goes to %1$s when this is done</string>
 </resources>

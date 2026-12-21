@@ -249,4 +249,5 @@
     <string name="voice_section_skydive">Skydive (dal vivo con Gemini)</string>
     <string name="voice_section_video">Video</string>
     <string name="voice_section_more">Altro</string>
+    <string name="voice_message_waits">il tuo messaggio arriverà a %1$s quando avrà finito</string>
 </resources>

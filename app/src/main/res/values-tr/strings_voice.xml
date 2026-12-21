@@ -248,4 +248,5 @@
     <string name="voice_section_skydive">Skydive (Gemini ile canlı)</string>
     <string name="voice_section_video">Video</string>
     <string name="voice_section_more">Daha fazla</string>
+    <string name="voice_message_waits">bu bitince mesajın %1$s için iletilecek</string>
 </resources>
