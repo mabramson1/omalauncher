@@ -41,6 +41,7 @@ import dev.omalauncher.ui.voice.BubbleOrb
 import dev.omalauncher.ui.voice.BubbleRoom
 import dev.omalauncher.ui.voice.BubbleSize
 import dev.omalauncher.ui.voice.PixelBin
+import dev.omalauncher.ui.voice.WakeAndStop
 import dev.omalauncher.ui.voice.rememberTalk
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
@@ -59,6 +60,7 @@ internal fun VoiceBubble(
     val speech = remember { Speech(context.applicationContext) { speaker.locale } }
     LifecycleStartEffect(speech) { onStopOrDispose { speech.cancel() } }
     val talk = rememberTalk(session, speech)
+    WakeAndStop(session, speech, awake = false) {}
     val haptics = LocalHapticFeedback.current
     var right by rememberSaveable { mutableStateOf(true) }
     var down by rememberSaveable { mutableFloatStateOf(BubbleSize.START) }

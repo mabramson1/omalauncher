@@ -138,6 +138,7 @@ import dev.omalauncher.theme.LauncherStyle
 import android.os.SystemClock
 import androidx.compose.runtime.mutableLongStateOf
 import dev.omalauncher.linux.ScreenApp
+import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.linux.ScreenNotes
 
@@ -281,11 +282,29 @@ class Runtime(
 
     private var taskJob: Job? = null
 
-    fun stopEverything() {
+    private fun stopScreen() {
         taskJob?.cancel()
         taskJob = null
-        screenCommands.stop()
+        screenCommands.stop(forMs = STOP_LASTS_MS)
         screenHeld = false
+        for (tag in listOf(WAIT_LIVE, TASK_LIVE)) liveUpdates.clear(tag)
+    }
+
+    @MainThread
+    internal fun woken(lead: Lead) {
+        if (skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off) return lead.drop()
+        voice.woken = lead
+        if (VoiceActivity.front == null && !ScreenAgent.listensHere()) if (voice.phase == VoiceSession.Phase.Off) openVoice() else backToVoice()
+        scope.launch {
+            delay(WOKEN_MS)
+            if (voice.woken !== lead) return@launch
+            voice.woken = null
+            lead.drop()
+        }
+    }
+
+    fun stopEverything() {
+        stopScreen()
         if (skydiveHolder.isInitialized()) skydive.stop()
         if (voiceSession.isInitialized()) voice.stop()
         for (tag in listOf(WAIT_LIVE, TASK_LIVE, VOICE_LIVE)) liveUpdates.clear(tag)
@@ -295,6 +314,7 @@ class Runtime(
 
     fun runScreenTask(name: String) {
         taskJob?.cancel()
+        screenCommands.goOn()
         taskJob = scope.launch {
             liveUpdates.show(TASK_LIVE, name, context.getString(R.string.live_task), chip = name, stop = stopAction())
             val answer = try {
@@ -361,7 +381,7 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive).also(::showVoiceLive).also(::sampleScreen) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive, ::stopScreen).also(::showVoiceLive).also(::sampleScreen) }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {
@@ -1154,6 +1174,8 @@ class Runtime(
         private const val TASK_LIVE = "task"
         private const val STOP_REQUEST = 6101
         private const val WAIT_LIVE = "wait"
+        private const val WOKEN_MS = 6_000L
+        private const val STOP_LASTS_MS = 2_000L
         private const val ROUTINE_SHELL_SECONDS = 120
         private const val MCP_SETUP_SECONDS = 120
         private const val SETUP_DONE = "setup_done"

@@ -43,7 +43,8 @@ class Speech(
 
     var text: String
         get() = textState.value
-        private set(value) {
+        private set(said) {
+            val value = clean(said)
             val changed = value != textState.value
             textState.value = value
             if (changed) heard()
@@ -68,6 +69,8 @@ class Speech(
 
     private var held = false
 
+    private var clean: (String) -> String = { it }
+
     private var quietStop: Long? = null
 
     private var waitStop: Long? = null
@@ -88,17 +91,23 @@ class Speech(
 
     val available get() = available(context)
 
-    fun start(
+    val keepsLead get() = ParakeetModel.used(context, wanted())
+
+    internal fun start(
         hold: Boolean,
         quietStop: Long? = null,
         waitStop: Long? = quietStop,
+        lead: Lead? = null,
+        clean: (String) -> String = { it },
         onDone: (String) -> Unit,
     ) {
         cancel()
+        this.clean = clean
         active?.takeIf { it !== this }?.cancel()
         active = this
         error = null
         if (!available) {
+            lead?.drop()
             error = context.getString(R.string.prompt_speech_no_recognizer)
             return
         }
@@ -110,17 +119,19 @@ class Speech(
         partial = ""
         text = ""
         listening = true
-        claim?.invoke()
+        val parakeet = ParakeetModel.used(context, wanted())
+        if (!parakeet) lead?.drop()
+        if (lead == null || !parakeet) claim?.invoke()
         retried = false
         heard()
         when {
-            ParakeetModel.used(context, wanted()) -> listenWithParakeet()
+            parakeet -> listenWithParakeet(lead)
             !onDeviceAvailable && regularService(context) == null -> speakNow()
             else -> listen()
         }
     }
 
-    private fun listenWithParakeet() {
+    private fun listenWithParakeet(lead: Lead?) {
         lateinit var p: Parakeet
         p =
             Parakeet(
@@ -156,6 +167,7 @@ class Speech(
                         finish()
                     }
                 },
+                lead,
             )
         parakeet = p
         preparing = true
@@ -593,5 +605,9 @@ class Speech(
         @Volatile var claim: (() -> Unit)? = null
 
         val listeningAnywhere: Boolean get() = active?.listening == true
+
+        fun quiet() {
+            active?.cancel()
+        }
     }
 }

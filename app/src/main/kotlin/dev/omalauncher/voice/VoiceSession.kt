@@ -58,6 +58,7 @@ class VoiceSession(
     private val geminiLive: () -> Boolean = { false },
     private val goLive: () -> Boolean = { false },
     private val skydive: () -> Boolean = { false },
+    private val stopScreen: () -> Unit = {},
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
@@ -325,7 +326,7 @@ class VoiceSession(
     var voice by mutableStateOf(saved?.optString("voice")?.ifEmpty { null })
         private set
 
-    var rate by mutableFloatStateOf(saved?.optDouble("rate", DEFAULT_RATE.toDouble())?.toFloat()?.takeIf { it in 0.5f..2f } ?: DEFAULT_RATE)
+    var rate by mutableFloatStateOf(savedRate(saved))
         private set
 
     var sendAfter by mutableLongStateOf(saved?.optLong("sendAfter", DEFAULT_SEND_AFTER)?.takeIf { it in SEND_AFTER } ?: DEFAULT_SEND_AFTER)
@@ -347,6 +348,8 @@ class VoiceSession(
     }
 
     val talkHere get() = orb(Orb.Here)
+
+    internal var woken by mutableStateOf<Lead?>(null)
 
     init {
         speaker.use(language, voice, rate)
@@ -549,9 +552,18 @@ class VoiceSession(
         text: String,
         auto: Boolean,
     ) {
-        val said = text.trim()
+        val said = if (auto) text.trim() else SpokenStop.unnamed(text).trim()
         if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return
         if (agent == null) return
+        if (!auto && attached.isEmpty()) {
+            if (SpokenStop.hushes(said)) return hush()
+            if (SpokenStop.firm(said) || (approvals.isEmpty() && SpokenStop.matches(said))) return stopTold(said)
+        }
+        if (stopping) {
+            if (!auto) afterStop = listOfNotNull(afterStop, said).joinToString(" ")
+            return
+        }
+        stoppedAt = 0
         if (!auto) autoTurns = 0
         if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && SKYDIVE.containsMatchIn(said) && skydive()) {
             transcript += Entry("you", said)
@@ -702,16 +714,87 @@ class VoiceSession(
         saveSettings()
     }
 
+    private var stopping = false
+
+    private var stoppedAt = 0L
+
+    private var afterStop: String? = null
+
+    private val force = Runnable { if (stopping) startAgain() }
+
+    private fun stopTold(said: String) {
+        transcript += Entry("you", said)
+        transcript += Entry("note", str(R.string.voice_note_stopped))
+        saveTranscript()
+        stop()
+    }
+
     fun stop() {
         autoTurns = MAX_AUTO_TURNS
+        stopScreen()
         finishRun(TaskHistory.Outcome.Stopped)
-        speaker.stop()
         for (a in approvals.toList()) if (a.choices != null) reply(a.id, null) else answer(a.id, false)
-        if (turns > 0) link?.cancel()
+        val open = turns
+        if (open > 0) link?.cancel()
         turns = 0
+        buffer = ""
         endReply()
+        speaker.stop()
+        checkIns?.cancel()
+        afterStop = null
         phase = if (process?.isAlive == true) Phase.Idle else Phase.Off
+        if (open > 0 && process?.isAlive == true) {
+            stoppedAt = SystemClock.uptimeMillis()
+            if (open > 1 && link?.foldsPrompts == true) return startAgain()
+            stopping = true
+            main.removeCallbacks(force)
+            main.postDelayed(force, STOP_MS)
+        }
         scheduleIdleStop()
+    }
+
+    private fun startAgain() {
+        val next = afterStop
+        stoppedAt = 0
+        stopAgent()
+        start()
+        scheduleIdleStop()
+        if (next != null) ask(next, auto = false)
+    }
+
+    private fun afterStopping(list: List<LinkEvent>): List<LinkEvent> {
+        if (!stopping) {
+            val stray = turns == 0 && stoppedAt > 0 && SystemClock.uptimeMillis() - stoppedAt < STRAY_MS && list.any { it is LinkEvent.Step || it is LinkEvent.Ask || it is LinkEvent.Text || it == LinkEvent.Working }
+            if (!stray) return list
+            stoppedAt = 0
+            startAgain()
+            return emptyList()
+        }
+        for ((i, e) in list.withIndex()) {
+            when (e) {
+                is LinkEvent.Session -> {
+                    session = e.id
+                    saveSession()
+                }
+                is LinkEvent.Ask -> link?.answer(e.id, false, false, null)
+                is LinkEvent.Question -> link?.answerQuestion(e.id, null)
+                is LinkEvent.Failed -> {
+                    stopping = false
+                    return list.drop(i)
+                }
+                is LinkEvent.Done -> {
+                    stopping = false
+                    main.removeCallbacks(force)
+                    doneAt = System.currentTimeMillis()
+                    saveSession()
+                    afterStop?.let { next -> main.post { ask(next, auto = false) } }
+                    afterStop = null
+                    return list.drop(i + 1)
+                }
+                else -> Unit
+            }
+        }
+        return emptyList()
     }
 
     fun answer(
@@ -947,6 +1030,9 @@ class VoiceSession(
     private fun stopAgent() {
         val p = process ?: return
         process = null
+        stopping = false
+        afterStop = null
+        main.removeCallbacks(force)
         if (turns > 0) saveSession(busy = true)
         speaker.stop()
         dropWork()
@@ -970,6 +1056,7 @@ class VoiceSession(
 
     private fun exited(p: Process) {
         if (process !== p) return
+        if (stopping) return startAgain()
         process = null
         val code = runCatching { p.exitValue() }.getOrDefault(-1)
         val said = complaints.joinToString(" ").lowercase()
@@ -1003,7 +1090,8 @@ class VoiceSession(
         while (complaints.size > 20) complaints.removeFirst()
     }
 
-    private fun events(list: List<LinkEvent>) {
+    private fun events(all: List<LinkEvent>) {
+        val list = afterStopping(all)
         if (list.isEmpty()) return
         lastEvent = System.currentTimeMillis()
         if (notice != null && notice == silentNotice) notice = null
@@ -1258,7 +1346,7 @@ class VoiceSession(
     private fun saveSettings() =
         writeFile(
             settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "sendAfter" to sendAfter, "homeBubble" to homeBubble, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
+            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "homeBubble" to homeBubble, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
         )
 
     private fun writeFile(
@@ -1399,7 +1487,18 @@ class VoiceSession(
         private const val INLINE_MAX = 4_000_000
         private const val INLINE_QUALITY = 85
 
-        const val DEFAULT_RATE = 1.25f
+        const val DEFAULT_RATE = 1f
+
+        private const val OLD_DEFAULT_RATE = 1.25f
+
+        internal fun savedRate(saved: JSONObject?): Float {
+            val chosen = saved?.optDouble("speed")?.toFloat() ?: return DEFAULT_RATE
+            val rate = if (chosen.isNaN()) saved.optDouble("rate").toFloat().takeIf { it != OLD_DEFAULT_RATE } ?: DEFAULT_RATE else chosen
+            return rate.takeIf { it in 0.5f..2f } ?: DEFAULT_RATE
+        }
+
+        private const val STOP_MS = 2_500L
+        private const val STRAY_MS = 20_000L
 
         val SEND_AFTER = listOf(0L, 1_000L, 2_000L, 4_000L)
 

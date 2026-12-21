@@ -187,7 +187,7 @@
     <string name="voice_orb_double_stop">double-tap the orb to stop</string>
     <string name="voice_orb_flash">outline what agents tap</string>
     <string name="voice_wake_word">wake word</string>
-    <string name="voice_wake_hint">say it while the screen is on and unlocked: the orb listens right there. it\'s heard on this phone itself, offline, from a %1$s model; a quiet notification stays while it listens.</string>
+    <string name="voice_wake_hint">say it while the screen is on and unlocked, then say what you want: no tap needed. while it\'s working, \"oma, stop\" stops it. it\'s heard on this phone itself, offline, from a %1$s model; a quiet notification stays while it listens. if \"hey oma\" is missed a lot, try \"hey computer\".</string>
     <string name="wake_channel">wake word</string>
     <string name="wake_listening">listening for “%1$s”</string>
     <string name="voice_fast">fast replies</string>
@@ -334,4 +334,16 @@
     <string name="skydive_numbers_setting_hint">draws each button\'s number on the picture gemini gets, so it taps the right one sooner. you don\'t see them.</string>
     <string name="skydive_strip_setting">skydive sees movement</string>
     <string name="skydive_strip_setting_hint">when the screen moves, each picture also shows the two moments before it, so gemini can tell where things are going. takes more pictures, so it uses a bit more battery.</string>
+    <string name="voice_note_stopped">stopped</string>
+    <string name="voice_wake_listening">listening. try it now: say \"%1$s\".</string>
+    <string name="voice_wake_heard">heard you, %1$d×. it works.</string>
+    <string name="voice_wake_off">not listening yet. it starts once the model is downloaded and the microphone is allowed.</string>
+    <string name="voice_wake_locked">resting: the screen is off or locked.</string>
+    <string name="voice_wake_saver">resting: battery saver is on.</string>
+    <string name="voice_wake_call">resting: a call or skydive has the microphone.</string>
+    <string name="voice_wake_talking">resting: the launcher is already listening to you.</string>
+    <string name="voice_wake_speaking">resting while a reply is read aloud. just talk over it.</string>
+    <string name="voice_wake_no_microphone">the microphone can\'t be opened. another app may be using it, or the launcher isn\'t allowed to.</string>
+    <string name="voice_wake_muted">android is muting the microphone for the launcher. check the microphone permission and the mic switch in quick settings.</string>
+    <string name="voice_wake_broken">the wake word model doesn\'t load. turn the wake word off and on, or download it again.</string>
 </resources>

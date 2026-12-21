@@ -35,7 +35,10 @@ internal class SherpaVoice(
         val voice: Int,
         val generation: Int,
         val last: Boolean,
+        val quick: Boolean = false,
     )
+
+    private var slow = false
 
     private val queue = LinkedBlockingQueue<Job>()
 
@@ -65,7 +68,7 @@ internal class SherpaVoice(
         val parts = parts(text, starts)
         // Nothing to say: done at once, or Voice waits for it.
         if (parts.isEmpty()) return done()
-        parts.forEachIndexed { i, part -> queue += Job(part, language, rate, voice, now, last = i == parts.lastIndex) }
+        parts.forEachIndexed { i, part -> queue += Job(part, language, rate, voice, now, last = i == parts.lastIndex, quick = starts && i == 0) }
         ensure()
     }
 
@@ -145,9 +148,9 @@ internal class SherpaVoice(
         val audio =
             tts.generateWithConfigAndCallback(
                 job.text,
-                // Normal speed, sped up as it plays: Supertonic's own speed above 1 makes a short sentence silent ("Got
-                // it." at 1.5x is 0.9 s of nothing) and cuts longer ones short.
-                GenerationConfig(sid = job.voice, speed = 1f, numSteps = STEPS, extra = mapOf("lang" to job.language)),
+                // Supertonic's own speed above 1 makes a short sentence silent ("Got it." at 1.5x is 0.9 s of nothing) and
+                // cuts longer ones short.
+                GenerationConfig(sid = job.voice, speed = spoken(job.rate).first, numSteps = if (job.quick || slow) QUICK_STEPS else STEPS, extra = mapOf("lang" to job.language)),
                 // A class, not a lambda: sherpa's JNI calls invoke([F)Ljava/lang/Integer;, which a desugared lambda lacks.
                 callback =
                     object : (FloatArray) -> Int {
@@ -156,8 +159,11 @@ internal class SherpaVoice(
                     },
             )
         val samples = trim(audio.samples, rate, ends(job.text))
-        if (job.generation == generation && samples.isNotEmpty()) pieces += Piece(samples, rate, job.generation, job.rate)
-        Log.i(TAG, "${job.text.length} characters: ${samples.size * 1000L / rate} ms of speech in ${SystemClock.elapsedRealtime() - began} ms")
+        if (job.generation == generation && samples.isNotEmpty()) pieces += Piece(samples, rate, job.generation, spoken(job.rate).second)
+        val took = SystemClock.elapsedRealtime() - began
+        val lasts = samples.size * 1000L / rate
+        if (!job.quick && job.generation == generation && lasts > MEASURED_MS) slow = took > lasts * (if (slow) KEEPS_UP / 2 else KEEPS_UP)
+        Log.i(TAG, "${job.text.length} characters: $lasts ms of speech in $took ms")
         return rate
     }
 
@@ -267,7 +273,20 @@ internal class SherpaVoice(
         private const val THREADS = 4
 
         /** Denoising steps: more sound better and take longer; 5 is Supertonic's own default. */
-        private const val STEPS = 5
+        private const val STEPS = 8
+        private const val QUICK_STEPS = 5
+
+        private const val MEASURED_MS = 1_000L
+        private const val KEEPS_UP = 0.7f
+
+        private const val ITS_WORDS_A_MINUTE = 210f
+        private const val OUR_WORDS_A_MINUTE = 172f
+
+        fun spoken(rate: Float): Pair<Float, Float> {
+            val wanted = rate * OUR_WORDS_A_MINUTE / ITS_WORDS_A_MINUTE
+            val own = minOf(wanted, 1f)
+            return own to wanted / own
+        }
 
         /** Silence ahead of a reply, while the speaker wakes up. */
         private const val LEAD_MS = 300

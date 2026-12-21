@@ -307,7 +307,8 @@ abstract class RpcLink(
     private var ready = false
     protected var inFlight = false
         private set
-    private var stopping = false
+    protected var stopping = false
+        private set
     private val queue = ArrayDeque<Pair<String, List<LinkImage>>>()
 
     protected abstract fun startTurn(
@@ -745,6 +746,7 @@ class CodexLink(
         call("turn/start", params) { result, error ->
             if (error != null) return@call ended(LinkEvent.Done(error = error.optString("message")))
             turn = result?.optJSONObject("turn")?.optString("id")
+            if (stopping) interrupt()
             emptyList()
         }
     }
@@ -756,6 +758,10 @@ class CodexLink(
 
     override fun cancel() {
         dropQueued()
+        interrupt()
+    }
+
+    private fun interrupt() {
         val t = turn ?: return
         call("turn/interrupt", json("threadId" to thread, "turnId" to t)) { _, _ -> emptyList() }
     }

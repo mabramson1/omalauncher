@@ -19,7 +19,12 @@ import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.MainThread
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import dev.omalauncher.system.hasPermission
+import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.WakeWord
@@ -52,7 +57,7 @@ class WakeWordService : Service() {
         if (listeningFor != phrase) {
             wake?.stop()
             listeningFor = phrase
-            wake = WakeWord(this, phrase, ::paused) { main.post(::heard) }.also { it.start() }
+            wake = WakeWord(this, phrase, events).also { it.start() }
             Speech.claim = { wake?.release() }
         }
         return START_NOT_STICKY
@@ -62,20 +67,56 @@ class WakeWordService : Service() {
         wake?.stop()
         wake = null
         Speech.claim = null
+        status = null
         super.onDestroy()
     }
 
-    private fun paused(): Boolean =
-        getSystemService(PowerManager::class.java)?.let { !it.isInteractive || it.isPowerSaveMode } != false ||
-            getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true ||
-            getSystemService(AudioManager::class.java)?.mode != AudioManager.MODE_NORMAL ||
-            Speech.listeningAnywhere ||
-            runtime.speaker.speaking ||
-            VoiceActivity.front != null
+    private val events =
+        object : WakeWord.Events {
+            private var resting: Int? = null
+
+            override fun paused(): Boolean = why().also { resting = it } != null
+
+            override fun working() = runtime.voice.busy
+
+            override fun state(state: WakeWord.State) {
+                val now =
+                    when (state) {
+                        WakeWord.State.Listening -> R.string.voice_wake_listening
+                        WakeWord.State.Resting -> resting ?: R.string.voice_wake_listening
+                        WakeWord.State.NoMicrophone -> R.string.voice_wake_no_microphone
+                        WakeWord.State.Muted -> R.string.voice_wake_muted
+                        WakeWord.State.Broken -> R.string.voice_wake_broken
+                    }
+                if (status != now) status = now
+            }
+
+            override fun woken(lead: Lead) {
+                main.post { if (trying) heardATry(lead) else runtime.woken(lead) }
+            }
+
+            override fun stopped() {
+                main.post {
+                    ScreenAgent.tick()
+                    runtime.stopEverything()
+                }
+            }
+        }
+
+    private fun why(): Int? =
+        when {
+            getSystemService(PowerManager::class.java)?.isInteractive != true || getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true -> R.string.voice_wake_locked
+            getSystemService(PowerManager::class.java)?.isPowerSaveMode == true -> R.string.voice_wake_saver
+            getSystemService(AudioManager::class.java)?.mode != AudioManager.MODE_NORMAL -> R.string.voice_wake_call
+            Speech.listeningAnywhere -> R.string.voice_wake_talking
+            runtime.speaker.speaking && runtime.voice.let { it.orb(Orb.BargeIn) && !it.typing && (it.talkHere || VoiceActivity.front != null) } -> R.string.voice_wake_speaking
+            else -> null
+        }
 
     @MainThread
-    private fun heard() {
-        if (!ScreenAgent.heard()) runtime.openVoice()
+    private fun heardATry(lead: Lead) {
+        lead.drop()
+        tries++
     }
 
     private fun notification(phrase: WakeWordModel.Phrase): Notification {
@@ -95,6 +136,14 @@ class WakeWordService : Service() {
         private const val ID = 6200
 
         @Volatile private var declaredHere: Boolean? = null
+
+        var status by mutableStateOf<Int?>(null)
+            private set
+
+        var tries by mutableIntStateOf(0)
+            private set
+
+        @Volatile var trying = false
 
         fun declared(context: Context): Boolean =
             declaredHere ?: runCatching { context.packageManager.getServiceInfo(ComponentName(context, WakeWordService::class.java), 0) }.isSuccess.also { declaredHere = it }

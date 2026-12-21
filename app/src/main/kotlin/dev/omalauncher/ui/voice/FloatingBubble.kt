@@ -40,13 +40,16 @@ import dev.omalauncher.system.hasPermission
 import dev.omalauncher.ui.Overlay
 import dev.omalauncher.Skydive
 import dev.omalauncher.voice.BargeIn
+import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Speech
+import dev.omalauncher.voice.SpokenStop
 import dev.omalauncher.voice.VoiceSession
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import android.content.Intent
 import dev.omalauncher.SkydiveActivity
+import dev.omalauncher.VoiceActivity
 
 class FloatingBubble(
     private val context: Context,
@@ -116,6 +119,9 @@ class FloatingBubble(
         val t = talk
         if (orb.shown && t != null) t() else talkWhenShown = true
     }
+
+    @MainThread
+    fun tick() = orb.haptic(HapticFeedbackConstants.LONG_PRESS)
 
     @MainThread
     fun hide() {
@@ -327,9 +333,13 @@ class FloatingBubble(
     private fun followUp(
         voice: VoiceSession,
         s: Speech,
+        lead: Lead? = null,
     ) {
-        if (s.listening || !context.hasPermission(Manifest.permission.RECORD_AUDIO)) return
-        s.start(hold = true, quietStop = voice.sendAfter.takeIf { it > 0 } ?: FOLLOW_UP_QUIET_MS, waitStop = FOLLOW_UP_MS) { heard ->
+        if (s.listening || !context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
+            lead?.drop()
+            return
+        }
+        s.start(hold = true, quietStop = voice.sendAfter.takeIf { it > 0 } ?: FOLLOW_UP_QUIET_MS, waitStop = FOLLOW_UP_MS, lead = lead, clean = SpokenStop::unnamed) { heard ->
             if (heard.isNotBlank()) said(voice, heard)
         }
     }
@@ -400,9 +410,9 @@ class FloatingBubble(
         LaunchedEffect(voice) {
             snapshotFlow { speaker.speaking && voice.talkHere && voice.orb(Orb.BargeIn) && !speech.listening && !voice.typing && runtime()?.geminiLive?.live() != true }.collect { on ->
                 if (on) {
-                    barge.start {
+                    barge.start { lead ->
                         voice.hush()
-                        followUp(voice, speech)
+                        followUp(voice, speech, lead)
                     }
                 } else {
                     barge.stop()
@@ -433,6 +443,7 @@ class FloatingBubble(
         CompositionLocalProvider(LocalActivityResultRegistryOwner provides noResults) {
             val t = rememberTalk(voice, speech) { heard -> said(voice, heard) }
             SideEffect { talk = t }
+            WakeAndStop(voice, speech, awake = VoiceActivity.front == null, listen = rememberHandsFree(voice, speech) { heard -> said(voice, heard) })
             LaunchedEffect(t) {
                 if (talkWhenShown) {
                     talkWhenShown = false

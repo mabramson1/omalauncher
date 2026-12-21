@@ -44,7 +44,7 @@ class ScreenCommands(
 
     private var deadline = 0L
 
-    @Volatile private var stoppedAt = -1L
+    @Volatile private var stoppedAt = Long.MIN_VALUE
 
     private var began = 0L
 
@@ -52,8 +52,12 @@ class ScreenCommands(
 
     private val late get() = now() > deadline || stopped
 
-    fun stop() {
-        stoppedAt = now()
+    fun goOn() {
+        stoppedAt = Long.MIN_VALUE
+    }
+
+    fun stop(forMs: Long = 0) {
+        stoppedAt = now() + forMs
     }
 
     @Volatile private var seen: ScreenView? = null

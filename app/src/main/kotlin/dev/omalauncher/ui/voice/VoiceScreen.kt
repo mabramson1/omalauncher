@@ -173,7 +173,12 @@ fun VoiceScreen(
     LaunchedEffect(session.voiceAgents.map { it.bin }) { session.wake() }
 
     val talk = rememberTalk(session, speech)
-    val again = rememberTalk(session, speech, waitStop = AGAIN_WAIT_MS)
+    val again = rememberHandsFree(session, speech, waitStop = AGAIN_WAIT_MS)
+    val handsFree = rememberHandsFree(session, speech)
+    WakeAndStop(session, speech, awake = shown && canHear) { lead ->
+        session.type(false)
+        handsFree(lead)
+    }
     val barge = remember { BargeIn(context.applicationContext) }
     DisposableEffect(Unit) { onDispose { barge.stop() } }
     LaunchedEffect(session, shown, canHear) {
@@ -181,7 +186,7 @@ fun VoiceScreen(
         var answered = session.transcript.count { it.who == "agent" }
         snapshotFlow { Triple(session.busy || session.approvals.isNotEmpty(), speaker.speaking, speech.listening) }.collectLatest { (busy, speaking, listening) ->
             if (speaking && !listening && !session.typing && session.orb(Orb.BargeIn)) {
-                barge.start { if (speaker.speaking && !speech.listening) talk() }
+                barge.start { lead -> if (speaker.speaking && !speech.listening) handsFree(lead) else lead.drop() }
             } else {
                 barge.stop()
             }
@@ -190,14 +195,14 @@ fun VoiceScreen(
             answered = now
             if (!session.orb(Orb.Conversation) || session.typing || session.agent == null) return@collectLatest
             delay(AGAIN_DELAY_MS)
-            if (!session.busy && !speaker.speaking && !speech.listening) again()
+            if (!session.busy && !speaker.speaking && !speech.listening) again(null)
         }
     }
 
     LaunchedEffect(opens) {
         if (opens == 0) return@LaunchedEffect
         while (session.phase == Phase.Starting) delay(100)
-        if (session.agent != null && canHear && !typing && !speech.listening) talk()
+        if (session.agent != null && session.woken == null && canHear && !typing && !speech.listening) talk()
     }
     LaunchedEffect(typing, session.agent != null) { if (typing && session.agent != null) runCatching { field.requestFocus() } }
 

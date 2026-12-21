@@ -645,7 +645,7 @@ class WidgetServices(
     ) {
         val voice = runtime.voice
         when (word) {
-            "talk" -> if (!ScreenAgent.heard()) runtime.openVoice()
+            "talk" -> if (!ScreenAgent.talk()) runtime.openVoice()
             "stop" -> runtime.stopEverything()
             "task" -> second.textOrNull()?.let(runtime::runScreenTask)
             "phrase" -> {

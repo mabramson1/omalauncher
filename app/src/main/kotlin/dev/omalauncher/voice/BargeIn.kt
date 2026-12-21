@@ -19,6 +19,7 @@ import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.max
 import kotlin.math.sqrt
 
@@ -32,7 +33,7 @@ class BargeIn(
 
     private val main = Handler(Looper.getMainLooper())
 
-    fun start(heard: () -> Unit) {
+    internal fun start(heard: (Lead) -> Unit) {
         if (running) return
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
         running = true
@@ -46,7 +47,7 @@ class BargeIn(
 
     @WorkerThread
     @SuppressLint("MissingPermission")
-    private fun run(heard: () -> Unit) {
+    private fun run(heard: (Lead) -> Unit) {
         val size = max(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT), WINDOW * 4 * 4)
         val record = runCatching { AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, size) }.getOrNull()
         if (record == null || record.state != AudioRecord.STATE_INITIALIZED) {
@@ -66,14 +67,19 @@ class BargeIn(
                 null
             }
         val chunk = FloatArray(WINDOW)
+        val tail = Tail(RATE * TAIL_S)
+        val handing = AtomicBoolean()
         try {
             record.startRecording()
             val began = SystemClock.uptimeMillis()
             var floor = 0f
             var loud = 0L
-            while (running) {
+            var handedAt = 0L
+            while (running || (handing.get() && SystemClock.uptimeMillis() - handedAt < HANDING_MS)) {
                 val n = record.read(chunk, 0, WINDOW, AudioRecord.READ_BLOCKING)
                 if (n <= 0) break
+                tail.add(chunk, n)
+                if (handedAt > 0) continue
                 var sum = 0f
                 for (i in 0 until n) sum += chunk[i] * chunk[i]
                 val rms = sqrt(sum / n)
@@ -87,8 +93,12 @@ class BargeIn(
                 }
                 loud = if (speech && rms > max(floor * OVER_ECHO, MIN_RMS)) loud + WINDOW * 1000L / RATE else 0
                 if (loud >= HOLD_MS) {
+                    handedAt = SystemClock.uptimeMillis()
+                    handing.set(true)
                     running = false
-                    main.post(heard)
+                    tail.keep(RATE * SAID_MS / 1000)
+                    val lead = Lead(tail) { handing.set(false) }
+                    main.post { heard(lead) }
                 }
             }
         } catch (e: Exception) {
@@ -111,5 +121,8 @@ class BargeIn(
         private const val OVER_ECHO = 2.5f
         private const val MIN_RMS = 0.02f
         private const val VAD_THRESHOLD = 0.6f
+        private const val TAIL_S = 5
+        private const val HANDING_MS = 3_000L
+        private const val SAID_MS = 700
     }
 }

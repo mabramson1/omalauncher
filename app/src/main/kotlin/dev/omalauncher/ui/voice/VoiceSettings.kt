@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -58,6 +59,7 @@ import dev.omalauncher.voice.ModelFiles
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.ParakeetModel
 import dev.omalauncher.voice.Speaker
+import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.SupertonicModel
 import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.voice.WakeWordModel
@@ -449,6 +451,7 @@ private fun WakeWordSetting(session: VoiceSession) {
                 }
             }
             if (on) {
+                WakeWordTry(session.wakePhrase.said)
                 Row { for (p in WakeWordModel.Phrase.entries) Chip(p.said, if (p == session.wakePhrase) Palette.accent else Palette.muted) { session.useWakePhrase(p) } }
                 when {
                     files.downloading -> Note(if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Palette.muted)
@@ -460,6 +463,24 @@ private fun WakeWordSetting(session: VoiceSession) {
             }
             Note(stringResource(R.string.voice_wake_hint, files.size(context, files.size)), Palette.muted)
         }
+    }
+}
+
+@Composable
+private fun WakeWordTry(phrase: String) {
+    val before = remember(phrase) { WakeWordService.tries }
+    DisposableEffect(Unit) {
+        Speech.quiet()
+        WakeWordService.trying = true
+        onDispose { WakeWordService.trying = false }
+    }
+    val heard = WakeWordService.tries - before
+    val status = WakeWordService.status
+    when {
+        heard > 0 -> Note(stringResource(R.string.voice_wake_heard, heard), Palette.green)
+        status == R.string.voice_wake_listening -> Note(stringResource(status, phrase), Palette.accent)
+        status != null -> Note(stringResource(status), Palette.named("yellow") ?: Palette.accent)
+        else -> Note(stringResource(R.string.voice_wake_off), Palette.muted)
     }
 }
 

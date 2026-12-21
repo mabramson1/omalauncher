@@ -1,0 +1,35 @@
+package dev.omalauncher.voice
+
+internal object SpokenStop {
+    fun matches(said: String): Boolean = plain(said).let { STOP.matches(it) || SOFT.matches(it) }
+
+    fun firm(said: String): Boolean = STOP.matches(plain(said))
+
+    fun hushes(said: String): Boolean = HUSH.matches(plain(said))
+
+    fun unnamed(said: String): String = said.replaceFirst(CALLED, "").replaceFirst(NAMED, "").trimStart()
+
+    fun afterTheCall(said: String): String? = CALL.find(said)?.let { said.substring(it.range.last + 1).trimStart() }
+
+    private fun plain(said: String): String =
+        unnamed(said).lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim().replace(LAST_NAME, "").trim()
+
+    private const val GREETING = "(?:hey|hay|hi|ok|okay|o\\.?k\\.?)\\W*"
+    private const val OMA = "omas?|oma's|omar|omer|ohma|oh ma|o ma|omma|uma|alma|homa"
+    private const val ONE_WORD = "he?oma|hey?oma|haoma|hayoma|ayoma|helma|okoma"
+    private const val PAUSE = "[\\s,.!?…-]*"
+    private val CALLED =
+        Regex("^\\W*(?:$GREETING(?:$OMA|oh my|o my|computer)|$ONE_WORD)\\b$PAUSE", RegexOption.IGNORE_CASE)
+    private val CALL = Regex("(?<![\\p{L}\\p{N}'])(?:$GREETING(?:$OMA|computer)|$ONE_WORD)\\b$PAUSE", RegexOption.IGNORE_CASE)
+    private val NAMED = Regex("^\\W*(?:oma|ohma|omma)\\b[\\s,.!?…-]*", RegexOption.IGNORE_CASE)
+    private val LAST_NAME = Regex(" (oma|omar|omer|ohma|oh ma|oh my|omma|uma|alma)$")
+    private val MARKS = Regex("[^\\p{L}\\p{N}' ]")
+    private val SPACE = Regex("\\s+")
+    private const val BEFORE = "(?:(?:please|just|no|ok|okay|wait|hey|now|and|can you|could you|you can) )*"
+    private const val AFTER =
+        "(?: (?:it|that|this|now|please|everything|all of it|there|here|right there|right now|right away|immediately|working|the task|this task|that task|the job|already|" +
+            "doing (?:that|this|it)|what you're doing|what you are doing|whatever you're doing|thanks|thank you))*"
+    private val STOP = Regex("$BEFORE(?:stop|halt|abort|quit|freeze)(?: (?:stop|halt))*$AFTER")
+    private val SOFT = Regex("$BEFORE(?:cancel$AFTER|never ?mind(?: that)?|forget (?:it|that|about it)|(?:that's |that is )?enough|don't do (?:it|that))")
+    private val HUSH = Regex("$BEFORE(?:stop (?:talking|speaking|reading)|be quiet|quiet|silence|shut up|hush)(?: (?:please|now))*")
+}

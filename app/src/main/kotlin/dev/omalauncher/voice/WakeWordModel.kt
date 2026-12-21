@@ -23,17 +23,38 @@ internal object WakeWordModel {
 
     enum class Phrase(
         val said: String,
-        val tokens: String,
+        val clear: List<String>,
+        val close: List<String>,
     ) {
-        HeyOma("hey oma", "▁HE Y ▁O MA"),
-        OkayOma("okay oma", "▁OKAY ▁O MA"),
-        HeyComputer("hey computer", "▁HE Y ▁COMP U TER"),
+        HeyOma(
+            "hey oma",
+            listOf("▁HE Y ▁O MA", "▁HE Y O MA", "▁HE Y ▁OH MA", "▁HE Y ▁OH ▁MA", "▁HE Y OM A", "▁HE Y ▁O ▁MA", "▁HA Y ▁O MA"),
+            listOf("▁HE Y ▁A L MA", "▁HE ▁O MA", "▁HE Y ▁OH ▁MY", "▁HE Y ▁A L MO"),
+        ),
+        OkayOma(
+            "okay oma",
+            listOf("▁OKAY ▁O MA", "▁O K ▁O MA", "▁OKAY ▁OH MA", "▁O K ▁OH MA", "▁OKAY O MA"),
+            listOf("▁OKAY ▁A L MA", "▁O K LA MA", "▁O K ▁A L MA", "▁OKAY ▁OH ▁MY", "▁O K ▁OH ▁MY"),
+        ),
+        HeyComputer("hey computer", listOf("▁HE Y ▁COMP U TER", "▁HE ▁COMP U TER", "▁HA Y ▁COMP U TER"), listOf("▁THEY ▁COMP U TER", "▁TAKE ▁COMP U TER")),
     }
+
+    const val CLEAR = "clear"
+    const val CLOSE = "close"
+
+    private val OMAS = listOf("▁O MA", "▁OH MA", "▁OH ▁MY", "▁A L MA", "O MA")
+
+    val STOPS = (OMAS + listOf("▁MA", "▁MY", "▁COMP U TER")).map { "$it ▁ST O P" } + OMAS.map { "▁ST O P $it" }
 
     fun dir(context: Context) = files.dir(context)
 
     fun keywords(
         context: Context,
-        phrase: Phrase,
-    ): File = File(dir(context), "keywords.txt").apply { writeText("${phrase.tokens} @${phrase.name}\n") }
+        name: String,
+        lines: List<String>,
+    ): File = File(dir(context), "keywords-$name.txt").apply { writeText(lines.joinToString("") { "$it\n" }) }
+
+    fun lines(phrase: Phrase): List<String> = phrase.clear.map { "$it :1.5 #0.2 @$CLEAR" } + phrase.close.map { "$it :2.0 #0.15 @$CLOSE" }
+
+    fun stopLines(): List<String> = STOPS.map { "$it :2.0 #0.15 @$CLEAR" }
 }

@@ -342,6 +342,24 @@ class AgentLinkTest {
         assertEquals("turn/interrupt", written.last().getString("method"))
     }
 
+    @Test fun codexStoppedBeforeItsTurnBeganIsStoppedOnceItDoes() {
+        val link = CodexLink(write)
+        link.open(null)
+        link.read("""{"id":${written.last { it.optString("method") == "initialize" }.getInt("id")},"result":{}}""")
+        link.read("""{"id":${written.last { it.optString("method") == "thread/start" }.getInt("id")},"result":{"thread":{"id":"t1"}}}""")
+        link.prompt("go")
+        val start = written.last()
+        assertEquals("turn/start", start.getString("method"))
+        link.cancel()
+        assertEquals("nothing to interrupt yet", "turn/start", written.last().getString("method"))
+        link.prompt("something else")
+        link.read("""{"id":${start.getInt("id")},"result":{"turn":{"id":"u7"}}}""")
+        assertEquals("turn/interrupt", written.last().getString("method"))
+        assertEquals("u7", written.last().getJSONObject("params").getString("turnId"))
+        link.read("""{"method":"turn/completed","params":{"threadId":"t1","turn":{"id":"u7","status":"interrupted","error":null}}}""")
+        assertEquals("the next message still goes out", "turn/start", written.last().getString("method"))
+    }
+
     @Test fun codexFailsResumesAndRetries() {
         val link = CodexLink(write)
         link.open("old")

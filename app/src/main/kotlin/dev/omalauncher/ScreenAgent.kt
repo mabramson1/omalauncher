@@ -279,6 +279,16 @@ class ScreenAgent : AccessibilityService() {
         }
     }
 
+    @MainThread
+    private fun wakeHere(): Boolean {
+        val rt = runtime ?: return false
+        val voice = rt.voice
+        if (!overApp || VoiceActivity.front != null || !voice.homeBubble) return false
+        if (voice.phase == VoiceSession.Phase.Off && !voice.wakeHere()) return false
+        if (voice.orb(Orb.Screen) && !voice.busy) rt.lookForVoice()
+        return true
+    }
+
     private fun showAnswer(voice: VoiceSession) =
         answer.show {
             voice.unseen?.let { text ->
@@ -395,10 +405,18 @@ class ScreenAgent : AccessibilityService() {
         }
 
         @MainThread
-        fun heard(): Boolean {
+        fun talk(): Boolean {
             val agent = connected ?: return false
             agent.buttonPressed()
             return true
+        }
+
+        @MainThread
+        fun listensHere(): Boolean = connected?.wakeHere() == true
+
+        @MainThread
+        fun tick() {
+            connected?.bubble?.tick()
         }
 
         @MainThread

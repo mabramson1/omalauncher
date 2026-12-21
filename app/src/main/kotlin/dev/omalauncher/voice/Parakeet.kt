@@ -1,6 +1,7 @@
 package dev.omalauncher.voice
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioFormat
@@ -35,6 +36,7 @@ internal class Parakeet(
     private val context: Context,
     private val hold: Boolean,
     private val events: Events,
+    private val lead: Lead? = null,
 ) {
     @MainThread
     interface Events {
@@ -92,6 +94,7 @@ internal class Parakeet(
             Log.w(TAG, "listening failed", e)
             error = (e as? ExecutionException)?.cause?.message ?: e.message ?: e.toString()
         } finally {
+            lead?.drop()
             // [acquire] counts this as a user even when loading failed: once it's done, [release] evens that out.
             if (loadStarted) {
                 runCatching { loading.get() }
@@ -104,12 +107,15 @@ internal class Parakeet(
     private fun listen(loading: FutureTask<OfflineRecognizer>) {
         check(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { "no microphone permission" }
         val size = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT), RATE * 4 * BUFFER_S)
-        val record = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, size)
-        check(record.state == AudioRecord.STATE_INITIALIZED) { "the microphone can't be opened" }
+        var early = FloatArray(0)
+        var earlyAt = 0
+        var opened = started(size)
+        if (lead != null) early = lead.take()
+        if (opened == null) opened = started(size)
+        val record = checkNotNull(opened) { "the microphone can't be opened" }
         val vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = File(ParakeetModel.dir(context), ParakeetModel.VAD).path, threshold = 0.5f, minSilenceDuration = PAUSE_S, minSpeechDuration = 0.15f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
         try {
             val began = SystemClock.elapsedRealtime()
-            record.startRecording()
             loadStarted = true
             Thread(loading, "parakeet-load").start()
             Log.i(TAG, "listening${if (hold) ", held" else ""}")
@@ -138,7 +144,14 @@ internal class Parakeet(
                     lastText = ""
                     partialEvery = PARTIAL_MS
                 }
-                val n = record.read(chunk, 0, WINDOW, AudioRecord.READ_BLOCKING)
+                val n =
+                    if (earlyAt + WINDOW <= early.size) {
+                        early.copyInto(chunk, 0, earlyAt, earlyAt + WINDOW)
+                        earlyAt += WINDOW
+                        WINDOW
+                    } else {
+                        record.read(chunk, 0, WINDOW, AudioRecord.READ_BLOCKING)
+                    }
                 if (n <= 0) error("the microphone stopped ($n)")
                 val level = loudness(chunk, n)
                 loudest = maxOf(loudest, level)
@@ -198,6 +211,17 @@ internal class Parakeet(
             record.release()
             vad.release()
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun started(size: Int): AudioRecord? {
+        val r = runCatching { AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, size) }.getOrNull() ?: return null
+        if (r.state == AudioRecord.STATE_INITIALIZED) {
+            runCatching { r.startRecording() }
+            if (r.recordingState == AudioRecord.RECORDSTATE_RECORDING) return r
+        }
+        r.release()
+        return null
     }
 
     private fun decode(
