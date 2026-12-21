@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">helyi modell</string>
+    <string name="llm_subtitle_off">ki · a telefonon fut, offline</string>
+    <string name="llm_subtitle_on">%1$s be</string>
+    <string name="llm_intro">nyelvi modell, amely internet nélkül fut a telefon GPU-ján. a Linux-ügynökök és a betegadatok eltávolítása is használhatja. a modellek a huggingface.co-ról töltődnek le.</string>
+    <string name="llm_not_in_build">ebben a verzióban nincs modellmotor</string>
+    <string name="llm_wifi_only">letöltés csak Wi-Fi-n</string>
+    <string name="llm_wifi_hint">a modellek 3,5–10,5 GB-osak</string>
+    <string name="llm_state_absent">nincs letöltve</string>
+    <string name="llm_state_downloading">letöltés %1$d%% · %2$s / %3$s</string>
+    <string name="llm_state_waiting">Wi-Fi-re vár · %1$s / %2$s</string>
+    <string name="llm_state_verifying">fájlok ellenőrzése %1$d%%</string>
+    <string name="llm_state_damaged">hiányzó vagy sérült fájlok: %1$d</string>
+    <string name="llm_state_unchecked">letöltve, a fájlok még nincsenek ellenőrizve</string>
+    <string name="llm_state_downloaded">letöltve, ezen a telefonon még nincs kipróbálva</string>
+    <string name="llm_state_checking">tesztelés a telefon GPU-ján…</string>
+    <string name="llm_state_ready">működik · kb. %1$s token másodpercenként</string>
+    <string name="llm_in_use">használatban</string>
+    <string name="llm_state_failed">ezen a telefonon nem működik: %1$s</string>
+    <string name="llm_about">%1$s · licenc: %2$s</string>
+    <string name="llm_download">letöltés</string>
+    <string name="llm_cancel">mégse</string>
+    <string name="llm_check_files">fájlok ellenőrzése</string>
+    <string name="llm_test">újra teszt</string>
+    <string name="llm_use">használat</string>
+    <string name="llm_stop">használat leállítása</string>
+    <string name="llm_delete">törlés</string>
+    <string name="llm_scrub">eltávolítás a helyi modellel is</string>
+    <string name="llm_scrub_on">a minták után a helyi modell kiveszi a kimaradt neveket, helyeket és számokat. ez pár másodperc, és ha a modell nem válaszol, a prompt nem megy el</string>
+    <string name="llm_scrub_off">csak a minták tisztítják a promptokat</string>
+    <string name="llm_scrub_needs">előbb kapcsold be a betegadatok eltávolítását a rutinokban</string>
+    <string name="llm_linux">Linuxhoz</string>
+    <string name="llm_linux_hint">az ügynökök és szkriptek a(z) %1$s címen érik el az OpenAI chat API-jával. az omalauncher llm kiírja a címet és a kulcsot</string>
+    <string name="llm_copy">cím és kulcs másolása</string>
+    <string name="llm_copied">másolva</string>
+    <string name="llm_scrub_failed">a helyi modell nem tudta megtisztítani a promptot, ezért nem ment el. próbáld újra, kezdd !raw-val, vagy kapcsold ki a tisztítását a beállítások › helyi modell alatt</string>
+</resources>

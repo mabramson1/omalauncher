@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">lokales modell</string>
+    <string name="llm_subtitle_off">aus · läuft offline auf dem handy</string>
+    <string name="llm_subtitle_on">%1$s an</string>
+    <string name="llm_intro">ein sprachmodell, das ohne internet auf der GPU dieses handys läuft. Linux-agenten und das entfernen von patientendaten können es nutzen. die modelle kommen von huggingface.co.</string>
+    <string name="llm_not_in_build">dieser build hat die modell-engine nicht</string>
+    <string name="llm_wifi_only">nur über WLAN laden</string>
+    <string name="llm_wifi_hint">die modelle haben 3,5 bis 10,5 GB</string>
+    <string name="llm_state_absent">nicht geladen</string>
+    <string name="llm_state_downloading">lädt %1$d%% · %2$s von %3$s</string>
+    <string name="llm_state_waiting">wartet auf WLAN · %1$s von %2$s</string>
+    <string name="llm_state_verifying">prüft dateien %1$d%%</string>
+    <string name="llm_state_damaged">fehlende oder kaputte dateien: %1$d</string>
+    <string name="llm_state_unchecked">geladen, dateien noch nicht geprüft</string>
+    <string name="llm_state_downloaded">geladen, auf diesem handy noch nicht getestet</string>
+    <string name="llm_state_checking">testet auf der GPU dieses handys …</string>
+    <string name="llm_state_ready">läuft hier · etwa %1$s tokens pro sekunde</string>
+    <string name="llm_in_use">in benutzung</string>
+    <string name="llm_state_failed">läuft auf diesem handy nicht: %1$s</string>
+    <string name="llm_about">%1$s · lizenz: %2$s</string>
+    <string name="llm_download">laden</string>
+    <string name="llm_cancel">abbrechen</string>
+    <string name="llm_check_files">dateien prüfen</string>
+    <string name="llm_test">nochmal testen</string>
+    <string name="llm_use">benutzen</string>
+    <string name="llm_stop">nicht mehr benutzen</string>
+    <string name="llm_delete">löschen</string>
+    <string name="llm_scrub">auch mit dem lokalen modell entfernen</string>
+    <string name="llm_scrub_on">nach den mustern entfernt das lokale modell namen, orte und nummern, die sie übersehen haben. das dauert ein paar sekunden, und wenn das modell nicht antwortet, wird der prompt nicht geschickt</string>
+    <string name="llm_scrub_off">nur die muster entfernen daten aus prompts</string>
+    <string name="llm_scrub_needs">schalte zuerst patientendaten entfernen in den routinen ein</string>
+    <string name="llm_linux">für Linux</string>
+    <string name="llm_linux_hint">agenten und skripte erreichen es unter %1$s mit OpenAIs chat-API. omalauncher llm zeigt adresse und schlüssel</string>
+    <string name="llm_copy">adresse und schlüssel kopieren</string>
+    <string name="llm_copied">kopiert</string>
+    <string name="llm_scrub_failed">das lokale modell konnte den prompt nicht bereinigen, darum wurde er nicht geschickt. versuch es nochmal, beginne ihn mit !raw oder schalte das entfernen in einstellungen › lokales modell aus</string>
+</resources>

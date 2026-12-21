@@ -362,6 +362,19 @@ class Style(
                 true,
                 "Takes patient details out of what the bar, quick prompts, gestures and widgets send to an agent: medical record and account numbers, dates of birth and other full dates, phone numbers, emails, SSNs, street addresses, names after Mr/Mrs/Ms/pt/patient, and ages over 89. A prompt that starts with \"!raw \" goes as typed. The agent's own terminal and voice mode aren't covered.",
             )
+        const val LOCAL_MODEL_OFF = "none"
+        val LOCAL_MODEL =
+            Setting.Text(
+                "agents.local-model",
+                LOCAL_MODEL_OFF,
+                "The language model that runs on the phone (settings, local model): \"lfm3-1.7b\", \"minicpm5-2b\" or \"minicpm5-15b\", once it is downloaded and has passed its check; \"none\" leaves it off. While on, it answers at http://127.0.0.1:11435/v1 (OpenAI's chat API) for the launcher and Linux; omalauncher llm prints the address and key.",
+            )
+        val SCRUB_PHI_LOCAL =
+            Setting.Flag(
+                "agents.scrub-phi-local",
+                false,
+                "After agents.scrub-phi, the local model reads the prompt and takes out the patient details the patterns missed (names, places, dates, numbers). It adds a few seconds, and if the local model can't answer, the prompt isn't sent. Needs agents.scrub-phi and agents.local-model.",
+            )
         val APP_SWIPE_UP =
             Setting.Flag(
                 "home.app-swipe-up",
@@ -433,7 +446,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE, AGENTS_MCP, AGENTS_BACKGROUND, LIVE_UPDATES, LIVE_TIMER, LIVE_STEPS, LIVE_SAMSUNG, LINK_PHONE)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, SCRUB_PHI_LOCAL, LOCAL_MODEL, AGENTS_PHONE, AGENTS_MCP, AGENTS_BACKGROUND, LIVE_UPDATES, LIVE_TIMER, LIVE_STEPS, LIVE_SAMSUNG, LINK_PHONE)
         }
 
     private val byKey = ALL.associateBy { it.key }

@@ -1,11 +1,8 @@
 package dev.omalauncher.ui.home
 
-import dev.omalauncher.linux.agentPrompt
 import android.content.ComponentName
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
-import dev.omalauncher.linux.PhiScrub
-import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ScreenAgent
 import dev.omalauncher.SettingsPage
@@ -80,10 +77,10 @@ internal fun Runtime.askAgent(
     state: LauncherState,
     prompt: String,
 ) {
-    val p = agentPrompt(prompt.trim()).trim()
+    val p = prompt.trim()
     if (p.isEmpty()) return
     val agent = agents.default ?: return state.show(SettingsPage.Agents)
-    terminal("${agentInvocation(agent.bin, p)}; exec bash", agent.name, agent)
+    sendToAgent(agent, p)
 }
 
 internal fun Runtime.findApp(app: String) =

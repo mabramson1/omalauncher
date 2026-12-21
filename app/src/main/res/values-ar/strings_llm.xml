@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">النموذج المحلي</string>
+    <string name="llm_subtitle_off">متوقف · يعمل على الهاتف بلا إنترنت</string>
+    <string name="llm_subtitle_on">%1$s يعمل</string>
+    <string name="llm_intro">نموذج لغوي يعمل على معالج الرسوميات في هذا الهاتف دون إنترنت. يمكن لوكلاء Linux ولإزالة بيانات المرضى استخدامه. تُنزَّل النماذج من huggingface.co.</string>
+    <string name="llm_not_in_build">هذا الإصدار لا يتضمن محرك النموذج</string>
+    <string name="llm_wifi_only">التنزيل عبر Wi-Fi فقط</string>
+    <string name="llm_wifi_hint">حجم النماذج من 3.5 إلى 10.5 غيغابايت</string>
+    <string name="llm_state_absent">غير منزَّل</string>
+    <string name="llm_state_downloading">جارٍ التنزيل %1$d%% · %2$s من %3$s</string>
+    <string name="llm_state_waiting">بانتظار Wi-Fi · %1$s من %2$s</string>
+    <string name="llm_state_verifying">جارٍ فحص الملفات %1$d%%</string>
+    <string name="llm_state_damaged">ملفات ناقصة أو تالفة: %1$d</string>
+    <string name="llm_state_unchecked">منزَّل، لم تُفحص الملفات بعد</string>
+    <string name="llm_state_downloaded">منزَّل، لم يُختبر على هذا الهاتف بعد</string>
+    <string name="llm_state_checking">جارٍ الاختبار على معالج رسوميات هذا الهاتف…</string>
+    <string name="llm_state_ready">يعمل هنا · نحو %1$s رمز في الثانية</string>
+    <string name="llm_in_use">قيد الاستخدام</string>
+    <string name="llm_state_failed">لا يعمل على هذا الهاتف: %1$s</string>
+    <string name="llm_about">%1$s · الترخيص: %2$s</string>
+    <string name="llm_download">تنزيل</string>
+    <string name="llm_cancel">إلغاء</string>
+    <string name="llm_check_files">فحص الملفات</string>
+    <string name="llm_test">اختبار مجددًا</string>
+    <string name="llm_use">استخدام</string>
+    <string name="llm_stop">إيقاف الاستخدام</string>
+    <string name="llm_delete">حذف</string>
+    <string name="llm_scrub">الإزالة بالنموذج المحلي أيضًا</string>
+    <string name="llm_scrub_on">بعد الأنماط، يزيل النموذج المحلي الأسماء والأماكن والأرقام التي فاتتها. يضيف ذلك بضع ثوانٍ، وإن لم يستطع النموذج الإجابة فلن يُرسل الأمر</string>
+    <string name="llm_scrub_off">الأنماط وحدها تنظف الأوامر</string>
+    <string name="llm_scrub_needs">فعّل أولًا إزالة بيانات المرضى في الروتينات</string>
+    <string name="llm_linux">لـ Linux</string>
+    <string name="llm_linux_hint">يصل إليه الوكلاء والسكربتات على %1$s عبر واجهة دردشة OpenAI. يطبع الأمر omalauncher llm العنوان والمفتاح</string>
+    <string name="llm_copy">نسخ العنوان والمفتاح</string>
+    <string name="llm_copied">نُسخ</string>
+    <string name="llm_scrub_failed">تعذّر على النموذج المحلي تنظيف الأمر، لذا لم يُرسل. حاول مجددًا، أو ابدأه بـ !raw، أو أوقف إزالته في الإعدادات › النموذج المحلي</string>
+</resources>

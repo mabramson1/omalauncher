@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">yerel model</string>
+    <string name="llm_subtitle_off">kapalı · telefonda çevrimdışı çalışır</string>
+    <string name="llm_subtitle_on">%1$s açık</string>
+    <string name="llm_intro">bu telefonun GPU\'sunda internetsiz çalışan bir dil modeli. Linux ajanları ve hasta bilgisi temizleme onu kullanabilir. modeller huggingface.co\'dan iner.</string>
+    <string name="llm_not_in_build">bu sürümde model motoru yok</string>
+    <string name="llm_wifi_only">yalnızca Wi-Fi\'de indir</string>
+    <string name="llm_wifi_hint">modeller 3,5 ile 10,5 GB arası</string>
+    <string name="llm_state_absent">indirilmedi</string>
+    <string name="llm_state_downloading">indiriliyor %%%1$d · %2$s / %3$s</string>
+    <string name="llm_state_waiting">Wi-Fi bekleniyor · %1$s / %2$s</string>
+    <string name="llm_state_verifying">dosyalar denetleniyor %%%1$d</string>
+    <string name="llm_state_damaged">eksik veya bozuk dosya: %1$d</string>
+    <string name="llm_state_unchecked">indirildi, dosyalar henüz denetlenmedi</string>
+    <string name="llm_state_downloaded">indirildi, bu telefonda henüz denenmedi</string>
+    <string name="llm_state_checking">bu telefonun GPU\'sunda deneniyor…</string>
+    <string name="llm_state_ready">burada çalışıyor · saniyede yaklaşık %1$s token</string>
+    <string name="llm_in_use">kullanımda</string>
+    <string name="llm_state_failed">bu telefonda çalışmıyor: %1$s</string>
+    <string name="llm_about">%1$s · lisans: %2$s</string>
+    <string name="llm_download">indir</string>
+    <string name="llm_cancel">iptal</string>
+    <string name="llm_check_files">dosyaları denetle</string>
+    <string name="llm_test">yeniden dene</string>
+    <string name="llm_use">kullan</string>
+    <string name="llm_stop">kullanmayı bırak</string>
+    <string name="llm_delete">sil</string>
+    <string name="llm_scrub">yerel modelle de temizle</string>
+    <string name="llm_scrub_on">kalıplardan sonra yerel model gözden kaçan adları, yerleri ve numaraları çıkarır. birkaç saniye ekler ve model yanıt veremezse istem gönderilmez</string>
+    <string name="llm_scrub_off">istemleri yalnızca kalıplar temizler</string>
+    <string name="llm_scrub_needs">önce rutinlerde hasta bilgisini temizle\'yi aç</string>
+    <string name="llm_linux">Linux için</string>
+    <string name="llm_linux_hint">ajanlar ve betikler OpenAI sohbet API\'siyle %1$s adresinden ulaşır. omalauncher llm adresi ve anahtarı yazdırır</string>
+    <string name="llm_copy">adresi ve anahtarı kopyala</string>
+    <string name="llm_copied">kopyalandı</string>
+    <string name="llm_scrub_failed">yerel model istemi temizleyemedi, bu yüzden gönderilmedi. yeniden dene, !raw ile başlat ya da ayarlar › yerel model\'den temizlemeyi kapat</string>
+</resources>

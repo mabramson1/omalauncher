@@ -67,6 +67,7 @@ a module folder; the OWL language is under
   home screen, the bar and its app list, folders and tiles; `settings/` the
   settings pages and first-run setup; `files/` Files and the editor;
   `store/` the widget store and sharing; `voice/` the Voice screen
+- `llm/`: the language model on the phone (see The local model below)
 - `voice/`: what Voice runs on: its session with an agent, the agents' links,
   speech to text (the phone's recognizer or Parakeet) and text to speech
 - `apps/`: the phone's Android apps, their shortcuts, usage and icon packs,
@@ -364,6 +365,26 @@ sherpa-onnx isn't on Maven: `scripts/fetch-sherpa.sh` builds its AAR from
 source into the gitignored `app/libs`, linked against onnxruntime's Android
 release. The model loads on a tap with the microphone
 already open, and stays loaded while Voice is in sight.
+
+## The local model
+
+`llm/` runs a language model on the phone's GPU, offline, for the patient-details scrub and for Linux.
+
+- **The engine** is TensorFold's `libtensorfold_vulkan.so` (Apache 2.0), which `scripts/fetch-tensorfold.sh`
+  builds at a pinned commit into `jniLibs` (gitignored). `cpp/tensorfold.c` opens it with `dlopen`, so a build
+  without it still runs and settings says the engine isn't there. Only one generation runs at a time.
+- **Its own process.** `LlmService` runs in `:llm`, so a model that runs the phone out of memory takes only that
+  process down. It answers OpenAI's chat API on `127.0.0.1:11435` with a key (`LlmServer`), for the launcher
+  and for Linux (`omalauncher llm` prints the address and key). It ends its process after 15 idle minutes to give
+  the model's memory back; the launcher's binding starts it again on the next request.
+- **Models** are listed in `assets/local-models.json`, which `scripts/local-models.py` writes from Hugging Face
+  at pinned revisions. They download with Android's DownloadManager into the app's external files folder
+  (`models/<id>`), are checked by SHA-256, then tested on the GPU with questions that have known answers: some
+  phones' drivers give wrong results, and a model that fails isn't used. `files/llm/` keeps the key, the model in
+  use and the test results; it stays out of exports.
+- **The scrub** (`agents.scrub-phi-local`) runs after `PhiScrub`'s patterns: the model lists what it finds and
+  `LocalScrub` replaces only text that is really there, so the model can't rewrite a prompt. If it can't answer,
+  the prompt isn't sent.
 
 ## Two builds
 

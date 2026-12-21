@@ -261,4 +261,5 @@
     <string name="packages_missing">缺少 (%1$d)</string>
     <string name="packages_missing_about">來自你的匯入，或你的小工具需要。</string>
     <string name="packages_missing_forget">捨棄清單</string>
+    <string name="licenses_use_tensorfold">本機模型的引擎</string>
 </resources>

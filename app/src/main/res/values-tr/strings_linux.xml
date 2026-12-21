@@ -266,4 +266,5 @@
     <string name="packages_missing">eksik (%1$d)</string>
     <string name="packages_missing_about">içe aktarmandan ya da widget\'larının gerektirdikleri.</string>
     <string name="packages_missing_forget">listeyi unut</string>
+    <string name="licenses_use_tensorfold">yerel modelin motoru</string>
 </resources>

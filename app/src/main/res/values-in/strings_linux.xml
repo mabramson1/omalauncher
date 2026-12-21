@@ -262,4 +262,5 @@
     <string name="packages_missing">belum terpasang (%1$d)</string>
     <string name="packages_missing_about">dari impormu, atau dibutuhkan widget kamu.</string>
     <string name="packages_missing_forget">lupakan daftar</string>
+    <string name="licenses_use_tensorfold">mesin model lokal</string>
 </resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">lokaal model</string>
+    <string name="llm_subtitle_off">uit · draait offline op de telefoon</string>
+    <string name="llm_subtitle_on">%1$s aan</string>
+    <string name="llm_intro">een taalmodel dat zonder internet op de GPU van deze telefoon draait. Linux-agents en het verwijderen van patiëntgegevens kunnen het gebruiken. de modellen komen van huggingface.co.</string>
+    <string name="llm_not_in_build">deze build heeft de modelengine niet</string>
+    <string name="llm_wifi_only">alleen via Wi-Fi downloaden</string>
+    <string name="llm_wifi_hint">de modellen zijn 3,5 tot 10,5 GB</string>
+    <string name="llm_state_absent">niet gedownload</string>
+    <string name="llm_state_downloading">downloaden %1$d%% · %2$s van %3$s</string>
+    <string name="llm_state_waiting">wacht op Wi-Fi · %1$s van %2$s</string>
+    <string name="llm_state_verifying">bestanden controleren %1$d%%</string>
+    <string name="llm_state_damaged">ontbrekende of beschadigde bestanden: %1$d</string>
+    <string name="llm_state_unchecked">gedownload, bestanden nog niet gecontroleerd</string>
+    <string name="llm_state_downloaded">gedownload, nog niet getest op deze telefoon</string>
+    <string name="llm_state_checking">testen op de GPU van deze telefoon…</string>
+    <string name="llm_state_ready">werkt hier · ongeveer %1$s tokens per seconde</string>
+    <string name="llm_in_use">in gebruik</string>
+    <string name="llm_state_failed">werkt niet op deze telefoon: %1$s</string>
+    <string name="llm_about">%1$s · licentie: %2$s</string>
+    <string name="llm_download">downloaden</string>
+    <string name="llm_cancel">annuleren</string>
+    <string name="llm_check_files">bestanden controleren</string>
+    <string name="llm_test">opnieuw testen</string>
+    <string name="llm_use">gebruiken</string>
+    <string name="llm_stop">niet meer gebruiken</string>
+    <string name="llm_delete">verwijderen</string>
+    <string name="llm_scrub">ook met het lokale model opschonen</string>
+    <string name="llm_scrub_on">na de patronen haalt het lokale model namen, plaatsen en nummers weg die ze misten. dat kost een paar seconden, en als het model niet antwoordt wordt de prompt niet verstuurd</string>
+    <string name="llm_scrub_off">alleen de patronen schonen prompts op</string>
+    <string name="llm_scrub_needs">zet eerst patiëntgegevens verwijderen aan in routines</string>
+    <string name="llm_linux">voor Linux</string>
+    <string name="llm_linux_hint">agents en scripts bereiken het op %1$s met de chat-API van OpenAI. omalauncher llm toont het adres en de sleutel</string>
+    <string name="llm_copy">adres en sleutel kopiëren</string>
+    <string name="llm_copied">gekopieerd</string>
+    <string name="llm_scrub_failed">het lokale model kon de prompt niet opschonen, dus die is niet verstuurd. probeer het opnieuw, begin met !raw of zet het opschonen uit in instellingen › lokaal model</string>
+</resources>

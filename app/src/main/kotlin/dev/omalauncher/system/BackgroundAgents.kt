@@ -21,7 +21,7 @@ class BackgroundAgents(
     private val context: Context,
     private val scope: CoroutineScope,
     private val agent: () -> Pair<String, String>?,
-    private val prompt: (String) -> String,
+    private val prompt: suspend (String) -> String?,
     private val shell: suspend (String, Int) -> ShellResult,
     private val fallback: (String) -> Unit,
     private val live: () -> Boolean = { false },
@@ -35,10 +35,11 @@ class BackgroundAgents(
         id: Int = ids.incrementAndGet(),
     ) {
         val (bin, name) = agent() ?: return fallback(ask)
-        val command = AgentHeadless.command(bin, prompt(ask), continuing) ?: return fallback(ask)
+        if (AgentHeadless.command(bin, ask, continuing) == null) return fallback(ask)
         channel()
         post(id, name, ask, context.getString(R.string.agent_thinking), working = true)
         scope.launch {
+            val command = prompt(ask)?.let { AgentHeadless.command(bin, it, continuing) } ?: return@launch nm.cancel(id)
             val result = runCatching { shell("cd ~ && $command", SECONDS) }
             val text =
                 result.fold(

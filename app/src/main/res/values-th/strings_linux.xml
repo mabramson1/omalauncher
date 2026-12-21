@@ -246,4 +246,5 @@
     <string name="packages_missing">ขาด (%1$d)</string>
     <string name="packages_missing_about">จากการนำเข้า หรือวิดเจ็ตของคุณต้องใช้</string>
     <string name="packages_missing_forget">ลืมรายการ</string>
+    <string name="licenses_use_tensorfold">เอนจินของโมเดลในเครื่อง</string>
 </resources>

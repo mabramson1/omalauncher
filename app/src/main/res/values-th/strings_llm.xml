@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">โมเดลในเครื่อง</string>
+    <string name="llm_subtitle_off">ปิด · ทำงานบนโทรศัพท์แบบออฟไลน์</string>
+    <string name="llm_subtitle_on">%1$s เปิดอยู่</string>
+    <string name="llm_intro">โมเดลภาษาที่ทำงานบน GPU ของโทรศัพท์เครื่องนี้โดยไม่ต้องใช้อินเทอร์เน็ต เอเจนต์ใน Linux และการลบข้อมูลผู้ป่วยใช้ได้ โมเดลดาวน์โหลดจาก huggingface.co</string>
+    <string name="llm_not_in_build">บิลด์นี้ไม่มีเอนจินโมเดล</string>
+    <string name="llm_wifi_only">ดาวน์โหลดผ่าน Wi-Fi เท่านั้น</string>
+    <string name="llm_wifi_hint">โมเดลมีขนาด 3.5 ถึง 10.5 GB</string>
+    <string name="llm_state_absent">ยังไม่ได้ดาวน์โหลด</string>
+    <string name="llm_state_downloading">กำลังดาวน์โหลด %1$d%% · %2$s จาก %3$s</string>
+    <string name="llm_state_waiting">รอ Wi-Fi · %1$s จาก %2$s</string>
+    <string name="llm_state_verifying">กำลังตรวจไฟล์ %1$d%%</string>
+    <string name="llm_state_damaged">ไฟล์ที่หายหรือเสียหาย: %1$d</string>
+    <string name="llm_state_unchecked">ดาวน์โหลดแล้ว ยังไม่ได้ตรวจไฟล์</string>
+    <string name="llm_state_downloaded">ดาวน์โหลดแล้ว ยังไม่ได้ทดสอบบนโทรศัพท์เครื่องนี้</string>
+    <string name="llm_state_checking">กำลังทดสอบบน GPU ของโทรศัพท์เครื่องนี้…</string>
+    <string name="llm_state_ready">ใช้ได้ · ประมาณ %1$s โทเค็นต่อวินาที</string>
+    <string name="llm_in_use">กำลังใช้</string>
+    <string name="llm_state_failed">ใช้ไม่ได้บนโทรศัพท์เครื่องนี้: %1$s</string>
+    <string name="llm_about">%1$s · สัญญาอนุญาต: %2$s</string>
+    <string name="llm_download">ดาวน์โหลด</string>
+    <string name="llm_cancel">ยกเลิก</string>
+    <string name="llm_check_files">ตรวจไฟล์</string>
+    <string name="llm_test">ทดสอบอีกครั้ง</string>
+    <string name="llm_use">ใช้</string>
+    <string name="llm_stop">หยุดใช้</string>
+    <string name="llm_delete">ลบ</string>
+    <string name="llm_scrub">ลบด้วยโมเดลในเครื่องด้วย</string>
+    <string name="llm_scrub_on">หลังจากรูปแบบ โมเดลในเครื่องจะลบชื่อ สถานที่ และหมายเลขที่ตกหล่น ใช้เวลาเพิ่มไม่กี่วินาที และถ้าโมเดลตอบไม่ได้ พรอมต์จะไม่ถูกส่ง</string>
+    <string name="llm_scrub_off">มีเพียงรูปแบบที่ใช้ล้างพรอมต์</string>
+    <string name="llm_scrub_needs">เปิดการลบข้อมูลผู้ป่วยในรูทีนก่อน</string>
+    <string name="llm_linux">สำหรับ Linux</string>
+    <string name="llm_linux_hint">เอเจนต์และสคริปต์เข้าถึงได้ที่ %1$s ด้วย API แชตของ OpenAI คำสั่ง omalauncher llm แสดงที่อยู่และคีย์</string>
+    <string name="llm_copy">คัดลอกที่อยู่และคีย์</string>
+    <string name="llm_copied">คัดลอกแล้ว</string>
+    <string name="llm_scrub_failed">โมเดลในเครื่องล้างพรอมต์ไม่ได้ จึงไม่ได้ส่ง ลองอีกครั้ง ขึ้นต้นด้วย !raw หรือปิดการลบในการตั้งค่า › โมเดลในเครื่อง</string>
+</resources>

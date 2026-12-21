@@ -95,6 +95,7 @@ fun SettingsScreen(
     onLicenses: () -> Unit,
     onGestures: () -> Unit,
     onRoutines: () -> Unit,
+    onLocalModel: () -> Unit,
     onPermissions: () -> Unit,
     onComputers: () -> Unit,
     onHallOfFame: () -> Unit,
@@ -146,6 +147,7 @@ fun SettingsScreen(
                     onGestures,
                 ),
                 SettingsRow(R.string.routines_title, routinesStatus(runtime), onRoutines),
+                SettingsRow(R.string.llm_title, localModelStatus(runtime), onLocalModel),
                 languageRow(),
                 SettingsRow(R.string.settings_linux, linuxStatus, onLinux),
                 if (installed) {

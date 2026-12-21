@@ -318,4 +318,5 @@
     <string name="packages_missing">نصب‌نشده (%1$d)</string>
     <string name="packages_missing_about">از درون‌ریزی شما یا مورد نیاز ویجت‌هایتان.</string>
     <string name="packages_missing_forget">فراموش کردن فهرست</string>
+    <string name="licenses_use_tensorfold">موتور مدل محلی</string>
 </resources>

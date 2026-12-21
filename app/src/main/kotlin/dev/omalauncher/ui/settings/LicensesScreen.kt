@@ -130,6 +130,14 @@ private val COMPONENTS =
             "https://github.com/jacobsandlund/uucode",
         ),
         Component("Unicode data", R.string.licenses_use_ghostty_part, "unicode-3.0", "Copyright © 1991-2025 Unicode, Inc.", "https://www.unicode.org/license.txt"),
+        Component(
+            "TensorFold",
+            R.string.licenses_use_tensorfold,
+            APACHE,
+            "Copyright 2026 TensorFold contributors",
+            "https://github.com/ThinkOffApp/TensorFold",
+            source = "https://github.com/ThinkOffApp/TensorFold/tree/a9e3f7a7b8357f000118165fce48bf8b7e7d6bed",
+        ),
         Component("Nerd Fonts", R.string.licenses_use_nerd_fonts, "mit", "Copyright (c) 2014 Ryan L McIntyre", "https://www.nerdfonts.com"),
         Component(
             "Weather Icons",

@@ -55,3 +55,4 @@ object PhiScrub {
 
 internal fun Runtime.agentPrompt(prompt: String): String =
     if (style.style[Style.SCRUB_PHI]) PhiScrub.scrub(prompt).text else prompt.removePrefix(PhiScrub.RAW)
+

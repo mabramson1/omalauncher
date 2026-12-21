@@ -223,4 +223,5 @@
     <string name="packages_missing">ontbrekend (%1$d)</string>
     <string name="packages_missing_about">uit je import, of nodig voor je widgets.</string>
     <string name="packages_missing_forget">de lijst vergeten</string>
+    <string name="licenses_use_tensorfold">de engine van het lokale model</string>
 </resources>

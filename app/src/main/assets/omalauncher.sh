@@ -194,6 +194,9 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   replies and buttons, clearing them all and
                                   calls wait for the user to allow them on the
                                   phone; prints nothing
+       omalauncher llm            {url, key, model}: the language model that runs
+                                  on the phone (settings, local model), served
+                                  with OpenAI's chat API; denied while it's off
        omalauncher version        {version, versionCode, commands}
 
 Words that start with - are kept for options; put -- before one meant as
@@ -246,7 +249,7 @@ while [ $# -gt 0 ]; do
 done
 set -- "$cmd" ${words[@]+"${words[@]}"}
 case $1 in
-  location | battery | environment | steps | version | folders) [ $# -eq 1 ] || usage ;;
+  location | battery | environment | steps | version | folders | llm) [ $# -eq 1 ] || usage ;;
   ls) [ $# -le 2 ] || usage ;;
   calendar) [ $# -le 2 ] || usage ;;
   airpods) [ $# -le 3 ] || usage ;;

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">ローカルモデル</string>
+    <string name="llm_subtitle_off">オフ · スマホ上でオフライン動作</string>
+    <string name="llm_subtitle_on">%1$s オン</string>
+    <string name="llm_intro">インターネットなしでこのスマホの GPU 上で動く言語モデル。Linux のエージェントや患者情報の除去が使えます。モデルは huggingface.co からダウンロードします。</string>
+    <string name="llm_not_in_build">このビルドにはモデルエンジンが入っていません</string>
+    <string name="llm_wifi_only">Wi-Fi でのみダウンロード</string>
+    <string name="llm_wifi_hint">モデルは 3.5〜10.5 GB です</string>
+    <string name="llm_state_absent">未ダウンロード</string>
+    <string name="llm_state_downloading">ダウンロード中 %1$d%% · %2$s / %3$s</string>
+    <string name="llm_state_waiting">Wi-Fi 待ち · %1$s / %2$s</string>
+    <string name="llm_state_verifying">ファイルを確認中 %1$d%%</string>
+    <string name="llm_state_damaged">欠けている・壊れたファイル: %1$d</string>
+    <string name="llm_state_unchecked">ダウンロード済み、ファイル未確認</string>
+    <string name="llm_state_downloaded">ダウンロード済み、このスマホではまだ未テスト</string>
+    <string name="llm_state_checking">このスマホの GPU でテスト中…</string>
+    <string name="llm_state_ready">動作します · 毎秒約 %1$s トークン</string>
+    <string name="llm_in_use">使用中</string>
+    <string name="llm_state_failed">このスマホでは動きません: %1$s</string>
+    <string name="llm_about">%1$s · ライセンス: %2$s</string>
+    <string name="llm_download">ダウンロード</string>
+    <string name="llm_cancel">キャンセル</string>
+    <string name="llm_check_files">ファイルを確認</string>
+    <string name="llm_test">もう一度テスト</string>
+    <string name="llm_use">使う</string>
+    <string name="llm_stop">使うのをやめる</string>
+    <string name="llm_delete">削除</string>
+    <string name="llm_scrub">ローカルモデルでも除去</string>
+    <string name="llm_scrub_on">パターンの後、ローカルモデルが見落とされた名前・場所・番号を取り除きます。数秒かかり、モデルが応答しないとプロンプトは送られません</string>
+    <string name="llm_scrub_off">パターンだけでプロンプトを除去します</string>
+    <string name="llm_scrub_needs">先にルーティンで患者情報の除去をオンにしてください</string>
+    <string name="llm_linux">Linux 向け</string>
+    <string name="llm_linux_hint">エージェントやスクリプトは OpenAI のチャット API で %1$s から使えます。omalauncher llm でアドレスとキーを表示します</string>
+    <string name="llm_copy">アドレスとキーをコピー</string>
+    <string name="llm_copied">コピーしました</string>
+    <string name="llm_scrub_failed">ローカルモデルがプロンプトを除去できなかったため、送信しませんでした。もう一度試すか、!raw で始めるか、設定 › ローカルモデル で除去をオフにしてください</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">локальна модель</string>
+    <string name="llm_subtitle_off">вимк. · працює на телефоні без інтернету</string>
+    <string name="llm_subtitle_on">%1$s увімк.</string>
+    <string name="llm_intro">мовна модель, що працює на GPU цього телефона без інтернету. її можуть використовувати агенти в Linux і приховування даних пацієнтів. моделі завантажуються з huggingface.co.</string>
+    <string name="llm_not_in_build">у цій збірці немає рушія моделі</string>
+    <string name="llm_wifi_only">завантажувати лише через Wi-Fi</string>
+    <string name="llm_wifi_hint">моделі важать від 3,5 до 10,5 ГБ</string>
+    <string name="llm_state_absent">не завантажено</string>
+    <string name="llm_state_downloading">завантаження %1$d%% · %2$s з %3$s</string>
+    <string name="llm_state_waiting">чекає на Wi-Fi · %1$s з %2$s</string>
+    <string name="llm_state_verifying">перевірка файлів %1$d%%</string>
+    <string name="llm_state_damaged">відсутніх або пошкоджених файлів: %1$d</string>
+    <string name="llm_state_unchecked">завантажено, файли ще не перевірено</string>
+    <string name="llm_state_downloaded">завантажено, на цьому телефоні ще не перевірено</string>
+    <string name="llm_state_checking">перевірка на GPU цього телефона…</string>
+    <string name="llm_state_ready">працює · близько %1$s токенів за секунду</string>
+    <string name="llm_in_use">використовується</string>
+    <string name="llm_state_failed">не працює на цьому телефоні: %1$s</string>
+    <string name="llm_about">%1$s · ліцензія: %2$s</string>
+    <string name="llm_download">завантажити</string>
+    <string name="llm_cancel">скасувати</string>
+    <string name="llm_check_files">перевірити файли</string>
+    <string name="llm_test">перевірити знову</string>
+    <string name="llm_use">використати</string>
+    <string name="llm_stop">не використовувати</string>
+    <string name="llm_delete">видалити</string>
+    <string name="llm_scrub">приховувати також локальною моделлю</string>
+    <string name="llm_scrub_on">після шаблонів локальна модель прибирає пропущені імена, місця й номери. це додає кілька секунд, а якщо модель не відповість, промпт не надішлеться</string>
+    <string name="llm_scrub_off">промпти очищують лише шаблони</string>
+    <string name="llm_scrub_needs">спершу ввімкни приховування даних пацієнтів у рутинах</string>
+    <string name="llm_linux">для Linux</string>
+    <string name="llm_linux_hint">агенти й скрипти звертаються до неї за адресою %1$s через чат-API OpenAI. omalauncher llm виводить адресу й ключ</string>
+    <string name="llm_copy">скопіювати адресу й ключ</string>
+    <string name="llm_copied">скопійовано</string>
+    <string name="llm_scrub_failed">локальна модель не змогла очистити промпт, тож його не надіслано. спробуй ще раз, почни його з !raw або вимкни її очищення в налаштування › локальна модель</string>
+</resources>

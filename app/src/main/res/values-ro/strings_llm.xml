@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="llm_title">model local</string>
+    <string name="llm_subtitle_off">oprit · rulează pe telefon, offline</string>
+    <string name="llm_subtitle_on">%1$s pornit</string>
+    <string name="llm_intro">un model de limbaj care rulează pe GPU-ul acestui telefon fără internet. agenții din Linux și eliminarea datelor pacienților îl pot folosi. modelele se descarcă de pe huggingface.co.</string>
+    <string name="llm_not_in_build">această versiune nu are motorul modelului</string>
+    <string name="llm_wifi_only">descarcă doar prin Wi-Fi</string>
+    <string name="llm_wifi_hint">modelele au între 3,5 și 10,5 GB</string>
+    <string name="llm_state_absent">nedescărcat</string>
+    <string name="llm_state_downloading">se descarcă %1$d%% · %2$s din %3$s</string>
+    <string name="llm_state_waiting">așteaptă Wi-Fi · %1$s din %2$s</string>
+    <string name="llm_state_verifying">se verifică fișierele %1$d%%</string>
+    <string name="llm_state_damaged">fișiere lipsă sau deteriorate: %1$d</string>
+    <string name="llm_state_unchecked">descărcat, fișierele încă neverificate</string>
+    <string name="llm_state_downloaded">descărcat, încă netestat pe acest telefon</string>
+    <string name="llm_state_checking">se testează pe GPU-ul acestui telefon…</string>
+    <string name="llm_state_ready">funcționează aici · cam %1$s tokeni pe secundă</string>
+    <string name="llm_in_use">în uz</string>
+    <string name="llm_state_failed">nu funcționează pe acest telefon: %1$s</string>
+    <string name="llm_about">%1$s · licență: %2$s</string>
+    <string name="llm_download">descarcă</string>
+    <string name="llm_cancel">anulează</string>
+    <string name="llm_check_files">verifică fișierele</string>
+    <string name="llm_test">testează din nou</string>
+    <string name="llm_use">folosește</string>
+    <string name="llm_stop">nu mai folosi</string>
+    <string name="llm_delete">șterge</string>
+    <string name="llm_scrub">curăță și cu modelul local</string>
+    <string name="llm_scrub_on">după tipare, modelul local scoate numele, locurile și numerele scăpate. durează câteva secunde, iar dacă modelul nu răspunde promptul nu se trimite</string>
+    <string name="llm_scrub_off">doar tiparele curăță prompturile</string>
+    <string name="llm_scrub_needs">pornește mai întâi eliminarea datelor pacienților în rutine</string>
+    <string name="llm_linux">pentru Linux</string>
+    <string name="llm_linux_hint">agenții și scripturile îl găsesc la %1$s cu API-ul de chat al OpenAI. omalauncher llm afișează adresa și cheia</string>
+    <string name="llm_copy">copiază adresa și cheia</string>
+    <string name="llm_copied">copiat</string>
+    <string name="llm_scrub_failed">modelul local nu a putut curăța promptul, așa că nu a fost trimis. încearcă din nou, începe-l cu !raw sau oprește curățarea în setări › model local</string>
+</resources>

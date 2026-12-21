@@ -276,4 +276,5 @@
     <string name="packages_missing">còn thiếu (%1$d)</string>
     <string name="packages_missing_about">từ lần nhập của bạn hoặc widget của bạn cần.</string>
     <string name="packages_missing_forget">bỏ danh sách</string>
+    <string name="licenses_use_tensorfold">bộ máy của mô hình cục bộ</string>
 </resources>

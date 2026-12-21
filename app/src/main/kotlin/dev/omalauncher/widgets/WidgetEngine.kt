@@ -1314,6 +1314,9 @@ class WidgetEngine(
             `omalauncher notify <title> [text]` puts a notification on the phone, to tell the user something they should
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
+            When the user turned on a local model (a language model on the phone's GPU, offline), `omalauncher llm`
+            prints `{url, key, model}`: it takes OpenAI's chat completions requests at that url with that key, for
+            private text that shouldn't leave the phone. It's denied while the local model is off.
             Android apps' own widgets (a calendar, a music player, the weather app's) go on home with
             `omalauncher appwidgets add <provider> [page]`; `omalauncher appwidgets` lists the ones the phone
             has, and they move and resize in layout.toml like widget files.

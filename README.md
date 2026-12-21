@@ -75,6 +75,7 @@ omalauncher devices sync Laptop theme off   # what syncs with one; also connect,
 omalauncher-sync call widgets # a request to a device this phone follows
 omalauncher appwidgets add com.google.android.calendar   # an Android app's widget on home
 omalauncher screen            # what's on the screen; shot, open, tap, scroll, type, notifications, wait… (GitHub/F-Droid build)
+omalauncher llm               # the address and key of the language model on the phone, when it's on
 omalauncher version           # the launcher's version and the commands it has
 ```
 

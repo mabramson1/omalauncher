@@ -1,5 +1,9 @@
 package dev.omalauncher.linux
 
+import androidx.annotation.WorkerThread
+
+import dev.omalauncher.llm.LocalModel
+
 import android.content.Context
 import android.os.FileObserver
 import android.util.Log
@@ -76,6 +80,7 @@ class PhoneBridge(
     private val services: () -> WidgetServices,
     private val agentsMayUsePhone: () -> Boolean,
     private val agentsMayUseMcp: () -> Boolean,
+    private val localModel: () -> LocalModel,
 ) {
     private val mcp = PhoneMcp(BuildConfig.VERSION_NAME, ::android, ::act) { args -> withContext(Dispatchers.Default) { screen().run(args) } }
 
@@ -112,6 +117,12 @@ class PhoneBridge(
             }.also { it.startWatching() }
     }
 
+    @WorkerThread
+    private fun localModelAnswer(): Answer {
+        val serving = localModel().serving() ?: return Answer.Denied(LOCAL_MODEL_OFF)
+        return Answer.Ok(Obj(mapOf("url" to Str(LocalModel.BASE), "key" to Str(serving.key), "model" to Str(serving.model.orEmpty()))))
+    }
+
     private suspend fun receive(id: String) {
         val request = File(inbox, "$id.req")
         val args = withContext(Dispatchers.IO) { runCatching { request.readText() }.getOrNull().also { request.delete() } }?.removeSuffix("\u0000")?.split('\u0000') ?: return
@@ -124,6 +135,7 @@ class PhoneBridge(
                     "environment" -> environment()
                     "steps" -> steps()
                     "share" -> share(args.drop(1).filter { it.isNotEmpty() })
+                    "llm" -> withContext(Dispatchers.IO) { localModelAnswer() }
                     "version" -> Answer.Ok(Obj(mapOf("version" to Str(BuildConfig.VERSION_NAME), "versionCode" to Num(BuildConfig.VERSION_CODE.toDouble()), "commands" to Lst(COMMANDS.map(::Str)))))
                     "notify" -> notify(args.getOrNull(1).orEmpty(), args.getOrNull(2)?.takeIf { it.isNotEmpty() })
                     "airpods" -> airpods(args.getOrNull(1)?.takeIf { it.isNotEmpty() }, args.getOrNull(2))
@@ -464,7 +476,8 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "game", "appwidgets", "android", "do", "mcp", "version")
+        private const val LOCAL_MODEL_OFF = "the local model is off: settings, local model"
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "game", "appwidgets", "android", "do", "mcp", "llm", "version")
         const val MCP_OFF = "agents.mcp is off in style.toml, so the phone's MCP server is off"
         const val PHONE_OFF = "agents.phone is off in style.toml, so agents can't read the phone or act on it"
         const val SOURCE_MS = 10_000L

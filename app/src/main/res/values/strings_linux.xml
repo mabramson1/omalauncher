@@ -322,4 +322,5 @@
     <string name="packages_missing">missing (%1$d)</string>
     <string name="packages_missing_about">from your import, or needed by your widgets.</string>
     <string name="packages_missing_forget">forget the list</string>
+    <string name="licenses_use_tensorfold">the local model\'s engine</string>
 </resources>

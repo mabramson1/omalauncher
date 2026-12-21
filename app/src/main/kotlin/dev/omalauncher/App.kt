@@ -23,8 +23,12 @@ class App : Application() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
-        Backup.applyPending(base)
+        if (!getProcessName().endsWith(LLM_PROCESS)) Backup.applyPending(base)
         AppLanguage.load(this, base)
+    }
+
+    companion object {
+        const val LLM_PROCESS = ":llm"
     }
 
     override fun getResources(): Resources = AppLanguage.resources(baseContext, super.getResources())

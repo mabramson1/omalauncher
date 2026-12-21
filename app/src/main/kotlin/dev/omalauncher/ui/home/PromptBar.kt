@@ -1,6 +1,5 @@
 package dev.omalauncher.ui.home
 
-import dev.omalauncher.linux.agentPrompt
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
@@ -90,7 +89,6 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.AGENT_ENTRY
 import dev.omalauncher.linux.Agent
-import dev.omalauncher.linux.agentInvocation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
@@ -157,7 +155,7 @@ internal fun PromptBar(
             state.show(SettingsPage.Agents)
             return
         }
-        runtime.terminal("${agentInvocation(target.bin, runtime.agentPrompt(p))}; exec bash", target.name, target)
+        runtime.sendToAgent(target, p)
         val staysUntilCovered = runtime.builtInTerminal && panelShown
         if (!staysUntilCovered) state.query = ""
         focusManager.clearFocus()

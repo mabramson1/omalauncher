@@ -261,4 +261,5 @@
     <string name="packages_missing">未インストール (%1$d)</string>
     <string name="packages_missing_about">読み込んだもの、またはウィジェットに必要なもの。</string>
     <string name="packages_missing_forget">リストを破棄</string>
+    <string name="licenses_use_tensorfold">ローカルモデルのエンジン</string>
 </resources>

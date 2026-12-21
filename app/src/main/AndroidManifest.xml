@@ -542,6 +542,10 @@
         </service>
 
         <service
+            android:name=".llm.LlmService"
+            android:exported="false"
+            android:process=":llm" />
+        <service
             android:name=".LinuxService"
             android:exported="false"
             android:foregroundServiceType="specialUse">

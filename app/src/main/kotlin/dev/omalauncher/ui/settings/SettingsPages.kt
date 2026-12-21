@@ -91,6 +91,7 @@ private fun SettingsPage(
                 onLicenses = { stack.push(SettingsPage.Licenses) },
                 onGestures = { stack.push(SettingsPage.Gestures) },
                 onRoutines = { stack.push(SettingsPage.Routines) },
+                onLocalModel = { stack.push(SettingsPage.LocalModel) },
                 onPermissions = { stack.push(SettingsPage.Permissions) },
                 onComputers = { stack.push(SettingsPage.Computers) },
                 onHallOfFame = { stack.push(SettingsPage.HallOfFame) },
@@ -129,6 +130,7 @@ private fun SettingsPage(
             sharing?.let { spec -> ShareOwl(runtime, spec, ::agent) { sharing = null } }
         }
         SettingsPage.Routines -> RoutinesScreen(runtime, onDismiss = close)
+        SettingsPage.LocalModel -> LocalModelScreen(runtime, onDismiss = close)
         SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = close)
         SettingsPage.Computers -> LinkedComputersScreen(runtime, onDismiss = close, onLinux = { stack.push(SettingsPage.Linux) })
         SettingsPage.Backup -> BackupScreen(runtime, onDismiss = close)
