@@ -276,5 +276,4 @@
     <string name="packages_missing">бракує (%1$d)</string>
     <string name="packages_missing_about">з імпорту або потрібні вашим віджетам.</string>
     <string name="packages_missing_forget">забути список</string>
-    <string name="licenses_use_tensorfold">рушій локальної моделі</string>
 </resources>

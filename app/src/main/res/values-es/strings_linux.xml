@@ -272,5 +272,4 @@
     <string name="packages_missing">faltan (%1$d)</string>
     <string name="packages_missing_about">de tu importación o que tus widgets necesitan.</string>
     <string name="packages_missing_forget">olvidar la lista</string>
-    <string name="licenses_use_tensorfold">el motor del modelo local</string>
 </resources>

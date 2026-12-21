@@ -338,5 +338,4 @@
     <string name="packages_missing">ناقصة (%1$d)</string>
     <string name="packages_missing_about">من الاستيراد أو تحتاجها أدواتك.</string>
     <string name="packages_missing_forget">تجاهل القائمة</string>
-    <string name="licenses_use_tensorfold">محرك النموذج المحلي</string>
 </resources>

@@ -261,5 +261,4 @@
     <string name="packages_missing">chybějící (%1$d)</string>
     <string name="packages_missing_about">z importu nebo je potřebují tvoje widgety.</string>
     <string name="packages_missing_forget">zapomenout seznam</string>
-    <string name="licenses_use_tensorfold">engine místního modelu</string>
 </resources>

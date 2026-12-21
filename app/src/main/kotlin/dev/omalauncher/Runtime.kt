@@ -74,7 +74,6 @@ import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.system.LiveUpdates
 import dev.omalauncher.system.Routines
-import dev.omalauncher.llm.LocalModel
 import dev.omalauncher.terminal.TerminalLibrary
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
@@ -95,8 +94,6 @@ import dev.omalauncher.graphics.decodeImageIcon
 import dev.omalauncher.graphics.decodeSvgIcon
 import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.linux.agentPrompt
-import dev.omalauncher.linux.PhiScrub
-import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.ui.storeSvg
 import dev.omalauncher.upgrade.Provisioner
 import dev.omalauncher.wayland.AndroidClipboard
@@ -331,7 +328,7 @@ class Runtime(
         runCatching { context.startActivity(VoiceActivity.asking(context, about)) }.onFailure { Log.w(TAG, "can't open voice", it) }
     }
 
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, { screenCommands }, scope, { widgets.appWidgets }, { widgets.activePage }, { widgets.services }, { style.style[Style.AGENTS_PHONE] }, { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }, { localModel }) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, { screenCommands }, scope, { widgets.appWidgets }, { widgets.activePage }, { widgets.services }, { style.style[Style.AGENTS_PHONE] }, { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }, { style.style[Style.LINK_PHONE] }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
@@ -421,13 +418,12 @@ class Runtime(
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
     val terminalWindows = TerminalWindows(proot, scope, FontFilesCache { File(context.cacheDir, "terminal-fonts") })
-    val localModel = LocalModel(context, style, scope)
     val backgroundAgents =
         BackgroundAgents(
             context,
             scope,
             agent = { agents.default?.let { it.bin to it.name } },
-            prompt = { agentPromptChecked(it) },
+            prompt = { agentPrompt(it) },
             shell = { command, seconds -> widgets.services.cmd(command, seconds) },
             fallback = { ask -> routines.fire("ask:$ask") },
             live = { style.style[Style.LIVE_UPDATES] },
@@ -568,7 +564,6 @@ class Runtime(
             themes.load()
             style.start()
             routines.start()
-            localModel.start()
             scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux) registerMcp() } }
             scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux) registerMcp(force = true) } }
             scope.launch { snapshotFlow { style.style[Style.LINK_PHONE] }.collect { on -> if (on) browserLink.start() else browserLink.stop() } }
@@ -976,25 +971,6 @@ class Runtime(
             appId.startsWith(TerminalTiles.APP_ID_PREFIX) -> !terminals.hasOwnFont(appId)
             else -> false
         }
-
-    suspend fun agentPromptChecked(prompt: String): String? {
-        val patterns = agentPrompt(prompt)
-        if (prompt.startsWith(PhiScrub.RAW) || !style.style[Style.SCRUB_PHI] || !style.style[Style.SCRUB_PHI_LOCAL]) return patterns
-        return localModel.scrub(patterns) ?: run {
-            Toast.makeText(context, R.string.llm_scrub_failed, Toast.LENGTH_LONG).show()
-            null
-        }
-    }
-
-    fun sendToAgent(
-        agent: Agent,
-        prompt: String,
-    ) {
-        scope.launch {
-            val p = agentPromptChecked(prompt)?.trim()
-            if (!p.isNullOrEmpty()) terminal("${agentInvocation(agent.bin, p)}; exec bash", agent.name, agent)
-        }
-    }
 
     fun terminal(
         command: String?,

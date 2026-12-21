@@ -277,5 +277,4 @@
     <string name="packages_missing">не хватает (%1$d)</string>
     <string name="packages_missing_about">из импорта или нужны вашим виджетам.</string>
     <string name="packages_missing_forget">забыть список</string>
-    <string name="licenses_use_tensorfold">движок локальной модели</string>
 </resources>

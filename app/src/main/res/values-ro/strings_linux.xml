@@ -228,5 +228,4 @@
     <string name="packages_missing">lipsesc (%1$d)</string>
     <string name="packages_missing_about">din import sau necesare widgeturilor tale.</string>
     <string name="packages_missing_forget">uită lista</string>
-    <string name="licenses_use_tensorfold">motorul modelului local</string>
 </resources>

@@ -267,5 +267,4 @@
     <string name="packages_missing">fehlen (%1$d)</string>
     <string name="packages_missing_about">aus deinem import oder von deinen widgets gebraucht.</string>
     <string name="packages_missing_forget">liste vergessen</string>
-    <string name="licenses_use_tensorfold">die engine des lokalen modells</string>
 </resources>

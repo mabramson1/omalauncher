@@ -35,10 +35,12 @@ import android.os.UserManager
 import android.util.Log
 import android.widget.Toast
 import dev.omalauncher.R
+import dev.omalauncher.linux.agentPrompt
 import dev.omalauncher.system.postNotification
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.LinuxState
+import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.linux.GuestShell
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.ShellPool
@@ -1054,7 +1056,7 @@ class WidgetServices(
         val agents = runtime.agents
         val agent = bin?.let { b -> agents.installed.firstOrNull { it.bin == b } } ?: agents.default
         if (agent == null) return launcherAction?.invoke("agents") ?: runtime.openSettings(SettingsPage.Agents)
-        runtime.sendToAgent(agent, p)
+        runtime.terminal("${agentInvocation(agent.bin, runtime.agentPrompt(p))}; exec bash", agent.name, agent)
     }
 
     override fun clipboardText(): String = context.clipboardText(MAX_TEXT)

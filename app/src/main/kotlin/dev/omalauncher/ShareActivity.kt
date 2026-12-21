@@ -44,6 +44,7 @@ import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.linux.agentPrompt
 import androidx.compose.runtime.snapshotFlow
 import dev.omalauncher.voice.Orb
 import kotlinx.coroutines.Dispatchers
@@ -129,7 +130,7 @@ class ShareActivity : ComponentActivity() {
         lifecycleScope.launch {
             val paths = withContext(Dispatchers.IO) { copyIn(shared, names) }
             val prompt = Shared.prompt(ask, shared.subject, shared.text, paths)
-            runtime.agentPromptChecked(prompt)?.let { runtime.terminal("${agentInvocation(agent.bin, it)}; exec bash", agent.name, agent) }
+            runtime.terminal("${agentInvocation(agent.bin, runtime.agentPrompt(prompt))}; exec bash", agent.name, agent)
             finish()
         }
     }

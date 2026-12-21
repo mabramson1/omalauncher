@@ -328,5 +328,4 @@
     <string name="packages_missing">brakujące (%1$d)</string>
     <string name="packages_missing_about">z importu albo potrzebne twoim widżetom.</string>
     <string name="packages_missing_forget">zapomnij listę</string>
-    <string name="licenses_use_tensorfold">silnik modelu lokalnego</string>
 </resources>

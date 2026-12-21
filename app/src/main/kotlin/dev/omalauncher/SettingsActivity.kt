@@ -86,8 +86,6 @@ enum class SettingsPage {
 
     Routines,
 
-    LocalModel,
-
     Permissions,
 
     Computers,

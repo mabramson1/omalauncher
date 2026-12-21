@@ -251,5 +251,4 @@
     <string name="packages_missing">hiányzik (%1$d)</string>
     <string name="packages_missing_about">az importodból, vagy a widgetjeidnek kell.</string>
     <string name="packages_missing_forget">lista elvetése</string>
-    <string name="licenses_use_tensorfold">a helyi modell motorja</string>
 </resources>
