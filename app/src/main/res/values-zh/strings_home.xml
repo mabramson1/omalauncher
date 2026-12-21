@@ -71,21 +71,6 @@
     <string name="home_news_minutes">分</string>
     <string name="home_news_seconds">秒</string>
     <string name="home_clear_text">清除</string>
-    <string name="home_add_android_widget">添加安卓小部件</string>
-    <string name="home_android_widgets_title">安卓小部件</string>
-    <string name="home_android_widgets_search">搜索小部件</string>
-    <string name="home_android_widgets_none">未找到小部件</string>
-    <string name="home_android_widgets_work">%1$s（工作）</string>
-    <string name="home_android_widget_gone">小部件不可用</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">设置</string>
-    <string name="prompts_pin">+ 固定</string>
-    <string name="prompts_unpin">%1$s；长按取消固定</string>
-    <string name="home_stack">堆叠</string>
-    <string name="home_unstack">取消堆叠</string>
-    <string name="home_stack_with">与之堆叠</string>
-    <string name="home_stack_none">此页面上没有可堆叠的其他小组件</string>
-    <string name="home_stack_next">堆叠中的下一个小组件</string>
     <string name="home_create_wallpaper">壁纸</string>
     <string name="home_back_to_voice">返回语音</string>
 </resources>

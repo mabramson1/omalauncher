@@ -75,21 +75,6 @@
     <string name="home_news_minutes">min</string>
     <string name="home_news_seconds">seg</string>
     <string name="home_clear_text">limpar</string>
-    <string name="home_add_android_widget">adicionar widget android</string>
-    <string name="home_android_widgets_title">widgets android</string>
-    <string name="home_android_widgets_search">buscar widgets</string>
-    <string name="home_android_widgets_none">nenhum widget encontrado</string>
-    <string name="home_android_widgets_work">%1$s (trabalho)</string>
-    <string name="home_android_widget_gone">widget indisponível</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">configurações</string>
-    <string name="prompts_pin">+ fixar</string>
-    <string name="prompts_unpin">%1$s; toque longo para desafixar</string>
-    <string name="home_stack">empilhar</string>
-    <string name="home_unstack">desempilhar</string>
-    <string name="home_stack_with">empilhar com</string>
-    <string name="home_stack_none">nenhum outro widget nesta página para empilhar</string>
-    <string name="home_stack_next">próximo widget da pilha</string>
     <string name="home_create_wallpaper">papel de parede</string>
     <string name="home_back_to_voice">voltar à voz</string>
 </resources>

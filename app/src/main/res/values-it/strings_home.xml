@@ -42,7 +42,7 @@
     <string name="home_retry">riprova</string>
     <string name="home_fix_with_agent">correggi con l’agente</string>
     <string name="home_widget_needs_linux">richiede Linux</string>
-    <string name="home_widget_needs_linux_text">esegue comandi nell’Arch Linux opzionale</string>
+    <string name="home_widget_needs_linux_text">esegue comandi in Arch Linux (facoltativo)</string>
     <string name="home_widget_linux_stopped">Linux è fermo</string>
     <string name="home_start_linux">avvia</string>
 
@@ -74,21 +74,6 @@
     <string name="home_news_minutes">min</string>
     <string name="home_news_seconds">sec</string>
     <string name="home_clear_text">cancella</string>
-    <string name="home_add_android_widget">aggiungi widget android</string>
-    <string name="home_android_widgets_title">widget android</string>
-    <string name="home_android_widgets_search">cerca widget</string>
-    <string name="home_android_widgets_none">nessun widget trovato</string>
-    <string name="home_android_widgets_work">%1$s (lavoro)</string>
-    <string name="home_android_widget_gone">widget non disponibile</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">impostazioni</string>
-    <string name="prompts_pin">+ fissa</string>
-    <string name="prompts_unpin">%1$s; tieni premuto per togliere</string>
-    <string name="home_stack">impila</string>
-    <string name="home_unstack">separa</string>
-    <string name="home_stack_with">impila con</string>
-    <string name="home_stack_none">nessun altro widget in questa pagina con cui impilare</string>
-    <string name="home_stack_next">widget successivo nella pila</string>
     <string name="home_create_wallpaper">sfondo</string>
     <string name="home_back_to_voice">torna alla voce</string>
 </resources>

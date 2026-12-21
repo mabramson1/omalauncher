@@ -70,21 +70,6 @@
     <string name="home_news_minutes">分</string>
     <string name="home_news_seconds">秒</string>
     <string name="home_clear_text">クリア</string>
-    <string name="home_add_android_widget">Androidウィジェットを追加</string>
-    <string name="home_android_widgets_title">Androidウィジェット</string>
-    <string name="home_android_widgets_search">ウィジェットを検索</string>
-    <string name="home_android_widgets_none">ウィジェットが見つかりません</string>
-    <string name="home_android_widgets_work">%1$s（仕事用）</string>
-    <string name="home_android_widget_gone">ウィジェットを利用できません</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">設定</string>
-    <string name="prompts_pin">+ ピン留め</string>
-    <string name="prompts_unpin">%1$s。長押しで固定解除</string>
-    <string name="home_stack">重ねる</string>
-    <string name="home_unstack">重ねを解除</string>
-    <string name="home_stack_with">重ねる相手</string>
-    <string name="home_stack_none">このページに重ねられるウィジェットはありません</string>
-    <string name="home_stack_next">スタックの次のウィジェット</string>
     <string name="home_create_wallpaper">壁紙</string>
-    <string name="home_back_to_voice">音声に戻る</string>
+    <string name="home_back_to_voice">Voice に戻る</string>
 </resources>

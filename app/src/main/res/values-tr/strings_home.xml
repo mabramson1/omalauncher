@@ -72,21 +72,6 @@
     <string name="home_news_minutes">dk</string>
     <string name="home_news_seconds">sn</string>
     <string name="home_clear_text">temizle</string>
-    <string name="home_add_android_widget">android widget’ı ekle</string>
-    <string name="home_android_widgets_title">android widget’ları</string>
-    <string name="home_android_widgets_search">widget ara</string>
-    <string name="home_android_widgets_none">widget bulunamadı</string>
-    <string name="home_android_widgets_work">%1$s (iş)</string>
-    <string name="home_android_widget_gone">widget kullanılamıyor</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">ayarlar</string>
-    <string name="prompts_pin">+ sabitle</string>
-    <string name="prompts_unpin">%1$s; kaldırmak için uzun bas</string>
-    <string name="home_stack">yığ</string>
-    <string name="home_unstack">yığını aç</string>
-    <string name="home_stack_with">şununla yığ</string>
-    <string name="home_stack_none">bu sayfada yığılacak başka widget yok</string>
-    <string name="home_stack_next">yığındaki sonraki widget</string>
-    <string name="home_create_wallpaper">duvar kağıdı</string>
+    <string name="home_create_wallpaper">duvar kâğıdı</string>
     <string name="home_back_to_voice">sese dön</string>
 </resources>

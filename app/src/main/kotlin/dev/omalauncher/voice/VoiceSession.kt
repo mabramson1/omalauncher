@@ -79,8 +79,9 @@ class VoiceSession(
         val label: String,
         val said: String,
         val detail: String,
-        val key: String,
+        val key: String?,
         val choices: List<String>? = null,
+        val yesNo: Boolean = false,
     )
 
     data class About(
@@ -597,7 +598,7 @@ class VoiceSession(
             saveTranscript()
             when {
                 a.choices != null -> reply(a.id, said)
-                YesNo.ALWAYS.containsMatchIn(said) -> answer(a.id, true, always = true)
+                YesNo.ALWAYS.containsMatchIn(said) -> answer(a.id, true, always = a.key != null)
                 YesNo.YES.containsMatchIn(said) -> answer(a.id, true)
                 YesNo.NO.matches(said) -> answer(a.id, false)
                 else -> answer(a.id, false, instead = said)
@@ -733,9 +734,9 @@ class VoiceSession(
         autoTurns = MAX_AUTO_TURNS
         stopScreen()
         finishRun(TaskHistory.Outcome.Stopped)
-        for (a in approvals.toList()) if (a.choices != null) reply(a.id, null) else answer(a.id, false)
         val open = turns
         if (open > 0) link?.cancel()
+        for (a in approvals.toList()) if (a.choices != null) reply(a.id, null) else answer(a.id, false)
         turns = 0
         buffer = ""
         endReply()
@@ -745,7 +746,6 @@ class VoiceSession(
         phase = if (process?.isAlive == true) Phase.Idle else Phase.Off
         if (open > 0 && process?.isAlive == true) {
             stoppedAt = SystemClock.uptimeMillis()
-            if (open > 1 && link?.foldsPrompts == true) return startAgain()
             stopping = true
             main.removeCallbacks(force)
             main.postDelayed(force, STOP_MS)
@@ -805,20 +805,22 @@ class VoiceSession(
     ) {
         val a = approvals.firstOrNull { it.id == id } ?: return
         approvals.remove(a)
-        if (always) this.always += a.key
+        if (always && a.key != null) this.always += a.key
         val what = if (a.act.verb == Act.Verb.Run) a.act.what else a.label
         transcript += Entry("note", (if (allow) "✓ " else "✗ ") + what + if (always) " · " + str(R.string.voice_always) else "")
         saveTranscript()
         val took = link?.answer(id, allow, always, instead) ?: true
         // ACP can't take what to do instead with the refusal.
-        if (!took && instead != null) {
-            turns++
-            lastEvent = System.currentTimeMillis()
-            link?.prompt(withNote(instead))
-        }
+        if (!took && instead != null) sendNext(instead)
         for (other in approvals.toList()) if (other.choices == null && (approveAll || Steps.covered(other.key, this.always))) answer(other.id, true)
         settle()
         approvals.firstOrNull()?.let(::announce)
+    }
+
+    private fun sendNext(said: String) {
+        turns++
+        lastEvent = System.currentTimeMillis()
+        link?.prompt(withNote(said))
     }
 
     fun reply(
@@ -831,9 +833,17 @@ class VoiceSession(
             transcript += Entry("note", "✗ " + str(R.string.voice_skipped))
             saveTranscript()
         }
-        link?.answerQuestion(id, answer)
+        val words =
+            when {
+                !a.yesNo -> answer
+                answer == str(R.string.voice_allow) -> "yes"
+                answer == str(R.string.voice_deny) -> "no"
+                else -> answer
+            }
+        val next = link?.let { it.answerQuestion(id, words) ?: emptyList<LinkEvent>().also { if (answer != null) sendNext(answer) } }.orEmpty()
         settle()
         approvals.firstOrNull()?.let(::announce)
+        events(next)
     }
 
     fun approveEverything(on: Boolean) {
@@ -1148,13 +1158,25 @@ class VoiceSession(
                     keptEarly = true
                     transcript += Entry("agent", e.question)
                     saveTranscript()
-                    approvals += Approval(e.id, Act(Act.Verb.Tool), e.question, e.question, "", "", e.choices)
+                    val choices = if (e.yesNo) listOf(str(R.string.voice_allow), str(R.string.voice_deny)) else e.choices
+                    approvals += Approval(e.id, Act(Act.Verb.Tool), e.question, e.question, "", null, choices, e.yesNo)
                     if (approvals.size == 1) {
                         phase = Phase.Approval
                         announce(approvals.first())
                     }
                 }
+                is LinkEvent.Withdrawn -> {
+                    val first = approvals.firstOrNull()
+                    if (approvals.removeAll { it.id == e.id }) {
+                        settle()
+                        approvals.firstOrNull()?.takeIf { it != first }?.let(::announce)
+                    }
+                }
                 is LinkEvent.Done -> {
+                    if (e.stopped && busy) {
+                        saveSession()
+                        continue
+                    }
                     // Claude ends a failed --resume with an error result.
                     val prompted = turns > 0
                     turns = (turns - 1).coerceAtLeast(0)

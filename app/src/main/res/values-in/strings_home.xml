@@ -23,7 +23,7 @@
     <string name="home_drop_face_only">hanya widget layar penuh yang bisa ditaruh di sini</string>
     <!-- The cue over a locked home screen. -->
     <string name="home_lock_locked">layar terkunci</string>
-    <string name="home_lock_unlock">buka</string>
+    <string name="home_lock_unlock">buka kunci</string>
 
     <plurals name="home_file_problems">
         <item quantity="other">%1$s: %2$d masalah</item>
@@ -71,21 +71,6 @@
     <string name="home_news_minutes">mnt</string>
     <string name="home_news_seconds">dtk</string>
     <string name="home_clear_text">hapus</string>
-    <string name="home_add_android_widget">tambah widget android</string>
-    <string name="home_android_widgets_title">widget android</string>
-    <string name="home_android_widgets_search">cari widget</string>
-    <string name="home_android_widgets_none">tidak ada widget</string>
-    <string name="home_android_widgets_work">%1$s (kerja)</string>
-    <string name="home_android_widget_gone">widget tidak tersedia</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">setelan</string>
-    <string name="prompts_pin">+ sematkan</string>
-    <string name="prompts_unpin">%1$s; tekan lama untuk lepas</string>
-    <string name="home_stack">tumpuk</string>
-    <string name="home_unstack">pisahkan</string>
-    <string name="home_stack_with">tumpuk dengan</string>
-    <string name="home_stack_none">tidak ada widget lain di halaman ini untuk ditumpuk</string>
-    <string name="home_stack_next">widget berikutnya di tumpukan</string>
     <string name="home_create_wallpaper">wallpaper</string>
     <string name="home_back_to_voice">kembali ke suara</string>
 </resources>

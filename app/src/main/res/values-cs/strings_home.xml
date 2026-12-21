@@ -67,20 +67,5 @@
     <string name="home_news_seconds">s</string>
     <string name="home_clear_text">vymazat</string>
     <string name="home_create_wallpaper">tapeta</string>
-    <string name="home_add_android_widget">přidat android widget</string>
-    <string name="home_android_widgets_title">android widgety</string>
-    <string name="home_android_widgets_search">hledat widgety</string>
-    <string name="home_android_widgets_none">žádné widgety nenalezeny</string>
-    <string name="home_android_widgets_work">%1$s (práce)</string>
-    <string name="home_android_widget_gone">widget není k dispozici</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">nastavení</string>
-    <string name="prompts_pin">+ připnout</string>
-    <string name="prompts_unpin">%1$s; dlouhým stiskem odepnete</string>
-    <string name="home_stack">stohovat</string>
-    <string name="home_unstack">rozložit stoh</string>
-    <string name="home_stack_with">stohovat s</string>
-    <string name="home_stack_none">na této stránce není jiný widget ke stohování</string>
-    <string name="home_stack_next">další widget ve stohu</string>
     <string name="home_back_to_voice">zpět k hlasu</string>
 </resources>

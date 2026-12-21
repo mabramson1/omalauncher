@@ -38,7 +38,7 @@
     <string name="home_retry">重試</string>
     <string name="home_fix_with_agent">讓 AI 代理修復</string>
     <string name="home_widget_needs_linux">需要 Linux</string>
-    <string name="home_widget_needs_linux_text">在可選的 Arch Linux 中執行指令</string>
+    <string name="home_widget_needs_linux_text">在選用的 Arch Linux 中執行指令</string>
     <string name="home_widget_linux_stopped">Linux 已停止</string>
     <string name="home_start_linux">啟動</string>
 
@@ -71,20 +71,5 @@
     <string name="home_news_seconds">秒</string>
     <string name="home_clear_text">清除</string>
     <string name="home_create_wallpaper">桌布</string>
-    <string name="home_add_android_widget">新增 android 小工具</string>
-    <string name="home_android_widgets_title">android 小工具</string>
-    <string name="home_android_widgets_search">搜尋小工具</string>
-    <string name="home_android_widgets_none">找不到小工具</string>
-    <string name="home_android_widgets_work">%1$s（工作）</string>
-    <string name="home_android_widget_gone">小工具無法使用</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">設定</string>
-    <string name="prompts_pin">+ 釘選</string>
-    <string name="prompts_unpin">%1$s；長按即可取消釘選</string>
-    <string name="home_stack">堆疊</string>
-    <string name="home_unstack">取消堆疊</string>
-    <string name="home_stack_with">堆疊到</string>
-    <string name="home_stack_none">此頁面沒有其他小工具可堆疊</string>
-    <string name="home_stack_next">堆疊中的下一個小工具</string>
     <string name="home_back_to_voice">返回語音</string>
 </resources>

@@ -76,21 +76,6 @@
     <string name="home_news_minutes">хв</string>
     <string name="home_news_seconds">с</string>
     <string name="home_clear_text">очистити</string>
-    <string name="home_add_android_widget">додати віджет android</string>
-    <string name="home_android_widgets_title">віджети android</string>
-    <string name="home_android_widgets_search">шукати віджети</string>
-    <string name="home_android_widgets_none">віджетів не знайдено</string>
-    <string name="home_android_widgets_work">%1$s (робочий)</string>
-    <string name="home_android_widget_gone">віджет недоступний</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">налаштування</string>
-    <string name="prompts_pin">+ закріпити</string>
-    <string name="prompts_unpin">%1$s; довге натискання відкріплює</string>
-    <string name="home_stack">у стос</string>
-    <string name="home_unstack">розібрати стос</string>
-    <string name="home_stack_with">у стос із</string>
-    <string name="home_stack_none">на цій сторінці немає іншого віджета для стосу</string>
-    <string name="home_stack_next">наступний віджет у стосі</string>
     <string name="home_create_wallpaper">шпалери</string>
     <string name="home_back_to_voice">повернутися до голосу</string>
 </resources>

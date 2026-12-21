@@ -50,7 +50,7 @@
     <string name="linux_job_checking">đang kiểm tra</string>
     <string name="linux_job_working">%1$s…</string>
 
-    <string name="linux_updates_unreachable">không kết nối được tới mirrors</string>
+    <string name="linux_updates_unreachable">không kết nối được tới các mirror</string>
 
     <!-- One line under each coding agent's name in the agent lists. -->
     <string name="linux_agent_claude">Tác nhân lập trình của Anthropic</string>
@@ -212,7 +212,7 @@
     <string name="link_computers_title">thiết bị đã kết nối</string>
     <string name="link_computers_none">chưa có · kết nối từ omarchy</string>
     <string name="link_computers_listening">truy cập được qua mạng · cổng %1$d</string>
-    <string name="link_computers_waiting">chưa truy cập được · linux sẽ khởi động</string>
+    <string name="link_computers_waiting">chưa truy cập được · linux sẽ khởi chạy tính năng này</string>
     <string name="link_unlink">ngắt kết nối</string>
     <string name="link_computers_about">giữ tiện ích, giá trị của chúng, chủ đề và hình nền giống nhau trên các thiết bị của bạn. thiết bị đã kết nối có thể đổi tiện ích, chủ đề và hình nền của thiết bị này khi linux đang chạy. không gì khác.</string>
     <string name="link_computers_how">kết nối thiết bị</string>
@@ -230,7 +230,7 @@
     </plurals>
     <string name="link_show_code">hiện mã</string>
     <string name="link_code_making">đang tạo mã…</string>
-    <string name="link_code_scan">quét bằng camera của thiết bị kia; bên đó sẽ hỏi. chỉ kết nối nếu nó hiện:</string>
+    <string name="link_code_scan">quét bằng camera của thiết bị kia; bên đó sẽ hỏi. chỉ kết nối nếu nó hiện mã này:</string>
     <string name="link_code_waiting">đang chờ thiết bị…</string>
     <string name="link_code_done">đã kết nối %1$s.</string>
     <string name="link_code_failed">chưa có thiết bị nào kết nối. thử lại: cả hai cần linux và cùng một mạng.</string>
@@ -240,40 +240,12 @@
     <string name="link_paused">đang tạm dừng. không thiết bị nào truy cập được thiết bị này và nó không theo thiết bị nào cho đến khi bạn tiếp tục.</string>
     <string name="link_activity">hoạt động</string>
     <string name="link_activity_none">chưa có gì</string>
-    <string name="linux_ask_channel">Tác tử hỏi trước</string>
-    <string name="linux_ask_title">Một tác tử muốn thay bạn thực hiện</string>
-    <string name="linux_ask_allow">Cho phép</string>
-    <string name="linux_ask_deny">Từ chối</string>
-    <string name="share_label">Hỏi tác tử</string>
-    <string name="share_title">hỏi tác tử về điều này</string>
-    <string name="share_hint">nên làm gì với nó?</string>
-    <string name="share_summarize">tóm tắt</string>
-    <string name="share_points">rút ra các ý chính</string>
-    <string name="share_explain">giải thích</string>
-    <string name="share_reply">soạn bản nháp trả lời</string>
-    <string name="share_send">gửi</string>
-    <string name="share_scrubbed">thông tin bệnh nhân trong văn bản được xóa; tệp được gửi nguyên vẹn</string>
-    <string name="tile_1">Omalauncher 1</string>
-    <string name="tile_2">Omalauncher 2</string>
-    <string name="tile_3">Omalauncher 3</string>
-    <string name="tile_unset">Ô %1$d: chưa đặt</string>
-    <string name="agent_channel">Câu trả lời của tác tử</string>
-    <string name="agent_thinking">Đang xử lý…</string>
-    <string name="agent_no_answer">Tác tử kết thúc mà không có câu trả lời.</string>
-    <string name="agent_failed">Không chạy được tác tử: %1$s</string>
-    <string name="agent_reply">Trả lời</string>
-    <string name="agent_reply_hint">Hỏi tiếp</string>
-    <string name="share_to_computer">sang máy tính</string>
-    <string name="share_to_computer_sent">Đã gửi tới bộ nhớ tạm của máy tính</string>
     <string name="linux_app_removes_package">Xóa gói %1$s và những gì chỉ gói này cần.</string>
     <string name="linux_app_deletes_file">Xóa %1$s.</string>
     <string name="linux_app_uninstall_failed">không gỡ cài đặt được %1$s</string>
     <string name="licenses_use_digital_eye">hình nền động của daniil43ru</string>
     <string name="licenses_use_jetbrains_mono">chữ số trong hình nền digital eye</string>
-    <string name="tile_screen">Hỏi về màn hình</string>
-    <string name="assist_label">Tác tử Omalauncher+</string>
-    <string name="share_to_voice">hỏi bằng giọng nói</string>
     <string name="packages_missing">còn thiếu (%1$d)</string>
-    <string name="packages_missing_about">từ lần nhập của bạn hoặc widget của bạn cần.</string>
+    <string name="packages_missing_about">từ lần nhập của bạn, hoặc tiện ích của bạn cần.</string>
     <string name="packages_missing_forget">bỏ danh sách</string>
 </resources>

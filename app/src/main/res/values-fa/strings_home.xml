@@ -100,21 +100,6 @@
     <string name="home_news_minutes">دقیقه</string>
     <string name="home_news_seconds">ثانیه</string>
     <string name="home_clear_text">پاک کردن</string>
-    <string name="home_add_android_widget">افزودن ویجت اندروید</string>
-    <string name="home_android_widgets_title">ویجت‌های اندروید</string>
-    <string name="home_android_widgets_search">جستجوی ویجت‌ها</string>
-    <string name="home_android_widgets_none">ویجتی پیدا نشد</string>
-    <string name="home_android_widgets_work">%1$s (کاری)</string>
-    <string name="home_android_widget_gone">ویجت در دسترس نیست</string>
-    <string name="home_android_widget_cells">%1$d×%2$d</string>
-    <string name="home_android_widget_settings">تنظیمات</string>
-    <string name="prompts_pin">+ سنجاق</string>
-    <string name="prompts_unpin">%1$s؛ برای برداشتن سنجاق نگه دار</string>
-    <string name="home_stack">روی هم</string>
-    <string name="home_unstack">جدا کردن</string>
-    <string name="home_stack_with">روی هم با</string>
-    <string name="home_stack_none">ویجت دیگری در این صفحه برای روی هم گذاشتن نیست</string>
-    <string name="home_stack_next">ویجت بعدی در دسته</string>
-    <string name="home_create_wallpaper">کاغذدیواری</string>
+    <string name="home_create_wallpaper">پس‌زمینه</string>
     <string name="home_back_to_voice">بازگشت به صدا</string>
 </resources>
