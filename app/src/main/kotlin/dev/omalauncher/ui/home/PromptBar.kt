@@ -274,6 +274,19 @@ internal fun PromptBar(
                 style = Mono.copy(color = Palette.red, fontSize = TextSize.Small),
             )
         }
+        val skyReady = runtime.voice.orb(Orb.Skydive) && ScreenAgent.declared(context) && runtime.skydive.hasKey
+        if (listening && skyReady && !runtime.skydive.slid) {
+            BasicText(
+                stringResource(R.string.skydive_slide_hint),
+                Modifier
+                    .layout { measurable, constraints ->
+                        val p = measurable.measure(constraints)
+                        layout(p.width, 0) { p.placeRelative(0, -p.height) }
+                    }.background(Palette.background)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small),
+            )
+        }
         if (focused && !listening && linux && agent != null) QuickPrompts(runtime, text, onSend = ::send)
         Box(Modifier.onSizeChanged { frame = it.height }) {
             Row(
@@ -363,8 +376,9 @@ internal fun PromptBar(
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onSwipeUp =
-                        if (runtime.voice.orb(Orb.Skydive) && ScreenAgent.declared(context) && runtime.skydive.hasKey) {
+                        if (skyReady) {
                             {
+                                runtime.skydive.noteSlid()
                                 speech.cancel()
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 runtime.startSkydive()

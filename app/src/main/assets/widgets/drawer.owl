@@ -207,6 +207,7 @@ panel "app drawer" {
       settings: "setări"; turnOn: "activează"; pause: "întrerupe"; installing: "se instalează…"; installLinux: "instalează linux"
       open: "deschide"; ask: "întreabă"; askInstallLinux: "întreabă un agent · instalează linux"; askInstallAgent: "întreabă un agent · instalează unul"
       askAgent: (bin, text) => "întreabă ${bin}: ${text}"
+      call: "apelează"
     }
     nl {
       personal: "privé"; work: "werk"; apps: "apps"; linux: "linux"; shortcuts: "snelkoppelingen"; android: "android"
@@ -215,6 +216,7 @@ panel "app drawer" {
       settings: "instellingen"; turnOn: "aanzetten"; pause: "onderbreken"; installing: "installeren…"; installLinux: "linux installeren"
       open: "openen"; ask: "vragen"; askInstallLinux: "vraag een agent · installeer linux"; askInstallAgent: "vraag een agent · installeer er een"
       askAgent: (bin, text) => "vraag ${bin}: ${text}"
+      call: "bellen"
     }
   }
   source d = android.drawer

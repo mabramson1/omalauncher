@@ -45,6 +45,8 @@ import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
 import kotlin.math.hypot
 import kotlin.math.roundToInt
+import android.content.Intent
+import dev.omalauncher.SkydiveActivity
 
 class FloatingBubble(
     private val context: Context,
@@ -268,22 +270,39 @@ class FloatingBubble(
     private fun tap() {
         val rt = runtime() ?: return
         val voice = rt.voice
-        if (!voice.talkHere) {
-            if (voice.phase == VoiceSession.Phase.Off || voice.typing) open() else talk?.invoke()
-            return
-        }
-        val stoppable = voice.orb(Orb.DoubleStop) && (voice.busy || rt.speaker.speaking)
-        if (!stoppable) return talkHere(rt)
+        val skyOn = rt.skydive.state != Skydive.State.Off
+        val sky = skyOn || (voice.orb(Orb.Skydive) && rt.skydive.hasKey)
+        val stoppable = voice.talkHere && voice.orb(Orb.DoubleStop) && (voice.busy || rt.speaker.speaking)
+        if (!sky && !stoppable) return singleTap(rt)
         single?.let {
             main.removeCallbacks(it)
             single = null
-            return stopAll(rt)
+            return if (skyOn || !stoppable) skydive(rt) else stopAll(rt)
         }
         single =
             Runnable {
                 single = null
-                talkHere(rt)
+                singleTap(rt)
             }.also { main.postDelayed(it, ViewConfiguration.getDoubleTapTimeout().toLong()) }
+    }
+
+    private fun singleTap(rt: Runtime) {
+        val voice = rt.voice
+        if (!voice.talkHere) {
+            if (voice.phase == VoiceSession.Phase.Off || voice.typing) open() else talk?.invoke()
+            return
+        }
+        talkHere(rt)
+    }
+
+    private fun skydive(rt: Runtime) {
+        orb.haptic(HapticFeedbackConstants.CONTEXT_CLICK)
+        if (rt.skydive.state != Skydive.State.Off) {
+            rt.skydive.stop()
+        } else {
+            speech?.cancel()
+            runCatching { context.startActivity(Intent(context, SkydiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
     }
 
     private fun warm() {

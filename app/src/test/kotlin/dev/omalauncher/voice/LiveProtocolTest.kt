@@ -36,6 +36,15 @@ class LiveProtocolTest {
         assertTrue(LiveProtocol.tokenUrl("auth_tokens/abc").endsWith("Constrained?access_token=auth_tokens%2Fabc"))
     }
 
+    @Test fun googlesErrorMessageIsWhatTheKeyCheckShows() {
+        assertEquals("API key not valid. Please pass a valid API key.", LiveProtocol.errorOf("""{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}"""))
+        assertEquals(null, LiveProtocol.errorOf("<html>"))
+    }
+
+    @Test fun anHourOfListeningWithAFrameASecondAndTenMinutesOfSpeechAddsUpByTheMinute() {
+        assertEquals(0.005 * 60 + 0.015 * 60 + 0.018 * 10, LiveProtocol.cost(3_600_000, 3_600, 600_000), 1e-9)
+    }
+
     @Test fun inputGoesAsRealtimeAudioAndVideo() {
         assertEquals("audio/pcm;rate=16000", JSONObject(LiveProtocol.audio("AA")).getJSONObject("realtimeInput").getJSONObject("audio").getString("mimeType"))
         assertEquals("image/jpeg", JSONObject(LiveProtocol.frame("BB")).getJSONObject("realtimeInput").getJSONObject("video").getString("mimeType"))

@@ -17,6 +17,9 @@ val sherpaAar = file("libs/sherpa-onnx.aar")
 
 android {
     namespace = "dev.omalauncher"
+    lint {
+        disable += "MissingTranslation"
+    }
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

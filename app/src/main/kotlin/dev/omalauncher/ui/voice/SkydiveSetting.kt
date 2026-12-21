@@ -47,6 +47,7 @@ internal fun SkydiveSetting(skydive: Skydive) {
         }
         Row(Modifier.offset(x = (-8).dp)) {
             if (skydive.hasKey) {
+                BracketAction(stringResource(R.string.skydive_key_check), Palette.accent) { if (!skydive.checking) skydive.checkKey() }
                 BracketAction(stringResource(R.string.skydive_key_forget), Palette.muted) { skydive.forgetKey() }
             } else {
                 BracketAction(stringResource(R.string.skydive_key_save), Palette.accent) {
@@ -58,7 +59,20 @@ internal fun SkydiveSetting(skydive: Skydive) {
                 }
             }
         }
+        if (skydive.checking) BasicText(stringResource(R.string.skydive_key_checking), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        skydive.keyCheck?.let { (ok, said) -> BasicText(said, style = Mono.copy(color = if (ok) Palette.green else Palette.red, fontSize = TextSize.Small)) }
         skydive.error?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
+        val used = skydive.usage
+        BasicText(
+            if (used.listenedMs == 0L && used.frames == 0L) {
+                stringResource(R.string.skydive_usage_none)
+            } else {
+                stringResource(R.string.skydive_usage, used.listenedMs / 60_000, used.frames, used.spokeMs / 60_000, used.dollars)
+            },
+            Modifier.padding(top = 8.dp),
+            style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+        )
+        BasicText(stringResource(R.string.skydive_bubble_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         BasicText(stringResource(R.string.skydive_voice), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         FlowRow {
             Chip(stringResource(R.string.skydive_voice_default), if (skydive.voice == null) Palette.accent else Palette.muted) { skydive.useVoice(null) }

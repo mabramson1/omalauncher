@@ -290,4 +290,14 @@
     <string name="voice_section_skydive">Skydive (live with Gemini)</string>
     <string name="voice_section_video">Video</string>
     <string name="voice_section_more">More</string>
+    <string name="skydive_key_check">check key</string>
+    <string name="skydive_key_checking">Checking with Google…</string>
+    <string name="skydive_key_ok">Key works: %1$s is ready.</string>
+    <string name="skydive_key_bad">Google says: %1$s</string>
+    <string name="skydive_key_unreachable">Couldn’t reach Google. %1$s</string>
+    <string name="skydive_usage">This month: %1$d min listening, %2$d frames, %3$d min speaking. About $%4$.2f if you\'re on the paid tier, before re-sent context; AI Studio has the real bill.</string>
+    <string name="skydive_usage_none">No Skydive time this month yet.</string>
+    <string name="skydive_game_setting">Game mode</string>
+    <string name="skydive_game_setting_hint">In games it sends every frame and stops narrating, so moves come faster. For Balatro it chains the picked cards in one go.</string>
+    <string name="skydive_bubble_hint">Double-tap the orb in any app to start or stop Skydive.</string>
 </resources>

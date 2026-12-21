@@ -47,6 +47,20 @@ object LiveProtocol {
     const val OUT_RATE = 24_000
 
     const val TOKEN_ENDPOINT = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained"
+    const val MODELS = "https://generativelanguage.googleapis.com/v1beta/models/"
+
+    fun errorOf(body: String): String? = runCatching { JSONObject(body).getJSONObject("error").optString("message") }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    fun cost(
+        listenedMs: Long,
+        frames: Long,
+        spokeMs: Long,
+    ): Double = listenedMs / 60_000.0 * AUDIO_IN_PER_MINUTE + frames / 60.0 * VIDEO_PER_MINUTE + spokeMs / 60_000.0 * AUDIO_OUT_PER_MINUTE
+
+    private const val AUDIO_IN_PER_MINUTE = 0.005
+    private const val VIDEO_PER_MINUTE = 0.015
+    private const val AUDIO_OUT_PER_MINUTE = 0.018
+
     const val TOKENS = "https://generativelanguage.googleapis.com/v1alpha/auth_tokens"
 
     fun url(key: String) = "$ENDPOINT?key=" + java.net.URLEncoder.encode(key, "UTF-8")

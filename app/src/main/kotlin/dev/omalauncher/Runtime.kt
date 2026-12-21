@@ -223,7 +223,7 @@ class Runtime(
         ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, screenApps, save = { _, _ -> null }, tasks = screenTasks, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) })
     }
 
-    private val skydiveHolder = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }) }
+    private val skydiveHolder = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }) }
 
     val skydive by skydiveHolder
 

@@ -37,4 +37,5 @@ enum class Orb(
     Gemini("orbGemini", "gemini", true),
     Skydive("orbSkydive", "skydive", true),
     SkydiveIdle("orbSkydiveIdle", "skydiveIdle", true),
+    SkydiveGame("orbSkydiveGame", "skydiveGame", true),
 }

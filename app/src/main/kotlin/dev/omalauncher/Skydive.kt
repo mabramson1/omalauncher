@@ -48,7 +48,17 @@ class Skydive(
     private val notesOf: (String) -> List<String> = { emptyList() },
     private val taskNames: () -> List<String> = { emptyList() },
     private val idleStop: () -> Boolean = { true },
+    private val gameMode: () -> Boolean = { true },
 ) {
+    data class Usage(
+        val month: String,
+        val listenedMs: Long,
+        val frames: Long,
+        val spokeMs: Long,
+    ) {
+        val dollars get() = LiveProtocol.cost(listenedMs, frames, spokeMs)
+    }
+
     enum class State { Off, Connecting, Listening, Speaking, Acting }
 
     var state by mutableStateOf(State.Off)
@@ -68,6 +78,32 @@ class Skydive(
 
     var hasKey by mutableStateOf(prefs.contains(KEY))
         private set
+
+    var keyCheck by mutableStateOf<Pair<Boolean, String>?>(null)
+        private set
+
+    var checking by mutableStateOf(false)
+        private set
+
+    var usage by mutableStateOf(readUsage())
+        private set
+
+    var slid by mutableStateOf(prefs.getBoolean(SLID, false))
+        private set
+
+    fun noteSlid() {
+        if (slid) return
+        slid = true
+        prefs.edit().putBoolean(SLID, true).apply()
+    }
+
+    private val spokeBytes = java.util.concurrent.atomic.AtomicLong()
+
+    private var listenedMs = 0L
+
+    private var framesSent = 0L
+
+    private var inGame = false
 
     private val audio = LiveAudio(context)
 
@@ -139,6 +175,70 @@ class Skydive(
     fun forgetKey() {
         prefs.edit().remove(KEY).apply()
         hasKey = false
+        keyCheck = null
+    }
+
+    @MainThread
+    fun checkKey() {
+        val key = key() ?: return
+        checking = true
+        keyCheck = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { listOf(LiveProtocol.MODEL, LiveProtocol.FALLBACK_MODEL).firstNotNullOfOrNull { m -> probe(key, m).takeIf { it.first || m == LiveProtocol.FALLBACK_MODEL || it.second != NOT_FOUND } } }
+            keyCheck =
+                when {
+                    result == null -> false to context.getString(R.string.skydive_key_unreachable, "")
+                    result.first -> true to context.getString(R.string.skydive_key_ok, result.second)
+                    result.second.startsWith(UNREACHABLE) -> false to context.getString(R.string.skydive_key_unreachable, result.second.removePrefix(UNREACHABLE))
+                    else -> false to context.getString(R.string.skydive_key_bad, result.second)
+                }
+            checking = false
+        }
+    }
+
+    @WorkerThread
+    private fun probe(
+        key: String,
+        model: String,
+    ): Pair<Boolean, String> =
+        try {
+            val c = openHttp(LiveProtocol.MODELS + model)
+            try {
+                c.setRequestProperty("x-goog-api-key", key)
+                val code = c.responseCode
+                if (code == 200) {
+                    true to model
+                } else {
+                    val body = (c.errorStream ?: c.inputStream)?.use { it.readBytes() }?.toString(Charsets.UTF_8).orEmpty()
+                    false to if (code == 404) NOT_FOUND else (LiveProtocol.errorOf(body) ?: "HTTP $code")
+                }
+            } finally {
+                c.disconnect()
+            }
+        } catch (e: IOException) {
+            false to UNREACHABLE + (e.message ?: e.javaClass.simpleName)
+        }
+
+    private fun month() = java.time.YearMonth.now().toString()
+
+    private fun readUsage(): Usage {
+        val m = month()
+        return Usage(m, prefs.getLong("listened-$m", 0), prefs.getLong("frames-$m", 0), prefs.getLong("spoke-$m", 0))
+    }
+
+    @MainThread
+    private fun saveUsage() {
+        val spoke = spokeBytes.getAndSet(0) * 1000 / (LiveProtocol.OUT_RATE * 2)
+        if (listenedMs == 0L && framesSent == 0L && spoke == 0L) return
+        val now = readUsage()
+        prefs.edit()
+            .putLong("listened-${now.month}", now.listenedMs + listenedMs)
+            .putLong("frames-${now.month}", now.frames + framesSent)
+            .putLong("spoke-${now.month}", now.spokeMs + spoke)
+            .apply()
+        listenedMs = 0
+        framesSent = 0
+        usage = readUsage()
     }
 
     private fun key(): String? =
@@ -162,6 +262,7 @@ class Skydive(
         useToken = true
         plainSpeech = false
         frontApp = null
+        inGame = false
         lastLook = null
         startedAt = SystemClock.uptimeMillis()
         lastActive = startedAt
@@ -188,6 +289,7 @@ class Skydive(
         audio.stop()
         socket?.let { s -> scope.launch(Dispatchers.IO) { runCatching { s.close(1000, "") } } }
         socket = null
+        saveUsage()
         SkydiveService.stop(context)
         ScreenAgent.skydive(false)
     }
@@ -252,7 +354,7 @@ class Skydive(
         val events = LiveProtocol.read(message)
         for (e in events) {
             if (e is LiveEvent.Audio) {
-                runCatching { audio.play(Base64.decode(e.base64, Base64.DEFAULT)) }
+                runCatching { Base64.decode(e.base64, Base64.DEFAULT).also { spokeBytes.addAndGet(it.size.toLong()) }.let(audio::play) }
             }
         }
         if (events.isNotEmpty()) scope.launch(Dispatchers.Main) { for (e in events) handle(e) }
@@ -352,6 +454,7 @@ class Skydive(
     }
 
     private suspend fun watch() {
+        var ticks = 0
         while (scope.isActive && state != State.Off) {
             val power = context.getSystemService(PowerManager::class.java)
             val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
@@ -362,9 +465,11 @@ class Skydive(
                 return
             }
             if (!paused) {
+                if (setUp) listenedMs += FRAME_MS
                 noteApp()
-                sendFrame(force = false)
+                sendFrame(force = inGame)
             }
+            if (++ticks % SAVE_TICKS == 0) saveUsage()
             delay(FRAME_MS)
         }
     }
@@ -374,9 +479,17 @@ class Skydive(
         val front = ScreenAgent.control?.front() ?: return
         if (front.pkg == frontApp || front.pkg == context.packageName) return
         frontApp = front.pkg
+        val game = gameMode() && isGame(front.pkg)
+        if (inGame && !game) socket?.send(LiveProtocol.text(GAME_OVER))
+        inGame = game
         val notes = notesOf(front.pkg)
-        if (notes.isNotEmpty()) socket?.send(LiveProtocol.text("(Now in ${front.label}. Notes saved for this app: ${notes.joinToString("; ")})"))
+        val parts = listOfNotNull(if (game) GAME_ON else null, if (notes.isEmpty()) null else "Notes saved for this app: ${notes.joinToString("; ")}")
+        if (parts.isNotEmpty()) socket?.send(LiveProtocol.text("(Now in ${front.label}. ${parts.joinToString(" ")})"))
     }
+
+    private fun isGame(pkg: String): Boolean =
+        GAME_NAME.containsMatchIn(pkg) ||
+            runCatching { context.packageManager.getApplicationInfo(pkg, 0).category == android.content.pm.ApplicationInfo.CATEGORY_GAME }.getOrDefault(false)
 
     private suspend fun sendFrame(force: Boolean) {
         if (!setUp || paused) return
@@ -388,6 +501,7 @@ class Skydive(
         lastLook = look
         lastFrameAt = now
         socket?.send(LiveProtocol.frame(Base64.encodeToString(bytes, Base64.NO_WRAP)))
+        framesSent++
     }
 
     private fun look(jpeg: ByteArray): IntArray? {
@@ -530,6 +644,16 @@ class Skydive(
         private const val LOOK_STEP = 24
         private const val LOOK_CHANGED_PERCENT = 2
         private const val IDLE_MS = 2 * 60_000L
+        private const val SAVE_TICKS = 30
+        private const val SLID = "slid"
+        private const val NOT_FOUND = "not found"
+        private const val UNREACHABLE = "unreachable:"
+        private val GAME_NAME = Regex("balatro", RegexOption.IGNORE_CASE)
+        private const val GAME_ON =
+            "Game mode: play fast. Don't narrate each move; speak only when the user asks or something needs them. " +
+                "When you're sure of the next taps, make them one after another without waiting for a new frame. " +
+                "For Balatro, read the hand once, call the game tool, then tap the cards it picks and play or discard in one go."
+        private const val GAME_OVER = "(Left the game; talk normally again.)"
         private const val VOICE = "voice"
         private const val LANGUAGE = "language"
         val VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
