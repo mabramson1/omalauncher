@@ -1,0 +1,118 @@
+package dev.omalauncher.voice
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
+import androidx.annotation.MainThread
+import androidx.annotation.WorkerThread
+import com.k2fsa.sherpa.onnx.SileroVadModelConfig
+import com.k2fsa.sherpa.onnx.Vad
+import com.k2fsa.sherpa.onnx.VadModelConfig
+import java.io.File
+import java.util.Locale
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+
+@MainThread
+internal class Ears(
+    private val context: Context,
+    private val heard: (text: String, saidAt: Long) -> Unit,
+) {
+    private val main = Handler(Looper.getMainLooper())
+
+    private val queue = LinkedBlockingQueue<ByteArray>(MAX_QUEUED)
+
+    @Volatile private var running = false
+
+    @Volatile var ready = false
+        private set
+
+    fun start(): Boolean {
+        if (running) return true
+        if (!ParakeetModel.used(context, Locale.getDefault())) return false
+        running = true
+        Thread(::run, "skydive-ears").start()
+        return true
+    }
+
+    fun feed(pcm: ByteArray) {
+        if (running) queue.offer(pcm)
+    }
+
+    fun stop() {
+        running = false
+        ready = false
+        queue.clear()
+    }
+
+    @WorkerThread
+    private fun run() {
+        try {
+            listen()
+        } catch (e: Exception) {
+            Log.w(TAG, "instant commands stopped listening", e)
+        } finally {
+            Parakeet.giveBack()
+            ready = false
+        }
+    }
+
+    @WorkerThread
+    private fun listen() {
+        val recognizer = Parakeet.borrow(context)
+        val vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = File(ParakeetModel.dir(context), ParakeetModel.VAD).path, threshold = 0.5f, minSilenceDuration = PAUSE_S, minSpeechDuration = 0.12f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
+        try {
+            ready = running
+            val window = FloatArray(WINDOW)
+            var filled = 0
+            val phrase = FloatArray(MAX_PHRASE)
+            var length = 0
+            var tooLong = false
+            var speaking = false
+            while (running) {
+                val pcm = queue.poll(POLL_MS, TimeUnit.MILLISECONDS) ?: continue
+                for (i in 0 until pcm.size / 2) {
+                    window[filled++] = ((pcm[i * 2].toInt() and 0xff) or (pcm[i * 2 + 1].toInt() shl 8)) / 32768f
+                    if (filled < WINDOW) continue
+                    filled = 0
+                    vad.acceptWaveform(window)
+                    if (length + WINDOW > MAX_PHRASE) {
+                        tooLong = speaking
+                        System.arraycopy(phrase, length - KEEP, phrase, 0, KEEP)
+                        length = KEEP
+                    }
+                    System.arraycopy(window, 0, phrase, length, WINDOW)
+                    length += WINDOW
+                    if (vad.isSpeechDetected()) speaking = true
+                    if (!speaking && length > KEEP) {
+                        System.arraycopy(phrase, length - KEEP, phrase, 0, KEEP)
+                        length = KEEP
+                    }
+                    if (vad.empty()) continue
+                    while (!vad.empty()) vad.pop()
+                    val saidAt = SystemClock.uptimeMillis() - (PAUSE_S * 1000).toLong()
+                    val text = if (tooLong) "" else Parakeet.textOf(recognizer, phrase.copyOf(length))
+                    length = 0
+                    tooLong = false
+                    speaking = false
+                    if (text.isNotBlank()) main.post { if (running) heard(text, saidAt) }
+                }
+            }
+        } finally {
+            vad.release()
+        }
+    }
+
+    private companion object {
+        const val TAG = "skydive"
+        const val RATE = 16_000
+        const val WINDOW = 512
+        const val PAUSE_S = 0.25f
+        const val KEEP = RATE / 2 / WINDOW * WINDOW
+        const val MAX_PHRASE = RATE * 4 / WINDOW * WINDOW
+        const val MAX_QUEUED = 200
+        const val POLL_MS = 200L
+    }
+}

@@ -109,6 +109,7 @@ import dev.omalauncher.ui.Symbol
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.keyActivated
 import dev.omalauncher.SettingsPage
+import dev.omalauncher.ui.tile
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.apps.recentApps
 import dev.omalauncher.ui.rememberPixelPainter

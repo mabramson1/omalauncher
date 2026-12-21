@@ -64,6 +64,28 @@ data class ScreenView(
 
     internal fun line(at: Int): Value = nodes[at].json(ids[at])
 
+    fun brief(max: Int): String {
+        val told = nodes.withIndex().filterNot { repeatsItsRow(it.value) }.mapNotNull { (at, n) -> n.brief(ids[at], width, height)?.let { !n.plain to it } }.toMutableList()
+        var length = told.sumOf { it.second.length + 1 }
+        var cut = cut
+        for (at in told.indices.reversed()) {
+            if (length <= max) break
+            if (told[at].first) continue
+            length -= told.removeAt(at).second.length + 1
+            cut = true
+        }
+        while (length > max && told.isNotEmpty()) {
+            length -= told.removeAt(told.lastIndex).second.length + 1
+            cut = true
+        }
+        return buildString {
+            append(app.label)
+            if (keyboard) append(", keyboard open")
+            for ((_, line) in told) append('\n').append(line)
+            if (cut) append("\n(there's more than fits here)")
+        }
+    }
+
     private fun head(notes: List<String>): Value =
         Obj(
             mapOf(
@@ -75,6 +97,30 @@ data class ScreenView(
             ) + (if (cut) mapOf("cut" to bool(true)) else emptyMap()) + (if (notes.isNotEmpty()) mapOf("notes" to Lst(notes.map(::Str))) else emptyMap()),
         )
 }
+
+internal fun ScreenNode.brief(
+    id: Int,
+    width: Int,
+    height: Int,
+): String? {
+    val name = said.distinct().joinToString(" · ").replace('\n', ' ').take(BRIEF_NAME)
+    if (plain) return name.ifEmpty { null }?.let { "\"$it\"" }
+    val on = checked
+    val what =
+        when {
+            edit -> "field"
+            range != null -> "slider ${range.now} of ${range.min}–${range.max}"
+            on != null -> if (on) "switch, on" else "switch, off"
+            click -> "button"
+            scroll -> "list"
+            else -> "text"
+        }
+    val place = if (width > 0 && height > 0) " at ${(bounds[0] + bounds[2]) * 50 / width}% ${(bounds[1] + bounds[3]) * 50 / height}%" else ""
+    val more = listOfNotNull(state.ifEmpty { null }, "selected".takeIf { selected }, "focused".takeIf { focused }, "disabled".takeIf { disabled })
+    return "[$id] $what \"${name.ifEmpty { res.replace('_', ' ') }}\"" + place + if (more.isEmpty()) "" else more.joinToString(", ", " (", ")")
+}
+
+private const val BRIEF_NAME = 120
 
 internal fun ScreenNode.json(id: Int): Value =
     Obj(
@@ -203,6 +249,8 @@ interface ScreenControl {
     fun go(place: ScreenPlace): Boolean
 
     suspend fun settle()
+
+    suspend fun settleSoon() = settle()
 }
 
 enum class ScreenAnswer { Yes, No, Unanswered, NotAsked }

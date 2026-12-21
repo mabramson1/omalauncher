@@ -33,7 +33,8 @@ import dev.omalauncher.ui.voice.AnswerCard
 import dev.omalauncher.ui.voice.FloatingBubble
 import dev.omalauncher.ui.voice.ScreenAskCard
 import dev.omalauncher.ui.voice.SkydivePill
-import dev.omalauncher.ui.voice.SkydivePointer
+import dev.omalauncher.ui.voice.SkydiveDrawings
+import dev.omalauncher.skydive.Mark
 import dev.omalauncher.ui.voice.TapOutline
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.VoiceSession
@@ -74,9 +75,16 @@ class ScreenAgent : AccessibilityService() {
                     return answered
                 }
 
-                override fun letThrough(area: RectF) = bubble.letThrough(area)
+                override fun letThrough(area: RectF): Boolean {
+                    val under = pill?.bounds()?.let { RectF.intersects(RectF(it), RectF(area.left - 1, area.top - 1, area.right + 1, area.bottom + 1)) } == true
+                    if (under) pill?.touchable(false)
+                    return bubble.letThrough(area) || under
+                }
 
-                override fun touchable() = bubble.touchable()
+                override fun touchable() {
+                    bubble.touchable()
+                    pill?.touchable(true)
+                }
 
                 override fun touched() = bubble.touched
 
@@ -90,7 +98,12 @@ class ScreenAgent : AccessibilityService() {
 
                 override suspend fun flash(area: Rect) {
                     if (runtime?.voice?.orb(Orb.Flash) != true || area.isEmpty) return
-                    withContext(Dispatchers.Main) { showFlash(area) }
+                    withContext(Dispatchers.Main) {
+                        main.removeCallbacks(hideFlash)
+                        showFlash(area)
+                        if (pill != null) main.postDelayed(hideFlash, FLASH_MS)
+                    }
+                    if (pill != null) return
                     try {
                         delay(FLASH_MS)
                     } finally {
@@ -104,34 +117,63 @@ class ScreenAgent : AccessibilityService() {
 
     private val flashed by lazy { Overlay(this, movable = true, passThrough = true) }
 
-    private val pointer by lazy { Overlay(this, movable = true, passThrough = true) }
+    private val hideFlash = Runnable { flashed.hide() }
 
-    private val pill by lazy { Overlay(this, Gravity.TOP, movable = true) }
+    private val drawings by lazy { Overlay(this, passThrough = true, wholeScreen = true) }
 
-    private val hidePointer = Runnable { pointer.hide() }
+    private var pill: Overlay? = null
+
+    private val clearDrawings = Runnable { drawings.hide() }
 
     @MainThread
-    private fun showPointer(
-        area: Rect,
-        label: String?,
-    ) {
-        val d = resources.displayMetrics.density
-        main.removeCallbacks(hidePointer)
-        pointer.hide()
-        pointer.show { SkydivePointer((area.width() / d).dp, (area.height() / d).dp, label) }
-        pointer.place(area.left, area.top)
-        main.postDelayed(hidePointer, POINT_MS)
+    private fun showDrawings(marks: List<Mark>) {
+        main.removeCallbacks(clearDrawings)
+        drawings.hide()
+        if (marks.isEmpty()) return
+        drawings.show { SkydiveDrawings(marks) }
+        main.postDelayed(clearDrawings, DRAWN_MS)
     }
 
     @MainThread
     private fun showPill(on: Boolean) {
-        val skydive = runtime?.skydive
-        if (on && skydive != null) {
-            if (!pill.shown) pill.show { SkydivePill(skydive) }
-        } else {
-            pill.hide()
-            pointer.hide()
+        val rt = runtime
+        pill?.destroy()
+        pill = null
+        if (!on || rt == null) return drawings.hide()
+        val skydive = rt.skydive
+        val over = Overlay(this, movable = true, keepsScreenOn = rt.voice.orb(Orb.Awake), onOutside = { userTouched() })
+        pill = over
+        val screen = resources.displayMetrics
+        var at = skydive.pillAt.let { (x, y) -> (x * screen.widthPixels) to (y * screen.heightPixels) }
+        var size = 0 to 0
+
+        fun move(
+            dx: Float,
+            dy: Float,
+        ) {
+            val most = resources.displayMetrics
+            at = (at.first + dx).coerceIn(0f, (most.widthPixels - size.first).coerceAtLeast(0).toFloat()) to (at.second + dy).coerceIn(0f, (most.heightPixels - size.second).coerceAtLeast(0).toFloat())
+            over.place(at.first.toInt(), at.second.toInt())
         }
+        over.show {
+            SkydivePill(
+                skydive,
+                onDrag = ::move,
+                onSized = { width, height ->
+                    size = width to height
+                    main.post { if (pill === over) move(0f, 0f) }
+                },
+                onDropped = { resources.displayMetrics.let { skydive.pillAt = at.first / it.widthPixels to at.second / it.heightPixels } },
+                onType = { startActivity(Intent(this, SkydiveTypeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+            )
+        }
+        over.place(at.first.toInt(), at.second.toInt())
+    }
+
+    @MainThread
+    private fun userTouched() {
+        if (card != null || access.ownFinger()) return
+        runtime?.skydive?.touched()
     }
 
     private val awakeHolder by lazy { Overlay(this, keepsScreenOn = true, passThrough = true) }
@@ -295,6 +337,9 @@ class ScreenAgent : AccessibilityService() {
         bubble.destroy()
         answer.destroy()
         flashed.destroy()
+        drawings.destroy()
+        pill?.destroy()
+        pill = null
         awakeHolder.destroy()
         shake.listen(false)
         cardFor?.reply?.complete(ScreenApps.Reply.None)
@@ -365,11 +410,8 @@ class ScreenAgent : AccessibilityService() {
         fun settings(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         @MainThread
-        fun pointAt(
-            area: Rect,
-            label: String?,
-        ) {
-            connected?.showPointer(area, label)
+        fun draw(marks: List<Mark>) {
+            connected?.showDrawings(marks)
         }
 
         @MainThread
@@ -379,7 +421,7 @@ class ScreenAgent : AccessibilityService() {
 
         private const val ASIDE_MS = 600L
         private const val FLASH_MS = 220L
-        private const val POINT_MS = 4_000L
+        private const val DRAWN_MS = 12_000L
         private const val AWAKE_MS = 30_000L
         private const val LOOK_AGAIN_MS = 150L
         private const val NO_APP_MS = 700L

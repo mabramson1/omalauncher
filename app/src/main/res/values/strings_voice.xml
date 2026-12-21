@@ -302,4 +302,19 @@
     <string name="skydive_bubble_hint">Double-tap the orb in any app to start or stop Skydive.</string>
     <!-- Under the steps while a message sent mid-task waits; %1$s is the agent, like Claude Code. -->
     <string name="voice_message_waits">your message goes to %1$s when this is done</string>
+    <string name="skydive_muted">muted</string>
+    <string name="skydive_mute">mute</string>
+    <string name="skydive_unmute">unmute</string>
+    <string name="skydive_type">type</string>
+    <string name="skydive_type_hint">tell Skydive what to do</string>
+    <string name="skydive_type_send">send</string>
+    <string name="skydive_instant_setting">Instant commands</string>
+    <string name="skydive_instant_setting_hint">Back, home, scroll down, open Maps or tap Search happen on the phone the moment you say them, without waiting for Gemini. “Stop” stops everything.</string>
+    <string name="skydive_instant_setting_slow">Back, home, scroll down, open Maps or tap Search skip Gemini. They\'re quicker still with the offline speech model, in speech above; it\'s about 670 MB.</string>
+    <string name="skydive_touch_setting">Touch to take over</string>
+    <string name="skydive_touch_setting_hint">When you touch the screen, Skydive stops what it\'s doing and waits for you.</string>
+    <string name="skydive_any_app">Use any app without asking</string>
+    <string name="skydive_any_app_hint">Off, it asks once for each new app. On, it doesn\'t, so it\'s hands-free. Either way it still asks before it sends, pays, deletes or posts.</string>
+    <string name="skydive_log_share">share last session\'s log</string>
+    <string name="skydive_log_hint">What was said, what it did and how long each step took. What it typed into apps is left out. It stays on the phone until you share it.</string>
 </resources>

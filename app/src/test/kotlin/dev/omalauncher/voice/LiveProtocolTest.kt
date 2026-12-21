@@ -1,6 +1,5 @@
 package dev.omalauncher.voice
 
-import dev.omalauncher.Skydive
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,7 +14,7 @@ class LiveProtocolTest {
         assertEquals("h1", setup.getJSONObject("sessionResumption").getString("handle"))
         assertTrue(setup.getJSONObject("contextWindowCompression").has("slidingWindow"))
         val names = setup.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("name") } }
-        assertTrue(names.containsAll(listOf("read_screen", "tap", "type_text", "highlight", "game")))
+        assertTrue(names.containsAll(listOf("read_screen", "tap", "type_text", "steps", "draw", "game")))
         assertFalse(JSONObject(LiveProtocol.setup("m", "x", null)).getJSONObject("setup").getJSONObject("sessionResumption").has("handle"))
     }
 
@@ -69,10 +68,30 @@ class LiveProtocolTest {
         assertTrue(LiveProtocol.read("not json").isEmpty())
     }
 
-    @Test fun sensitiveStepsWaitForASpokenYes() {
-        for (label in listOf("Send", "Delete message", "Place order", "Pay now", "Confirm")) assertTrue(label, Skydive.SENSITIVE.containsMatchIn(label))
-        for (label in listOf("Search", "Settings", "Back", "Sender info")) assertFalse(label, Skydive.SENSITIVE.containsMatchIn(label))
-        assertTrue(Skydive.YES.containsMatchIn(" yeah go ahead"))
-        assertFalse(Skydive.YES.containsMatchIn(" no wait"))
+    @Test fun toolsBlockSoSpeakingOverThemStopsThem() {
+        fun tools(plain: Boolean) = JSONObject(LiveProtocol.setup("m", "x", null, plain = plain)).getJSONObject("setup").let { it to it.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").getJSONObject(1) }
+        val (setup, tap) = tools(plain = false)
+        assertEquals("BLOCKING", tap.getString("behavior"))
+        assertEquals(500, setup.getJSONObject("realtimeInputConfig").getJSONObject("automaticActivityDetection").getInt("silenceDurationMs"))
+        val (bare, plainTap) = tools(plain = true)
+        assertFalse(plainTap.has("behavior"))
+        assertFalse(bare.has("realtimeInputConfig"))
+        assertTrue(JSONObject(LiveProtocol.audioPaused()).getJSONObject("realtimeInput").getBoolean("audioStreamEnd"))
+    }
+
+    @Test fun aFailedConnectionNeverShowsTheKey() {
+        val shown = LiveProtocol.withoutSecrets("HTTP 403 for ${LiveProtocol.url("AIzaSecret")}: Forbidden, or ${LiveProtocol.tokenUrl("auth_tokens/abc")}")
+        assertFalse(shown, "AIzaSecret" in shown || "abc" in shown)
+        assertTrue(shown, shown.startsWith("HTTP 403 for wss://"))
+    }
+
+    @Test fun theVoiceGoesToAHeadsetBeforeTheSpeaker() {
+        val earpiece = 1
+        val speaker = 2
+        val bluetooth = 7
+        val a2dp = 8
+        assertEquals(bluetooth, LiveAudio.pick(listOf(earpiece, speaker, bluetooth, a2dp)))
+        assertEquals(speaker, LiveAudio.pick(listOf(earpiece, speaker)))
+        assertEquals(null, LiveAudio.pick(listOf(earpiece)))
     }
 }

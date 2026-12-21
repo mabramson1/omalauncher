@@ -353,6 +353,16 @@ internal class ScreenAccess(
         reader.still()
     }
 
+    override suspend fun settleSoon() {
+        val start = SystemClock.uptimeMillis()
+        while (changedAt < start - JUST_MS && SystemClock.uptimeMillis() - start < SOON_FIRST_MS) delay(SOON_STEP_MS)
+        while (SystemClock.uptimeMillis() - changedAt < SOON_QUIET_MS && SystemClock.uptimeMillis() - start < SOON_MAX_MS) delay(SOON_STEP_MS)
+    }
+
+    @Volatile private var fingerUntil = 0L
+
+    fun ownFinger(): Boolean = SystemClock.uptimeMillis() < fingerUntil
+
     override suspend fun shot(): ScreenShot? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val bitmap = clear { capture() ?: delay(SHOT_AGAIN_MS).let { capture() } } ?: return null
@@ -467,19 +477,24 @@ internal class ScreenAccess(
     ): Boolean =
         withContext(Dispatchers.Main) {
             if (ours.asking()) return@withContext false
-            answered(within = ms + CALLBACK_MS) { done ->
-                val sent =
-                    service.dispatchGesture(
-                        GestureDescription.Builder().apply { for (path in paths) addStroke(GestureDescription.StrokeDescription(path, 0, ms)) }.build(),
-                        object : AccessibilityService.GestureResultCallback() {
-                            override fun onCompleted(gestureDescription: GestureDescription?) = done.resume(true)
+            fingerUntil = SystemClock.uptimeMillis() + ms + CALLBACK_MS
+            try {
+                answered(within = ms + CALLBACK_MS) { done ->
+                    val sent =
+                        service.dispatchGesture(
+                            GestureDescription.Builder().apply { for (path in paths) addStroke(GestureDescription.StrokeDescription(path, 0, ms)) }.build(),
+                            object : AccessibilityService.GestureResultCallback() {
+                                override fun onCompleted(gestureDescription: GestureDescription?) = done.resume(true)
 
-                            override fun onCancelled(gestureDescription: GestureDescription?) = done.resume(false)
-                        },
-                        null,
-                    )
-                if (!sent) done.resume(false)
-            } == true
+                                override fun onCancelled(gestureDescription: GestureDescription?) = done.resume(false)
+                            },
+                            null,
+                        )
+                    if (!sent) done.resume(false)
+                } == true
+            } finally {
+                fingerUntil = SystemClock.uptimeMillis() + LIFTED_MS
+            }
         }
 
     private suspend fun <T> answered(
@@ -530,6 +545,12 @@ internal class ScreenAccess(
         const val SETTLE_QUIET_MS = 300L
         const val SETTLE_MAX_MS = 2_500L
         const val SETTLE_STEP_MS = 50L
+        const val JUST_MS = 100L
+        const val SOON_FIRST_MS = 250L
+        const val SOON_QUIET_MS = 120L
+        const val SOON_MAX_MS = 900L
+        const val SOON_STEP_MS = 20L
+        const val LIFTED_MS = 200L
         const val SHOT_AGAIN_MS = 400L
         const val PEEK_MS = 80L
         const val TOUCHED_MAX_MS = 10_000L

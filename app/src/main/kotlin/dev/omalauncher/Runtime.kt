@@ -48,6 +48,8 @@ import dev.omalauncher.linux.MissingApp
 import dev.omalauncher.linux.MissingApps
 import dev.omalauncher.linux.OpenBridge
 import dev.omalauncher.linux.PhoneBridge
+import dev.omalauncher.linux.ScreenConsent
+import dev.omalauncher.linux.ScreenAnswer
 import dev.omalauncher.linux.ScreenCommands
 import dev.omalauncher.linux.screenPrompt
 import dev.omalauncher.linux.ScreenTasks
@@ -219,11 +221,18 @@ class Runtime(
 
     val geminiLive by lazy { GeminiLive(context) { ScreenAgent.control } }
 
+    private val skydiveConsent =
+        object : ScreenConsent {
+            override suspend fun ask(app: ScreenApp) = if (skydive.anyApp) ScreenAnswer.Yes else screenApps.ask(app)
+
+            override fun granted(app: ScreenApp) = skydive.anyApp || screenApps.granted(app)
+        }
+
     private val skydiveCommands: ScreenCommands by lazy {
-        ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, screenApps, save = { _, _ -> null }, tasks = screenTasks, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) })
+        ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, skydiveConsent, save = { _, _ -> null }, tasks = screenTasks, swift = true, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) })
     }
 
-    private val skydiveHolder = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }) }
+    private val skydiveHolder = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }, { voice.orb(Orb.SkydiveInstant) }, { voice.orb(Orb.SkydiveTouch) }, screenTasks::steps) }
 
     val skydive by skydiveHolder
 

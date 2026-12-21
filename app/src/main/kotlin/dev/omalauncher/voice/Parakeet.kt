@@ -295,6 +295,24 @@ internal class Parakeet(
                 }
             }
 
+        fun borrow(context: Context): OfflineRecognizer = acquire(context)
+
+        fun giveBack() = release()
+
+        fun textOf(
+            recognizer: OfflineRecognizer,
+            samples: FloatArray,
+        ): String {
+            val stream = recognizer.createStream()
+            try {
+                stream.acceptWaveform(samples, RATE)
+                recognizer.decode(stream)
+                return recognizer.getResult(stream).text.trim()
+            } finally {
+                stream.release()
+            }
+        }
+
         /** One thread for [keep] and [letGo], so a let go never comes before its keep. */
         private val keeper = Executors.newSingleThreadExecutor()
         private var kept = false

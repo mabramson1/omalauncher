@@ -3,6 +3,7 @@ package dev.omalauncher.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.os.Build
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -33,6 +34,8 @@ class Overlay(
     private val movable: Boolean = false,
     private val keepsScreenOn: Boolean = false,
     private val passThrough: Boolean = false,
+    private val wholeScreen: Boolean = false,
+    private val onOutside: (() -> Unit)? = null,
     private val onTouch: ((MotionEvent) -> Boolean)? = null,
 ) : LifecycleOwner,
     SavedStateRegistryOwner,
@@ -63,6 +66,12 @@ class Overlay(
         val touch = onTouch
         val v =
             object : FrameLayout(context) {
+                override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                    if (event.actionMasked != MotionEvent.ACTION_OUTSIDE) return super.dispatchTouchEvent(event)
+                    onOutside?.invoke()
+                    return onOutside != null
+                }
+
                 override fun onInterceptTouchEvent(event: MotionEvent) = touch != null
 
                 @SuppressLint("ClickableViewAccessibility")
@@ -75,9 +84,10 @@ class Overlay(
                 setViewTreeViewModelStoreOwner(this@Overlay)
             }
         val p =
-            WindowManager.LayoutParams(if (wide) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, flags(true), PixelFormat.TRANSLUCENT).apply {
+            WindowManager.LayoutParams(if (wide || wholeScreen) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT, if (wholeScreen) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, flags(true), PixelFormat.TRANSLUCENT).apply {
                 this.gravity = if (movable) Gravity.TOP or Gravity.START else this@Overlay.gravity
-                if (!movable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = WindowInsets.Type.systemBars()
+                if (!movable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = if (wholeScreen) 0 else WindowInsets.Type.systemBars()
+                if (wholeScreen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
         windows.addView(v, p)
         view = v
@@ -87,6 +97,12 @@ class Overlay(
 
     fun haptic(kind: Int) {
         view?.performHapticFeedback(kind)
+    }
+
+    fun bounds(): Rect? {
+        val v = view?.takeIf { it.isAttachedToWindow && it.width > 0 } ?: return null
+        val at = IntArray(2).also(v::getLocationOnScreen)
+        return Rect(at[0], at[1], at[0] + v.width, at[1] + v.height)
     }
 
     fun center(): Pair<Float, Float>? {
@@ -145,6 +161,7 @@ class Overlay(
     private fun flags(on: Boolean): Int {
         var f = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         if (movable) f = f or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+        if (onOutside != null) f = f or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         if (!on || passThrough) f = f or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         return f
     }

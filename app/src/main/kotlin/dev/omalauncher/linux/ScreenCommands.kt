@@ -28,6 +28,7 @@ class ScreenCommands(
     private val useGame: () -> Boolean = { true },
     private val useUndo: () -> Boolean = { true },
     private val held: () -> Boolean = { false },
+    private val swift: Boolean = false,
 ) {
     private val games = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -54,6 +55,14 @@ class ScreenCommands(
     fun stop() {
         stoppedAt = now()
     }
+
+    @Volatile private var seen: ScreenView? = null
+
+    fun saw(view: ScreenView) {
+        seen = view
+    }
+
+    private suspend fun calm(c: ScreenControl) = if (swift) c.settleSoon() else c.settle()
 
     private val shots = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
 
@@ -152,7 +161,7 @@ class ScreenCommands(
             else -> global(rest) { c.go(ScreenPlace.entries.first { it.word == word }) }
         }.also {
             if (word in ACTS && it is Answer.Ok) {
-                c.settle()
+                calm(c)
                 replay?.let(::record)
             }
         }
@@ -212,7 +221,7 @@ class ScreenCommands(
     }
 
     private suspend fun ScreenControl.lastIds(id: Int): String? {
-        val view = read() ?: return null
+        val view = seen?.takeIf { swift && id in it.ids } ?: read() ?: return null
         val at = view.ids.indexOf(id).takeIf { it >= 0 } ?: return null
         val node = view.nodes[at]
         return (node.label.ifEmpty { null } ?: node.said.firstOrNull())?.takeIf { it.isNotBlank() }
@@ -559,7 +568,7 @@ class ScreenCommands(
                     c.focused(it) || c.tap(it)
                 }, among = { it.edit })
             if (tapped !is Answer.Ok) return tapped
-            c.settle()
+            calm(c)
             var tries = 0
             while (!c.focused(field) && tries++ < FOCUS_TRIES) sleep(FOCUS_STEP_MS)
             if (!c.focused(field)) return Answer.Error("${rest[0]} didn't take the focus, so nothing was typed; is it a text field?")

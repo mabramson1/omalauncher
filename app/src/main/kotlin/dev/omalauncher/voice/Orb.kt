@@ -38,4 +38,6 @@ enum class Orb(
     Skydive("orbSkydive", "skydive", true),
     SkydiveIdle("orbSkydiveIdle", "skydiveIdle", true),
     SkydiveGame("orbSkydiveGame", "skydiveGame", true),
+    SkydiveInstant("orbSkydiveInstant", "skydiveInstant", true),
+    SkydiveTouch("orbSkydiveTouch", "skydiveTouch", true),
 }
