@@ -102,20 +102,6 @@ jobs:
           echo "built=false" >> "$GITHUB_OUTPUT"
           echo "::warning::building without libghostty-vt: no built-in terminal in this release"
 
-      # The local model's engine (scripts/fetch-tensorfold.sh). Zig comes from ziglang.org too; without the engine the
-      # APK still builds, and settings › local model says it isn't in this build.
-      - name: Build the TensorFold engine
-        if: steps.what.outputs.build == 'true'
-        id: tensorfold
-        run: |
-          for try in 1 2 3; do
-            if scripts/fetch-tensorfold.sh; then echo "built=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-            echo "::warning::libtensorfold_vulkan failed (try $try of 3)"
-            sleep $((try * 60))
-          done
-          echo "built=false" >> "$GITHUB_OUTPUT"
-          echo "::warning::building without the TensorFold engine: no local model in this release"
-
       - name: Build sherpa-onnx
         if: steps.what.outputs.build == 'true'
         run: |
@@ -169,7 +155,6 @@ jobs:
           cat > notes.md <<EOF
           Omalauncher ${{ steps.what.outputs.tag }} with Android widgets and backup import, as its own app (Omalauncher+) next to the original.
           ${{ steps.ghostty.outputs.built == 'false' && 'This build has no built-in terminal (libghostty-vt failed to build); foot still works.' || '' }}
-          ${{ steps.tensorfold.outputs.built == 'false' && 'This build has no local model engine (TensorFold failed to build).' || '' }}
 
           ${{ steps.what.outputs.marker }}
           EOF
