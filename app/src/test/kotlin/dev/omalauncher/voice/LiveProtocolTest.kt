@@ -79,6 +79,12 @@ class LiveProtocolTest {
         assertTrue(JSONObject(LiveProtocol.audioPaused()).getJSONObject("realtimeInput").getBoolean("audioStreamEnd"))
     }
 
+    @Test fun omaIsOfferedOnlyWhenTheresAnAgent() {
+        fun names(oma: Boolean) = JSONObject(LiveProtocol.setup("m", "x", null, oma = oma)).getJSONObject("setup").getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").let { all -> (0 until all.length()).map { all.getJSONObject(it).getString("name") } }
+        assertTrue(LiveProtocol.ASK_OMA in names(true))
+        assertFalse(LiveProtocol.ASK_OMA in names(false))
+    }
+
     @Test fun aFailedConnectionNeverShowsTheKey() {
         val shown = LiveProtocol.withoutSecrets("HTTP 403 for ${LiveProtocol.url("AIzaSecret")}: Forbidden, or ${LiveProtocol.tokenUrl("auth_tokens/abc")}")
         assertFalse(shown, "AIzaSecret" in shown || "abc" in shown)

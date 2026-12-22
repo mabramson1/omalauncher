@@ -39,6 +39,7 @@ import dev.omalauncher.voice.LiveAudio
 import dev.omalauncher.voice.LiveEvent
 import dev.omalauncher.voice.LiveProtocol
 import dev.omalauncher.voice.Quick
+import dev.omalauncher.voice.Route
 import dev.omalauncher.voice.SpokenStop
 import dev.omalauncher.widgets.runtime.SecretBox
 import kotlinx.coroutines.CancellationException
@@ -71,9 +72,19 @@ class Skydive(
     private val taskNames: () -> List<String> = { emptyList() },
     private val taskSteps: (String) -> List<List<String>>? = { null },
     val routes: Routes? = null,
-    private val handOver: (asked: String, did: List<String>) -> Unit = { _, _ -> },
+    private val oma: () -> Boolean = { false },
+    private val handOver: (HandOver) -> Unit = {},
     private val quick: suspend (Quick) -> Quick.Done? = { null },
 ) {
+    enum class Answers { Oma, Auto, Skydive }
+
+    class HandOver(
+        val asked: String,
+        val did: List<String>,
+        val talk: String,
+        val dropped: Boolean,
+    )
+
     private class Remembered {
         var endedAt = 0L
         var message = ""
@@ -307,12 +318,12 @@ class Skydive(
         prefs.edit().putBoolean(ANY_APP, on).apply()
     }
 
-    var onCall by mutableStateOf(prefs.getBoolean(ON_CALL, false))
+    var answers by mutableStateOf(Answers.entries.firstOrNull { it.name == prefs.getString(ANSWERS, null) } ?: Answers.Oma)
         private set
 
-    fun answerCalls(on: Boolean) {
-        onCall = on
-        prefs.edit().putBoolean(ON_CALL, on).apply()
+    fun letAnswer(who: Answers) {
+        answers = who
+        prefs.edit().putString(ANSWERS, who.name).apply()
     }
 
     var hasLog by mutableStateOf(logFile().exists())
@@ -596,7 +607,7 @@ class Skydive(
                     val url = (if (useToken) token(key)?.let(LiveProtocol::tokenUrl) else null) ?: LiveProtocol.url(key).also { useToken = false }
                     val ws = WebSocket.connect(url, maxMessage = MAX_MESSAGE)
                     socket = ws
-                    ws.send(LiveProtocol.setup(model, instruction, handle, speech, language, plainSetup))
+                    ws.send(LiveProtocol.setup(model, instruction, handle, speech, language, plainSetup, oma()))
                     ws.listen(onText = ::received, onBinary = { received(it.toString(Charsets.UTF_8)) })
                 } catch (e: IOException) {
                     val why = LiveProtocol.withoutSecrets(e.message ?: e.javaClass.simpleName)
@@ -627,7 +638,7 @@ class Skydive(
     private fun instruction(): String {
         val tasks = taskNames()
         val saved = if (tasks.isEmpty()) "" else " Saved tasks run in seconds as one step of the steps tool, \"run <name>\": ${tasks.joinToString(", ")}."
-        return INSTRUCTION + saved
+        return INSTRUCTION + saved + if (oma()) OMA else ""
     }
 
     private fun received(message: String) {
@@ -736,6 +747,11 @@ class Skydive(
     ): Hands.Outcome? {
         val looks = e.name in LOOKS
         if ((!looks || e.name == LiveProtocol.DO_IT && !e.args.optBoolean("stop")) && (stopHolds || haltedAt >= askedAt)) return stopped()
+        if (e.name == LiveProtocol.ASK_OMA) {
+            val asked = e.args.optString("request")
+            scope.launch { passOn(asked) }
+            return null
+        }
         sent?.takeIf { e.name !in LOOKS || e.name == LiveProtocol.DO_IT }?.let { s -> meanwhile(s, e)?.let { return it } }
         val known = remembered
         if (known != null && e.name !in UNSEEN && askedAt <= known.endedAt + REMEMBERED_MS && (known.toldAt == 0L || askedAt < known.toldAt)) {
@@ -967,7 +983,7 @@ class Skydive(
         early: Boolean = ears.ready,
     ) {
         if (state == State.Off) return
-        val said = SpokenStop.unnamed(heard)
+        val said = SpokenStop.unnamed(SpokenStop.withoutLiveCall(heard))
         val mine = ++phrases
         val command = Instant.read(said)
         val called = heard.any(Char::isLetterOrDigit) && said.none(Char::isLetterOrDigit)
@@ -991,6 +1007,7 @@ class Skydive(
         }
         toldToStopAt = Long.MIN_VALUE
         if (called) return attend(saidAt)
+        if (oma()) Route.toOma(said)?.let { return passOn(it) }
         val asking = question?.let { SystemClock.uptimeMillis() - it.askedAt < ASKING_MS } == true
         val clear = !audio.playing || audio.privately
         if (clear && review != null && question?.let { SystemClock.uptimeMillis() - it.askedAt > ASKED_MS } == true) {
@@ -1036,6 +1053,16 @@ class Skydive(
     }
 
     private fun stops(said: String) = SpokenStop.matches(said) || SpokenStop.sounds(said)
+
+    @MainThread
+    private fun passOn(asked: String) {
+        if (state == State.Off) return
+        val did = sent?.errand?.did?.toList().orEmpty()
+        val talk = lines.takeLast(LATELY).joinToString("\n") { (user, text) -> (if (user) "user: " else "skydive: ") + text.trim() }
+        log.add("passed on to oma")
+        stop()
+        handOver(HandOver(asked.trim(), did, talk, dropped = false))
+    }
 
     @MainThread
     private fun attend(saidAt: Long) {
@@ -1276,7 +1303,7 @@ class Skydive(
             else -> {
                 val rest = left
                 fail(context.getString(R.string.skydive_closed, reason.ifBlank { closed.code.toString() }))
-                if (rest != null) handOver(rest.asked, rest.did)
+                if (rest != null) handOver(HandOver(rest.asked, rest.did, "", dropped = true))
             }
         }
     }
@@ -1412,7 +1439,7 @@ class Skydive(
         private val GAME_NAME = Regex("balatro", RegexOption.IGNORE_CASE)
         private const val GAME_ON =
             "It's a game, and it lists nothing: read the picture, tap places by percentages, and give every tap of a move at once. Go on from move to move without asking, and don't narrate."
-        private const val ON_CALL = "on-call"
+        private const val ANSWERS = "answers"
         private const val ANY_APP = "any-app"
         private const val PILL_X = "pill-x"
         private const val PILL_Y = "pill-y"
@@ -1468,6 +1495,7 @@ class Skydive(
         private val REFUSED = Regex("api key|quota|exhausted|billing|permission|invalid", RegexOption.IGNORE_CASE)
         private const val ANSWERS_BY_MS = 2_000L
         private const val CALLED = "(The user just called you by your name. If they asked for something, do it; if not, say \"yes?\" and listen.)"
+        private const val OMA = " Oma is also the name of the user's own AI agent on this phone. When what they say starts with that name, they mean you; when they say \"ask Oma\" or \"switch to Oma\", they mean that agent: call ask_oma."
         private const val HELLO = "(The user just turned you on. Say hi in a few words and ask what to do.)"
         private val MODEL_PROBLEM = Regex("model|not found|not supported|permission|unavailable", RegexOption.IGNORE_CASE)
         private const val INSTRUCTION =

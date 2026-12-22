@@ -485,7 +485,11 @@
     <string name="bell_cancel">Cancel</string>
     <string name="skydive_ears">one download makes it quick and sure to listen: the phone itself then hears “stop”, “hi oma” and short commands. without it, they’re often missed.</string>
     <string name="skydive_handed_over">Gemini dropped out, so Oma takes it from here.</string>
-    <string name="skydive_on_call">“hi oma” opens</string>
-    <string name="skydive_on_call_oma">Oma</string>
-    <string name="skydive_on_call_hint">oma runs on your own subscriptions and never uses the gemini key. skydive is quicker and live, and if gemini can’t start or drops out, oma takes over. while oma is already working, “hi oma” always reaches oma.</string>
+    <string name="skydive_answers">“hi oma” gets</string>
+    <string name="skydive_answers_auto">auto</string>
+    <string name="skydive_answers_oma">Oma</string>
+    <string name="skydive_answers_auto_hint">oma listens, and what’s to be done on the screen goes to skydive, so gemini sees the screen then. questions, writing, files and reminders stay with oma. “hey skydive” or “ask oma” picks one yourself.</string>
+    <string name="skydive_answers_oma_hint">always oma, on your own subscriptions; the gemini key isn’t used. say “hey skydive” to go live.</string>
+    <string name="skydive_answers_skydive_hint">straight to skydive, live. say “ask oma” to pass something on. if gemini can’t start or drops out, oma takes over.</string>
+    <string name="skydive_passed_on">Skydive passed this on to Oma.</string>
 </resources>

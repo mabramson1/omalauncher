@@ -90,6 +90,7 @@ object LiveProtocol {
         voice: String? = null,
         language: String? = null,
         plain: Boolean = false,
+        oma: Boolean = false,
     ): String {
         val generation = JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
         if (voice != null || language != null) {
@@ -103,7 +104,7 @@ object LiveProtocol {
                 .put("model", "models/$model")
                 .put("generationConfig", generation)
                 .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", instruction))))
-                .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(plain))))
+                .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(plain, oma))))
                 .put("inputAudioTranscription", JSONObject())
                 .put("outputAudioTranscription", JSONObject())
                 .put("contextWindowCompression", JSONObject().put("slidingWindow", JSONObject()))
@@ -157,8 +158,12 @@ object LiveProtocol {
     }
 
     const val DO_IT = "do_it"
+    const val ASK_OMA = "ask_oma"
 
-    private fun tools(plain: Boolean): JSONArray {
+    private fun tools(
+        plain: Boolean,
+        oma: Boolean,
+    ): JSONArray {
         fun text(about: String) = JSONObject().put("type", "STRING").put("description", about)
 
         fun flag(about: String) = JSONObject().put("type", "BOOLEAN").put("description", about)
@@ -193,6 +198,15 @@ object LiveProtocol {
                 mapOf("goal" to text("Everything to do, in one or two sentences, with every name, text and choice it needs, such as: in Maps, find the closest open pharmacy and start walking directions"), "stop" to flag("True to stop what they're doing; no goal is needed then")),
             ),
         )
+        if (oma) {
+            tools.put(
+                fn(
+                    ASK_OMA,
+                    "Pass something on to Oma, the user's own AI agent on this phone (such as Claude or Codex). Use it when they ask for Oma or for that agent by name, and for long work away from the screen: research, writing, code, files, widgets, reminders, schedules, hard questions you can't answer well. It ends this conversation at once and Oma answers instead, so say nothing before it. Never use it for what can be done on the screen.",
+                    mapOf("request" to text("Everything Oma needs to know to do it, in the user's words where you can; empty if they only want to talk to Oma")),
+                ),
+            )
+        }
         return tools
             .put(fn("read_screen", "What's on the screen now: buttons, fields and texts, numbered. Every other tool already answers with this, so use it only when the user changed the screen."))
             .put(fn("tap", "Tap something on the screen.", mapOf("target" to target, "confirmed" to confirmed), listOf("target")))

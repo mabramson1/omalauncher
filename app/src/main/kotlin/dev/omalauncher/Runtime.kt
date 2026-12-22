@@ -143,6 +143,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.mutableLongStateOf
 import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.voice.Lead
+import dev.omalauncher.voice.Tail
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.linux.ScreenNotes
 
@@ -246,7 +247,8 @@ class Runtime(
                 { screenTasks.names() },
                 screenTasks::steps,
                 Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
-                { asked, did -> voice.takeOver(asked, did) },
+                { voice.agent != null },
+                ::passToOma,
             ) { quickPhone.does(it) }
         }
 
@@ -304,7 +306,23 @@ class Runtime(
     @MainThread
     internal fun woken(lead: Lead) {
         if (skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off) return lead.drop()
-        if (!voice.busy && voice.approvals.isEmpty() && voice.orb(Orb.Skydive) && skydive.onCall && skydive.hasKey && goLive(null, lead)) return
+        val live = lead.live || (skydive.answers == Skydive.Answers.Skydive && !voice.busy && voice.approvals.isEmpty())
+        if (live && voice.orb(Orb.Skydive) && skydive.hasKey) {
+            if (voice.busy) voice.stop()
+            if (goLive(null, lead)) return
+        }
+        toOma(lead)
+    }
+
+    @MainThread
+    private fun passToOma(left: Skydive.HandOver) {
+        if (left.asked.isNotEmpty()) return voice.takeOver(left)
+        voice.learnsFrom(left)
+        toOma(Lead(Tail(0)) {})
+    }
+
+    @MainThread
+    private fun toOma(lead: Lead) {
         voice.woken = lead
         if (VoiceActivity.front == null && !ScreenAgent.listensHere()) if (voice.phase == VoiceSession.Phase.Off) openVoice() else backToVoice()
         scope.launch {
@@ -394,7 +412,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

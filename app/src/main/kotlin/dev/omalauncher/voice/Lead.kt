@@ -49,6 +49,7 @@ internal class Lead(
     private val tail: Tail,
     val called: Boolean = false,
     val names: List<String> = emptyList(),
+    val live: Boolean = false,
     private val release: () -> Unit,
 ) {
     private var taken = false

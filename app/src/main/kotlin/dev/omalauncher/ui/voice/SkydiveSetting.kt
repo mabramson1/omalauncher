@@ -81,12 +81,13 @@ internal fun SkydiveSetting(skydive: Skydive) {
             Chip(stringResource(R.string.skydive_voice_default), if (skydive.voice == null) Palette.accent else Palette.muted) { skydive.useVoice(null) }
             for (v in Skydive.VOICES) Chip(v, if (skydive.voice == v) Palette.accent else Palette.muted) { skydive.useVoice(v) }
         }
-        BasicText(stringResource(R.string.skydive_on_call), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(stringResource(R.string.skydive_answers), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row {
-            Chip(stringResource(R.string.skydive_on_call_oma), if (skydive.onCall) Palette.muted else Palette.accent) { skydive.answerCalls(false) }
-            Chip(stringResource(R.string.skydive_chip), if (skydive.onCall) Palette.accent else Palette.muted) { skydive.answerCalls(true) }
+            Chip(stringResource(R.string.skydive_answers_auto), if (skydive.answers == Skydive.Answers.Auto) Palette.accent else Palette.muted) { skydive.letAnswer(Skydive.Answers.Auto) }
+            Chip(stringResource(R.string.skydive_answers_oma), if (skydive.answers == Skydive.Answers.Oma) Palette.accent else Palette.muted) { skydive.letAnswer(Skydive.Answers.Oma) }
+            Chip(stringResource(R.string.skydive_chip), if (skydive.answers == Skydive.Answers.Skydive) Palette.accent else Palette.muted) { skydive.letAnswer(Skydive.Answers.Skydive) }
         }
-        BasicText(stringResource(R.string.skydive_on_call_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(stringResource(ANSWERS.getValue(skydive.answers)), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         BasicText(stringResource(R.string.skydive_any_app), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row {
             Chip(stringResource(R.string.style_on), if (skydive.anyApp) Palette.accent else Palette.muted) { skydive.useAnyApp(true) }
@@ -100,6 +101,13 @@ internal fun SkydiveSetting(skydive: Skydive) {
         }
     }
 }
+
+private val ANSWERS =
+    mapOf(
+        Skydive.Answers.Auto to R.string.skydive_answers_auto_hint,
+        Skydive.Answers.Oma to R.string.skydive_answers_oma_hint,
+        Skydive.Answers.Skydive to R.string.skydive_answers_skydive_hint,
+    )
 
 @Composable
 private fun KeenEars() {

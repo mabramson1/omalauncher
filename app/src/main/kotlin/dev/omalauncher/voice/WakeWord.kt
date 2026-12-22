@@ -151,6 +151,7 @@ internal class WakeWord(
         val chunk = FloatArray(CHUNK)
         var wokenAt = 0L
         val names = print?.heardAs.orEmpty() + if (phrase.own) listOf(phrase.said) else emptyList()
+        var toLive = false
         var closeAt = 0L
         var againAt = 0L
         var handing = false
@@ -211,7 +212,8 @@ internal class WakeWord(
                         events.stopped()
                         continue
                     }
-                    if (now >= againAt && SpokenStop.calls(said, names)) {
+                    if (now >= againAt && (SpokenStop.callsLive(said) || SpokenStop.calls(said, names))) {
+                        toLive = SpokenStop.callsLive(said)
                         wokenAt = now - STOP_FOLLOWS_MS
                         closeAt = 0
                         tail.keep(part)
@@ -236,6 +238,7 @@ internal class WakeWord(
                     }
                 }
                 if (closeAt == 0L && wokenAt == 0L) {
+                    toLive = false
                     when (wake?.hears(samples)) {
                         null -> Unit
                         WakeWordModel.CLOSE -> closeAt = now
@@ -263,7 +266,7 @@ internal class WakeWord(
                     wake?.reset()
                     againAt = now + AGAIN_MS
                     bursts?.reset()
-                    events.woken(Lead(tail, called = true, names, ::release))
+                    events.woken(Lead(tail, called = true, if (toLive) names + LIVE_NAMES else names, toLive, ::release))
                 }
                 if (handing) stop?.reset()
             }
@@ -331,6 +334,7 @@ internal class WakeWord(
 
     private companion object {
         const val TAG = "WakeWord"
+        val LIVE_NAMES = listOf("hey skydive", "hi skydive", "high skydive", "okay skydive")
         const val RATE = 16_000
         const val CHUNK = RATE / 10
         const val PATHS = 12

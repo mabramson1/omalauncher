@@ -24,6 +24,7 @@ import androidx.compose.runtime.snapshotFlow
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.BuildConfig
 import dev.omalauncher.R
+import dev.omalauncher.Skydive
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
@@ -64,6 +65,7 @@ class VoiceSession(
     private val goOn: () -> Unit = {},
     private val quick: suspend (Quick) -> Quick.Done? = { null },
     private val canSkydive: () -> Boolean = { false },
+    private val liveApps: () -> List<String>? = { null },
     private val tasks: Tasks? = null,
 ) {
     class Tasks(
@@ -608,6 +610,7 @@ class VoiceSession(
 
     private fun askAgent(text: String) {
         val said = SpokenStop.unnamed(text).trim()
+        if (goesLive(said) && wentLive(said)) return
         if (orb(Orb.Handoff) && orb(Orb.Skydive) && !busy && !typing && approvals.isEmpty() && LIVE.containsMatchIn(said) && !wantsSkydive(said) && canSkydive()) {
             hushed = false
             held = null
@@ -622,17 +625,44 @@ class VoiceSession(
         send(text)
     }
 
-    fun takeOver(
-        asked: String,
-        did: List<String>,
-    ) {
-        if (agent == null || busy || !online()) return
-        val said = requestIn(asked) ?: return
+    fun takeOver(left: Skydive.HandOver) {
+        if (agent == null || (left.dropped && (busy || !online()))) return
+        val said = requestIn(left.asked) ?: left.asked
+        val note = if (left.dropped) R.string.skydive_handed_over else R.string.skydive_passed_on
         log.note("takes over from skydive")
-        transcript += Entry("note", str(R.string.skydive_handed_over))
-        say(spoken(R.string.skydive_handed_over))
-        phoneDid += "began the next request with another assistant that lost its connection partway" + (if (did.isEmpty()) "" else ", after: ${did.joinToString(", ")}".take(NOTE_KEPT)) + "; look at the screen first and don't do again what's already done"
+        transcript += Entry("note", str(note))
+        if (left.dropped) say(spoken(note))
+        learnsFrom(left)
         ask(said, auto = false)
+    }
+
+    fun learnsFrom(left: Skydive.HandOver) {
+        phoneDid +=
+            listOfNotNull(
+                if (left.dropped) "began the next request with another assistant, Skydive, that lost its connection partway" else "talked with another assistant, Skydive, which passes the next request on to you",
+                left.did.takeIf { it.isNotEmpty() }?.let { "it had done: ${it.joinToString(", ").take(NOTE_KEPT)}. Look at the screen first and don't do any of it again" },
+                left.talk.takeIf { it.isNotEmpty() }?.let { "the end of that talk, for context:\n${it.takeLast(TALK_KEPT)}\n" },
+            ).joinToString("; ")
+    }
+
+    private fun goesLive(said: String): Boolean {
+        if (busy || typing || !orb(Orb.Skydive) || approvals.isNotEmpty() || !onlyGlanced(attached, looked) || !canSkydive()) return false
+        val apps = liveApps() ?: return false
+        if (wantsSkydive(said) || tasks?.knows?.invoke(said) == true) return false
+        if (System.currentTimeMillis() - lastEvent < FOLLOWS_MS && Route.followsUp(said)) return false
+        return Route.onScreen(said, apps)
+    }
+
+    private fun wentLive(said: String): Boolean {
+        if (!skydive(said)) return false
+        hushed = false
+        held = null
+        log.note("goes to skydive")
+        transcript += Entry("you", said)
+        transcript += Entry("note", str(R.string.skydive_note))
+        saveTranscript()
+        dropGlances()
+        return true
     }
 
     private fun send(text: String) {
@@ -1807,6 +1837,8 @@ class VoiceSession(
 
         private const val TALKING_MS = 2 * 60_000L
         private const val MOST_DID = 5
+        private const val TALK_KEPT = 1_200
+        private const val FOLLOWS_MS = 90_000L
         private const val NOTE_KEPT = 200
 
         internal fun glanced(
