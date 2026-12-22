@@ -67,6 +67,13 @@ internal object Frames {
         b: IntArray,
     ): Int = a.indices.count { abs(a[it] - b[it]) > STEP } * 100 / a.size
 
+    fun same(
+        a: IntArray,
+        b: IntArray,
+    ): Boolean = a.size == b.size && a.indices.count { abs(a[it] - b[it]) > SLIGHT } <= SPARE
+
+    private const val SLIGHT = 8
+    private const val SPARE = 2
     private const val MOST = 0.5f
     private const val LETTER = 0.62f
     private const val MAX_TAGS = 40

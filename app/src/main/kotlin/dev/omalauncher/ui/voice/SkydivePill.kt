@@ -104,6 +104,7 @@ fun SkydivePill(
                         }
                     }
                     BasicText("%d:%02d".format(elapsed / 60, elapsed % 60), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    if (skydive.spentNow >= ONE_CENT) BasicText(stringResource(R.string.skydive_spent, skydive.spentNow), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
                 }
             }
             BracketAction(stringResource(R.string.skydive_stop), Palette.red) { skydive.stop() }
@@ -134,3 +135,4 @@ fun SkydivePill(
 
 private val PILL_WIDTH = 300.dp
 private const val OPEN_LINES = 6
+private const val ONE_CENT = 0.01

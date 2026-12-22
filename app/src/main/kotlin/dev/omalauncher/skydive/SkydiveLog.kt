@@ -80,9 +80,12 @@ internal class SkydiveLog(
     }
 
     @Synchronized
-    fun decided(ms: Long) {
+    fun decided(
+        ms: Long,
+        by: String,
+    ) {
         deciding += ms
-        add("fast hands: first step after $ms ms")
+        add("fast hands: first step after $ms ms ($by)")
     }
 
     @Synchronized

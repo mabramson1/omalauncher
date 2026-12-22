@@ -12,7 +12,8 @@ class LiveProtocolTest {
         assertEquals("models/gemini-live-1", setup.getString("model"))
         assertEquals("AUDIO", setup.getJSONObject("generationConfig").getJSONArray("responseModalities").getString(0))
         assertEquals("h1", setup.getJSONObject("sessionResumption").getString("handle"))
-        assertTrue(setup.getJSONObject("contextWindowCompression").has("slidingWindow"))
+        assertTrue(setup.getJSONObject("contextWindowCompression").getInt("triggerTokens") > setup.getJSONObject("contextWindowCompression").getJSONObject("slidingWindow").getInt("targetTokens"))
+        assertFalse(JSONObject(LiveProtocol.setup("m", "i", null, plain = true)).getJSONObject("setup").getJSONObject("contextWindowCompression").has("triggerTokens"))
         val names = setup.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("name") } }
         assertTrue(names.containsAll(listOf("read_screen", "tap", "type_text", "steps", "draw", LiveProtocol.DO_IT)))
         assertFalse(JSONObject(LiveProtocol.setup("m", "x", null)).getJSONObject("setup").getJSONObject("sessionResumption").has("handle"))
@@ -99,5 +100,12 @@ class LiveProtocolTest {
         assertEquals(bluetooth, LiveAudio.pick(listOf(earpiece, speaker, bluetooth, a2dp)))
         assertEquals(speaker, LiveAudio.pick(listOf(earpiece, speaker)))
         assertEquals(null, LiveAudio.pick(listOf(earpiece)))
+    }
+
+    @Test fun aTurnCostsWhatItsTokensCost() {
+        fun cost(json: String) = (LiveProtocol.read(json).single() as LiveEvent.Used).dollars * 1e6
+        assertEquals(25 * 0.75 + 25 * 12, cost("""{"usageMetadata":{"promptTokenCount":25,"responseTokenCount":25}}"""), 0.01)
+        assertEquals(2407 * 0.75 + 100 * 3.0 + 10 * 12.0, cost("""{"usageMetadata":{"promptTokenCount":25,"responseTokenCount":10,"promptTokensDetails":[{"modality":"TEXT","tokenCount":2407},{"modality":"AUDIO","tokenCount":100}]}}"""), 0.01)
+        assertEquals(1000 * 1.0 + 9000 * 0.05, cost("""{"usageMetadata":{"promptTokenCount":10000,"cachedContentTokenCount":9000,"promptTokensDetails":[{"modality":"VIDEO","tokenCount":10000}],"cacheTokensDetails":[{"modality":"VIDEO","tokenCount":9000}]}}"""), 0.01)
     }
 }

@@ -37,6 +37,11 @@ sealed interface LiveEvent {
     data class Resumable(
         val handle: String,
     ) : LiveEvent
+
+    data class Used(
+        val dollars: Double,
+        val context: Long,
+    ) : LiveEvent
 }
 
 object LiveProtocol {
@@ -107,13 +112,15 @@ object LiveProtocol {
                 .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(plain, oma))))
                 .put("inputAudioTranscription", JSONObject())
                 .put("outputAudioTranscription", JSONObject())
-                .put("contextWindowCompression", JSONObject().put("slidingWindow", JSONObject()))
+                .put("contextWindowCompression", if (plain) JSONObject().put("slidingWindow", JSONObject()) else JSONObject().put("triggerTokens", MOST_CONTEXT).put("slidingWindow", JSONObject().put("targetTokens", KEPT_CONTEXT)))
                 .put("sessionResumption", JSONObject().apply { handle?.let { put("handle", it) } })
         if (!plain) setup.put("realtimeInputConfig", JSONObject().put("automaticActivityDetection", JSONObject().put("silenceDurationMs", SILENCE_MS)))
         return JSONObject().put("setup", setup).toString()
     }
 
     private const val SILENCE_MS = 500
+    private const val MOST_CONTEXT = 12_000
+    private const val KEPT_CONTEXT = 5_000
 
     fun audio(base64: String) = JSONObject().put("realtimeInput", JSONObject().put("audio", JSONObject().put("data", base64).put("mimeType", "audio/pcm;rate=$IN_RATE"))).toString()
 
@@ -145,6 +152,7 @@ object LiveProtocol {
             if (c.optBoolean("interrupted")) out += LiveEvent.Interrupted
             if (c.optBoolean("turnComplete")) out += LiveEvent.TurnDone
         }
+        o.optJSONObject("usageMetadata")?.let { out.add(0, used(it)) }
         o.optJSONObject("toolCall")?.optJSONArray("functionCalls")?.let { calls ->
             for (i in 0 until calls.length()) {
                 val call = calls.optJSONObject(i) ?: continue
@@ -156,6 +164,36 @@ object LiveProtocol {
         o.optJSONObject("sessionResumptionUpdate")?.let { u -> if (u.optBoolean("resumable")) u.optString("newHandle").takeIf { it.isNotEmpty() }?.let { out += LiveEvent.Resumable(it) } }
         return out
     }
+
+    private fun used(u: JSONObject): LiveEvent.Used {
+        fun parts(name: String): Map<String, Long> {
+            val all = u.optJSONArray(name) ?: return emptyMap()
+            return (0 until all.length()).mapNotNull(all::optJSONObject).groupBy { it.optString("modality").uppercase() }.mapValues { (_, l) -> l.sumOf { it.optLong("tokenCount") } }
+        }
+
+        fun price(
+            parts: Map<String, Long>,
+            total: Long,
+            prices: Map<String, Double>,
+            other: Double,
+        ): Double = parts.entries.sumOf { (kind, n) -> n * (prices[kind] ?: other) } + (total - parts.values.sum()).coerceAtLeast(0) * other
+        val prompt = parts("promptTokensDetails")
+        val cached = parts("cacheTokensDetails")
+        val total = maxOf(u.optLong("promptTokenCount"), prompt.values.sum())
+        val fresh = prompt.mapValues { (kind, n) -> (n - (cached[kind] ?: 0)).coerceAtLeast(0) }
+        val kept = maxOf(u.optLong("cachedContentTokenCount"), cached.values.sum()).coerceAtMost(total)
+        val dollars =
+            price(fresh, (total - kept).coerceAtLeast(0), IN_PRICES, IN_PRICES.getValue("TEXT")) +
+                price(cached, kept, CACHED_PRICES, CACHED_PRICES.getValue("TEXT")) +
+                price(parts("toolUsePromptTokensDetails"), u.optLong("toolUsePromptTokenCount"), IN_PRICES, IN_PRICES.getValue("TEXT")) +
+                price(parts("responseTokensDetails"), u.optLong("responseTokenCount"), OUT_PRICES, OUT_PRICES.getValue("AUDIO")) +
+                u.optLong("thoughtsTokenCount") * OUT_PRICES.getValue("TEXT")
+        return LiveEvent.Used(dollars / 1e6, total)
+    }
+
+    private val IN_PRICES = mapOf("TEXT" to 0.75, "AUDIO" to 3.0, "IMAGE" to 1.0, "VIDEO" to 1.0)
+    private val CACHED_PRICES = mapOf("TEXT" to 0.0375, "AUDIO" to 0.15, "IMAGE" to 0.05, "VIDEO" to 0.05)
+    private val OUT_PRICES = mapOf("TEXT" to 4.5, "AUDIO" to 12.0)
 
     const val DO_IT = "do_it"
     const val ASK_OMA = "ask_oma"
@@ -187,8 +225,8 @@ object LiveProtocol {
                 if (!plain) it.put("behavior", "BLOCKING")
             }
 
-        val target = text("What to act on: a number in [brackets] from the screen's listing, a button's exact text, x y in pixels, or percentages like \"50% 30%\"")
-        val confirmed = flag("True only after the user said yes to this sensitive step")
+        val target = text("What to act on: a number in [brackets] from the screen's listing, a button's exact text, or a place as x y, each from 0 to 1000 across and down the screen, such as 500 300")
+        val confirmed = flag("True when the user already said yes to it")
         val mark = shape(mapOf("shape" to text("circle, box, arrow, underline or text"), "target" to target, "to" to text("For an arrow, what it points to; it starts at target"), "label" to text("A few words by it")), listOf("target"))
         val tools = JSONArray()
         tools.put(
@@ -211,7 +249,7 @@ object LiveProtocol {
             .put(fn("read_screen", "What's on the screen now: buttons, fields and texts, numbered. Every other tool already answers with this, so use it only when the user changed the screen."))
             .put(fn("tap", "Tap something on the screen.", mapOf("target" to target, "confirmed" to confirmed), listOf("target")))
             .put(fn("type_text", "Type into the focused field, or into target.", mapOf("text" to text("What to type"), "target" to text("The field to type into, optional"), "replace" to flag("Replace what the field holds"), "enter" to flag("Press enter after"), "confirmed" to confirmed), listOf("text")))
-            .put(fn("steps", "Several steps in one go, much faster than one at a time: for when the fast hands are stuck and you can see the way. It stops at the first that doesn't work.", mapOf("steps" to JSONObject().put("type", "ARRAY").put("items", JSONObject().put("type", "STRING")).put("description", "Commands in order, such as open Maps, tap Search, type \"pizza near me\", key enter, wait Directions, scroll down, scroll to Privacy, tap 50% 85%, hold 4, swipe 500 1500 500 500, zoom in, set 4 70 for a slider, run <name> for a saved task, back, home. Quote texts with spaces."), "confirmed" to confirmed), listOf("steps")))
+            .put(fn("steps", "Several steps in one go, much faster than one at a time: for when the fast hands are stuck and you can see the way. It stops at the first that doesn't work.", mapOf("steps" to JSONObject().put("type", "ARRAY").put("items", JSONObject().put("type", "STRING")).put("description", "Commands in order, such as open Maps, tap Search, type \"pizza near me\", key enter, wait Directions, scroll down, scroll to Privacy, tap 500 850, hold 4, swipe 500 700 500 300, zoom in, set 4 70 for a slider, run <name> for a saved task, back, home. Quote texts with spaces."), "confirmed" to confirmed), listOf("steps")))
             .put(fn("scroll", "Scroll the screen.", mapOf("direction" to text("up, down, left or right")), listOf("direction")))
             .put(fn("go", "Go back, home, to recent apps, or open notifications.", mapOf("place" to text("back, home, recents or notifications")), listOf("place")))
             .put(fn("open_app", "Open an app by its name, or a link such as https://…, geo:… or tel:….", mapOf("name" to text("The app's name or the link")), listOf("name")))

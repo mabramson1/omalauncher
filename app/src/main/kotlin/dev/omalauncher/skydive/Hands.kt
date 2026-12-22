@@ -23,6 +23,7 @@ internal class Hands(
     private val now: () -> Long = System::currentTimeMillis,
     private val habits: Habits? = null,
     private val frame: (Long) -> Pixels? = { null },
+    private val covers: (String) -> Boolean = { false },
     private val sleep: suspend (Long) -> Unit = { delay(it) },
 ) {
     class Played(
@@ -34,6 +35,8 @@ internal class Hands(
     class Outcome(
         val json: JSONObject,
         val picture: Boolean = false,
+        val asks: String? = null,
+        val left: List<List<String>> = emptyList(),
     )
 
     private class Done(
@@ -81,7 +84,7 @@ internal class Hands(
                 "screen" -> return screen(args.optString("command"), confirmed)
                 else -> return error("no tool called $name")
             }
-        return walk(steps, confirmed)
+        return walk(steps.map(Spot::scaled), confirmed)
     }
 
     private suspend fun screen(
@@ -98,22 +101,31 @@ internal class Hands(
         steps: List<List<String>>,
         confirmed: Boolean,
     ): Outcome {
-        for ((i, step) in steps.withIndex()) {
+        for ((i, asked) in steps.withIndex()) {
+            var step = asked
             if (step.isEmpty()) return error("step ${i + 1} is empty or its quotes don't close")
             val where = if (steps.size > 1) "step ${i + 1} of ${steps.size} (${step.joinToString(" ")}): " else ""
             var v = look(step)
             var kept = keep(step, v)
             if (!already(step)) {
                 val until = now() + if (i > 0) LATER_MS else 0
+                val before = v
+                var moved = false
                 var quick: Boolean
                 while (true) {
                     AskFirst.risk(step, v, task)?.let { risk ->
                         habits?.askedFirst()
-                        ask(risk, confirmed)?.let { no -> return Outcome(seen(no.apply { if (i > 0) put("done_before_it", i) })) }
+                        ask(risk, confirmed)?.let { no -> return Outcome(seen(no.apply { if (i > 0) put("done_before_it", i) }), asks = risk.takeIf { no.has(NEEDS_YES) }, left = steps.drop(i)) }
                     }
                     quick = blind(step, v) && steps.getOrNull(i + 1)?.let { blind(it, v) } == true
                     val answer = commands().run(step, quick)
                     if (answer.text.startsWith("ok")) break
+                    if (!moved && MOVED in answer.text) {
+                        moved = true
+                        v = read()
+                        step = sameThing(step, before, v) ?: return seenOutcome(JSONObject().put("error", where + LOOK_FIRST))
+                        continue
+                    }
                     if (now() >= until || !mayCome(step, answer)) return seenOutcome(JSONObject().put("error", where + answer.text.substringAfter(": ").take(MAX_ERROR)))
                     sleep(REPLAY_STEP_MS)
                     v = read()
@@ -140,24 +152,44 @@ internal class Hands(
     ): String? {
         val until = now() + if (later) LATER_MS else SOON_MS
         var first = true
+        var moved = false
         while (true) {
-            val v = if (first && !later) shown else read()
+            val v = if (first && (!later || blind(words, shown))) shown else read()
             first = false
-            val step = if (later) sameThing(words, shown, v) ?: return LOOK_FIRST else words
+            val step = if (later || moved) sameThing(words, shown, v) ?: return LOOK_FIRST else words
             AskFirst.risk(step, v, task)?.let { risk ->
                 habits?.askedFirst()
-                if (risk != yesTo) return Spot.ASKS + risk
+                if (risk != yesTo && !covers(risk)) return Spot.ASKS + risk
             }
             val kept = keep(step, v)
-            val answer = commands().run(step)
+            val quick = blind(step, v)
+            val answer = commands().run(step, quick)
             if (answer.text.startsWith("ok")) {
-                acted()
+                acted(quick)
                 if (step[0] != "wait") habits?.did(kept)
                 return null
+            }
+            if (!moved && MOVED in answer.text) {
+                moved = true
+                continue
             }
             if (now() >= until || !mayCome(step, answer)) return answer.text.substringAfter(": ").take(MAX_ERROR)
             sleep(REPLAY_STEP_MS)
         }
+    }
+
+    suspend fun goOn(
+        steps: List<List<String>>,
+        did: MutableList<String> = ArrayList(),
+    ): Played {
+        val shown = view
+        for ((i, words) in steps.withIndex()) {
+            val said = Errand.shown(if (words[0] == "tap" && words.size == 2) listOf("tap", words[1].toIntOrNull()?.let(::labelOf) ?: words[1]) else words)
+            step(words, shown, later = i > 0)?.let { why -> return Played(did, why.removePrefix(Spot.ASKS), why.startsWith(Spot.ASKS)) }
+            remember(words, byInstant = true)
+            did += said
+        }
+        return Played(did, null, asks = false)
     }
 
     private fun sameThing(
@@ -175,7 +207,8 @@ internal class Hands(
 
     suspend fun onScreen(): ScreenView? = recent() ?: read()
 
-    fun about(v: ScreenView?): List<String> = v?.app?.pkg?.let { listOfNotNull(aboutApp(it)) + notesOf(it) }.orEmpty()
+    fun about(v: ScreenView?): List<String> = v?.app?.pkg?.let(notesOf).orEmpty()
+
 
     private fun acted(quick: Boolean = false) {
         if (quick) return
@@ -187,7 +220,7 @@ internal class Hands(
     private fun blind(
         step: List<String>,
         v: ScreenView?,
-    ) = v != null && v.nodes.isEmpty() && step.size == 3 && step[0] == "tap" && step.drop(1).all { AskFirst.POINT.matches(it) }
+    ) = v != null && Listing.bare(v) && step.size == 3 && step[0] == "tap" && step.drop(1).all { AskFirst.POINT.matches(it) }
 
     private suspend fun keep(
         step: List<String>,
@@ -305,7 +338,7 @@ internal class Hands(
             }
             var why = NOT_THERE
             if (step != null) {
-                AskFirst.risk(step, v, task)?.let { return Spot.ASKS + it }
+                AskFirst.risk(step, v, task)?.takeUnless(covers)?.let { return Spot.ASKS + it }
                 val answer = commands().run(step)
                 acted()
                 if (answer.text.startsWith("ok")) return null
@@ -385,7 +418,7 @@ internal class Hands(
             is Instant.Tap -> pressable { Instant.target(command.label, it) }
             is Instant.Nth -> pressable { Instant.pick(command.at, it) }
             is Instant.Number -> pressable { v -> command.id.takeIf { it in v.ids && it in numbered } }
-            Instant.Enter -> listOf("key", "enter").takeIf { AskFirst.risk(listOf("key", "enter"), settled() ?: read(), task) == null }
+            Instant.Enter -> listOf("key", "enter").takeIf { AskFirst.risk(listOf("key", "enter"), settled() ?: read(), task)?.let(covers) != false }
             else -> null
         }
 
@@ -393,7 +426,7 @@ internal class Hands(
         val v = settled() ?: read() ?: return null
         val id = find(v) ?: return null
         val step = listOf("tap", id.toString())
-        return step.takeIf { AskFirst.risk(it, v, task) == null }
+        return step.takeIf { AskFirst.risk(it, v, task)?.let(covers) != false }
     }
 
     private suspend fun typed(text: String): String? {
@@ -462,8 +495,8 @@ internal class Hands(
             val until = now() + REPLAY_WAIT_MS
             while (true) {
                 val v = read()
-                if (one is Instant.Tap && v != null) Instant.target(one.label, v)?.let { id -> AskFirst.risk(listOf("tap", id.toString()), v, task)?.let { return Played(did, it, asks = true) } }
-                if (one == Instant.Enter) AskFirst.risk(listOf("key", "enter"), v, task)?.let { return Played(did, it, asks = true) }
+                if (one is Instant.Tap && v != null) Instant.target(one.label, v)?.let { id -> AskFirst.risk(listOf("tap", id.toString()), v, task)?.takeUnless(covers)?.let { return Played(did, it, asks = true) } }
+                if (one == Instant.Enter) AskFirst.risk(listOf("key", "enter"), v, task)?.takeUnless(covers)?.let { return Played(did, it, asks = true) }
                 val done = instant(one, apps)
                 if (done != null) {
                     did += done
@@ -538,7 +571,7 @@ internal class Hands(
 
     private suspend fun seen(json: JSONObject): JSONObject {
         val v = read() ?: return json.put("screen", control()?.hidden()?.let { "This window keeps its contents to itself, like Android's own permission dialogs; only the user can answer it." } ?: "Nothing to read; look at the video.")
-        json.put("screen", if (v.nodes.isEmpty()) "${v.app.label} lists nothing, like a game or a picture: use the video, and tap places like \"50% 85%\"." else v.brief(MAX_SCREEN))
+        json.put("screen", if (Listing.bare(v)) "${v.app.label} shows only a picture. Leave it to do_it: the fast hands see it sharper than you do." else v.brief(MAX_SCREEN))
         if (told.add(v.app.pkg)) {
             val known = listOfNotNull(aboutApp(v.app.pkg)) + notesOf(v.app.pkg)
             if (known.isNotEmpty()) json.put("notes_for_this_app", known.joinToString("; "))
@@ -546,7 +579,7 @@ internal class Hands(
         return json
     }
 
-    private suspend fun seenOutcome(json: JSONObject) = Outcome(seen(json), picture = view?.nodes?.isEmpty() != false)
+    private suspend fun seenOutcome(json: JSONObject) = Outcome(seen(json), picture = Listing.bare(view))
 
     suspend fun stopped(why: String): JSONObject = seen(JSONObject().put("stopped", why))
 
@@ -573,8 +606,9 @@ internal class Hands(
     ): List<Int>? {
         val parts = target.trim().split(Regex("\\s+"))
         if (parts.size == 2 && parts.all { AskFirst.POINT.matches(it) }) {
-            val x = AskFirst.place(parts[0], width)
-            val y = AskFirst.place(parts[1], height)
+            val (sx, sy) = Spot.scaled(listOf("tap") + parts).drop(1)
+            val x = AskFirst.place(sx, width)
+            val y = AskFirst.place(sy, height)
             val r = width / DOT_PART
             return listOf(x - r, y - r, x + r, y + r)
         }
@@ -609,6 +643,8 @@ internal class Hands(
 
     companion object {
         const val LOOK_FIRST = "it has to look again first"
+        const val NEEDS_YES = "needs_confirmation"
+        private const val MOVED = "changed while the user was asked"
         private const val LATER_MS = 3_000L
         private const val SOON_MS = 700L
         private val COMES = setOf("tap", "hold", "type", "fill", "set", "key", "enter", "scroll")
@@ -616,7 +652,7 @@ internal class Hands(
         private val QUIET = setOf("note", "notes", "unnote", "tasks", "save", "forget", "dump")
         private const val NAVIGATES = "maps"
         private const val MAX_RESULT = 6_000
-        private const val MAX_SCREEN = 5_000
+        private const val MAX_SCREEN = 3_000
         private const val MAX_ERROR = 600
         private const val MAX_STEPS = 12
         private const val MAX_LATELY = 12

@@ -21,9 +21,11 @@ class ErrandTest {
     private val hands = Hands({ commands }, { phone }, { _, _ -> error("it asks by itself") }, now = { clock }, sleep = { clock += it })
     private val asked = ArrayList<FastModel.Request>()
     private val questions = ArrayList<String>()
-    private var yes = false
+    private var yes: Boolean? = false
     private val answers = ArrayDeque<List<String>>()
     private var stopped = 0
+    private var glimpse = IntArray(4)
+    private var playing = false
 
     private val errand =
         Errand(
@@ -40,11 +42,15 @@ class ErrandTest {
                 }
             },
             allowed = { questions += it; yes },
-            picture = { ByteArray(1) },
+            picture = { Errand.Shot(ByteArray(1), glimpse) },
+            game = { playing },
             inTurn = { it() },
             log =
                 object : Errand.Log {
-                    override fun decided(ms: Long) = Unit
+                    override fun decided(
+                        ms: Long,
+                        by: String,
+                    ) = Unit
 
                     override fun did(step: String) = Unit
 
@@ -88,6 +94,15 @@ class ErrandTest {
         assertEquals(listOf("tap 0"), phone.done)
     }
 
+    @Test fun noAnswerIsNotANo() {
+        phone.nodes = listOf(button("Send"))
+        yes = null
+        answers += listOf("tap Send")
+        val end = go()
+        assertEquals(Errand.How.Asks, end.how)
+        assertEquals("Send", end.waitsFor)
+    }
+
     @Test fun aNumberFromBeforeIsntTappedOnAnotherScreen() {
         phone.nodes = listOf(button("Next"), button("Skip"))
         phone.after = { nodes = listOf(button("Delete"), button("Pay")) }
@@ -114,8 +129,8 @@ class ErrandTest {
         repeat(6) { answers += listOf("tap Nowhere") }
         val end = go()
         assertEquals(Errand.How.Stuck, end.how)
-        assertFalse(asked[0].careful)
-        assertTrue(asked[1].careful)
+        assertEquals(FastModel.Level.Quick, asked[0].level)
+        assertEquals(FastModel.Level.Sharp, asked[1].level)
         assertTrue("didn't work" in asked[1].text)
         assertEquals(4, asked.size)
     }
@@ -125,13 +140,70 @@ class ErrandTest {
         repeat(12) { answers += listOf("tap Like") }
         assertEquals(Errand.How.Stuck, go().how)
         assertEquals(5, asked.size)
-        assertTrue(asked[2].careful)
+        assertEquals(FastModel.Level.Sharp, asked[2].level)
     }
 
     @Test fun aBrokenConnectionIsTriedOnceMore() {
         repeat(3) { answers += listOf("!") }
         assertEquals(Errand.How.Stuck, go().how)
         assertEquals(2, asked.size)
+    }
+
+    @Test fun placesInAPictureAreThousandthsOfTheScreenWhateverItsSize() {
+        phone.nodes = emptyList()
+        answers += listOf("tap 512 870", "tap 100 50")
+        answers += listOf("DONE")
+        go()
+        assertEquals(listOf("tap 511 1739", "tap 100 100"), phone.done)
+        assertEquals(FastModel.Level.Sharp, asked[0].level)
+        assertTrue(asked[0].picture != null)
+        assertTrue("1. tap 512 870" in asked[1].text)
+    }
+
+    @Test fun aScreenWithOneNamelessSurfaceIsAPictureToo() {
+        phone.nodes = listOf(ScreenNode("View", "", "", "", listOf(0, 0, 1000, 2000), click = true))
+        answers += listOf("DONE")
+        go()
+        assertTrue(asked[0].picture != null)
+        assertTrue("nothing useful is listed" in asked[0].text)
+    }
+
+    @Test fun buttonsWithoutNamesBringThePictureAlongWithTheList() {
+        phone.nodes = List(6) { ScreenNode("ImageView", "", "", "", listOf(0, it * 100, 90, it * 100 + 90), click = true) } + button("Close")
+        answers += listOf("DONE")
+        go()
+        assertTrue(asked[0].picture != null)
+        assertEquals(FastModel.Level.Quick, asked[0].level)
+        assertTrue("Close" in asked[0].text)
+    }
+
+    @Test fun aTapThatChangedNothingIsSaidSo() {
+        phone.nodes = emptyList()
+        answers += listOf("tap 500 500")
+        answers += listOf("tap 400 400")
+        answers += listOf("DONE")
+        phone.after = { if (done.size == 2) glimpse = IntArray(4) { 200 } }
+        go()
+        assertTrue("nothing on the screen changed" in asked[1].text)
+        assertEquals(1, Regex("nothing on the screen changed").findAll(asked[2].text).count())
+    }
+
+    @Test fun tappingTheSameDeadPlaceEnds() {
+        phone.nodes = emptyList()
+        repeat(12) { answers += listOf("tap 500 500") }
+        assertEquals(Errand.How.Stuck, go().how)
+        assertTrue(asked.size <= 6)
+    }
+
+    @Test fun aGameGoesOnForManyMoves() {
+        phone.nodes = emptyList()
+        playing = true
+        phone.after = { glimpse = IntArray(4) { done.size * 20 % 250 } }
+        repeat(80) { answers += listOf("tap ${100 + it} 500") }
+        answers += listOf("DONE won")
+        assertEquals(Errand.How.Done, go("win").how)
+        assertEquals(80, phone.done.size)
+        assertTrue("This is a game" in asked[0].instruction)
     }
 
     @Test fun linesAreRead() {
@@ -141,6 +213,11 @@ class ErrandTest {
         assertEquals(step("tap", "12"), Errand.read("tap [12]"))
         assertEquals(step("tap", "text", "7"), Errand.read("tap \"7\""))
         assertEquals(step("tap", "50%", "85%"), Errand.read("tap 50% 85%"))
+        assertEquals(step("tap", "51.2%", "87.0%"), Errand.read("tap 512 870"))
+        assertEquals(step("tap", "51.2%", "87.0%"), Errand.read("tap 512, 870"))
+        assertEquals(step("swipe", "50.0%", "80.0%", "50.0%", "20.0%"), Errand.read("swipe 500 800 500 200"))
+        assertNull(Errand.read("tap 540 1900"))
+        assertEquals("tap 512 870", Errand.shown(listOf("tap", "51.2%", "87.0%")))
         assertEquals(step("tap", "text", "Don't allow"), Errand.read("tap Don't allow"))
         assertEquals(step("type", "I'm on my way"), Errand.read("type \"I'm on my way\""))
         assertEquals(step("fill", "4", "new york"), Errand.read("2. fill 4 \"new york\""))

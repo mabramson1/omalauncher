@@ -21,6 +21,11 @@ internal object Route {
         return listOf(app, first).any { name -> (name == app || (name.length > SHORTEST_APP && name !in MAKERS)) && BEFORE_APP.any { " $asked ".contains(" $it $name ") } }
     }
 
+    fun onlyAsks(said: String): Boolean {
+        val plain = said.lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim()
+        return QUESTION.containsMatchIn(plain.replaceFirst(POLITE, "")) && !onScreen(said)
+    }
+
     fun followsUp(said: String): Boolean = FOLLOWS.containsMatchIn(said)
 
     fun toOma(said: String): String? =

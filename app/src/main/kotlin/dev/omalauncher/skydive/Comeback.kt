@@ -73,7 +73,7 @@ internal class Comeback {
         const val FIRST_TRIES = 2
         const val FIRST_WAIT_MS = 700L
         val SESSION_PROBLEM = Regex("session|handle|resum|expired", RegexOption.IGNORE_CASE)
-        val SETUP_PROBLEM = Regex("behavior|realtime_?input|activity_?detection|silence|unknown name|invalid json|schema", RegexOption.IGNORE_CASE)
+        val SETUP_PROBLEM = Regex("behavior|compression|sliding|trigger_?tokens|target_?tokens|realtime_?input|activity_?detection|silence|unknown name|invalid json|schema", RegexOption.IGNORE_CASE)
         val SPEECH_PROBLEM = Regex("voice|language|speech", RegexOption.IGNORE_CASE)
         val REFUSED = Regex("api key|quota|exhausted|billing|permission|invalid", RegexOption.IGNORE_CASE)
         val MODEL_PROBLEM = Regex("model|not found|not supported|permission|unavailable", RegexOption.IGNORE_CASE)

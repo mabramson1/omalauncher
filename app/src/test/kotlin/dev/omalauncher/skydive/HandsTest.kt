@@ -309,7 +309,7 @@ class HandsTest {
 
     @Test fun aGameNeedsThePicture() {
         phone.nodes = emptyList()
-        val outcome = runBlocking { hands.run("tap", JSONObject().put("target", "50% 85%")) }
+        val outcome = runBlocking { hands.run("tap", JSONObject().put("target", "500 850")) }
         assertTrue(outcome.picture)
         assertEquals(listOf("tap 500 1699"), phone.done)
     }

@@ -70,11 +70,17 @@ internal fun SkydiveSetting(skydive: Skydive) {
             if (used.listenedMs == 0L && used.frames == 0L) {
                 stringResource(R.string.skydive_usage_none)
             } else {
-                stringResource(R.string.skydive_usage, used.listenedMs / 60_000, used.frames, used.spokeMs / 60_000, used.dollars)
+                stringResource(R.string.skydive_usage, used.dollars, used.listenedMs / 60_000)
             },
             Modifier.padding(top = 8.dp),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
         )
+        BasicText(stringResource(R.string.skydive_limit), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Row {
+            for (most in Skydive.LIMITS) {
+                Chip(if (most == 0) stringResource(R.string.skydive_limit_none) else stringResource(R.string.skydive_limit_some, most), if (skydive.limit == most) Palette.accent else Palette.muted) { skydive.limitTo(most) }
+            }
+        }
         BasicText(stringResource(R.string.skydive_bubble_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         BasicText(stringResource(R.string.skydive_voice), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         FlowRow {

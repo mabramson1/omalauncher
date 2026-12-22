@@ -35,7 +35,7 @@ class Overlay(
     private val keepsScreenOn: Boolean = false,
     private val passThrough: Boolean = false,
     private val wholeScreen: Boolean = false,
-    private val onOutside: (() -> Unit)? = null,
+    private val onOutside: ((Long) -> Unit)? = null,
     private val onTouch: ((MotionEvent) -> Boolean)? = null,
 ) : LifecycleOwner,
     SavedStateRegistryOwner,
@@ -68,7 +68,7 @@ class Overlay(
             object : FrameLayout(context) {
                 override fun dispatchTouchEvent(event: MotionEvent): Boolean {
                     if (event.actionMasked != MotionEvent.ACTION_OUTSIDE) return super.dispatchTouchEvent(event)
-                    onOutside?.invoke()
+                    onOutside?.invoke(event.eventTime)
                     return onOutside != null
                 }
 

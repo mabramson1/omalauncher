@@ -21,7 +21,7 @@ internal object Painter {
         if (view != null) {
             val canvas = Canvas(sheet)
             canvas.drawBitmap(main, 0f, 0f, null)
-            if (view.nodes.isEmpty()) ruler(canvas, main.width, main.height, size) else for (t in Frames.tags(view, main.width, main.height, size)) tag(canvas, t.text, t.x, t.y, size)
+            if (Listing.bare(view)) ruler(canvas, main.width, main.height, size) else for (t in Frames.tags(view, main.width, main.height, size)) tag(canvas, t.text, t.x, t.y, size)
         }
         val out = ByteArrayOutputStream()
         sheet.compress(Bitmap.CompressFormat.JPEG, quality, out)
@@ -56,8 +56,8 @@ internal object Painter {
             canvas.drawLine(x, 0f, x, long, line)
             canvas.drawLine(0f, y, long, y, line)
             if (tenth % 2 == 0) {
-                tag(canvas, "${tenth}0%", x - size, size, size * 0.8f)
-                tag(canvas, "${tenth}0%", size, y - size / 2, size * 0.8f)
+                tag(canvas, "${tenth}00", x - size, size, size * 0.8f)
+                tag(canvas, "${tenth}00", size, y - size / 2, size * 0.8f)
             }
         }
     }

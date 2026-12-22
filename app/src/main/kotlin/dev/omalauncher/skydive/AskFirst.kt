@@ -88,9 +88,15 @@ internal object AskFirst {
 
     private fun area(n: ScreenNode) = (n.bounds[2] - n.bounds[0]).toLong() * (n.bounds[3] - n.bounds[1])
 
-    fun saidYes(text: String): Boolean = !AGAINST.containsMatchIn(text) && (YesNo.YES.containsMatchIn(text) || ALSO_YES.containsMatchIn(text))
+    fun saidYes(text: String): Boolean {
+        val said = text.replace(COMPLAINT, " ").trim()
+        if (said.isEmpty()) return COMPLAINT.containsMatchIn(text)
+        if (ASKS_BACK.containsMatchIn(said)) return false
+        if (STARTS_YES.containsMatchIn(said)) return !TURNS.containsMatchIn(said.replaceFirst(STARTS_YES, " "))
+        return !AGAINST.containsMatchIn(said) && (YesNo.YES.containsMatchIn(said) || ALSO_YES.containsMatchIn(said))
+    }
 
-    fun saidNo(text: String): Boolean = YesNo.NO.containsMatchIn(text) || STARTS_NO.containsMatchIn(text)
+    fun saidNo(text: String): Boolean = !COMPLAINT.containsMatchIn(text) && !FINE.containsMatchIn(text) && (YesNo.NO.containsMatchIn(text) || STARTS_NO.containsMatchIn(text))
 
     val POINT = Regex("^\\d+(\\.\\d+)?%?$")
     private const val BUTTON_WORDS = 4
@@ -104,13 +110,27 @@ internal object AskFirst {
     private val STARTS_RISKY = Regex("^\\W*($VERBS)\\b", RegexOption.IGNORE_CASE)
     private val HARMLESS =
         Regex(
-            "\\b(order (history|details|status|summary)|sort order|your orders?|call (log|history|settings)|missed call|recent calls?|post office|remove ads|" +
+            "\\b((?:proceed|continue|go) to (?:checkout|check out|payment)|checkout|check out|(?:view|review|edit|track|start|change|reopen) (?:your |my |an? )?order|add to order|remove (?:from|filter|item)|accept (?:all )?cookies|accept all|order (history|details|status|summary)|sort order|your orders?|call (log|history|settings)|missed call|recent calls?|post office|remove ads|" +
                 "report (card|summary)|book (club|title|review)s?|undo (send|delete)|don't (send|delete|post|remove)|send feedback|block(ed)? (list|numbers|caller id)|reset (zoom|view))\\b",
             RegexOption.IGNORE_CASE,
         )
     private val COMPOSER = Regex("\\b(message|text message|sms|chat|reply|comment|compose|tweet|post|caption|what's happening|say something|write)\\b", RegexOption.IGNORE_CASE)
     private val SEARCH = Regex("\\b(search|find|address|url|website|web address|go to|filter|where to)\\b", RegexOption.IGNORE_CASE)
     private val AGAINST = Regex("\\b(no|nope|nah|not|don'?t|don’t|do not|never|wait|stop|cancel|hold on|instead|change|actually|isn'?t|isn’t)\\b", RegexOption.IGNORE_CASE)
+    private val COMPLAINT =
+        Regex(
+            "\\b(?:and |so |please |just )*(?:(?:stop|quit|don'?t|don’t|do not|no need to|you don'?t (?:have|need) to|you don’t (?:have|need) to) (?:keep )?ask(?:ing)?(?: me)?(?: (?:again|that|every time|each time|anymore|any more|for permission|if it'?s ok(?:ay)?))*)\\b",
+            RegexOption.IGNORE_CASE,
+        )
+    private val FINE = Regex("^\\W*(?:no problem|no worries|not a problem|why not|no objections?)\\b", RegexOption.IGNORE_CASE)
+    private val STARTS_YES =
+        Regex(
+            "^\\W*(?:(?:i (?:already |just )?(?:said|told you) (?:yes|ok|okay)|i (?:already |just )?approved?(?: it| that)?|yes|yeah|yep|yup|yah|sure|ok|okay|absolutely|definitely|of course|certainly|go ahead|do it|go for it|please do|correct|" +
+                "approved?|allowed|allow it|that'?s fine|that’s fine|fine|sounds good|no problem|no worries|why not|already)\\b[\\s,.!]*)+",
+            RegexOption.IGNORE_CASE,
+        )
+    private val TURNS = Regex("\\b(?:no|nope|not|don'?t|don’t|do not|never|wait|stop|cancel|hold on|but|instead|change|actually|first|unless|only if)\\b", RegexOption.IGNORE_CASE)
+    private val ASKS_BACK = Regex("\\?|\\b(?:how much|how many|how long|what|which|when|who|where)\\b", RegexOption.IGNORE_CASE)
     private val ALSO_YES = Regex("^\\W*(send it|send|post it|pay|pay it|buy it|order it|place it|delete it|remove it|call them|book it|confirm|confirmed|yup|correct|right|exactly|absolutely|definitely|looks good|perfect|go for it|please)\\b", RegexOption.IGNORE_CASE)
     private val STARTS_NO = Regex("^\\W*(no|nope|nah|don'?t|don’t|do not|never|stop|cancel|wait|hold on|not yet)\\b", RegexOption.IGNORE_CASE)
 }

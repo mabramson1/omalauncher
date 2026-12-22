@@ -3,11 +3,13 @@ package dev.omalauncher
 import android.Manifest
 import android.app.Application
 import android.os.Looper
+import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenAnswer
 import dev.omalauncher.linux.ScreenCommands
 import dev.omalauncher.linux.ScreenConsent
 import dev.omalauncher.linux.ScreenControl
 import dev.omalauncher.skydive.HandsTest
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,9 +28,13 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAudioRecord
 import org.robolectric.shadows.ShadowLog
+import com.sun.net.httpserver.HttpServer
 import java.io.DataInputStream
+import java.net.HttpURLConnection
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.URI
 import java.security.MessageDigest
 import java.time.Duration
 import java.util.Base64
@@ -91,6 +97,28 @@ class SkydiveSessionTest {
         }
     }
 
+    private val asked = CopyOnWriteArrayList<JSONObject>()
+    @Volatile private var thinks: (JSONObject) -> List<String> = { listOf("NO") }
+    @Volatile private var thinksMs = 0L
+
+    private val model =
+        HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            executor = java.util.concurrent.Executors.newCachedThreadPool()
+            createContext("/") { x ->
+                if (x.requestMethod == "GET") {
+                    x.sendResponseHeaders(200, 2)
+                    x.responseBody.use { it.write("{}".toByteArray()) }
+                } else {
+                    val o = JSONObject(String(x.requestBody.readBytes())).also { asked += it }
+                    Thread.sleep(thinksMs)
+                    val out = thinks(o).joinToString("") { "data: " + JSONObject().put("delta", JSONObject().put("type", "text").put("text", it + "\n")) + "\n\n" }.toByteArray()
+                    x.sendResponseHeaders(200, 0)
+                    x.responseBody.use { it.write(out) }
+                }
+            }
+            start()
+        }
+
     private val server = ServerSocket(0)
     private val talks = CopyOnWriteArrayList<Talk>()
     @Volatile private var refuse = false
@@ -132,19 +160,35 @@ class SkydiveSessionTest {
         }
     }
 
+    @Volatile private var cards = false
+    @Volatile private var card: CompletableDeferred<Boolean>? = null
+
     private val sky: Skydive by lazy {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        val commands = ScreenCommands(true, { phone }, ScreenConsent { ScreenAnswer.Yes }, save = { _, _ -> null }, swift = true, sleep = {})
-        Skydive(app, scope, { commands }, oma = { true }, handOver = { handed += it }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" })
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
+        val commands = ScreenCommands(true, { phone }, ScreenConsent { app ->
+                    if (!cards || sky.mayUse(app.label)) {
+                        ScreenAnswer.Yes
+                    } else {
+                        val reply = CompletableDeferred<Boolean>().also { card = it }
+                        sky.askFor(app.label, { reply.complete(it) }) { if (reply.await()) ScreenAnswer.Yes else ScreenAnswer.No }
+                    }
+                }, save = { _, _ -> null }, swift = true, sleep = {})
+        Skydive(app, scope, { commands }, oma = { true }, handOver = { handed += it }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" }, web = { URI("http://127.0.0.1:${model.address.port}/").toURL().openConnection() as HttpURLConnection })
     }
 
     private fun wait(what: String, ms: Int = 20_000, until: () -> Boolean) {
         val end = System.currentTimeMillis() + ms
         while (!until()) {
-            if (System.currentTimeMillis() > end) throw AssertionError("never: $what; state ${sky.state}, error ${sky.error}, talks ${talks.size}, log:\n" + ShadowLog.getLogs().filter { it.tag == "skydive" || it.tag == "live-audio" }.takeLast(12).joinToString("\n") { it.msg + " " + (it.throwable ?: "") })
+            if (System.currentTimeMillis() > end) throw AssertionError("never: $what; state ${sky.state}, error ${sky.error}, talks ${talks.size}, log:\n" + story() + "\n" + ShadowLog.getLogs().filter { it.tag == "skydive" || it.tag == "live-audio" }.takeLast(12).joinToString("\n") { it.msg + " " + (it.throwable ?: "") })
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
             Thread.sleep(10)
         }
+    }
+
+    private fun story(): String {
+        val log = Skydive::class.java.getDeclaredField("log").apply { isAccessible = true }.get(sky)
+        return log.javaClass.getMethod("text").invoke(log) as String
     }
 
     private fun pass(ms: Int) {
@@ -164,6 +208,7 @@ class SkydiveSessionTest {
         sky.stop()
         pass(100)
         server.close()
+        model.stop(0)
     }
 
     @Test fun itConnectsListensAndActs() {
@@ -339,6 +384,212 @@ class SkydiveSessionTest {
         pass(100)
         t.call("2", "tap", JSONObject().put("target", "Photos"))
         wait("it's done") { phone.done.isNotEmpty() }
+    }
+
+    private fun tap(what: String, confirmed: Boolean = false) = JSONObject().put("target", what).put("confirmed", confirmed)
+
+    private fun sent() = phone.done.count { it == "tap 1" }
+
+    @Test fun aYesToThePhonesQuestionDoesItAtOnceAndOnlyOnce() {
+        sky.start()
+        val t = up()
+        t.user("tell Dana I'm late")
+        t.call("1", "tap", tap("Send"))
+        wait("the question") { t.answers().any { it.getJSONObject("response").has("needs_confirmation") } }
+        assertEquals(0, sent())
+        t.model("Should I send it?")
+        t.turnDone()
+        pass(100)
+        t.user("Yes.")
+        wait("it's sent without Gemini calling again", 3_000) { sent() == 1 }
+        t.call("2", "tap", tap("Send", confirmed = true))
+        wait("the answer") { t.answers().size == 2 }
+        pass(300)
+        assertEquals(1, sent())
+        t.call("3", "tap", tap("Send"))
+        pass(400)
+        assertEquals(1, sent())
+    }
+
+    @Test fun aYesToGeminisOwnQuestionIsEnough() {
+        sky.start()
+        val t = up()
+        t.user("tell Dana I'm late")
+        t.model("Okay, it says I'm late. Should I send it?")
+        t.turnDone()
+        pass(100)
+        t.user("yeah go ahead and stop asking")
+        pass(700)
+        t.call("1", "tap", tap("Send"))
+        wait("sent", 2_000) { sent() == 1 }
+        wait("the answer") { t.answers().isNotEmpty() }
+        assertFalse(t.answers()[0].getJSONObject("response").has("needs_confirmation"))
+    }
+
+    @Test fun oneYesIsEnoughForTheWholeTask() {
+        sky.start()
+        val t = up()
+        t.user("tell Dana and Sam I'm late")
+        t.call("1", "tap", tap("Send"))
+        wait("the question") { t.answers().size == 1 }
+        t.model("Send it?")
+        t.turnDone()
+        pass(100)
+        t.user("yes")
+        wait("the first") { sent() == 1 }
+        pass(6_500)
+        phone.nodes = listOf(phone.nodes[0], phone.nodes[1].copy(text = "Send message"), phone.nodes[2])
+        t.call("2", "tap", tap("Send message"))
+        wait("the second") { t.answers().size == 2 }
+        assertEquals(2, sent())
+        pass(2_800)
+        t.user("now text my boss that I quit")
+        pass(3_000)
+        t.call("3", "tap", tap("Send message"))
+        wait("a new question") { t.answers().size == 3 }
+        assertTrue(story(), t.answers()[2].getJSONObject("response").has("needs_confirmation"))
+        assertEquals(2, sent())
+    }
+
+    @Test fun aNoIsANo() {
+        sky.start()
+        val t = up()
+        t.user("tell Dana I'm late")
+        t.call("1", "tap", tap("Send"))
+        wait("the question") { t.answers().size == 1 }
+        t.model("Should I send it?")
+        t.turnDone()
+        pass(100)
+        t.user("no, don't send it")
+        pass(1_500)
+        assertEquals(0, sent())
+    }
+
+    @Test fun aSpokenYesAnswersTheCardForAnApp() {
+        cards = true
+        sky.start()
+        val t = up()
+        t.user("look at my pictures")
+        pass(500)
+        t.call("1", "tap", tap("Photos"))
+        wait("the card") { card != null }
+        assertTrue(phone.done.isEmpty())
+        pass(800)
+        t.user("yes")
+        wait("done", 3_000) { "tap 2" in phone.done }
+        card = null
+        t.call("2", "tap", tap("Photos"))
+        wait("no second card") { t.answers().size == 2 }
+        assertEquals(null, card)
+    }
+
+    @Test fun anAppTheUserNamedNeedsNoCard() {
+        cards = true
+        sky.start()
+        val t = up()
+        t.user("open Chat and look at my photos")
+        pass(500)
+        t.call("1", "tap", tap("Photos"))
+        wait("done", 3_000) { "tap 2" in phone.done }
+        assertEquals(null, card)
+    }
+
+    @Test fun theFastHandsStartOnTheUsersWordsAndAskOnce() {
+        thinks = { o ->
+            val text = o.getJSONArray("input").getJSONObject(0).getString("text")
+            if ("1. " !in text) listOf("tap Photos", "tap Send") else listOf("DONE sent it")
+        }
+        thinksMs = 120
+        sky.start()
+        val t = up()
+        t.user("share my newest photo with Dana")
+        wait("the first tap", 2_500) { "tap 2" in phone.done }
+        wait("the question", 2_000) { sky.review == "Send" }
+        assertEquals(0, sent())
+        t.model("Should I send it?")
+        t.turnDone()
+        pass(800)
+        t.user("yes")
+        wait("it goes on", 2_000) { sent() == 1 }
+        wait("Gemini hears of it", 6_000) { t.texts().any { "done with" in it } }
+        assertEquals(1, sent())
+    }
+
+    @Test fun askingForTheSameThingDoesntStartItOver() {
+        thinks = { o -> if ("1. " !in o.getJSONArray("input").getJSONObject(0).getString("text")) listOf("tap Photos") else listOf("DONE they're open") }
+        thinksMs = 900
+        sky.start()
+        val t = up()
+        t.user("show me my newest photos")
+        pass(700)
+        t.call("1", "do_it", JSONObject().put("goal", "Show the newest photos"))
+        wait("the tap", 1_800) { "tap 2" in phone.done }
+        assertEquals(1, asked.size)
+        wait("an answer") { t.answers().isNotEmpty() }
+        assertTrue(t.answers()[0].toString(), "already on it" in t.answers()[0].getJSONObject("response").getString("result"))
+    }
+
+    @Test fun sayingSomethingElseInsteadOfAnsweringTheCardFreesThePhone() {
+        cards = true
+        thinks = { listOf("tap Photos") }
+        sky.start()
+        val t = up()
+        t.user("look at my newest pictures")
+        wait("the card") { card != null }
+        pass(1_000)
+        t.user("play some music instead of that please")
+        pass(900)
+        t.call("1", "read_screen")
+        wait("the phone answers", 1_500) { t.answers().size == 1 }
+        assertTrue(phone.done.isEmpty())
+    }
+
+    @Test fun aPlainQuestionStartsNothingOnTheScreen() {
+        thinks = { listOf("tap Photos") }
+        sky.start()
+        val t = up()
+        t.user("what's the capital of France?")
+        pass(1_500)
+        assertTrue(asked.isEmpty())
+        assertTrue(phone.done.isEmpty())
+    }
+
+    @Test fun whatGoogleCountsIsWhatIsShown() {
+        sky.start()
+        val t = up()
+        val before = sky.usage.dollars
+        repeat(3) {
+            t.say(JSONObject("""{"serverContent":{"turnComplete":true},"usageMetadata":{"promptTokenCount":10000,"responseTokenCount":100,"promptTokensDetails":[{"modality":"VIDEO","tokenCount":10000}],"responseTokensDetails":[{"modality":"AUDIO","tokenCount":100}]}}"""))
+        }
+        pass(300)
+        assertEquals(0.0336, sky.spentNow, 0.0001)
+        sky.stop()
+        assertEquals(before + 0.0336, sky.usage.dollars, 0.0001)
+    }
+
+    @Test fun theMonthlyLimitEndsItAndKeepsItOff() {
+        sky.limitTo(5)
+        sky.start()
+        val t = up()
+        t.say(JSONObject("""{"serverContent":{"turnComplete":true},"usageMetadata":{"promptTokenCount":7000000}}"""))
+        wait("it stops by itself", 45_000) { sky.state == Skydive.State.Off }
+        assertTrue(sky.error!!, "limit" in sky.error!!)
+        assertFalse(sky.start())
+        sky.limitTo(0)
+        assertTrue(sky.start())
+    }
+
+    @Test fun aScreenThatDoesntChangeIsSentOnce() {
+        fun screen(level: Int) = Pixels(120, 240, IntArray(120 * 240) { level * 0x010101 })
+        phone.picture = screen(40)
+        sky.start()
+        val t = up()
+        fun frames() = t.got.count { it.optJSONObject("realtimeInput")?.has("video") == true }
+        wait("the first") { frames() == 1 }
+        pass(5_000)
+        assertEquals(1, frames())
+        phone.picture = screen(200)
+        wait("the change", 4_000) { frames() == 2 }
     }
 
     @Test fun losingScreenAccessDoesntBreakTheTalk() {

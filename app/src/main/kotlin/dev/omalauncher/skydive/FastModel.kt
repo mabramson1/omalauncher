@@ -5,79 +5,188 @@ import dev.omalauncher.net.openHttp
 import dev.omalauncher.voice.LiveProtocol
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.time.LocalDate
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicLong
 
 internal class FastModel(
     private val key: () -> String?,
     private val open: (String) -> HttpURLConnection = { openHttp(it, CONNECT_MS, READ_MS) },
+    private val now: () -> Long = System::currentTimeMillis,
+    private val hedgeMs: (Level) -> Long = { if (it == Level.Quick) QUICK_HEDGE_MS else SHARP_HEDGE_MS },
 ) {
     class Refused(
         val code: Int,
         message: String,
     ) : IOException(message)
 
+    enum class Level { Quick, Sharp }
+
     class Request(
         val instruction: String,
         val text: String,
         val picture: ByteArray? = null,
-        val careful: Boolean = false,
+        val level: Level = Level.Quick,
     )
 
-    private class Tier(
-        val models: List<String>,
+    internal enum class Field(
+        val names: List<String>,
+    ) {
+        Resolution(listOf("resolution")),
+        Thinking(listOf("thinking")),
+        Length(listOf("max_output", "generation_config")),
+        Instruction(listOf("system_instruction")),
+    }
+
+    internal class Model(
+        val name: String,
         val thinking: String,
+        val most: Int,
         val readPrice: Double,
         val writePrice: Double,
     ) {
-        @Volatile var at = 0
+        @Volatile var left = emptySet<Field>()
+
+        @Volatile var gone = false
+
+        @Volatile var restsUntil = 0L
+
+        fun leaveOut(
+            why: String,
+            pictured: Boolean,
+        ): Boolean {
+            val next = Field.entries.filter { it !in left && (it != Field.Resolution || pictured) }
+            val field = next.firstOrNull { f -> f.names.any { it in why } } ?: next.firstOrNull() ?: return false
+            left = left + field
+            return true
+        }
     }
 
-    private val quick = Tier(listOf("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"), "minimal", 0.30, 2.50)
-
-    private val careful = Tier(listOf("gemini-helium", "gemini-3.8-flash"), "low", 1.50, 7.50)
-
-    @Volatile private var plain = false
+    private val levels = levels(LocalDate.now())
 
     private val spent = AtomicLong()
 
     fun takeSpent(): Long = spent.getAndSet(0)
+
+    @Volatile var limitedAt = 0L
+        private set
 
     fun start(
         scope: CoroutineScope,
         request: Request,
     ): Lines {
         val lines = Channel<String>(Channel.UNLIMITED)
-        val call = Call()
-        scope.launch(Dispatchers.IO) {
-            try {
-                ask(request, call) { lines.trySend(it) }
-                lines.close()
-            } catch (e: IOException) {
-                lines.close(if (call.stopped) null else e)
-            } catch (e: Exception) {
-                lines.close(if (call.stopped) null else IOException(e.message ?: e.javaClass.simpleName, e))
+        val race = Race()
+        var spare: Job? = null
+
+        fun run(
+            call: Call,
+            avoid: Call?,
+        ) = scope.launch(Dispatchers.IO) {
+            val trouble =
+                try {
+                    ask(request, call, avoid?.model) { line -> if (race.mine(call)) lines.trySend(line) }
+                    null
+                } catch (e: IOException) {
+                    e
+                } catch (e: Exception) {
+                    IOException(e.message ?: e.javaClass.simpleName, e)
+                }
+            if (race.over(call, trouble)) {
+                spare?.cancel()
+                lines.close(if (race.stopped) null else race.trouble)
             }
         }
+        val first = Call().also(race::join)
+        spare =
+            scope.launch(Dispatchers.IO) {
+                delay(hedgeMs(request.level))
+                val other = levels.getValue(request.level).any { it !== first.model && !it.gone && it.restsUntil < now() }
+                val second = Call()
+                if (first.model != null && other && race.join(second)) run(second, first)
+            }
+        run(first, null)
         return object : Lines {
+            override val by get() = race.winner?.model?.name.orEmpty()
+
             override suspend fun next(): String? = lines.receiveCatching().let { r -> r.exceptionOrNull()?.let { throw it } ?: r.getOrNull() }
 
             override fun stop() {
-                if (call.stopped || lines.isClosedForSend) return
-                call.stopped = true
-                scope.launch(Dispatchers.IO) { runCatching { call.connection?.disconnect() } }
+                if (lines.isClosedForSend) return
+                spare.cancel()
+                val calls = race.stop()
+                scope.launch(Dispatchers.IO) { calls.forEach(Call::cut) }
             }
         }
     }
 
+    private class Race {
+        private val calls = ArrayList<Call>()
+        private var running = 0
+
+        @Volatile var winner: Call? = null
+            private set
+
+        @Volatile var trouble: IOException? = null
+            private set
+
+        @Volatile var stopped = false
+            private set
+
+        private var ended = false
+
+        @Synchronized
+        fun join(call: Call): Boolean {
+            if (ended || stopped || winner != null) return false
+            calls += call
+            running++
+            return true
+        }
+
+        fun mine(call: Call): Boolean {
+            val losers =
+                synchronized(this) {
+                    if (winner != null) return winner === call
+                    winner = call
+                    calls.filter { it !== call }.onEach { it.stopped = true }
+                }
+            losers.forEach(Call::cut)
+            return true
+        }
+
+        @Synchronized
+        fun over(
+            call: Call,
+            why: IOException?,
+        ): Boolean {
+            running--
+            if (ended || (winner != null && winner !== call)) return false
+            if (winner == null && why != null && running > 0) return false
+            ended = true
+            trouble = why
+            calls.filter { it !== call }.forEach { it.stopped = true }
+            return true
+        }
+
+        @Synchronized
+        fun stop(): List<Call> {
+            stopped = true
+            return calls.onEach { it.stopped = true }.toList()
+        }
+    }
+
     interface Lines {
+        val by: String get() = ""
+
         suspend fun next(): String?
 
         fun stop()
@@ -86,39 +195,68 @@ internal class FastModel(
     internal class Call {
         @Volatile var stopped = false
 
+        @Volatile var model: Model? = null
+
         @Volatile var connection: HttpURLConnection? = null
+
+        fun cut() {
+            runCatching { connection?.disconnect() }
+        }
     }
 
     @WorkerThread
     fun warm() {
         val key = key() ?: return
+        val models = levels.getValue(Level.Quick)
         while (true) {
-            val c = open(LiveProtocol.MODELS + quick.models[quick.at])
+            val m = models.firstOrNull { !it.gone } ?: return
+            val c = open(LiveProtocol.MODELS + m.name)
             c.setRequestProperty("x-goog-api-key", key)
             val code = c.responseCode
             (if (code == HttpURLConnection.HTTP_OK) c.inputStream else c.errorStream)?.use { it.readBytes() }
-            if (code != HttpURLConnection.HTTP_NOT_FOUND || quick.at == quick.models.lastIndex) return
-            quick.at++
+            if (code != HttpURLConnection.HTTP_NOT_FOUND || m === models.last()) return
+            m.gone = true
         }
+    }
+
+    private fun pick(
+        level: Level,
+        tried: Set<Model>,
+        avoid: Model?,
+    ): Model? {
+        val all = levels.getValue(level).filter { it !in tried }
+        return all.sortedBy { (if (it.gone) 4 else 0) + (if (it === avoid) 2 else 0) + (if (it.restsUntil > now()) 1 else 0) }.firstOrNull()
     }
 
     @WorkerThread
     fun ask(
         request: Request,
         call: Call = Call(),
+        avoid: Model? = null,
         line: (String) -> Unit,
     ) {
         val key = key() ?: throw Refused(0, "no Gemini key")
-        val tier = if (request.careful) careful else quick
-        var spare: String? = null
-        while (true) {
+        val tried = HashSet<Model>()
+        var last = Refused(HttpURLConnection.HTTP_NOT_FOUND, "no such model")
+        while (!call.stopped) {
+            val m = pick(request.level, tried, avoid) ?: throw last
             try {
-                return once(key, tier, spare ?: tier.models[tier.at], request, call, line)
+                return once(key, m, request, call, line)
             } catch (e: Refused) {
+                last = e
+                val why = e.message.orEmpty()
                 when {
-                    e.code == HttpURLConnection.HTTP_BAD_REQUEST && !plain -> plain = true
-                    e.code in BUSY && spare == null -> spare = tier.models.first { it != tier.models[tier.at] }
-                    e.code in UNKNOWN_MODEL && spare == null && tier.at < tier.models.lastIndex -> tier.at++
+                    e.code == HttpURLConnection.HTTP_BAD_REQUEST && BAD_KEY in why -> throw e
+                    e.code == HttpURLConnection.HTTP_BAD_REQUEST && m.leaveOut(why, request.picture != null) -> Unit
+                    e.code == LIMITED -> {
+                        limitedAt = now()
+                        m.restsUntil = now() + REST_MS
+                        tried += m
+                    }
+                    e.code in BUSY || e.code in UNKNOWN_MODEL -> {
+                        if (e.code == HttpURLConnection.HTTP_NOT_FOUND) m.gone = true
+                        tried += m
+                    }
                     else -> throw e
                 }
             }
@@ -127,26 +265,27 @@ internal class FastModel(
 
     private fun once(
         key: String,
-        tier: Tier,
-        model: String,
+        model: Model,
         request: Request,
         call: Call,
         line: (String) -> Unit,
     ) {
         val c = open(ENDPOINT)
+        call.model = model
         call.connection = c
+        if (request.level == Level.Sharp) c.readTimeout = SHARP_READ_MS
         c.requestMethod = "POST"
         c.doOutput = true
         c.setRequestProperty("x-goog-api-key", key)
         c.setRequestProperty("Content-Type", "application/json")
-        c.outputStream.use { it.write(body(model, tier.thinking, request, plain).toString().toByteArray()) }
+        c.outputStream.use { it.write(body(model, request).toString().toByteArray()) }
         val code = c.responseCode
         if (code != HttpURLConnection.HTTP_OK) {
             val said = c.errorStream?.use { it.readBytes() }?.toString(Charsets.UTF_8).orEmpty()
             throw Refused(code, LiveProtocol.errorOf(said) ?: "HTTP $code")
         }
         c.inputStream.use { input ->
-            lines(input, { !call.stopped }, line) { read, wrote -> spent.addAndGet((read * tier.readPrice + wrote * tier.writePrice).toLong()) }
+            lines(input, { !call.stopped }, line) { read, wrote -> spent.addAndGet((read * model.readPrice + wrote * model.writePrice).toLong()) }
         }
     }
 
@@ -154,20 +293,43 @@ internal class FastModel(
         private const val ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
         private const val CONNECT_MS = 4_000
         private const val READ_MS = 12_000
-        private const val MOST_WORDS = 400
-        private val BUSY = setOf(429, 500, 502, 503, 504)
+        private const val SHARP_READ_MS = 25_000
+        private const val QUICK_HEDGE_MS = 2_500L
+        private const val SHARP_HEDGE_MS = 7_000L
+        private const val REST_MS = 20_000L
+        private const val QUICK_MOST = 600
+        private const val SHARP_MOST = 3_000
+        private const val LIMITED = 429
+        private const val BAD_KEY = "API key"
+        private val BUSY = setOf(500, 502, 503, 504)
         private val UNKNOWN_MODEL = setOf(400, 403, 404)
+        private val DEARER = LocalDate.of(2027, 1, 1)
 
-        fun body(
-            model: String,
-            thinking: String,
+        internal fun levels(day: LocalDate): Map<Level, List<Model>> {
+            val twice = if (day.isBefore(DEARER)) 1 else 2
+            return mapOf(
+                Level.Quick to listOf(Model("gemini-3.5-flash-lite", "minimal", QUICK_MOST, 0.30, 2.50), Model("gemini-3.1-flash-lite", "minimal", QUICK_MOST, 0.25, 1.50)),
+                Level.Sharp to listOf(Model("gemini-3.8-flash", "low", SHARP_MOST, 0.75 * twice, 3.75 * twice), Model("gemini-helium", "low", SHARP_MOST, 1.50, 7.50)),
+            )
+        }
+
+        internal fun body(
+            model: Model,
             request: Request,
-            plain: Boolean,
         ): JSONObject {
-            val input = JSONArray().put(JSONObject().put("type", "text").put("text", if (plain) request.instruction + "\n\n" + request.text else request.text))
-            request.picture?.let { input.put(JSONObject().put("type", "image").put("data", Base64.getEncoder().encodeToString(it)).put("mime_type", "image/jpeg")) }
-            val all = JSONObject().put("model", model).put("input", input).put("stream", true).put("store", false)
-            if (!plain) all.put("system_instruction", request.instruction).put("generation_config", JSONObject().put("thinking_level", thinking).put("max_output_tokens", MOST_WORDS))
+            val left = model.left
+            val input = JSONArray().put(JSONObject().put("type", "text").put("text", if (Field.Instruction in left) request.instruction + "\n\n" + request.text else request.text))
+            request.picture?.let {
+                val picture = JSONObject().put("type", "image").put("data", Base64.getEncoder().encodeToString(it)).put("mime_type", "image/jpeg")
+                if (Field.Resolution !in left) picture.put("resolution", "high")
+                input.put(picture)
+            }
+            val all = JSONObject().put("model", model.name).put("input", input).put("stream", true).put("store", false)
+            if (Field.Instruction !in left) all.put("system_instruction", request.instruction)
+            val how = JSONObject()
+            if (Field.Thinking !in left) how.put("thinking_level", model.thinking)
+            if (Field.Length !in left) how.put("max_output_tokens", model.most)
+            if (how.length() > 0) all.put("generation_config", how)
             return all
         }
 

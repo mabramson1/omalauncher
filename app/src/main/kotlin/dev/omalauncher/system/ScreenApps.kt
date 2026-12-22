@@ -8,6 +8,7 @@ import dev.omalauncher.linux.ScreenAnswer
 import dev.omalauncher.linux.ScreenConsent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -56,14 +57,22 @@ class ScreenApps(
 
     override fun granted(app: ScreenApp) = grants.allowed(app.pkg)
 
-    override suspend fun ask(app: ScreenApp): ScreenAnswer =
+    override suspend fun ask(app: ScreenApp): ScreenAnswer = ask(app, Ask(app))
+
+    suspend fun ask(
+        app: ScreenApp,
+        ask: Ask,
+    ): ScreenAnswer =
         one.withLock {
             if (grants.allowed(app.pkg)) return@withLock ScreenAnswer.Yes
-            val ask = Ask(app)
             val shown = withContext(Dispatchers.Main) { ScreenAgent.ask(ask) }
             if (!shown) return@withLock ScreenAnswer.NotAsked
-            val reply = withTimeoutOrNull(ASK_MS) { ask.reply.await() } ?: Reply.None
-            withContext(Dispatchers.Main) { ScreenAgent.asked(ask) }
+            val reply =
+                try {
+                    withTimeoutOrNull(ASK_MS) { ask.reply.await() } ?: Reply.None
+                } finally {
+                    withContext(NonCancellable + Dispatchers.Main) { ScreenAgent.asked(ask) }
+                }
             if (reply == Reply.No) return@withLock ScreenAnswer.No
             if (reply == Reply.None) return@withLock ScreenAnswer.Unanswered
             grants.allow(app.pkg, forever = reply == Reply.Always)

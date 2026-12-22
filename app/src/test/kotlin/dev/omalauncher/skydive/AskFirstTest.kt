@@ -21,8 +21,8 @@ class AskFirstTest {
     private fun view(vararg nodes: ScreenNode) = ScreenView(ScreenApp("a.b", "Chat"), 1000, 2000, keyboard = false, nodes = nodes.toList(), ids = nodes.indices.map { it + 10 })
 
     @Test fun onlyAClearYesCounts() {
-        for (yes in listOf("yes", "Yeah, go ahead", "send it", "sure", "ok", "yes please", "do it")) assertTrue(yes, AskFirst.saidYes(yes))
-        for (no in listOf("no, don't send it", "don't do it", "ok wait, not yet", "I'm not sure", "yes, actually no", "send it later, not now", "what does it say", "")) assertFalse(no, AskFirst.saidYes(no))
+        for (yes in listOf("yes", "Yeah, go ahead", "send it", "sure", "ok", "yes please", "do it", "yes, stop asking me", "yes and don't ask again", "I already said yes", "yeah no problem", "ok yes do it already", "Yes. Yes, go ahead.", "stop asking", "sure, why not", "okay, send it to Dana")) assertTrue(yes, AskFirst.saidYes(yes))
+        for (no in listOf("no, don't send it", "don't do it", "ok wait, not yet", "I'm not sure", "yes, actually no", "send it later, not now", "what does it say", "", "okay, how much is it", "yes but change the time", "sure, only if it's free", "ok what does that cost?")) assertFalse(no, AskFirst.saidYes(no))
         for (no in listOf("no", "No, don't send it", "wait", "not yet", "cancel")) assertTrue(no, AskFirst.saidNo(no))
     }
 

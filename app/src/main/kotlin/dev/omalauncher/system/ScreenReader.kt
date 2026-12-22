@@ -61,13 +61,16 @@ internal class ScreenReader(
         return ScreenApp(pkg, label)
     }
 
+    @Volatile private var blank: String? = null
+
     suspend fun read(): ScreenView? {
         var view = readOnce()
         var tries = 0
-        while (view?.nodes?.isEmpty() == true && tries++ < TRIES) {
+        while (view?.nodes?.isEmpty() == true && view.app.pkg != blank && tries++ < TRIES) {
             delay(AGAIN_MS)
             view = readOnce()
         }
+        blank = view?.takeIf { it.nodes.isEmpty() }?.app?.pkg
         return view
     }
 

@@ -228,9 +228,13 @@ class Runtime(
 
     private val skydiveConsent =
         object : ScreenConsent {
-            override suspend fun ask(app: ScreenApp) = if (skydive.anyApp) ScreenAnswer.Yes else screenApps.ask(app)
+            override suspend fun ask(app: ScreenApp): ScreenAnswer {
+                if (granted(app)) return ScreenAnswer.Yes
+                val card = ScreenApps.Ask(app)
+                return skydive.askFor(app.label, { yes -> card.reply.complete(if (yes) ScreenApps.Reply.Allow else ScreenApps.Reply.No) }) { screenApps.ask(app, card) }
+            }
 
-            override fun granted(app: ScreenApp) = skydive.anyApp || screenApps.granted(app)
+            override fun granted(app: ScreenApp) = skydive.mayUse(app.label) || screenApps.granted(app)
         }
 
     private val skydiveCommands: ScreenCommands by lazy {

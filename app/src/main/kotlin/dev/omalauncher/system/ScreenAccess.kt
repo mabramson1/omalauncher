@@ -15,7 +15,6 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
-import android.view.WindowManager
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.MainThread
@@ -102,13 +101,8 @@ internal class ScreenAccess(
     override fun hidden(): String? = reader.hidden()
 
     override fun size(): Pair<Int, Int> {
-        val wm = service.getSystemService(WindowManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val b = wm.maximumWindowMetrics.bounds
-            return b.width() to b.height()
-        }
-        val m = service.resources.displayMetrics
-        return m.widthPixels to m.heightPixels
+        val shown = reader.display()
+        return shown.x to shown.y
     }
 
     override fun nodeApp(id: Int): ScreenApp? = reader.app(reader.node(id))
@@ -364,9 +358,9 @@ internal class ScreenAccess(
         while (SystemClock.uptimeMillis() - changedAt < SOON_QUIET_MS && SystemClock.uptimeMillis() - start < SOON_MAX_MS) delay(SOON_STEP_MS)
     }
 
-    @Volatile private var fingerUntil = 0L
+    private val finger = OwnFinger()
 
-    fun ownFinger(): Boolean = SystemClock.uptimeMillis() < fingerUntil
+    fun ownFinger(at: Long): Boolean = finger.touched(at)
 
     override suspend fun shot(): ScreenShot? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
@@ -502,7 +496,7 @@ internal class ScreenAccess(
     ): Boolean =
         withContext(Dispatchers.Main) {
             if (ours.asking()) return@withContext false
-            fingerUntil = SystemClock.uptimeMillis() + ms + CALLBACK_MS
+            val down = finger.down(SystemClock.uptimeMillis())
             try {
                 answered(within = ms + CALLBACK_MS) { done ->
                     val sent =
@@ -518,7 +512,7 @@ internal class ScreenAccess(
                     if (!sent) done.resume(false)
                 } == true
             } finally {
-                fingerUntil = SystemClock.uptimeMillis() + LIFTED_MS
+                down.until = SystemClock.uptimeMillis() + LIFTED_MS
             }
         }
 

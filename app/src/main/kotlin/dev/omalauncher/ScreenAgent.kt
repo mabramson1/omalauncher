@@ -144,7 +144,7 @@ class ScreenAgent : AccessibilityService() {
         pill = null
         if (!on || rt == null) return drawings.hide()
         val skydive = rt.skydive
-        val over = Overlay(this, movable = true, keepsScreenOn = rt.voice.orb(Orb.Awake), onOutside = { userTouched() })
+        val over = Overlay(this, movable = true, keepsScreenOn = rt.voice.orb(Orb.Awake), onOutside = ::userTouched)
         pill = over
         val screen = resources.displayMetrics
         var at = skydive.pillAt.let { (x, y) -> (x * screen.widthPixels) to (y * screen.heightPixels) }
@@ -174,8 +174,8 @@ class ScreenAgent : AccessibilityService() {
     }
 
     @MainThread
-    private fun userTouched() {
-        if (card != null || access.ownFinger()) return
+    private fun userTouched(at: Long) {
+        if (card != null || access.ownFinger(at)) return
         runtime?.skydive?.touched()
     }
 
