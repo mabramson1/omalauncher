@@ -76,6 +76,7 @@ import dev.omalauncher.skydive.Routes
 import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.system.LiveUpdates
+import dev.omalauncher.system.QuickPhone
 import dev.omalauncher.system.Routines
 import dev.omalauncher.terminal.TerminalLibrary
 import dev.omalauncher.theme.Style
@@ -246,7 +247,10 @@ class Runtime(
             routes = Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
             thinker = { backgroundAgents.thinker },
             ask = { question -> backgroundAgents.think(question) },
+            quick = { quickPhone.does(it) },
         )
+
+    private val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
 
     val skydive by skydiveHolder
 
@@ -381,7 +385,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive, ::stopScreen).also(::showVoiceLive).also(::sampleScreen) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive, ::stopScreen, { quickPhone.does(it) }).also(::showVoiceLive).also(::sampleScreen) }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

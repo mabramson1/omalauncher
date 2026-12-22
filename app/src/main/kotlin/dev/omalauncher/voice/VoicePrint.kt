@@ -13,6 +13,7 @@ import kotlin.math.sqrt
 internal class VoicePrint(
     val takes: List<Array<FloatArray>>,
     val heardAs: List<String> = emptyList(),
+    val voice: FloatArray? = null,
 ) {
     val spread: Float = takes.indices.map { i -> takes.filterIndexed { j, _ -> j != i }.map { apart(takes[i], it) }.sorted().take(NEAREST).average().toFloat() }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
 
@@ -34,6 +35,8 @@ internal class VoicePrint(
             }
             out.writeInt(heardAs.size)
             heardAs.forEach(out::writeUTF)
+            out.writeInt(voice?.size ?: 0)
+            voice?.forEach(out::writeFloat)
         }
         check(next.renameTo(to)) { "can't save ${to.name}" }
     }
@@ -46,6 +49,8 @@ internal class VoicePrint(
 
         private val sound = Sound()
 
+        private val span = maxOf(SPAN, print.takes.maxOf { it.size } + SPAN_OVER)
+
         fun hears(samples: FloatArray): Match? {
             sound.add(samples)
             val nearest = nearest() ?: return null
@@ -53,7 +58,7 @@ internal class VoicePrint(
         }
 
         fun nearest(): Float? {
-            val now = sound.features() ?: return null
+            val now = sound.features(span) ?: return null
             return print.takes.map { ends(it, now) }.sorted().take(NEAREST).average().toFloat()
         }
 
@@ -100,9 +105,9 @@ internal class VoicePrint(
             }
         }
 
-        fun features(): Array<FloatArray>? {
+        fun features(span: Int): Array<FloatArray>? {
             if (frames.size < SPEECH_LEAST) return null
-            val from = maxOf(0, frames.size - SPAN)
+            val from = maxOf(0, frames.size - span)
             val (cepstra, loud) = cepstra(from, frames.size)
             return if (loud.count { it } < LOUD_LEAST) null else level(cepstra, loud)
         }
@@ -174,7 +179,8 @@ internal class VoicePrint(
         const val RATE = 16_000
         const val TAKES = 5
 
-        private const val VERSION = 1
+        private const val VERSION = 2
+        private const val WITHOUT_VOICE = 1
         private const val WINDOW = 400
         private const val FFT = 512
         private const val HOP = 320
@@ -183,6 +189,7 @@ internal class VoicePrint(
         private const val SIZE = CEPSTRA * 2
         private const val KEPT = 250
         private const val SPAN = 55
+        private const val SPAN_OVER = 10
         private const val SPEECH_LEAST = 20
         private const val LOUD_LEAST = 8
         private const val TAKE_LEAST = 14
@@ -209,9 +216,12 @@ internal class VoicePrint(
         fun load(from: File): VoicePrint? =
             runCatching {
                 DataInputStream(from.inputStream().buffered()).use { input ->
-                    check(input.readInt() == VERSION)
+                    val version = input.readInt()
+                    check(version == VERSION || version == WITHOUT_VOICE)
                     val takes = List(input.readInt()) { Array(input.readInt()) { FloatArray(SIZE) { input.readFloat() } } }
-                    VoicePrint(takes, List(input.readInt()) { input.readUTF() })
+                    val heardAs = List(input.readInt()) { input.readUTF() }
+                    val voice = if (version == WITHOUT_VOICE) 0 else input.readInt()
+                    VoicePrint(takes, heardAs, if (voice == 0) null else FloatArray(voice) { input.readFloat() })
                 }
             }.getOrNull()
 

@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 
 internal class WakeLesson(
     private val context: Context,
-    private val phrase: WakeWordModel.Phrase,
+    private val word: WakeVoices.Word,
     private val done: () -> Unit,
 ) {
     enum class Step { Listening, Again, Different, Saving, NoMicrophone, Failed }
@@ -59,7 +59,7 @@ internal class WakeLesson(
         try {
             val said = listen() ?: return
             show(Step.Saving, said.size)
-            WakeVoices.save(context, phrase, VoicePrint(said.map { it.first }, names(said.map { it.second })))
+            WakeVoices.save(context, word, VoicePrint(said.map { it.first }, names(said.map { it.second }), voice(said.map { it.second })))
             main.post(done)
         } catch (e: Exception) {
             Log.w(TAG, "the lesson failed", e)
@@ -113,6 +113,18 @@ internal class WakeLesson(
             record.release()
         }
         return good.takeIf { running }
+    }
+
+    private fun voice(said: List<FloatArray>): FloatArray? {
+        if (!SpeakerModel.files.downloaded(context)) return null
+        return runCatching {
+            val check = SpeakerCheck(context)
+            try {
+                SpeakerCheck.together(said.mapNotNull(check::voiceIn))
+            } finally {
+                check.release()
+            }
+        }.onFailure { Log.w(TAG, "can't learn whose voice it is", it) }.getOrNull()
     }
 
     private fun names(said: List<FloatArray>): List<String> {

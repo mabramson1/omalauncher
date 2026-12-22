@@ -49,4 +49,15 @@ class AttachmentsTest {
         val shot = Attachment.Picture(File("/x/a.jpg"), "/root/.cache/a.jpg")
         assertEquals("[The user attached a picture, here with the message (also at /root/.cache/a.jpg).]\n\nhi", VoiceSession.withAttachments("hi", listOf(shot), inline = true))
     }
+
+    @Test
+    fun aGlanceAtTheScreenIsntSomethingTheUserAttached() {
+        val glance = VoiceSession.Attachment.Picture(java.io.File("a.jpg"), "/a.jpg")
+        val video = VoiceSession.Attachment.Picture(java.io.File("b.jpg"), "/b.jpg", video = 3_000)
+        val photo = VoiceSession.Attachment.Picture(java.io.File("c.jpg"), "/c.jpg")
+        assertEquals(true, VoiceSession.onlyGlanced(emptyList(), null))
+        assertEquals(true, VoiceSession.onlyGlanced(listOf(glance, video), glance))
+        assertEquals(false, VoiceSession.onlyGlanced(listOf(glance, photo), glance))
+        assertEquals(false, VoiceSession.onlyGlanced(listOf(VoiceSession.Attachment.Pasted("x")), glance))
+    }
 }

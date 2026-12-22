@@ -7,38 +7,43 @@ import androidx.compose.runtime.setValue
 import java.io.File
 
 internal object WakeVoices {
+    data class Word(
+        val key: String,
+        val said: String,
+    )
+
     var changes by mutableIntStateOf(0)
         private set
 
     private fun file(
         context: Context,
-        phrase: WakeWordModel.Phrase,
-    ) = File(File(context.noBackupFilesDir, "wakevoice"), "${phrase.name}.bin")
+        word: Word,
+    ) = File(File(context.noBackupFilesDir, "wakevoice"), "${word.key}.bin")
 
     fun knows(
         context: Context,
-        phrase: WakeWordModel.Phrase,
-    ) = file(context, phrase).isFile
+        word: Word,
+    ) = file(context, word).isFile
 
     fun load(
         context: Context,
-        phrase: WakeWordModel.Phrase,
-    ): VoicePrint? = file(context, phrase).takeIf { it.isFile }?.let(VoicePrint::load)
+        word: Word,
+    ): VoicePrint? = file(context, word).takeIf { it.isFile }?.let(VoicePrint::load)
 
     fun save(
         context: Context,
-        phrase: WakeWordModel.Phrase,
+        word: Word,
         print: VoicePrint,
     ) {
-        print.save(file(context, phrase))
+        print.save(file(context, word))
         changes++
     }
 
     fun forget(
         context: Context,
-        phrase: WakeWordModel.Phrase,
+        word: Word,
     ) {
-        file(context, phrase).delete()
+        file(context, word).delete()
         changes++
     }
 }

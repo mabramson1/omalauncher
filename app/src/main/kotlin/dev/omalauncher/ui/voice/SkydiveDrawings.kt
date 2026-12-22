@@ -51,6 +51,7 @@ private fun DrawScope.mark(
         Mark.Shape.Box -> drawRoundRect(Palette.accent, area.topLeft, area.size, CornerRadius(12.dp.toPx()), style = pen)
         Mark.Shape.Underline -> drawLine(Palette.accent, Offset(left, bottom + gap / 2), Offset(right, bottom + gap / 2), pen.width, StrokeCap.Round)
         Mark.Shape.Text -> below = top
+        Mark.Shape.Number -> return number(m, measurer)
         Mark.Shape.Arrow -> {
             val end = m.to?.let { Offset((it[0] + it[2]) / 2f, (it[1] + it[3]) / 2f) } ?: area.center
             val start = if (m.to != null) area.center else Offset(end.x, end.y + ARROW.dp.toPx() * if (end.y > size.height / 2) -1 else 1)
@@ -68,6 +69,20 @@ private fun DrawScope.mark(
     drawText(text, topLeft = Offset(x + pad, y + pad / 2))
 }
 
+private fun DrawScope.number(
+    m: Mark,
+    measurer: TextMeasurer,
+) {
+    val (left, top, _, bottom) = m.area.map { it.toFloat() }
+    val text = measurer.measure(m.label.orEmpty(), Mono.copy(color = Palette.background, fontSize = TextSize.Small))
+    val pad = 3.dp.toPx()
+    val box = Size(text.size.width + pad * 2, text.size.height.toFloat())
+    val x = left.coerceIn(0f, (size.width - box.width).coerceAtLeast(0f))
+    val y = (if (bottom - top > box.height * 2) top else (top + bottom - box.height) / 2).coerceAtLeast(0f)
+    drawRoundRect(Palette.accent, Offset(x, y), box, CornerRadius(4.dp.toPx()), alpha = CHIP)
+    drawText(text, topLeft = Offset(x + pad, y))
+}
+
 private fun DrawScope.arrow(
     start: Offset,
     end: Offset,
@@ -83,5 +98,6 @@ private fun DrawScope.arrow(
 }
 
 private const val PEN = 4
+private const val CHIP = 0.9f
 private const val HEAD = 16
 private const val ARROW = 90

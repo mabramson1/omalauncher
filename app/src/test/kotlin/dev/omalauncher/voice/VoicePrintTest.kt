@@ -57,7 +57,7 @@ class VoicePrintTest {
         }.min()
     }
 
-    private val print = VoicePrint(listOf(1.0, 1.1, 0.9, 1.05, 0.95).mapIndexed { i, slower -> take(said(hey, slower, i + 1L))!! }, listOf("pay oma"))
+    private val print = VoicePrint(listOf(1.0, 1.1, 0.9, 1.05, 0.95).mapIndexed { i, slower -> take(said(hey, slower, i + 1L))!! }, listOf("pay oma"), floatArrayOf(0.6f, 0.8f))
 
     @Test fun knowsTheSameWordsFasterAndQuieter() {
         assertTrue(nearest(print, said(hey, 1.15, 9)) <= print.close)
@@ -81,9 +81,33 @@ class VoicePrintTest {
         assertEquals(print.takes.map { it.size }, back!!.takes.map { it.size })
         assertEquals(print.spread, back.spread, 1e-6f)
         assertEquals(listOf("pay oma"), back.heardAs)
+        assertEquals(1f, SpeakerCheck.alike(print.voice!!, back.voice!!), 1e-6f)
         file.writeText("not a print")
         assertNull(VoicePrint.load(file))
         file.delete()
+    }
+
+    @Test fun oneTaughtBeforeVoicesWereToldApartStillWorks() {
+        val file = File.createTempFile("print", ".bin")
+        java.io.DataOutputStream(file.outputStream()).use { out ->
+            out.writeInt(1)
+            out.writeInt(1)
+            out.writeInt(2)
+            repeat(2 * 38) { out.writeFloat(0.1f) }
+            out.writeInt(1)
+            out.writeUTF("pay oma")
+        }
+        val back = VoicePrint.load(file)!!
+        assertEquals(listOf("pay oma"), back.heardAs)
+        assertNull(back.voice)
+        file.delete()
+    }
+
+    @Test fun voicesAreComparedByDirection() {
+        val me = SpeakerCheck.together(listOf(floatArrayOf(1f, 0f), floatArrayOf(0.8f, 0.6f)))!!
+        assertTrue(SpeakerCheck.alike(me, floatArrayOf(1f, 0f)) > 0.9f)
+        assertTrue(SpeakerCheck.alike(me, floatArrayOf(-0.6f, 0.8f)) < SpeakerCheck.SAME)
+        assertEquals(0.1f, SpeakerCheck.leveled(floatArrayOf(0.5f, -0.2f)).max(), 1e-6f)
     }
 
     @Test fun aLessonCutsOutEachTime() {

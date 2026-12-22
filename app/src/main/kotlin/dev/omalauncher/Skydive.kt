@@ -27,6 +27,7 @@ import dev.omalauncher.skydive.Frames
 import dev.omalauncher.skydive.Habits
 import dev.omalauncher.skydive.Hands
 import dev.omalauncher.skydive.Instant
+import dev.omalauncher.skydive.Mark
 import dev.omalauncher.skydive.Painter
 import dev.omalauncher.skydive.Routes
 import dev.omalauncher.skydive.SkydiveLog
@@ -34,6 +35,7 @@ import dev.omalauncher.voice.Ears
 import dev.omalauncher.voice.LiveAudio
 import dev.omalauncher.voice.LiveEvent
 import dev.omalauncher.voice.LiveProtocol
+import dev.omalauncher.voice.Quick
 import dev.omalauncher.widgets.runtime.SecretBox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -52,6 +54,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
+import java.time.LocalTime
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -78,6 +81,7 @@ class Skydive(
         val routes: Routes? = null,
         val thinker: () -> String? = { null },
         val ask: suspend (String) -> String? = { null },
+        val quick: suspend (Quick) -> Quick.Done? = { null },
     )
 
     private class Remembered {
@@ -230,7 +234,35 @@ class Skydive(
             frame = { since -> framed?.takeIf { framedAt > since && System.currentTimeMillis() - framedAt < FRAMED_MS } },
         )
 
-    private val ears = Ears(context) { text, at -> instant(text, at) }
+    private val ears =
+        Ears(
+            context,
+            certain = { text, paused ->
+                val command = Instant.one(text)
+                instantOn() && (command == Instant.Stop || (paused && (command?.certain == true || quickOf(text)?.let { it is Quick.Volume || it is Quick.Torch } == true)))
+            },
+            hurry = { instantOn() && (calls.isNotEmpty() || keeping != null || audio.playing) },
+            began = ::ready,
+        ) { text, at -> instant(text, at) }
+
+    private var last: Instant? = null
+
+    @Volatile private var keeping: Job? = null
+
+    private var numbering: Job? = null
+
+    private fun ready() {
+        if (!instantOn() || state == State.Off || !acting.tryLock()) return
+        scope.launch {
+            try {
+                withContext(Dispatchers.Default) { runCatching { hands.warm() } }
+            } finally {
+                acting.unlock()
+            }
+        }
+    }
+
+    private fun quickOf(said: String): Quick? = Quick.read(said, LocalTime.now())?.takeIf { !it.onScreen && !it.asks && (it !is Quick.Media || it.named) }
 
     private var apps: List<String>? = null
 
@@ -431,6 +463,10 @@ class Skydive(
         running = null
         piloting?.cancel()
         piloting = null
+        keeping?.cancel()
+        keeping = null
+        last = null
+        showNumbers(false)
         thoughts.forEach { it.cancel() }
         thoughts.clear()
         habits?.let { h -> if (remembers) scope.launch(Dispatchers.Default) { h.end() } else h.reset() }
@@ -499,6 +535,8 @@ class Skydive(
     fun touched() {
         if (state == State.Off || !touchStops()) return
         touchedAt = SystemClock.uptimeMillis()
+        keeping?.cancel()
+        keeping = null
         if ((calls.isNotEmpty() || running != null) && review == null) halt("The user touched the screen and took over. Don't go on by yourself: wait for what they say.")
     }
 
@@ -567,7 +605,7 @@ class Skydive(
     private fun instruction(): String {
         val tasks = taskNames()
         val saved = if (tasks.isEmpty()) "" else " Saved tasks that run in seconds with the screen tool, \"run <name>\": ${tasks.joinToString(", ")}."
-        return INSTRUCTION + (if (extras.numbers()) NUMBERS_ON else "") + (if (extras.strip()) STRIP_ON else "") + (if (remembers) MEMORY_ON else "") + (if (extras.autopilot()) AUTOPILOT_ON else "") + (if (canThink) THINK_ON.format(extras.thinker()) else "") + saved
+        return INSTRUCTION + (if (extras.numbers()) NUMBERS_ON else "") + (if (extras.strip()) STRIP_ON else "") + (if (remembers) MEMORY_ON else "") + (if (extras.autopilot()) AUTOPILOT_ON else "") + (if (canThink) THINK_ON.format(extras.thinker()) else "") + (if (instantOn()) INSTANT_ON else "") + saved
     }
 
     private val remembers get() = habits != null && extras.memory()
@@ -826,7 +864,11 @@ class Skydive(
         if (state == State.Off) return
         val mine = ++phrases
         val command = Instant.read(said)
+        val kept = keeping
+        keeping = null
+        kept?.cancel()
         if (command == Instant.Stop) {
+            if (kept != null) log.quick("stop scrolling", SystemClock.uptimeMillis() - saidAt)
             if (piloting != null) {
                 piloting?.cancel()
                 piloting = null
@@ -858,20 +900,114 @@ class Skydive(
                     return@launch
                 }
             }
-            if (busy || !instantOn() || command == null) return@launch
-            lastActive = SystemClock.uptimeMillis()
-            acting.withLock {
-                val done = withContext(Dispatchers.Default) { runCatching { hands.instant(command) { appNames() } }.getOrNull() } ?: return@withLock
-                habits?.turnOver()
-                log.quick(done, SystemClock.uptimeMillis() - saidAt)
+            if (!instantOn()) return@launch
+            val quick = quickOf(said)
+            if (quick != null) {
+                val did = runCatching { extras.quick(quick) }.getOrNull() ?: return@launch
+                lastActive = SystemClock.uptimeMillis()
+                log.quick(did.note, SystemClock.uptimeMillis() - saidAt)
+                already(did.note)
+                return@launch
             }
-            sendFrame(force = true)
+            if (busy || command == null) return@launch
+            carryOut(command, saidAt)
         }
+    }
+
+    private suspend fun carryOut(
+        command: Instant,
+        saidAt: Long,
+    ) {
+        lastActive = SystemClock.uptimeMillis()
+        when (command) {
+            is Instant.Numbers -> {
+                showNumbers(command.on)
+                log.quick(if (command.on) "numbers shown" else "numbers hidden", SystemClock.uptimeMillis() - saidAt)
+                already(if (command.on) "it shows its own numbers on everything that can be tapped, for the user to say one" else "it hid the numbers")
+            }
+            is Instant.Keep -> {
+                last = command
+                keep(command.way)
+                log.quick("keeps scrolling ${command.way}", SystemClock.uptimeMillis() - saidAt)
+                already("it keeps scrolling ${command.way} by itself until the user says stop")
+            }
+            is Instant.Several -> {
+                last = command
+                goThrough(saidAt, "in one go", { did -> hands.several(command.all, { appNames() }, did) })
+                habits?.turnOver()
+            }
+            is Instant.Again -> last?.let { before -> repeat(command.times) { if (state != State.Off) carryOut(before, saidAt) } }
+            else -> {
+                val done =
+                    acting.withLock {
+                        stoppable { listOfNotNull(runCatching { hands.instant(command) { appNames() } }.getOrElse { if (it is CancellationException) throw it else null }) }?.firstOrNull()?.also { habits?.turnOver() }
+                    } ?: return
+                last = command
+                log.quick(untyped(done), SystemClock.uptimeMillis() - saidAt)
+                if (command is Instant.Search || command is Instant.Type || command is Instant.ToTheEnd) already(done)
+                sendFrame(force = true)
+            }
+        }
+    }
+
+    private fun already(what: String) {
+        remembered =
+            Remembered().apply {
+                endedAt = SystemClock.uptimeMillis()
+                message = "The phone already did this itself the moment the user asked: $what. Don't do it again; say nothing about it, or a word."
+            }
+    }
+
+    private fun keep(way: String) {
+        keeping =
+            scope.launch {
+                for (n in 1..MOST_KEPT) {
+                    if (!acting.withLock { withContext(Dispatchers.Default) { hands.scrolls(way) } }) break
+                    delay(KEEP_MS)
+                }
+                keeping = null
+            }
+    }
+
+    private fun showNumbers(on: Boolean) {
+        numbering?.cancel()
+        numbering = null
+        scope.launch { hands.numbers(false) }
+        if (state != State.Off || !on) ScreenAgent.draw(emptyList())
+        if (!on) return
+        numbering =
+            scope.launch {
+                var shown = emptyList<Mark>()
+                var drawnAt = 0L
+                while (true) {
+                    val now = SystemClock.uptimeMillis()
+                    if ((ScreenAgent.control?.quietFor() ?: 0) > STILL_MS || now - drawnAt > RENUMBER_MS) {
+                        val marks = if (acting.tryLock()) try { withContext(Dispatchers.Default) { hands.numbers(true) } } finally { acting.unlock() } else null
+                        if (marks != null && (marks != shown || now - drawnAt > NUMBERS_MS / 2)) {
+                            ScreenAgent.draw(marks, NUMBERS_MS)
+                            shown = marks
+                            drawnAt = now
+                        }
+                    }
+                    delay(NUMBER_STEP_MS)
+                }
+            }
     }
 
     private suspend fun replay(
         match: Routes.Match,
         saidAt: Long,
+    ) {
+        goThrough(saidAt, "from memory", { did -> hands.replay(match.steps, did) }, goesOn = match.route.more, before = { habits?.replayed(match.route) }) { played -> routes?.ran(match.route, well = played.stopped == null || played.asks) }
+    }
+
+    private suspend fun goThrough(
+        saidAt: Long,
+        how: String,
+        play: suspend (MutableList<String>) -> Hands.Played,
+        goesOn: Boolean = false,
+        before: () -> Unit = {},
+        after: (Hands.Played) -> Unit = {},
     ) {
         lastActive = SystemClock.uptimeMillis()
         val mine = Remembered()
@@ -880,27 +1016,27 @@ class Skydive(
             if (calls.isNotEmpty() || state == State.Off) return
             val began = SystemClock.uptimeMillis()
             remembered = mine
-            habits?.replayed(match.route)
+            before()
             val did = ArrayList<String>()
-            val played = stoppable { hands.replay(match.steps, did) }
+            val played = stoppable { play(did) }
             if (played == null) {
                 remembered = null
                 return
             }
-            withContext(Dispatchers.Default) { routes?.ran(match.route, well = played.stopped == null || played.asks) }
+            withContext(Dispatchers.Default) { after(played) }
             mine.endedAt = SystemClock.uptimeMillis()
-            log.add("from memory, ${began - saidAt} ms after the last word, in ${mine.endedAt - began} ms: ${did.joinToString(", ", transform = ::untyped)}" + (played.stopped?.let { "; stopped at: $it" } ?: ""))
+            log.add("$how, ${began - saidAt} ms after the last word, in ${mine.endedAt - began} ms: ${did.joinToString(", ", transform = ::untyped)}" + (played.stopped?.let { "; stopped at: $it" } ?: ""))
             if (did.isEmpty()) {
                 remembered = null
                 return
             }
-            more = played.stopped != null || match.route.more
-            mine.message = "The phone already did this from memory the moment the user asked: ${did.joinToString(", ")}." +
+            more = played.stopped != null || goesOn
+            mine.message = "The phone already did this itself the moment the user asked: ${did.joinToString(", ")}." +
                 (
                     when {
                         played.asks -> " Next is \"${played.stopped}\", which needs the user's yes: go on from there."
                         played.stopped != null -> " It stopped there because ${played.stopped}: go on yourself."
-                        match.route.more -> " The step that needs the user's yes is still to do: go on from there."
+                        goesOn -> " The step that needs the user's yes is still to do: go on from there."
                         else -> " Look whether the screen now is what they asked for; do only what's missing, and don't do any of it again."
                     }
                 )
@@ -1130,6 +1266,11 @@ class Skydive(
         private const val REMEMBERED_MS = 2_000L
         private const val GOES_ON_MS = 450L
         private const val BREATH_MS = 180L
+        private const val KEEP_MS = 900L
+        private const val MOST_KEPT = 80
+        private const val NUMBER_STEP_MS = 400L
+        private const val RENUMBER_MS = 2_500L
+        private const val NUMBERS_MS = 60_000L
         private const val PILOT_MS = 280L
         private const val PILOT_HANDS_OFF_MS = 2_500L
         private const val ALONE_MS = 30_000L
@@ -1153,6 +1294,9 @@ class Skydive(
             " The phone remembers how you did something and does it from memory the moment the user asks again; a tool's answer then says what's already done, so do only what's left. Don't ask questions such as \"anything else?\" when you're done."
         private const val AUTOPILOT_ON = " For anything repetitive, or that has to be quicker than you, use the autopilot tool instead of tapping again and again yourself."
         private const val THINK_ON = " For anything that needs real thinking or research, pass it to %s with the think tool and keep the conversation going; do quick things yourself."
+        private const val INSTANT_ON =
+            " The phone itself does short commands the moment they're said, before you can: back, home, scroll, open an app, tap a button by its name, number or place in a list, type, search, again, several such steps in one breath, " +
+                "and the volume, torch, music, timers and alarms. A tool's answer then says it's already done; leave it at that. When the user says a bare number or \"show numbers\", that's the phone's too."
         private const val IDLE_MS = 2 * 60_000L
         private const val SAVE_TICKS = 30
         private const val SLID = "slid"

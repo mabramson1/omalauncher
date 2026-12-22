@@ -37,6 +37,11 @@ internal object WakeWordModel {
             listOf("▁OKAY ▁A L MA", "▁O K LA MA", "▁O K ▁A L MA", "▁OKAY ▁OH ▁MY", "▁O K ▁OH ▁MY"),
         ),
         HeyComputer("hey computer", listOf("▁HE Y ▁COMP U TER", "▁HE ▁COMP U TER", "▁HA Y ▁COMP U TER"), listOf("▁THEY ▁COMP U TER", "▁TAKE ▁COMP U TER")),
+        ;
+
+        val word get() = WakeVoices.Word(name, said)
+
+        val stop get() = if (this == HeyComputer) WakeVoices.Word("StopComputer", "computer, stop") else WakeVoices.Word("StopOma", "oma, stop")
     }
 
     const val CLEAR = "clear"

@@ -31,6 +31,7 @@ class HandsTest {
         var picture: Pixels? = null
         var after: Phone.(String) -> Unit = {}
         var soon = 0
+        var scrolled: () -> Unit = {}
         var nodes =
             listOf(
                 ScreenNode("EditText", "", "Message", "compose", listOf(0, 1800, 800, 2000), edit = true, focused = true),
@@ -92,7 +93,7 @@ class HandsTest {
         override suspend fun scroll(
             id: Int?,
             way: ScrollWay,
-        ) = done.add("scroll $way")
+        ) = done.add("scroll $way").also { scrolled() }
 
         override fun reveal(text: String) = ScreenReveal.NotListed
 
@@ -220,6 +221,74 @@ class HandsTest {
         assertNull(runBlocking { hands.instant(Instant.Tap("send")) { emptyList() } })
         assertNull(runBlocking { hands.instant(Instant.Open("nothing like it")) { listOf("Maps") } })
         assertTrue(phone.done.isEmpty())
+    }
+
+    private fun at(command: Instant) = runBlocking { hands.instant(command) { listOf("Maps", "Phone") } }
+
+    @Test fun typingGoesIntoTheFieldAndNeverSends() {
+        assertEquals("type on my way", at(Instant.Type("on my way")))
+        assertNull("enter would send it", at(Instant.Enter))
+        assertEquals(listOf("type on my way"), phone.done)
+    }
+
+    @Test fun searchingOpensTheBoxTypesAndGoes() {
+        phone.nodes = listOf(ScreenNode("Button", "", "Search", "", listOf(0, 0, 100, 100), click = true), ScreenNode("Button", "Home", "", "", listOf(0, 200, 100, 300), click = true))
+        phone.after = { done -> if (done == "tap 0") nodes = listOf(ScreenNode("EditText", "", "Search places", "", listOf(0, 0, 900, 100), edit = true, focused = true)) }
+        assertEquals("search for coffee", at(Instant.Search("coffee")))
+        assertEquals(listOf("tap 0", "fill coffee", "key Enter"), phone.done)
+    }
+
+    @Test fun aSearchNeverSendsAMessage() {
+        phone.nodes = listOf(ScreenNode("EditText", "", "", "input", listOf(0, 1800, 800, 2000), edit = true, focused = true), ScreenNode("Button", "Send", "", "", listOf(800, 1800, 1000, 2000), click = true))
+        at(Instant.Search("coffee"))
+        assertFalse(phone.done.any { "Enter" in it })
+    }
+
+    @Test fun severalStepsRunUntilOneNeedsAYes() {
+        val did = ArrayList<String>()
+        val played = runBlocking { hands.several(listOf(Instant.Scroll("down", 2), Instant.Type("on my way"), Instant.Tap("send"), Instant.Go("back")), { emptyList() }, did) }
+        assertTrue(played.asks)
+        assertEquals("Send", played.stopped)
+        assertEquals(listOf("scroll down 2 times", "type on my way"), did)
+        assertEquals(listOf("scroll Down", "scroll Down", "type on my way"), phone.done)
+    }
+
+    @Test fun aStepWaitsForItsButtonToAppear() {
+        phone.after = { done -> if (done == "open") nodes = nodes + ScreenNode("Button", "Directions", "", "", listOf(0, 600, 200, 700), click = true) }
+        val played = runBlocking { hands.several(listOf(Instant.Open("maps"), Instant.Tap("directions")), { listOf("Maps") }) }
+        assertNull(played.stopped)
+        assertEquals(listOf("open Maps", "tap 4"), phone.done)
+        phone.done.clear()
+        assertEquals("the next button isn't on the screen", runBlocking { hands.several(listOf(Instant.Tap("nowhere")), { emptyList() }) }.stopped)
+    }
+
+    @Test fun aNumberTapsOnlyWhatItWasShownOn() {
+        assertNull("no numbers are up", at(Instant.Number(2)))
+        val marks = runBlocking { hands.numbers(true) }!!
+        assertEquals(listOf("0", "1", "2"), marks.map { it.label })
+        assertEquals("tap Photos", at(Instant.Number(2)))
+        assertNull("sending asks, by number too", at(Instant.Number(1)))
+        assertNull(at(Instant.Number(3)))
+        runBlocking { hands.numbers(false) }
+        clock += 10_000
+        assertNull(at(Instant.Number(2)))
+        assertEquals(listOf("tap 2"), phone.done)
+    }
+
+    @Test fun scrollingOnIsntTakenForWhatGeminiJustDid() {
+        run("scroll", "direction" to "down")
+        repeat(3) { assertTrue(runBlocking { hands.scrolls("down") }) }
+        run("scroll", "direction" to "down")
+        assertEquals(5, phone.done.size)
+    }
+
+    @Test fun toTheEndStopsWhenNothingMoves() {
+        var left = 3
+        phone.after = {}
+        val page = phone.nodes
+        phone.scrolled = { if (left-- > 0) phone.nodes = page.map { it.copy(text = it.text + left) } }
+        assertEquals("scroll to the bottom", at(Instant.ToTheEnd("down")))
+        assertEquals(4, phone.done.size)
     }
 
     @Test fun aGameNeedsThePicture() {

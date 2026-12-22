@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.Orb
+import dev.omalauncher.voice.SpeakerModel
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.WakeVoices
 import dev.omalauncher.voice.WakeWord
@@ -34,7 +35,7 @@ import dev.omalauncher.voice.WakeWordModel
 class WakeWordService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var wake: WakeWord? = null
-    private var listeningFor: Pair<WakeWordModel.Phrase, Int>? = null
+    private var listeningFor: List<Any>? = null
     private val runtime get() = (application as App).runtime
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -55,11 +56,12 @@ class WakeWordService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val wanted = phrase to WakeVoices.changes
+        val onlyMe = runtime.voice.onlyMe && SpeakerModel.files.downloaded(this)
+        val wanted = listOf(phrase, WakeVoices.changes, onlyMe)
         if (listeningFor != wanted) {
             wake?.stop()
             listeningFor = wanted
-            wake = WakeWord(this, phrase, WakeVoices.load(this, phrase), events).also { it.start() }
+            wake = WakeWord(this, phrase, WakeVoices.load(this, phrase.word), WakeVoices.load(this, phrase.stop), onlyMe, events).also { it.start() }
             Speech.claim = { wake?.release() }
         }
         return START_NOT_STICKY

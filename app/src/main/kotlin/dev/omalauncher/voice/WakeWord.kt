@@ -21,6 +21,8 @@ internal class WakeWord(
     private val context: Context,
     private val phrase: WakeWordModel.Phrase,
     private val print: VoicePrint?,
+    private val stopPrint: VoicePrint?,
+    private val onlyMe: Boolean,
     private val events: Events,
 ) {
     enum class State { Listening, Resting, NoMicrophone, Muted, Broken }
@@ -136,7 +138,12 @@ internal class WakeWord(
                 return
             }
         var stop: Ear? = null
-        val mine = print?.let { VoicePrint.Matcher(it, checked = ParakeetModel.used(context, Locale.getDefault())) }
+        val checked = ParakeetModel.used(context, Locale.getDefault())
+        val mine = print?.let { VoicePrint.Matcher(it, checked) }
+        val myStop = stopPrint?.let { VoicePrint.Matcher(it, checked) }
+        val speaker = if (onlyMe && print?.voice != null) runCatching { SpeakerCheck(context) }.onFailure { Log.w(TAG, "can't tell voices apart", it) }.getOrNull() else null
+        var stopAt = 0L
+        var stopAgainAt = 0L
         val gain = Gain()
         val tail = Tail(RATE * TAIL_S)
         val chunk = FloatArray(CHUNK)
@@ -151,6 +158,8 @@ internal class WakeWord(
                     wake.reset()
                     stop?.reset()
                     mine?.reset()
+                    myStop?.reset()
+                    stopAt = 0
                     tail.take()
                     wokenAt = 0
                     closeAt = 0
@@ -180,11 +189,21 @@ internal class WakeWord(
                 events.state(if (runCatching { r.activeRecordingConfiguration?.isClientSilenced }.getOrNull() == true) State.Muted else State.Listening)
                 val raw = if (n == chunk.size) chunk else chunk.copyOf(n)
                 val own = mine?.hears(raw)?.takeIf { now >= againAt }
+                val ownStop = myStop?.hears(raw)?.takeIf { now >= stopAgainAt }
                 val samples = gain.level(raw)
                 val working = events.working()
                 if (working || wokenAt > 0) {
                     val ear = stop ?: Ear("stop", WakeWordModel.stopLines()).also { stop = it }
-                    if (ear.hears(samples) != null) {
+                    if (stopAt == 0L && ownStop == VoicePrint.Matcher.Match.Close) stopAt = now
+                    var told = ear.hears(samples) != null || ownStop == VoicePrint.Matcher.Match.Sure
+                    if (!told && stopAt > 0 && now - stopAt >= REST_MS) {
+                        stopAt = 0
+                        stopAgainAt = now + AGAIN_MS
+                        told = hears(tail.copy().let { it.copyOfRange(maxOf(0, it.size - RATE * 2), it.size) }, SpokenStop::mentions)
+                    }
+                    if (told) {
+                        stopAt = 0
+                        stopAgainAt = now + AGAIN_MS
                         wake.reset()
                         wokenAt = 0
                         events.stopped()
@@ -204,9 +223,16 @@ internal class WakeWord(
                 if (closeAt > 0 && now - closeAt >= REST_MS) {
                     closeAt = 0
                     againAt = now + AGAIN_MS
-                    if (reallySaid(tail.copy())) wokenAt = now else events.almost()
+                    if (hears(tail.copy()) { SpokenStop.afterTheCall(it, print?.heardAs.orEmpty()) != null }) wokenAt = now else events.almost()
                 }
                 if (wokenAt > 0 && (!working || now - wokenAt >= STOP_FOLLOWS_MS)) {
+                    if (speaker != null && !itsMe(speaker, tail.copy())) {
+                        wokenAt = 0
+                        againAt = now + AGAIN_MS
+                        wake.reset()
+                        events.almost()
+                        continue
+                    }
                     handing = true
                     wokenAt = now
                     wake.reset()
@@ -221,15 +247,28 @@ internal class WakeWord(
             release()
             wake.release()
             stop?.release()
+            speaker?.release()
         }
     }
 
-    private fun reallySaid(samples: FloatArray): Boolean {
+    private fun itsMe(
+        speaker: SpeakerCheck,
+        samples: FloatArray,
+    ): Boolean {
+        val voice = print?.voice ?: return true
+        val heard = runCatching { speaker.voiceIn(samples) }.onFailure { Log.w(TAG, "can't tell whose voice it is", it) }.getOrNull() ?: return true
+        return SpeakerCheck.alike(voice, heard) >= SpeakerCheck.SAME
+    }
+
+    private fun hears(
+        samples: FloatArray,
+        means: (String) -> Boolean,
+    ): Boolean {
         if (!ParakeetModel.used(context, Locale.getDefault())) return false
         return runCatching {
             val recognizer = Parakeet.borrow(context)
             try {
-                SpokenStop.afterTheCall(Parakeet.textOf(recognizer, samples), print?.heardAs.orEmpty()) != null
+                means(Parakeet.textOf(recognizer, samples))
             } finally {
                 Parakeet.giveBack()
             }

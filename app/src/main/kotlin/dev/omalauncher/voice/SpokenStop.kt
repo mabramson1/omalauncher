@@ -17,6 +17,8 @@ internal object SpokenStop {
         return call?.let { said.substring(it.range.last + 1).trimStart() }
     }
 
+    fun mentions(said: String): Boolean = MENTIONED.containsMatchIn(said)
+
     fun names(heard: List<String>): List<String> =
         heard.filter { afterTheCall(it) == null }.map { it.lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim() }
             .filter { it.count(Char::isLetter) >= NAME_LETTERS && it.count { c -> c == ' ' } < NAME_WORDS }.distinct()
@@ -24,6 +26,7 @@ internal object SpokenStop {
     private fun plain(said: String): String =
         unnamed(said).lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim().replace(LAST_NAME, "").trim()
 
+    private val MENTIONED = Regex("\\bstop\\b", RegexOption.IGNORE_CASE)
     private const val NAME_LETTERS = 5
     private const val NAME_WORDS = 3
     private const val GREETING = "(?:hey|hay|hi|ok|okay|o\\.?k\\.?)\\W*"

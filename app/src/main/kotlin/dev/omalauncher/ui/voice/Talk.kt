@@ -97,6 +97,15 @@ internal fun WakeAndStop(
             session.ask(said)
         }
     }
+    LaunchedEffect(session, speech) {
+        snapshotFlow { if (speech.listening) speech.text else "" }.collectLatest { said ->
+            val settles = said.takeIf { it.isNotBlank() }?.let(session::quickOf)?.settlesMs ?: return@collectLatest
+            delay(settles)
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            speech.cancel()
+            session.ask(said)
+        }
+    }
 }
 
 private const val QUIET_STOP_MS = 30_000L

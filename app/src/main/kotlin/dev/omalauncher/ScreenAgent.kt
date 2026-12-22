@@ -126,12 +126,15 @@ class ScreenAgent : AccessibilityService() {
     private val clearDrawings = Runnable { drawings.hide() }
 
     @MainThread
-    private fun showDrawings(marks: List<Mark>) {
+    private fun showDrawings(
+        marks: List<Mark>,
+        forMs: Long,
+    ) {
         main.removeCallbacks(clearDrawings)
         drawings.hide()
         if (marks.isEmpty()) return
         drawings.show { SkydiveDrawings(marks) }
-        main.postDelayed(clearDrawings, DRAWN_MS)
+        main.postDelayed(clearDrawings, forMs)
     }
 
     @MainThread
@@ -431,8 +434,11 @@ class ScreenAgent : AccessibilityService() {
         fun settings(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         @MainThread
-        fun draw(marks: List<Mark>) {
-            connected?.showDrawings(marks)
+        fun draw(
+            marks: List<Mark>,
+            forMs: Long = DRAWN_MS,
+        ) {
+            connected?.showDrawings(marks, forMs)
         }
 
         @MainThread

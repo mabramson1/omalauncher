@@ -32,6 +32,7 @@ enum class Orb(
     Watch("orbWatch", "watch", false),
     Share("orbShare", "share", true),
     FastPath("orbFastPath", "fastPath", true),
+    Quick("orbQuick", "quick", true),
     Conversation("orbConversation", "conversation", true),
     BargeIn("orbBargeIn", "bargeIn", true),
     Gemini("orbGemini", "gemini", true),

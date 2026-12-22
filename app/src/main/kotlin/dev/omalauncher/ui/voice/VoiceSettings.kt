@@ -62,6 +62,7 @@ import dev.omalauncher.voice.ModelFiles
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.ParakeetModel
 import dev.omalauncher.voice.Speaker
+import dev.omalauncher.voice.SpeakerModel
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.SupertonicModel
 import dev.omalauncher.voice.VoicePrint
@@ -476,7 +477,7 @@ private fun WakeWordSetting(session: VoiceSession) {
     val downloaded = remember(files.changes) { files.downloaded(context) }
     val on = session.orb(Orb.WakeWord)
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { WakeWordService.sync(context) }
-    LaunchedEffect(on, downloaded, session.wakePhrase, WakeVoices.changes) { WakeWordService.sync(context) }
+    LaunchedEffect(on, downloaded, session.wakePhrase, WakeVoices.changes, session.onlyMe, SpeakerModel.files.changes) { WakeWordService.sync(context) }
     Setting(stringResource(R.string.voice_wake_word)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row {
@@ -489,7 +490,11 @@ private fun WakeWordSetting(session: VoiceSession) {
             if (on) {
                 WakeWordTry(session.wakePhrase.said)
                 Row { for (p in WakeWordModel.Phrase.entries) Chip(p.said, if (p == session.wakePhrase) Palette.accent else Palette.muted) { session.useWakePhrase(p) } }
-                if (downloaded && context.hasPermission(Manifest.permission.RECORD_AUDIO)) WakeVoiceSetting(session.wakePhrase)
+                if (downloaded && context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
+                    WakeVoiceSetting(session.wakePhrase.word, R.string.voice_teach_hint, R.string.voice_teach_known)
+                    WakeVoiceSetting(session.wakePhrase.stop, R.string.voice_teach_stop_hint, R.string.voice_teach_stop_known)
+                    OnlyMeSetting(session)
+                }
                 when {
                     files.downloading -> Note(if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Palette.muted)
                     !downloaded -> {
@@ -504,16 +509,47 @@ private fun WakeWordSetting(session: VoiceSession) {
 }
 
 @Composable
-private fun WakeVoiceSetting(phrase: WakeWordModel.Phrase) {
+private fun OnlyMeSetting(session: VoiceSession) {
     val context = LocalContext.current
-    val known = remember(phrase, WakeVoices.changes) { WakeVoices.knows(context, phrase) }
-    var lesson by remember(phrase) { mutableStateOf<WakeLesson?>(null) }
+    val files = SpeakerModel.files
+    val downloaded = remember(files.changes) { files.downloaded(context) }
+    val learned = remember(session.wakePhrase, WakeVoices.changes) { WakeVoices.load(context, session.wakePhrase.word)?.voice != null }
+    Note(stringResource(R.string.voice_only_me), Palette.muted)
+    Row {
+        OnOff(session.onlyMe) {
+            session.useOnlyMe(it)
+            if (it && !downloaded && !files.downloading) files.download(context)
+        }
+    }
+    Note(stringResource(R.string.voice_only_me_hint, files.size(context, files.size)), Palette.muted)
+    if (!session.onlyMe) return
+    val warning = Palette.named("yellow") ?: Palette.accent
+    when {
+        files.downloading -> Note(if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Palette.muted)
+        !downloaded -> {
+            files.error?.let { Note(stringResource(R.string.voice_parakeet_failed, it), Palette.red) }
+            BracketAction(stringResource(R.string.voice_parakeet_download), Palette.accent) { files.download(context) }
+        }
+        !learned -> Note(stringResource(R.string.voice_only_me_teach, session.wakePhrase.said), warning)
+        else -> Note(stringResource(R.string.voice_only_me_on), Palette.green)
+    }
+}
+
+@Composable
+private fun WakeVoiceSetting(
+    word: WakeVoices.Word,
+    hint: Int,
+    knows: Int,
+) {
+    val context = LocalContext.current
+    val known = remember(word, WakeVoices.changes) { WakeVoices.knows(context, word) }
+    var lesson by remember(word) { mutableStateOf<WakeLesson?>(null) }
     val now = lesson
     if (now == null) {
-        Note(stringResource(if (known) R.string.voice_teach_known else R.string.voice_teach_hint), if (known) Palette.green else Palette.muted)
+        Note(stringResource(if (known) knows else hint), if (known) Palette.green else Palette.muted)
         Row {
-            BracketAction(stringResource(if (known) R.string.voice_teach_again else R.string.voice_teach), Palette.accent) { lesson = WakeLesson(context.applicationContext, phrase) { lesson = null } }
-            if (known) BracketAction(stringResource(R.string.voice_teach_forget), Palette.muted) { WakeVoices.forget(context, phrase) }
+            BracketAction(if (known) stringResource(R.string.voice_teach_again) else stringResource(R.string.voice_teach_word, word.said), Palette.accent) { lesson = WakeLesson(context.applicationContext, word) { lesson = null } }
+            if (known) BracketAction(stringResource(R.string.voice_teach_forget), Palette.muted) { WakeVoices.forget(context, word) }
         }
         return
     }
@@ -532,7 +568,7 @@ private fun WakeVoiceSetting(phrase: WakeWordModel.Phrase) {
         WakeLesson.Step.NoMicrophone -> Note(stringResource(R.string.voice_wake_no_microphone), Palette.red)
         WakeLesson.Step.Failed -> Note(stringResource(R.string.voice_teach_failed), Palette.red)
         else -> {
-            BasicText(stringResource(R.string.voice_teach_say, phrase.said, now.taken + 1, VoicePrint.TAKES), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+            BasicText(stringResource(R.string.voice_teach_say, word.said, now.taken + 1, VoicePrint.TAKES), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
             Box(Modifier.fillMaxWidth().height(4.dp).clip(LauncherStyle.shape(2.dp)).background(Palette.muted.copy(alpha = 0.25f))) {
                 Box(Modifier.fillMaxWidth(now.level).fillMaxHeight().background(Palette.accent))
             }
@@ -578,6 +614,7 @@ private val SCREEN_EXTRAS =
 
 private val CONVERSATION =
     listOf(
+        Triple(Orb.Quick, R.string.voice_quick, R.string.voice_quick_hint),
         Triple(Orb.AutoModel, R.string.voice_auto_model, R.string.voice_auto_model_hint),
         Triple(Orb.Conversation, R.string.voice_conversation, R.string.voice_conversation_hint),
         Triple(Orb.BargeIn, R.string.voice_barge_in, R.string.voice_barge_in_hint),

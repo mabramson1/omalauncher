@@ -36,4 +36,78 @@ class InstantTest {
         assertNull(Instant.target("ok then", view))
         assertNull(Instant.target("ok", view))
     }
+
+    @Test fun severalStepsInOneBreath() {
+        assertEquals(Instant.Several(listOf(Instant.Open("maps"), Instant.Tap("search"), Instant.Type("coffee"))), Instant.read("Open Maps, tap search, type coffee."))
+        assertEquals(Instant.Several(listOf(Instant.Go("back"), Instant.Scroll("down"))), Instant.read("go back and then scroll down"))
+        assertEquals(Instant.Several(listOf(Instant.Tap("message"), Instant.Type("Running late, see you at 7 and bring Sam"))), Instant.read("Tap message and type Running late, see you at 7 and bring Sam"))
+        assertEquals("a name with and in it stays whole", Instant.Tap("settings and privacy"), Instant.read("tap Settings and privacy"))
+        assertNull("one step it doesn't know leaves it all to Gemini", Instant.read("scroll down and tell me what you see"))
+        assertNull(Instant.read("find the clinic's number and call them"))
+    }
+
+    @Test fun typingAndSearching() {
+        assertEquals(Instant.Type("I'm running late"), Instant.read("Type I'm running late."))
+        assertEquals(Instant.Search("Thai food near me"), Instant.read("Please search for Thai food near me"))
+        assertEquals(Instant.Enter, Instant.read("press enter"))
+        for (said in listOf("type a message to Dana saying hi", "type something nice", "search for shoes on Amazon", "search my email for the invoice")) assertNull(said, Instant.read(said).takeIf { it is Instant.Type || it is Instant.Search })
+    }
+
+    @Test fun repeatsAndTheEnds() {
+        assertEquals(Instant.Scroll("down", 3), Instant.read("scroll down three times"))
+        assertEquals(Instant.Go("back", 2), Instant.read("go back twice"))
+        assertEquals(Instant.Again(1), Instant.read("Again!"))
+        assertEquals(Instant.Again(1), Instant.read("do that again"))
+        assertEquals(Instant.Again(2), Instant.read("two more times"))
+        assertEquals(Instant.Keep("down"), Instant.read("keep scrolling"))
+        assertEquals(Instant.Keep("up"), Instant.read("keep going up"))
+        assertEquals(Instant.ToTheEnd("up"), Instant.read("scroll to the top"))
+        assertEquals(Instant.ToTheEnd("down"), Instant.read("go to the bottom of the page"))
+        assertEquals(Instant.Stop, Instant.read("stop scrolling"))
+    }
+
+    @Test fun numbersAndTheirOrder() {
+        assertEquals(Instant.Numbers(true), Instant.read("Show numbers"))
+        assertEquals(Instant.Numbers(false), Instant.read("hide the numbers"))
+        assertEquals(Instant.Number(12), Instant.read("Twelve."))
+        assertEquals(Instant.Number(27), Instant.read("tap number twenty seven"))
+        assertEquals(Instant.Nth(2), Instant.read("Tap the second one"))
+        assertEquals(Instant.Nth(1), Instant.read("open the first result"))
+        assertEquals(Instant.Nth(-1), Instant.read("play the last song"))
+    }
+
+    private fun button(
+        name: String,
+        top: Int,
+        parent: Int? = null,
+        left: Int = 0,
+        right: Int = 100,
+    ) = ScreenNode("Button", name, "", "", listOf(left, top, right, top + 10), click = true, parent = parent)
+
+    @Test fun aLooserNameWorksWhenOnlyOneButtonFits() {
+        fun on(vararg names: String) = ScreenView(ScreenApp("a", "A"), 100, 1000, false, names.mapIndexed { i, n -> button(n, i * 20) })
+        assertEquals(1, Instant.target("settings", on("Search", "Settings & privacy")))
+        assertEquals(1, Instant.target("privacy", on("Search", "Settings & privacy")))
+        assertEquals("the one that starts with it", 1, Instant.target("notifications", on("Turn off notifications", "Notifications and sounds")))
+        assertNull("two fit", Instant.target("settings", on("Settings & privacy", "Settings for ads")))
+        assertNull("a word inside another", Instant.target("set", on("Settings & privacy")))
+        assertNull(Instant.target("ok", on("OK then")))
+    }
+
+    @Test fun theNthIsARowOfTheList() {
+        val list = ScreenNode("List", "", "", "", listOf(0, 0, 100, 1000), scroll = true)
+        val nodes = listOf(list, button("First video", 100, 0), button("More options", 100, 1, left = 90), button("Second video", 300, 0), button("Third video", 200, 0), button("Home", 990))
+        val view = ScreenView(ScreenApp("a", "A"), 100, 1000, false, nodes)
+        assertEquals(1, Instant.pick(1, view))
+        assertEquals(4, Instant.pick(2, view))
+        assertEquals(3, Instant.pick(-1, view))
+        assertNull(Instant.pick(9, view))
+        assertNull("no list", Instant.pick(1, ScreenView(ScreenApp("a", "A"), 100, 1000, false, listOf(button("One", 0), button("Two", 20)))))
+    }
+
+    @Test fun anAppByItsShorterName() {
+        assertEquals("Maps", Instant.app("google maps", listOf("Maps", "Phone")))
+        assertEquals("ChatGPT", Instant.app("chat gpt", listOf("ChatGPT", "Chat")))
+        assertNull(Instant.app("map", listOf("Maps")))
+    }
 }

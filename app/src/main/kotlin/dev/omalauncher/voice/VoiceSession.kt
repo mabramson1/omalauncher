@@ -31,6 +31,7 @@ import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import dev.omalauncher.system.GeminiLive
 import kotlinx.coroutines.Job
@@ -61,6 +62,7 @@ class VoiceSession(
     private val goLive: () -> Boolean = { false },
     private val skydive: () -> Boolean = { false },
     private val stopScreen: () -> Unit = {},
+    private val quick: suspend (Quick) -> Quick.Done? = { null },
 ) {
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
@@ -355,6 +357,14 @@ class VoiceSession(
         saveSettings()
     }
 
+    internal var onlyMe by mutableStateOf(saved?.optBoolean("onlyMe") == true)
+        private set
+
+    internal fun useOnlyMe(on: Boolean) {
+        onlyMe = on
+        saveSettings()
+    }
+
     val talkHere get() = orb(Orb.Here)
 
     internal var woken by mutableStateOf<Lead?>(null)
@@ -425,6 +435,58 @@ class VoiceSession(
     }
 
     fun askWhenAttached(text: String) {
+        val q = quickOf(text) ?: return askAgent(text)
+        hushed = false
+        held = null
+        scope.launch {
+            val did =
+                runCatching { quick(q) }.getOrElse {
+                    if (it is CancellationException) throw it
+                    Log.w(TAG, "the phone couldn't do it", it)
+                    null
+                }
+            if (did == null) askAgent(text) else phoneDid(SpokenStop.unnamed(text).trim(), did)
+        }
+    }
+
+    internal fun quickOf(text: String): Quick? {
+        if (!orb(Orb.Quick) || approvals.isNotEmpty() || !onlyGlanced(attached, looked)) return null
+        val said = SpokenStop.unnamed(text)
+        if (SpokenStop.matches(said) || SpokenStop.hushes(said)) return null
+        val q = Quick.read(said, LocalTime.now()) ?: return null
+        val talking = System.currentTimeMillis() - doneAt < TALKING_MS
+        return q.takeUnless {
+            (busy && (it.onScreen || (it is Quick.Media && !it.named))) ||
+                (screens > 0 && (it is Quick.Scroll || it == Quick.Go("back"))) ||
+                (it is Quick.Agenda && it.vague && (busy || talking))
+        }
+    }
+
+    private val phoneDid = ArrayDeque<String>()
+
+    private fun phoneDid(
+        said: String,
+        did: Quick.Done,
+    ) {
+        seen()
+        notice = null
+        log.asked(said, typing)
+        transcript += Entry("you", said)
+        transcript += if (did.aloud == null) Entry("note", "✓ ${did.note}") else Entry("agent", did.aloud)
+        saveTranscript()
+        did.aloud?.let { say(it) }
+        log.ended("done on the phone")
+        phoneDid += did.note.take(NOTE_KEPT)
+        while (phoneDid.size > MOST_DID) phoneDid.removeFirst()
+        dropGlances()
+    }
+
+    private fun dropGlances() {
+        for (a in attached.toList()) if (glanced(a, looked)) detach(a)
+        looked = null
+    }
+
+    private fun askAgent(text: String) {
         attachVideo()
         whenAttached { ask(text, auto = false) }
     }
@@ -587,7 +649,7 @@ class VoiceSession(
         val said = if (auto) text.trim() else SpokenStop.unnamed(text).trim()
         if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return heardNothing()
         if (agent == null) return
-        if (!auto && attached.isEmpty()) {
+        if (!auto && onlyGlanced(attached, looked)) {
             if (SpokenStop.hushes(said)) return hush()
             if (SpokenStop.firm(said) || (approvals.isEmpty() && SpokenStop.matches(said))) return stopTold(said)
         }
@@ -612,8 +674,9 @@ class VoiceSession(
             saveTranscript()
             return
         }
-        val task = if (!auto && approvals.isEmpty() && attached.isEmpty() && turns == 0 && orb(Orb.FastPath)) fastPath(said) else null
+        val task = if (!auto && approvals.isEmpty() && onlyGlanced(attached, looked) && turns == 0 && orb(Orb.FastPath)) fastPath(said) else null
         if (task != null) {
+            dropGlances()
             transcript += Entry("you", said)
             transcript += Entry("note", str(R.string.voice_note_fast_path, task))
             saveTranscript()
@@ -732,7 +795,8 @@ class VoiceSession(
         toldTyping = typing
         val hint = if (hinted) null else hints().also { hinted = true }
         val live = GEMINI_HANDS.takeIf { orb(Orb.Gemini) && geminiLive() }
-        val all = listOfNotNull(note, live, hint).joinToString(" ").ifEmpty { null }
+        val did = phoneDid.toList().also { phoneDid.clear() }.takeIf { it.isNotEmpty() }?.let { "Since your last message the phone itself did or said this at the user's word, without you: ${it.joinToString("; ")}." }
+        val all = listOfNotNull(note, live, hint, did).joinToString(" ").ifEmpty { null }
         return if (all == null) said else "($all)\n\n$said"
     }
 
@@ -772,6 +836,7 @@ class VoiceSession(
     private val force = Runnable { if (stopping) startAgain() }
 
     private fun stopTold(said: String) {
+        dropGlances()
         transcript += Entry("you", said)
         transcript += Entry("note", str(R.string.voice_note_stopped))
         saveTranscript()
@@ -1433,7 +1498,7 @@ class VoiceSession(
     private fun saveSettings() =
         writeFile(
             settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
+            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, "onlyMe" to onlyMe, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
         )
 
     private fun writeFile(
@@ -1573,6 +1638,20 @@ class VoiceSession(
         private const val INLINE_BYTES = 1_500_000L
         private const val INLINE_MAX = 4_000_000
         private const val INLINE_QUALITY = 85
+
+        private const val TALKING_MS = 2 * 60_000L
+        private const val MOST_DID = 5
+        private const val NOTE_KEPT = 200
+
+        internal fun glanced(
+            a: Attachment,
+            looked: Attachment?,
+        ): Boolean = a === looked || (a is Attachment.Picture && a.video > 0)
+
+        internal fun onlyGlanced(
+            attached: List<Attachment>,
+            looked: Attachment?,
+        ): Boolean = attached.all { glanced(it, looked) }
 
         const val DEFAULT_RATE = 1f
 

@@ -283,32 +283,164 @@ internal class Hands(
 
     suspend fun told(message: String): Outcome = seenOutcome(JSONObject().put("result", message))
 
+    suspend fun warm() {
+        settled() ?: read()
+    }
+
+    private fun settled(): ScreenView? {
+        val age = now() - viewAt
+        return view?.takeIf { age < FRESH_MS || (age < WARM_MS && (control()?.quietFor() ?: 0) > age) }
+    }
+
+    suspend fun scrolls(way: String): Boolean = commands().run(listOf("scroll", way)).text.startsWith("ok").also { acted() }
+
     suspend fun instant(
         command: Instant,
         apps: () -> List<String>,
     ): String? {
-        val step =
-            when (command) {
-                Instant.Stop -> return null
-                is Instant.Go -> listOf(command.place).takeUnless { command.place == "home" && control()?.front()?.pkg.orEmpty().contains(NAVIGATES) }
-                is Instant.Scroll -> listOf("scroll", command.way)
-                is Instant.Open -> Instant.app(command.name, apps())?.let { listOf("open", it) }
-                is Instant.Tap -> {
-                    val now = fresh() ?: return null
-                    val id = Instant.target(command.label, now) ?: return null
-                    if (now.nodes[now.ids.indexOf(id)].let(AskFirst::risky)) return null
-                    listOf("tap", id.toString())
-                }
-            } ?: return null
-        val named = if (command is Instant.Tap) listOf("tap", command.label) else step
+        when (command) {
+            is Instant.Search -> return search(command.text)
+            is Instant.Type -> return typed(command.text)
+            is Instant.ToTheEnd -> return toTheEnd(command.way)
+            else -> Unit
+        }
+        val step = stepOf(command, apps) ?: return null
+        val named = labelled(command, step)
+        val times = (command as? Instant.Go)?.times ?: (command as? Instant.Scroll)?.times ?: 1
         if (take(named, byInstant = false)) return null
         remember(named, byInstant = true)
-        if (!commands().run(step).text.startsWith("ok")) {
+        for (n in 1..times) {
+            if (commands().run(step, n < times).text.startsWith("ok")) continue
             take(named, byInstant = true)
+            return if (n == 1) null else named.joinToString(" ") + " $n times".takeIf { n > 1 }.orEmpty()
+        }
+        acted()
+        return named.joinToString(" ") + if (times > 1) " $times times" else ""
+    }
+
+    private fun labelled(
+        command: Instant,
+        step: List<String>,
+    ): List<String> =
+        when (command) {
+            is Instant.Tap -> listOf("tap", command.label)
+            is Instant.Nth, is Instant.Number -> listOf("tap", step[1].toIntOrNull()?.let(::labelOf) ?: step[1])
+            else -> step
+        }
+
+    private suspend fun stepOf(
+        command: Instant,
+        apps: () -> List<String>,
+    ): List<String>? =
+        when (command) {
+            is Instant.Go -> listOf(command.place).takeUnless { command.place == "home" && control()?.front()?.pkg.orEmpty().contains(NAVIGATES) }
+            is Instant.Scroll -> listOf("scroll", command.way)
+            is Instant.Open -> Instant.app(command.name, apps())?.let { listOf("open", it) }
+            is Instant.Tap -> pressable { Instant.target(command.label, it) }
+            is Instant.Nth -> pressable { Instant.pick(command.at, it) }
+            is Instant.Number -> pressable { v -> command.id.takeIf { it in v.ids && it in numbered } }
+            Instant.Enter -> listOf("key", "enter").takeIf { AskFirst.risk(listOf("key", "enter"), settled() ?: read(), task) == null }
+            else -> null
+        }
+
+    private suspend fun pressable(find: (ScreenView) -> Int?): List<String>? {
+        val v = settled() ?: read() ?: return null
+        val id = find(v) ?: return null
+        val step = listOf("tap", id.toString())
+        return step.takeIf { AskFirst.risk(it, v, task) == null }
+    }
+
+    private suspend fun typed(text: String): String? {
+        val v = settled() ?: read() ?: return null
+        val focused = v.nodes.any { it.edit && it.focused }
+        val only = v.nodes.withIndex().singleOrNull { (_, n) -> n.edit && !n.disabled }?.let { v.ids[it.index] }
+        val step = if (focused) listOf("type", text) else listOf("type", (only ?: return null).toString(), text)
+        remember(listOf("type", text), byInstant = true)
+        if (!commands().run(step).text.startsWith("ok")) {
+            take(listOf("type", text), byInstant = true)
             return null
         }
         acted()
-        return named.joinToString(" ")
+        return "type $text"
+    }
+
+    private suspend fun search(text: String): String? {
+        val v = settled() ?: read() ?: return null
+        if (searchField(v) == null) {
+            val button =
+                v.nodes.withIndex().filter { (_, n) -> n.click && !n.disabled && (n.said + n.res.replace('_', ' ')).any { SEARCHES.containsMatchIn(it) && it.length <= SEARCH_LABEL } }
+                    .minByOrNull { size(it.value) } ?: return null
+            if (!commands().run(listOf("tap", v.ids[button.index].toString()), true).text.startsWith("ok")) return null
+            acted()
+        }
+        val until = now() + REPLAY_WAIT_MS
+        while (true) {
+            val here = read()
+            val field = here?.let(::searchField)
+            if (field != null) {
+                if (!commands().run(listOf("fill", field.toString(), text), true).text.startsWith("ok")) return null
+                val sent = AskFirst.risk(listOf("key", "enter"), read(), task) == null && commands().run(listOf("key", "enter")).text.startsWith("ok")
+                acted()
+                return if (sent) "search for $text" else "type $text in the search box"
+            }
+            if (now() >= until) return null
+            sleep(REPLAY_STEP_MS)
+        }
+    }
+
+    private fun searchField(v: ScreenView): Int? {
+        val fields = v.nodes.withIndex().filter { it.value.edit && !it.value.disabled }
+        fun looks(n: ScreenNode) = (n.said + n.res.replace('_', ' ')).any(SEARCHES::containsMatchIn)
+        return (fields.firstOrNull { it.value.focused && looks(it.value) } ?: fields.singleOrNull { looks(it.value) } ?: fields.singleOrNull()?.takeIf { it.value.focused && !COMPOSES.containsMatchIn((it.value.said + it.value.res).joinToString(" ")) })?.let { v.ids[it.index] }
+    }
+
+    private suspend fun toTheEnd(way: String): String? {
+        var last = read()?.nodes?.map { it.said to it.bounds }
+        for (n in 1..MOST_SCROLLS) {
+            if (!commands().run(listOf("scroll", way), true).text.startsWith("ok")) return if (n == 1) null else "scroll to the ${if (way == "up") "top" else "bottom"}"
+            sleep(SCROLLED_MS)
+            val now = read()?.nodes?.map { it.said to it.bounds }
+            if (now == null || now == last) break
+            last = now
+        }
+        acted()
+        return "scroll to the ${if (way == "up") "top" else "bottom"}"
+    }
+
+    suspend fun several(
+        all: List<Instant>,
+        apps: () -> List<String>,
+        did: MutableList<String> = ArrayList(),
+    ): Played {
+        for (one in all) {
+            val until = now() + REPLAY_WAIT_MS
+            while (true) {
+                val v = read()
+                if (one is Instant.Tap && v != null) Instant.target(one.label, v)?.let { id -> AskFirst.risk(listOf("tap", id.toString()), v, task)?.let { return Played(did, it, asks = true) } }
+                if (one == Instant.Enter) AskFirst.risk(listOf("key", "enter"), v, task)?.let { return Played(did, it, asks = true) }
+                val done = instant(one, apps)
+                if (done != null) {
+                    did += done
+                    break
+                }
+                if (one is Instant.Open || now() >= until) return Played(did, NOT_THERE, asks = false)
+                sleep(REPLAY_STEP_MS)
+            }
+        }
+        return Played(did, null, asks = false)
+    }
+
+    @Volatile private var numbered = emptySet<Int>()
+
+    suspend fun numbers(on: Boolean): List<Mark>? {
+        if (!on) {
+            numbered = emptySet()
+            return emptyList()
+        }
+        val v = listing() ?: return null
+        val shown = v.nodes.withIndex().filter { (_, n) -> (n.click || n.edit || n.checked != null) && !n.disabled }
+        numbered = shown.map { v.ids[it.index] }.toSet()
+        return shown.map { (at, n) -> Mark(Mark.Shape.Number, n.bounds, label = v.ids[at].toString()) }
     }
 
     private suspend fun already(step: List<String>): Boolean {
@@ -449,5 +581,11 @@ internal class Hands(
         const val REPLAY_STEP_MS = 120L
         const val LISTED_MS = 1_000L
         const val JUST_READ_MS = 700L
+        const val WARM_MS = 8_000L
+        const val MOST_SCROLLS = 40
+        const val SCROLLED_MS = 250L
+        const val SEARCH_LABEL = 40
+        val SEARCHES = Regex("\\b(search|find|where to|look up)", RegexOption.IGNORE_CASE)
+        val COMPOSES = Regex("message|chat|reply|comment|compose|post|note", RegexOption.IGNORE_CASE)
     }
 }

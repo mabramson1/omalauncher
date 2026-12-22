@@ -6,9 +6,9 @@ data class Mark(
     val to: List<Int>? = null,
     val label: String? = null,
 ) {
-    enum class Shape { Circle, Box, Arrow, Underline, Text }
+    enum class Shape { Circle, Box, Arrow, Underline, Text, Number }
 
     companion object {
-        fun shape(word: String): Shape = Shape.entries.firstOrNull { it.name.equals(word.trim(), ignoreCase = true) } ?: Shape.Circle
+        fun shape(word: String): Shape = Shape.entries.firstOrNull { it != Shape.Number && it.name.equals(word.trim(), ignoreCase = true) } ?: Shape.Circle
     }
 }

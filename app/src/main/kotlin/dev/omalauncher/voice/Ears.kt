@@ -14,10 +14,14 @@ import java.io.File
 import java.util.Locale
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.math.sqrt
 
 @MainThread
 internal class Ears(
     private val context: Context,
+    private val certain: (text: String, paused: Boolean) -> Boolean = { _, _ -> false },
+    private val hurry: () -> Boolean = { false },
+    private val began: () -> Unit = {},
     private val heard: (text: String, saidAt: Long) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
@@ -74,6 +78,10 @@ internal class Ears(
             val phrase = FloatArray(MAX_PHRASE)
             var length = 0
             var tooLong = false
+            val dip = Dip()
+            var guess: String? = null
+            var acted: String? = null
+            var spokenFor = 0
             while (running) {
                 val pcm = queue.poll(POLL_MS, TimeUnit.MILLISECONDS) ?: continue
                 for (i in 0 until pcm.size / 2) {
@@ -88,7 +96,23 @@ internal class Ears(
                     }
                     System.arraycopy(window, 0, phrase, length, WINDOW)
                     length += WINDOW
-                    if (vad.isSpeechDetected()) speaking = true
+                    if (vad.isSpeechDetected()) {
+                        if (!speaking) main.post { if (running) began() }
+                        speaking = true
+                    }
+                    val pausing = dip.add(window)
+                    if (speaking) spokenFor++ else spokenFor = 0
+                    if (!pausing.quiet) guess = null
+                    val listens = speaking && acted == null && !tooLong && spokenFor in GUESS_FROM..GUESS_TO
+                    if (listens && (pausing.just || (spokenFor % HURRY_EVERY == 0 && hurry()))) {
+                        val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
+                        if (pausing.quiet) guess = text
+                        if (text.isNotBlank() && certain(text, pausing.quiet)) {
+                            acted = text
+                            val at = SystemClock.uptimeMillis() - DIP_MS
+                            main.post { if (running) heard(text, at) }
+                        }
+                    }
                     if (!speaking && length > KEEP) {
                         System.arraycopy(phrase, length - KEEP, phrase, 0, KEEP)
                         length = KEEP
@@ -96,11 +120,15 @@ internal class Ears(
                     if (vad.empty()) continue
                     while (!vad.empty()) vad.pop()
                     val saidAt = SystemClock.uptimeMillis() - (PAUSE_S * 1000).toLong()
-                    val text = if (tooLong) "" else Parakeet.textOf(recognizer, phrase.copyOf(length))
+                    val text = if (tooLong) "" else guess ?: Parakeet.textOf(recognizer, phrase.copyOf(length))
+                    val again = acted?.let { sameWords(it, text) } == true
+                    guess = null
+                    acted = null
+                    spokenFor = 0
                     length = 0
                     tooLong = false
                     speaking = false
-                    if (text.isNotBlank()) main.post { if (running) heard(text, saidAt) }
+                    if (text.isNotBlank() && !again) main.post { if (running) heard(text, saidAt) }
                 }
             }
         } finally {
@@ -108,14 +136,48 @@ internal class Ears(
         }
     }
 
-    private companion object {
-        const val TAG = "skydive"
-        const val RATE = 16_000
-        const val WINDOW = 512
-        const val PAUSE_S = 0.25f
-        const val KEEP = RATE / 2 / WINDOW * WINDOW
-        const val MAX_PHRASE = RATE * 8 / WINDOW * WINDOW
-        const val MAX_QUEUED = 200
-        const val POLL_MS = 200L
+    internal class Dip {
+        class Now(
+            val quiet: Boolean,
+            val just: Boolean,
+        )
+
+        private var peak = 0f
+        private var low = 0
+
+        fun add(window: FloatArray): Now {
+            var sum = 0f
+            for (v in window) sum += v * v
+            val rms = sqrt(sum / window.size)
+            peak = maxOf(rms, peak * FADE)
+            low = if (rms < peak * QUIET) low + 1 else 0
+            return Now(low >= WINDOWS, low == WINDOWS)
+        }
+
+        private companion object {
+            const val FADE = 0.995f
+            const val QUIET = 0.15f
+            const val WINDOWS = 4
+        }
+    }
+
+    companion object {
+        internal fun sameWords(
+            a: String,
+            b: String,
+        ): Boolean = a.filter(Char::isLetterOrDigit).equals(b.filter(Char::isLetterOrDigit), ignoreCase = true)
+
+        private const val GUESS_FROM = 9
+        private const val GUESS_TO = 80
+        private const val HURRY_EVERY = 10
+        private const val DIP_MS = 128L
+        private const val TAG = "skydive"
+        private const val RATE = 16_000
+        private const val WINDOW = 512
+        private const val PAUSE_S = 0.25f
+        private const val KEEP = RATE / 2 / WINDOW * WINDOW
+        private const val MAX_PHRASE = RATE * 8 / WINDOW * WINDOW
+        private const val MAX_QUEUED = 200
+        private const val POLL_MS = 200L
     }
 }

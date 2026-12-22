@@ -6,8 +6,8 @@ android.permission.ACCESS_NETWORK_STATE
 android.permission.BLUETOOTH
 android.permission.BLUETOOTH_CONNECT
 android.permission.CALL_PHONE
-android.permission.EXPAND_STATUS_BAR
 android.permission.CAMERA
+android.permission.EXPAND_STATUS_BAR
 android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 android.permission.INTERNET
@@ -18,4 +18,5 @@ android.permission.READ_CONTACTS
 android.permission.RECORD_AUDIO
 android.permission.REQUEST_DELETE_PACKAGES
 android.permission.VIBRATE
+com.android.alarm.permission.SET_ALARM
 dev.omalauncher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
