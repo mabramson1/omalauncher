@@ -92,4 +92,9 @@
     <string name="prompt_speech_not_downloaded">řeč pro tento jazyk není v telefonu stažená</string>
     <string name="prompt_speech_mic_permission">je potřeba oprávnění k mikrofonu</string>
     <string name="prompt_speech_network">rozpoznávání řeči vyžaduje připojení k síti</string>
+    <string name="files_sort">řadit podle</string>
+    <string name="files_sort_name">název</string>
+    <string name="files_sort_kind">druh</string>
+    <string name="files_sort_modified">datum změny</string>
+    <string name="files_sort_size">velikost</string>
 </resources>

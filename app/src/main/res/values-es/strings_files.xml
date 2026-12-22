@@ -93,4 +93,9 @@
     <string name="prompt_speech_not_downloaded">el reconocimiento de voz de este idioma no está descargado en este teléfono</string>
     <string name="prompt_speech_mic_permission">se necesita permiso de micrófono</string>
     <string name="prompt_speech_network">el reconocimiento de voz necesita conexión a internet</string>
+    <string name="files_sort">ordenar por</string>
+    <string name="files_sort_name">nombre</string>
+    <string name="files_sort_kind">tipo</string>
+    <string name="files_sort_modified">fecha de modificación</string>
+    <string name="files_sort_size">tamaño</string>
 </resources>

@@ -88,4 +88,9 @@
     <string name="prompt_speech_not_downloaded">ennek a nyelvnek a beszédfelismerése nincs letöltve erre a telefonra</string>
     <string name="prompt_speech_mic_permission">mikrofonengedély szükséges</string>
     <string name="prompt_speech_network">a beszédfelismeréshez hálózati kapcsolat szükséges</string>
+    <string name="files_sort">rendezés</string>
+    <string name="files_sort_name">név</string>
+    <string name="files_sort_kind">típus</string>
+    <string name="files_sort_modified">módosítás dátuma</string>
+    <string name="files_sort_size">méret</string>
 </resources>

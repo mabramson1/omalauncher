@@ -91,4 +91,9 @@
     <string name="prompt_speech_not_downloaded">bu dil için konuşma tanıma bu telefona indirilmemiş</string>
     <string name="prompt_speech_mic_permission">mikrofon izni gerekli</string>
     <string name="prompt_speech_network">konuşma tanıma için ağ bağlantısı gerekli</string>
+    <string name="files_sort">sıralama ölçütü</string>
+    <string name="files_sort_name">ad</string>
+    <string name="files_sort_kind">tür</string>
+    <string name="files_sort_modified">değiştirilme tarihi</string>
+    <string name="files_sort_size">boyut</string>
 </resources>

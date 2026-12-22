@@ -89,4 +89,9 @@
     <string name="prompt_speech_not_downloaded">這部手機還沒有下載這種語言的語音輸入</string>
     <string name="prompt_speech_mic_permission">需要麥克風權限</string>
     <string name="prompt_speech_network">語音辨識需要網路連線</string>
+    <string name="files_sort">排序方式</string>
+    <string name="files_sort_name">名稱</string>
+    <string name="files_sort_kind">類型</string>
+    <string name="files_sort_modified">修改日期</string>
+    <string name="files_sort_size">大小</string>
 </resources>

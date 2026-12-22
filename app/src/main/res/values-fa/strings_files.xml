@@ -121,4 +121,9 @@
     <string name="prompt_speech_not_downloaded">گفتار این زبان روی این تلفن بارگیری نشده</string>
     <string name="prompt_speech_mic_permission">مجوز میکروفون لازم است</string>
     <string name="prompt_speech_network">تشخیص گفتار به اتصال شبکه نیاز دارد</string>
+    <string name="files_sort">مرتب‌سازی بر اساس</string>
+    <string name="files_sort_name">نام</string>
+    <string name="files_sort_kind">نوع</string>
+    <string name="files_sort_modified">تاریخ تغییر</string>
+    <string name="files_sort_size">اندازه</string>
 </resources>

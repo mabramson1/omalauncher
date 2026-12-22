@@ -95,4 +95,9 @@
     <string name="prompt_speech_not_downloaded">розпізнавання мовлення для цієї мови не завантажено на телефон</string>
     <string name="prompt_speech_mic_permission">потрібен дозвіл на доступ до мікрофона</string>
     <string name="prompt_speech_network">для розпізнавання мовлення потрібен інтернет</string>
+    <string name="files_sort">сортування</string>
+    <string name="files_sort_name">назва</string>
+    <string name="files_sort_kind">тип</string>
+    <string name="files_sort_modified">дата змінення</string>
+    <string name="files_sort_size">розмір</string>
 </resources>

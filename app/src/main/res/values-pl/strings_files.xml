@@ -124,4 +124,9 @@
     <string name="prompt_speech_not_downloaded">mowa dla tego języka nie jest pobrana na ten telefon</string>
     <string name="prompt_speech_mic_permission">wymagane uprawnienie do mikrofonu</string>
     <string name="prompt_speech_network">rozpoznawanie mowy wymaga połączenia z siecią</string>
+    <string name="files_sort">sortuj według</string>
+    <string name="files_sort_name">nazwa</string>
+    <string name="files_sort_kind">rodzaj</string>
+    <string name="files_sort_modified">data modyfikacji</string>
+    <string name="files_sort_size">rozmiar</string>
 </resources>

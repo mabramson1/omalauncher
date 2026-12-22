@@ -89,4 +89,9 @@
     <string name="prompt_speech_not_downloaded">这部手机还没有下载这种语言的语音输入</string>
     <string name="prompt_speech_mic_permission">需要麦克风权限</string>
     <string name="prompt_speech_network">语音识别需要网络连接</string>
+    <string name="files_sort">排序方式</string>
+    <string name="files_sort_name">名称</string>
+    <string name="files_sort_kind">类型</string>
+    <string name="files_sort_modified">修改日期</string>
+    <string name="files_sort_size">大小</string>
 </resources>

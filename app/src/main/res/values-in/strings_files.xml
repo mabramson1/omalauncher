@@ -89,4 +89,9 @@
     <string name="prompt_speech_not_downloaded">pengenalan ucapan untuk bahasa ini belum diunduh di ponsel ini</string>
     <string name="prompt_speech_mic_permission">perlu izin mikrofon</string>
     <string name="prompt_speech_network">pengenalan ucapan memerlukan koneksi jaringan</string>
+    <string name="files_sort">urutkan menurut</string>
+    <string name="files_sort_name">nama</string>
+    <string name="files_sort_kind">jenis</string>
+    <string name="files_sort_modified">tanggal diubah</string>
+    <string name="files_sort_size">ukuran</string>
 </resources>

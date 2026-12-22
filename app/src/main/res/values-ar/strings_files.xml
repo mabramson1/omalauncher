@@ -128,4 +128,9 @@
     <string name="prompt_speech_not_downloaded">بيانات الكلام لهذه اللغة غير منزّلة على هذا الهاتف</string>
     <string name="prompt_speech_mic_permission">مطلوب إذن الميكروفون</string>
     <string name="prompt_speech_network">التعرف على الكلام يتطلب اتصالا بالشبكة</string>
+    <string name="files_sort">ترتيب حسب</string>
+    <string name="files_sort_name">الاسم</string>
+    <string name="files_sort_kind">النوع</string>
+    <string name="files_sort_modified">تاريخ التعديل</string>
+    <string name="files_sort_size">الحجم</string>
 </resources>

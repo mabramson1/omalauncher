@@ -95,4 +95,9 @@
     <string name="prompt_speech_not_downloaded">chưa tải xuống gói giọng nói cho ngôn ngữ này trên điện thoại</string>
     <string name="prompt_speech_mic_permission">cần quyền dùng micrô</string>
     <string name="prompt_speech_network">nhận dạng giọng nói cần kết nối mạng</string>
+    <string name="files_sort">sắp xếp theo</string>
+    <string name="files_sort_name">tên</string>
+    <string name="files_sort_kind">loại</string>
+    <string name="files_sort_modified">ngày sửa đổi</string>
+    <string name="files_sort_size">kích thước</string>
 </resources>

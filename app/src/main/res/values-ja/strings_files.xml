@@ -89,4 +89,9 @@
     <string name="prompt_speech_not_downloaded">この言語の音声データが、このスマートフォンにダウンロードされていません</string>
     <string name="prompt_speech_mic_permission">マイクの権限が必要です</string>
     <string name="prompt_speech_network">音声認識にはネットワーク接続が必要です</string>
+    <string name="files_sort">並べ替え</string>
+    <string name="files_sort_name">名前</string>
+    <string name="files_sort_kind">種類</string>
+    <string name="files_sort_modified">変更日</string>
+    <string name="files_sort_size">サイズ</string>
 </resources>

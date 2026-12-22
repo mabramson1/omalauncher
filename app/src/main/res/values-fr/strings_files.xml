@@ -93,4 +93,9 @@
     <string name="prompt_speech_not_downloaded">la saisie vocale pour cette langue n’est pas téléchargée sur ce téléphone</string>
     <string name="prompt_speech_mic_permission">autorisation du micro nécessaire</string>
     <string name="prompt_speech_network">la reconnaissance vocale a besoin d’une connexion réseau</string>
+    <string name="files_sort">trier par</string>
+    <string name="files_sort_name">nom</string>
+    <string name="files_sort_kind">type</string>
+    <string name="files_sort_modified">date de modification</string>
+    <string name="files_sort_size">taille</string>
 </resources>

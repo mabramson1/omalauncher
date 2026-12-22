@@ -122,4 +122,11 @@
     <string name="prompt_speech_not_downloaded">speech for this language isn\'t downloaded on this phone</string>
     <string name="prompt_speech_mic_permission">microphone permission needed</string>
     <string name="prompt_speech_network">speech recognition needs a network connection</string>
+    <!-- Opens the list of orders below; picking the current one again reverses it. -->
+    <string name="files_sort">sort by</string>
+    <string name="files_sort_name">name</string>
+    <!-- The kind of file, by its extension. -->
+    <string name="files_sort_kind">kind</string>
+    <string name="files_sort_modified">date modified</string>
+    <string name="files_sort_size">size</string>
 </resources>

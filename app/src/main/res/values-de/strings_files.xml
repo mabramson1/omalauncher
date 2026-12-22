@@ -91,4 +91,9 @@
     <string name="prompt_speech_not_downloaded">spracheingabe für diese sprache ist auf diesem smartphone nicht geladen</string>
     <string name="prompt_speech_mic_permission">mikrofon-berechtigung fehlt</string>
     <string name="prompt_speech_network">spracherkennung braucht eine netzwerkverbindung</string>
+    <string name="files_sort">sortieren nach</string>
+    <string name="files_sort_name">name</string>
+    <string name="files_sort_kind">art</string>
+    <string name="files_sort_modified">änderungsdatum</string>
+    <string name="files_sort_size">größe</string>
 </resources>

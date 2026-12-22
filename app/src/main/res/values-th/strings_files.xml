@@ -86,4 +86,9 @@
     <string name="prompt_speech_not_downloaded">ยังไม่ได้ดาวน์โหลดการจดจำคำพูดของภาษานี้ในโทรศัพท์เครื่องนี้</string>
     <string name="prompt_speech_mic_permission">ต้องได้รับสิทธิ์ใช้ไมโครโฟน</string>
     <string name="prompt_speech_network">การจดจำคำพูดต้องเชื่อมต่อเครือข่าย</string>
+    <string name="files_sort">จัดเรียงตาม</string>
+    <string name="files_sort_name">ชื่อ</string>
+    <string name="files_sort_kind">ชนิด</string>
+    <string name="files_sort_modified">วันที่แก้ไข</string>
+    <string name="files_sort_size">ขนาด</string>
 </resources>

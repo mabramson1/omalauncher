@@ -118,4 +118,9 @@
     <string name="prompt_speech_not_downloaded">이 언어의 음성 인식이 휴대전화에 다운로드되지 않았습니다</string>
     <string name="prompt_speech_mic_permission">마이크 권한이 필요합니다</string>
     <string name="prompt_speech_network">음성 인식에는 네트워크 연결이 필요합니다</string>
+    <string name="files_sort">정렬 기준</string>
+    <string name="files_sort_name">이름</string>
+    <string name="files_sort_kind">종류</string>
+    <string name="files_sort_modified">수정일</string>
+    <string name="files_sort_size">크기</string>
 </resources>
