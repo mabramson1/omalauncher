@@ -1289,6 +1289,14 @@ class LangTest {
         Compiler.compile("widget {\n meta { owl: 15 }\n Text { text: 1; onTap: launcher(\"page:2\") } }")
     }
 
+    @Test fun openingSystemShadesNeedsOwl35() {
+        for (action in listOf("notifications", "quick-settings")) {
+            val widget = "widget {\n meta { owl: 35 }\n Text { text: 1; onTap: launcher(\"$action\") } }"
+            Compiler.compile(widget)
+            assertTrue(compileError(widget.replace("owl: 35", "owl: 34")).contains("owl 35"))
+        }
+    }
+
     @Test fun chunkMakesRows() {
         val owl = "meta { owl: 11 }"
         assertEquals("[[1, 2], [3, 4], [5]]", text("chunk([1, 2, 3, 4, 5], 2)", owl))

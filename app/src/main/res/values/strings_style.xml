@@ -249,4 +249,7 @@
     <string name="style_icons_pixel">pixel</string>
     <!-- Below the animated wallpapers: opens the store, which has more of them. -->
     <string name="style_wallpaper_store">more in the store</string>
+    <string name="gestures_split_shade">notifications left · quick settings right</string>
+    <string name="gestures_notifications">notifications</string>
+    <string name="gestures_quick_settings">quick settings</string>
 </resources>

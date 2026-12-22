@@ -14,6 +14,8 @@ internal class PhoneMcp(
     private val version: String,
     private val read: suspend (String) -> PhoneBridge.Answer,
     private val act: suspend (List<String>) -> PhoneBridge.Answer,
+    private val texts: suspend (List<String>) -> PhoneBridge.Answer,
+    private val calls: suspend (String?) -> PhoneBridge.Answer,
     private val screen: suspend (List<String>) -> PhoneBridge.Answer = { PhoneBridge.Answer.Error(ScreenCommands.NOT_HERE) },
 ) {
     suspend fun handle(line: String): Value? {
@@ -50,6 +52,8 @@ internal class PhoneMcp(
                 "phone_read" -> read(text("source").orEmpty())
                 "phone_notifications" -> read("notifications")
                 "phone_calendar" -> read("calendar")
+                "phone_texts" -> texts(listOfNotNull(a["limit"]?.let(::word)))
+                "phone_calls" -> calls(a["limit"]?.let(::word))
                 "phone_do" -> act(listOf(text("action").orEmpty()) + ((a["args"] as? Lst)?.items.orEmpty().map(::word)))
                 "phone_send_text" -> act(listOf("sms", "send", text("to").orEmpty(), text("text").orEmpty()))
                 "phone_reply_notification" -> act(listOf("notification", "reply", text("key").orEmpty(), text("text").orEmpty()))
@@ -117,12 +121,16 @@ internal class PhoneMcp(
                 ),
             )
 
+        private val LIMIT = Obj(mapOf("type" to Str("object"), "properties" to Obj(mapOf("limit" to prop("integer", "how many, 1 to 200; 20 unless given")))))
+
         private val NO_ARGS = Obj(mapOf("type" to Str("object"), "properties" to Obj(emptyMap())))
 
         val TOOLS: List<Value> =
             listOf(
                 tool("phone_notifications", "The phone's notifications, newest first: key, app, package, title, text, time (Unix seconds) and actions.", NO_ARGS, true),
                 tool("phone_calendar", "The phone's calendar for the next two weeks: events with title, calendar, start and end (Unix seconds), location.", NO_ARGS, true),
+                tool("phone_texts", "The newest texts on the phone: id, thread, address, name, text, time (Unix seconds), outgoing, read.", LIMIT, true),
+                tool("phone_calls", "Past calls, newest first: direction (in, out, missed), name, number, start (Unix seconds), duration.", LIMIT, true),
                 tool(
                     "phone_read",
                     "Any of the phone's Android sources as JSON: ${PhoneGate.SOURCES.joinToString(", ")}.",

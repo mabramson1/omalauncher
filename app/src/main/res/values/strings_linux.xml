@@ -323,4 +323,5 @@
     <string name="packages_missing">missing (%1$d)</string>
     <string name="packages_missing_about">from your import, or needed by your widgets.</string>
     <string name="packages_missing_forget">forget the list</string>
+    <string name="linux_ask_text">Text %1$s: “%2$s”</string>
 </resources>

@@ -286,4 +286,6 @@
     <string name="backup_part_linux_apps_about">a list of the ones you installed. settings › packages can install them again after an import.</string>
     <string name="backup_part_none">none</string>
     <string name="settings_packages_missing">%1$d missing. tap to install them</string>
+    <string name="routines_agents_texts">agents read texts and calls</string>
+    <string name="routines_agents_texts_hint">Agents see your newest texts and past calls, and can send a text for you. Every text waits for your tap on Allow</string>
 </resources>

@@ -23,6 +23,17 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   adaptiveLevel <0-100>
        omalauncher battery        {level, charging, status, plugged, saver,
                                   temp, voltage, health, technology, cycles}
+       omalauncher sms [limit]    the newest texts: [{id, thread, address, name,
+                                  text, time, outgoing, failed, read}]; 20 unless
+                                  given, up to 200
+       omalauncher sms send <number> <text...>
+                                  sends a text once the user allows it on the
+                                  phone: {sent: true}, or {opened: true} when
+                                  only the messaging app could take it and stays
+                                  open for the user to send it
+       omalauncher calls [limit]  past calls, newest first: [{id, app, direction
+                                  (in|out|missed), name, number, start, duration,
+                                  contact}]; 20 unless given, up to 200
        omalauncher environment    {pressure (hPa), altitude (m, from the
                                   pressure), light (lux), temp (°C), humidity
                                   (%)}, null where the phone has no such sensor
@@ -249,6 +260,8 @@ case $1 in
   location | battery | environment | steps | version | folders) [ $# -eq 1 ] || usage ;;
   ls) [ $# -le 2 ] || usage ;;
   calendar) [ $# -le 2 ] || usage ;;
+  sms) [ $# -le 2 ] || { [ $# -ge 4 ] && [ "$2" = send ]; } || usage ;;
+  calls) [ $# -le 2 ] || usage ;;
   airpods) [ $# -le 3 ] || usage ;;
   notify) [ $# -ge 2 ] && [ $# -le 3 ] && [ -n "$2" ] || usage ;;
   share)

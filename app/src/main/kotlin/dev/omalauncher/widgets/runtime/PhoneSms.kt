@@ -151,6 +151,27 @@ class PhoneSms(
         }.isSuccess
     }
 
+    @WorkerThread
+    fun texts(limit: Int): List<Value>? {
+        if (!check(Manifest.permission.READ_SMS)) return null
+        return runCatching { messages(check(Manifest.permission.READ_CONTACTS), limit).map { it.value() } }.getOrNull()
+    }
+
+    @WorkerThread
+    fun nameOf(number: String): String? =
+        if (!check(Manifest.permission.READ_CONTACTS)) null else runCatching { namesByNumber()[PhoneCalls.numberKey(number)] }.getOrNull()
+
+    @MainThread
+    fun deliver(
+        number: String,
+        body: String,
+    ): Boolean {
+        recheck()
+        if (sending && sendNow(number, body)) return true
+        compose(number, body)
+        return false
+    }
+
     private class Grants(
         val reading: Boolean,
         val sending: Boolean,
@@ -215,7 +236,10 @@ class PhoneSms(
             ),
         )
 
-    private fun messages(withNames: Boolean): List<SmsMessage> {
+    private fun messages(
+        withNames: Boolean,
+        most: Int = MAX_MESSAGES,
+    ): List<SmsMessage> {
         val out = ArrayList<SmsMessage>()
         context.contentResolver.query(
             Telephony.Sms.CONTENT_URI,
@@ -224,7 +248,7 @@ class PhoneSms(
             null,
             "${Telephony.Sms.DATE} DESC",
         )?.use { c ->
-            while (out.size < MAX_MESSAGES && c.moveToNext()) {
+            while (out.size < most && c.moveToNext()) {
                 val type = c.getInt(5)
                 out +=
                     SmsMessage(
@@ -267,9 +291,12 @@ class PhoneSms(
         return address?.trim()?.takeIf { it.isNotEmpty() }
     }
 
-    private companion object {
-        const val MAX_MESSAGES = 1000
-        val ASKED = listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.READ_CONTACTS)
+    companion object {
+        fun numberOf(to: String): String? = to.trim().takeIf { NUMBER.matches(it) && it.count(Char::isDigit) >= 3 }
+
+        private val NUMBER = Regex("[+(]?[0-9][0-9 ().-]*")
+        private const val MAX_MESSAGES = 1000
+        private val ASKED = listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.READ_CONTACTS)
     }
 }
 

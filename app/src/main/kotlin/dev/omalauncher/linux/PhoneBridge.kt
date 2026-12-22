@@ -1,5 +1,6 @@
 package dev.omalauncher.linux
 
+import android.Manifest
 import android.content.Context
 import android.os.FileObserver
 import android.util.Log
@@ -20,6 +21,7 @@ import android.net.Uri
 import android.os.PowerManager
 import androidx.core.content.FileProvider
 import dev.omalauncher.system.AgentAsk
+import dev.omalauncher.system.declares
 import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
@@ -36,6 +38,7 @@ import dev.omalauncher.widgets.runtime.Aap
 import dev.omalauncher.widgets.runtime.AirPods
 import dev.omalauncher.widgets.runtime.PhoneCalendar
 import dev.omalauncher.widgets.runtime.PhoneLocation
+import dev.omalauncher.widgets.runtime.PhoneSms
 import dev.omalauncher.widgets.runtime.StepCounter
 import dev.omalauncher.widgets.runtime.Surroundings
 import kotlinx.coroutines.CoroutineScope
@@ -75,9 +78,10 @@ class PhoneBridge(
     private val activePage: () -> Int,
     private val services: () -> WidgetServices,
     private val agentsMayUsePhone: () -> Boolean,
+    private val agentsMayText: () -> Boolean,
     private val agentsMayUseMcp: () -> Boolean,
 ) {
-    private val mcp = PhoneMcp(BuildConfig.VERSION_NAME, ::android, ::act) { args -> withContext(Dispatchers.Default) { screen().run(args) } }
+    private val mcp = PhoneMcp(BuildConfig.VERSION_NAME, ::android, ::act, ::sms, ::calls) { args -> withContext(Dispatchers.Default) { screen().run(args) } }
 
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
@@ -121,6 +125,8 @@ class PhoneBridge(
                     "location" -> location()
                     "calendar" -> calendar(args.getOrNull(1))
                     "battery" -> battery()
+                    "sms" -> sms(args.drop(1))
+                    "calls" -> calls(args.getOrNull(1))
                     "environment" -> environment()
                     "steps" -> steps()
                     "share" -> share(args.drop(1).filter { it.isNotEmpty() })
@@ -242,6 +248,7 @@ class PhoneBridge(
     private suspend fun android(source: String): Answer {
         if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
         val name = source.removePrefix("android.")
+        if (name in PRIVATE && !agentsMayText()) return Answer.Denied(TEXTS_OFF)
         if (name !in PhoneGate.SOURCES) return Answer.Usage("android: one of ${PhoneGate.SOURCES.joinToString(", ")}")
         return read(name)?.let { Answer.Ok(it) } ?: Answer.Error("android.$name said nothing in ${SOURCE_MS / 1000} s")
     }
@@ -266,6 +273,7 @@ class PhoneBridge(
 
     private suspend fun act(words: List<String>): Answer {
         if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
+        if (words.firstOrNull() in PRIVATE && !agentsMayText()) return Answer.Denied(TEXTS_OFF)
         return perform("", words)
     }
 
@@ -276,16 +284,53 @@ class PhoneBridge(
         val name = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return Answer.Usage("do: an action and its arguments, as a widget writes them")
         val args = words.drop(1).map(::argument)
         val gate = PhoneGate.gate(name, (args.firstOrNull() as? Str)?.v) ?: return Answer.Usage("do: $name${(args.firstOrNull() as? Str)?.let { " ${it.v}" }.orEmpty()} isn't one an agent may do; see omalauncher --help")
-        if (gate == PhoneGate.Gate.Ask) {
-            when (AgentAsk.ask(context, who + name + "(" + args.joinToString(", ") { Json.write(it) ?: it.toString() } + ")", ASK_MS)) {
-                null -> return Answer.Denied(NO_NOTIFICATIONS)
-                false -> return Answer.Error("the user didn't allow it")
-                true -> Unit
-            }
-        }
+        if (name == "sms" && (args.firstOrNull() as? Str)?.v == "send") return text(who, words.getOrNull(2).orEmpty(), words.drop(3).joinToString(" "))
+        if (gate == PhoneGate.Gate.Ask) allowed(who + name + "(" + args.joinToString(", ") { Json.write(it) ?: it.toString() } + ")")?.let { return it }
         withContext(Dispatchers.Main) { services().act(name, args) {} }
         return Answer.Ok(null)
     }
+
+    private suspend fun allowed(what: String): Answer? =
+        when (AgentAsk.ask(context, what, ASK_MS)) {
+            null -> Answer.Denied(NO_NOTIFICATIONS)
+            false -> Answer.Error("the user didn't allow it")
+            true -> null
+        }
+
+    private suspend fun text(
+        who: String,
+        to: String,
+        body: String,
+    ): Answer {
+        val number = PhoneSms.numberOf(to) ?: return Answer.Usage("sms send: <number> <text>; $to isn't a phone number (omalauncher android calls lists the contacts and theirs)")
+        if (body.isBlank()) return Answer.Usage("sms send: <number> <text>")
+        val sms = services().sms
+        val name = withContext(Dispatchers.IO) { sms.nameOf(number) }
+        allowed(who + context.getString(R.string.linux_ask_text, if (name == null) number else "$name ($number)", body))?.let { return it }
+        val sent = withContext(Dispatchers.Main) { sms.deliver(number, body) }
+        return Answer.Ok(Obj(mapOf("sent" to bool(sent), "opened" to bool(!sent))))
+    }
+
+    private suspend fun sms(args: List<String>): Answer {
+        if (args.firstOrNull() == "send") return act(listOf("sms") + args)
+        if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
+        if (!agentsMayText()) return Answer.Denied(TEXTS_OFF)
+        if (!context.declares(Manifest.permission.READ_SMS)) return Answer.Denied(NO_PLAY_TEXTS)
+        val n = limit(args.firstOrNull()) ?: return Answer.Usage("limit: 1 to $MOST_LISTED")
+        val texts = withContext(Dispatchers.IO) { services().sms.texts(n) } ?: return Answer.Denied(NOT_ALLOWED.format("texts"))
+        return Answer.Ok(Lst(texts))
+    }
+
+    private suspend fun calls(count: String?): Answer {
+        if (!agentsMayUsePhone()) return Answer.Denied(PHONE_OFF)
+        if (!agentsMayText()) return Answer.Denied(TEXTS_OFF)
+        if (!context.declares(Manifest.permission.READ_CALL_LOG)) return Answer.Denied(NO_PLAY_CALLS)
+        val n = limit(count) ?: return Answer.Usage("limit: 1 to $MOST_LISTED")
+        val past = withContext(Dispatchers.IO) { services().calls.history(n) } ?: return Answer.Denied(NOT_ALLOWED.format("call log"))
+        return Answer.Ok(Lst(past))
+    }
+
+    private fun limit(word: String?): Int? = if (word.isNullOrEmpty()) LISTED else word.toIntOrNull()?.takeIf { it in 1..MOST_LISTED }
 
     private suspend fun environment(): Answer {
         val v = withTimeoutOrNull(ENVIRONMENT_MS) { surroundings().updates().first() } ?: return Answer.Error("the sensors didn't answer")
@@ -464,9 +509,15 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "game", "appwidgets", "android", "do", "mcp", "version")
+        val COMMANDS = listOf("location", "calendar", "sms", "calls", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "game", "appwidgets", "android", "do", "mcp", "version")
         const val MCP_OFF = "agents.mcp is off in style.toml, so the phone's MCP server is off"
         const val PHONE_OFF = "agents.phone is off in style.toml, so agents can't read the phone or act on it"
+        const val TEXTS_OFF = "agents.texts is off in style.toml, so agents can't read texts and calls or send one"
+        const val NO_PLAY_TEXTS = "this launcher, from Google Play, may not read texts; the one from GitHub does once allowed"
+        const val NO_PLAY_CALLS = "this launcher, from Google Play, may not read the call log; the one from GitHub does once allowed"
+        val PRIVATE = setOf("sms", "calls")
+        const val LISTED = 20
+        const val MOST_LISTED = 200
         const val SOURCE_MS = 10_000L
         const val ASK_MS = 110_000L
 

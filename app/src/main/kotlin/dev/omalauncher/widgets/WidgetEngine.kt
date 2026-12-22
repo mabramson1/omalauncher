@@ -1312,6 +1312,8 @@ class WidgetEngine(
             `omalauncher location`, `omalauncher calendar [days]`, `omalauncher airpods`, `omalauncher battery`,
             `omalauncher environment` and `omalauncher steps`
             (JSON; `omalauncher --help` says more), where the launcher was allowed them.
+            `omalauncher sms [limit]` reads the newest texts, `omalauncher sms send <number> <text>` sends one once the user
+            allows it, and `omalauncher calls [limit]` lists past calls (agents.texts in style.toml).
             `omalauncher notify <title> [text]` puts a notification on the phone, to tell the user something they should
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.

@@ -420,7 +420,10 @@ class ScreenAgent : AccessibilityService() {
         }
 
         @MainThread
-        fun lock(): Boolean = connected?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) == true
+        fun lock(): Boolean = perform(GLOBAL_ACTION_LOCK_SCREEN)
+
+        @MainThread
+        fun perform(action: Int): Boolean = connected?.performGlobalAction(action) == true
 
         @MainThread
         fun closeShade(): Boolean = Build.VERSION.SDK_INT >= 31 && connected?.performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE) == true

@@ -4,6 +4,7 @@ import dev.omalauncher.widgets.lang.Json
 import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Obj
 import dev.omalauncher.widgets.lang.Str
+import dev.omalauncher.widgets.runtime.PhoneSms
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -19,6 +20,14 @@ class PhoneMcpTest {
             read = { source -> if (source == "battery") PhoneBridge.Answer.Ok(Obj(mapOf("level" to Str("80")))) else PhoneBridge.Answer.Usage("android: one of ...") },
             act = { words ->
                 asked += words
+                PhoneBridge.Answer.Ok(null)
+            },
+            texts = { words ->
+                asked += listOf("texts") + words
+                PhoneBridge.Answer.Ok(null)
+            },
+            calls = { count ->
+                asked += listOfNotNull("calls", count)
                 PhoneBridge.Answer.Ok(null)
             },
             screen = { words ->
@@ -49,6 +58,17 @@ class PhoneMcpTest {
         assertEquals(listOf(listOf("sms", "send", "+12125550147", "running late"), listOf("torch", "true")), asked)
         assertTrue(call("""{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"phone_read","arguments":{"source":"x"}}}""").contains("\"isError\":true"))
         assertTrue(call("""{"jsonrpc":"2.0","id":7,"method":"nope"}""").contains("-32601"))
+    }
+
+    @Test fun textsAndCallsTakeALimit() {
+        call("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"phone_texts","arguments":{"limit":5}}}""")
+        call("""{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"phone_calls","arguments":{}}}""")
+        assertEquals(listOf(listOf("texts", "5"), listOf("calls")), asked)
+    }
+
+    @Test fun onlyAPhoneNumberIsTexted() {
+        assertEquals("+1 (212) 555-0147", PhoneSms.numberOf(" +1 (212) 555-0147 "))
+        for (no in listOf("", "Dana", "12", "+1212x", "tel:555")) assertNull(no, PhoneSms.numberOf(no))
     }
 
     @Test fun theScreenIsAToolToo() {
