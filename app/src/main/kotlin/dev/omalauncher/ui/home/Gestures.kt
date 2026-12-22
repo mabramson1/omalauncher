@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
@@ -152,7 +153,7 @@ internal fun Runtime.gestureLabel(choice: String): String {
         is GestureAction.App -> context.getString(R.string.gestures_open_label, findApp(action.app)?.label ?: action.app)
         is GestureAction.Command -> context.getString(R.string.gestures_run_label, action.command)
         is GestureAction.Prompt -> context.getString(R.string.gestures_ask_label, action.prompt)
-        is GestureAction.Panel -> widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName) ?: choice.removeSuffix(".owl")
+        is GestureAction.Panel -> widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName) ?: if (widgets.loaded) context.getString(R.string.gestures_missing, choice) else choice.removeSuffix(".owl")
     }
 }
 
@@ -449,7 +450,7 @@ private fun EditPanel(
     ) {
         PanelAction(stringResource(R.string.gestures_edit)) { onAgent("Edit ${spec.name}") { editWidgetCommand(it, spec) } }
         PanelAction(stringResource(R.string.gestures_share)) { onShare(spec) }
-        BasicText(spec.file.name, Modifier.padding(start = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(spec.file.name, Modifier.weight(1f).padding(start = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
