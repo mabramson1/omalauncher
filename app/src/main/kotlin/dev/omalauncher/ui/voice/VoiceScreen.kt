@@ -272,7 +272,7 @@ fun VoiceScreen(
             }
         }
         if (ScreenAgent.declared(context) && !ScreenAgent.on) Chip("○ " + stringResource(R.string.voice_screen), Palette.accent) { runCatching { context.startActivity(ScreenAgent.settings()) } }
-        if (session.orb(Orb.Video) && !session.feed.live && !runtime.skydive.hasKey) Chip("○ " + stringResource(R.string.voice_video_button), Palette.muted) { session.videoOn(true) }
+        if (session.orb(Orb.Video) && !session.feed.live && !(session.orb(Orb.Skydive) && runtime.skydive.hasKey)) Chip("○ " + stringResource(R.string.voice_video_button), Palette.muted) { session.videoOn(true) }
         Chip((if (session.approveAll) "● " else "○ ") + stringResource(R.string.voice_allow_all), if (session.approveAll) yellow else Palette.muted) { session.approveEverything(!session.approveAll) }
         if (!session.busy && session.transcript.isEmpty() && session.canResume) {
             Chip(stringResource(R.string.voice_resume), Palette.accent) {

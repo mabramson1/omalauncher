@@ -246,6 +246,7 @@ class Runtime(
                 { screenTasks.names() },
                 screenTasks::steps,
                 Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
+                { asked, did -> voice.takeOver(asked, did) },
             ) { quickPhone.does(it) }
         }
 
@@ -259,8 +260,13 @@ class Runtime(
 
     val skydive: Skydive by skydiveHolder
 
-    fun startSkydive(first: String? = null): Boolean {
-        if (!ScreenAgent.declared(context) || !skydive.start(first)) return false
+    fun startSkydive(first: String? = null): Boolean = goLive(first, null)
+
+    private fun goLive(
+        first: String?,
+        lead: Lead?,
+    ): Boolean {
+        if (!ScreenAgent.declared(context) || !skydive.begin(first, lead)) return false
         VoiceActivity.front?.backInstantly()
         return true
     }
@@ -298,6 +304,7 @@ class Runtime(
     @MainThread
     internal fun woken(lead: Lead) {
         if (skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off) return lead.drop()
+        if (!voice.busy && voice.approvals.isEmpty() && voice.orb(Orb.Skydive) && skydive.onCall && skydive.hasKey && goLive(null, lead)) return
         voice.woken = lead
         if (VoiceActivity.front == null && !ScreenAgent.listensHere()) if (voice.phase == VoiceSession.Phase.Off) openVoice() else backToVoice()
         scope.launch {

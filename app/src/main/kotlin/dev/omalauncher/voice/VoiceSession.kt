@@ -622,6 +622,19 @@ class VoiceSession(
         send(text)
     }
 
+    fun takeOver(
+        asked: String,
+        did: List<String>,
+    ) {
+        if (agent == null || busy || !online()) return
+        val said = requestIn(asked) ?: return
+        log.note("takes over from skydive")
+        transcript += Entry("note", str(R.string.skydive_handed_over))
+        say(spoken(R.string.skydive_handed_over))
+        phoneDid += "began the next request with another assistant that lost its connection partway" + (if (did.isEmpty()) "" else ", after: ${did.joinToString(", ")}".take(NOTE_KEPT)) + "; look at the screen first and don't do again what's already done"
+        ask(said, auto = false)
+    }
+
     private fun send(text: String) {
         attachVideo()
         whenAttached { ask(text, auto = false) }

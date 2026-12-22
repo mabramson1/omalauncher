@@ -81,6 +81,12 @@ internal fun SkydiveSetting(skydive: Skydive) {
             Chip(stringResource(R.string.skydive_voice_default), if (skydive.voice == null) Palette.accent else Palette.muted) { skydive.useVoice(null) }
             for (v in Skydive.VOICES) Chip(v, if (skydive.voice == v) Palette.accent else Palette.muted) { skydive.useVoice(v) }
         }
+        BasicText(stringResource(R.string.skydive_on_call), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Row {
+            Chip(stringResource(R.string.skydive_on_call_oma), if (skydive.onCall) Palette.muted else Palette.accent) { skydive.answerCalls(false) }
+            Chip(stringResource(R.string.skydive_chip), if (skydive.onCall) Palette.accent else Palette.muted) { skydive.answerCalls(true) }
+        }
+        BasicText(stringResource(R.string.skydive_on_call_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         BasicText(stringResource(R.string.skydive_any_app), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row {
             Chip(stringResource(R.string.style_on), if (skydive.anyApp) Palette.accent else Palette.muted) { skydive.useAnyApp(true) }

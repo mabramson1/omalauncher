@@ -271,7 +271,7 @@
     <string name="skydive_no_key">Skydive needs a Gemini API key: add one in voice settings.</string>
     <string name="skydive_no_screen">Skydive needs screen access: turn on screen lock and agents in settings › permissions.</string>
     <string name="skydive_no_mic">Skydive needs the microphone: allow it for the launcher.</string>
-    <string name="skydive_closed">Skydive stopped: %1$s</string>
+    <string name="skydive_closed">Skydive stopped: %1$s. Oma still works: tap the orb.</string>
     <string name="skydive_note">Skydive is on: talk to it; it sees the screen and acts. Stop it from the pill at the top.</string>
     <string name="skydive_idle">Skydive stopped after 2 quiet minutes to save credits.</string>
     <string name="skydive_voice">Gemini\'s voice</string>
@@ -484,4 +484,8 @@
     <string name="bell_ringing">Tap to stop.</string>
     <string name="bell_cancel">Cancel</string>
     <string name="skydive_ears">one download makes it quick and sure to listen: the phone itself then hears “stop”, “hi oma” and short commands. without it, they’re often missed.</string>
+    <string name="skydive_handed_over">Gemini dropped out, so Oma takes it from here.</string>
+    <string name="skydive_on_call">“hi oma” opens</string>
+    <string name="skydive_on_call_oma">Oma</string>
+    <string name="skydive_on_call_hint">oma runs on your own subscriptions and never uses the gemini key. skydive is quicker and live, and if gemini can’t start or drops out, oma takes over. while oma is already working, “hi oma” always reaches oma.</string>
 </resources>

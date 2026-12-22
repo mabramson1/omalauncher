@@ -22,6 +22,7 @@ import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.net.WebSocket
 import dev.omalauncher.net.openHttp
 import dev.omalauncher.skydive.AskFirst
+import dev.omalauncher.skydive.Early
 import dev.omalauncher.skydive.Errand
 import dev.omalauncher.skydive.FastModel
 import dev.omalauncher.skydive.Frames
@@ -33,6 +34,7 @@ import dev.omalauncher.skydive.Painter
 import dev.omalauncher.skydive.Routes
 import dev.omalauncher.skydive.SkydiveLog
 import dev.omalauncher.voice.Ears
+import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.LiveAudio
 import dev.omalauncher.voice.LiveEvent
 import dev.omalauncher.voice.LiveProtocol
@@ -69,6 +71,7 @@ class Skydive(
     private val taskNames: () -> List<String> = { emptyList() },
     private val taskSteps: (String) -> List<List<String>>? = { null },
     val routes: Routes? = null,
+    private val handOver: (asked: String, did: List<String>) -> Unit = { _, _ -> },
     private val quick: suspend (Quick) -> Quick.Done? = { null },
 ) {
     private class Remembered {
@@ -227,6 +230,15 @@ class Skydive(
 
     private var sent: Sent? = null
 
+    private class Left(
+        val asked: String,
+        val did: List<String>,
+    )
+
+    private var left: Left? = null
+
+    private var unheard: String? = null
+
     private var heardAt = 0L
 
     private val ears =
@@ -293,6 +305,14 @@ class Skydive(
     fun useAnyApp(on: Boolean) {
         anyApp = on
         prefs.edit().putBoolean(ANY_APP, on).apply()
+    }
+
+    var onCall by mutableStateOf(prefs.getBoolean(ON_CALL, false))
+        private set
+
+    fun answerCalls(on: Boolean) {
+        onCall = on
+        prefs.edit().putBoolean(ON_CALL, on).apply()
     }
 
     var hasLog by mutableStateOf(logFile().exists())
@@ -392,8 +412,14 @@ class Skydive(
     private fun key(): String? = savedKey(context)
 
     @MainThread
-    fun start(first: String? = null): Boolean {
-        if (state != State.Off) return true
+    fun start(first: String? = null): Boolean = begin(first, null)
+
+    @MainThread
+    internal fun begin(
+        first: String?,
+        lead: Lead?,
+    ): Boolean {
+        if (state != State.Off) return true.also { lead?.drop() }
         error = null
         val key = key() ?: return fail(context.getString(R.string.skydive_no_key))
         if (ScreenAgent.control == null) return fail(context.getString(R.string.skydive_no_screen))
@@ -401,6 +427,8 @@ class Skydive(
         lines.clear()
         question = null
         firstWords = first
+        left = null
+        unheard = null
         muted = false
         hands.reset()
         habits?.reset()
@@ -417,7 +445,6 @@ class Skydive(
         model = LiveProtocol.MODEL
         state = State.Connecting
         retries = 0
-        greeted = false
         useToken = true
         plainSpeech = false
         plainSetup = false
@@ -426,14 +453,22 @@ class Skydive(
         startedAt = SystemClock.uptimeMillis()
         lastActive = startedAt
         SkydiveService.start(context)
+        greeted = lead != null
+        ears.start()
+        val early = Early()
+        var before = lead
         listening =
             audio.start { pcm ->
-                if (!paused && !muted) {
-                    if (setUp) socket?.send(LiveProtocol.audio(Base64.encodeToString(pcm, Base64.NO_WRAP)))
-                    ears.feed(pcm)
+                val said = before?.let { Early.pieces(it.take()) }.orEmpty() + pcm
+                before = null
+                if (paused || muted) return@start
+                for (piece in said) {
+                    for (p in early.through(piece, setUp)) socket?.send(LiveProtocol.audio(Base64.encodeToString(p, Base64.NO_WRAP)))
+                    ears.feed(piece)
                 }
             }
-        ears.start()
+        if (!listening) lead?.drop()
+        if (lead != null) scope.launch { greetIfQuiet(startedAt) }
         scope.launch(Dispatchers.IO) { runCatching { fast.warm() } }
         ScreenAgent.skydive(true)
         connect(key)
@@ -591,7 +626,7 @@ class Skydive(
 
     private fun instruction(): String {
         val tasks = taskNames()
-        val saved = if (tasks.isEmpty()) "" else " Saved tasks that run in seconds with the screen tool, \"run <name>\": ${tasks.joinToString(", ")}."
+        val saved = if (tasks.isEmpty()) "" else " Saved tasks run in seconds as one step of the steps tool, \"run <name>\": ${tasks.joinToString(", ")}."
         return INSTRUCTION + saved
     }
 
@@ -628,7 +663,7 @@ class Skydive(
                     headStart(first, phrases)
                 } else if (!greeted) {
                     greeted = true
-                    socket?.send(LiveProtocol.text(HELLO))
+                    if (heardAt < startedAt && !ears.speaking) socket?.send(LiveProtocol.text(HELLO))
                 }
             }
             is LiveEvent.Audio -> {
@@ -645,6 +680,7 @@ class Skydive(
                 if (state != State.Acting) state = State.Listening
             }
             is LiveEvent.Heard -> {
+                unheard = null
                 answered(e.text)
                 say(true, e.text)
                 log.userSpoke(e.text)
@@ -652,6 +688,7 @@ class Skydive(
                 if (!ears.ready) guess(e.text)
             }
             is LiveEvent.Said -> {
+                left = null
                 unsaid.clear()
                 reply.append(e.text)
                 say(false, e.text)
@@ -881,6 +918,13 @@ class Skydive(
     }
 
     @MainThread
+    private suspend fun greetIfQuiet(began: Long) {
+        while (startedAt == began && state != State.Off && !setUp) delay(NUDGE_STEP_MS)
+        delay(ANSWERS_BY_MS)
+        if (startedAt == began && lines.isEmpty() && calls.isEmpty() && sent == null) nudge(CALLED)
+    }
+
+    @MainThread
     private suspend fun nudge(text: String) {
         val until = SystemClock.uptimeMillis() + NUDGE_WAIT_MS
         while (SystemClock.uptimeMillis() < until && (!setUp || paused || audio.playing || ears.speaking || calls.isNotEmpty() || review != null)) delay(NUDGE_STEP_MS)
@@ -984,7 +1028,10 @@ class Skydive(
                 return@launch
             }
             if (busy) return@launch
-            if ((command == null || !carryOut(command, saidAt)) && !open) headStart(said, mine)
+            if ((command == null || !carryOut(command, saidAt)) && !open) {
+                if (!setUp) unheard = said
+                headStart(said, mine)
+            }
         }
     }
 
@@ -992,6 +1039,7 @@ class Skydive(
 
     @MainThread
     private fun attend(saidAt: Long) {
+        if (!setUp) return
         audio.flush()
         val goal = sent?.goal
         val did = recall()
@@ -1189,6 +1237,10 @@ class Skydive(
         socket = null
         setUp = false
         val reason = closed.reason
+        if (left == null && !stopHolds) {
+            val done = remembered?.let { it.endedAt > heardAt } == true
+            left = leftOver(lines, firstWords ?: sent?.goal ?: unheard, working = calls.isNotEmpty(), done = done)?.let { Left(it, sent?.errand?.did?.toList().orEmpty()) }
+        }
         dropped += calls.keys
         running?.cancel()
         log.add("connection closed (${closed.code}) $reason")
@@ -1221,7 +1273,11 @@ class Skydive(
                     if (state != State.Off && socket == null) connect(key)
                 }
             }
-            else -> fail(context.getString(R.string.skydive_closed, reason.ifBlank { closed.code.toString() }))
+            else -> {
+                val rest = left
+                fail(context.getString(R.string.skydive_closed, reason.ifBlank { closed.code.toString() }))
+                if (rest != null) handOver(rest.asked, rest.did)
+            }
         }
     }
 
@@ -1356,6 +1412,7 @@ class Skydive(
         private val GAME_NAME = Regex("balatro", RegexOption.IGNORE_CASE)
         private const val GAME_ON =
             "It's a game, and it lists nothing: read the picture, tap places by percentages, and give every tap of a move at once. Go on from move to move without asking, and don't narrate."
+        private const val ON_CALL = "on-call"
         private const val ANY_APP = "any-app"
         private const val PILL_X = "pill-x"
         private const val PILL_Y = "pill-y"
@@ -1372,6 +1429,19 @@ class Skydive(
         private const val ASKED_MS = 700L
         private const val JOINS_MS = 2_500L
         private const val FEWEST_WORDS = 3
+
+        internal fun leftOver(
+            lines: List<Pair<Boolean, String>>,
+            goal: String?,
+            working: Boolean,
+            done: Boolean,
+        ): String? {
+            if (done) return null
+            if (goal != null) return goal
+            val asked = lines.lastOrNull { (user, _) -> user }?.second?.trim() ?: return null
+            return asked.takeIf { (working || lines.last().first) && it.split(' ').size >= FEWEST_WORDS && !SpokenStop.matches(it) }
+        }
+
         private const val LATELY = 6
         private const val ERRAND_EDGE = 1024
         private const val ERRAND_QUALITY = 60
@@ -1396,6 +1466,8 @@ class Skydive(
         private const val MAX_RETRIES = 3
         private const val RETRY_MS = 1_000L
         private val REFUSED = Regex("api key|quota|exhausted|billing|permission|invalid", RegexOption.IGNORE_CASE)
+        private const val ANSWERS_BY_MS = 2_000L
+        private const val CALLED = "(The user just called you by your name. If they asked for something, do it; if not, say \"yes?\" and listen.)"
         private const val HELLO = "(The user just turned you on. Say hi in a few words and ask what to do.)"
         private val MODEL_PROBLEM = Regex("model|not found|not supported|permission|unavailable", RegexOption.IGNORE_CASE)
         private const val INSTRUCTION =
