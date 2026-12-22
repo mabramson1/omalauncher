@@ -191,7 +191,7 @@ fun VoiceScreen(
         if (!shown || !canHear) return@LaunchedEffect
         var answered = session.transcript.count { it.who == "agent" }
         snapshotFlow { Triple(session.busy || session.approvals.isNotEmpty(), speaker.speaking, speech.listening) }.collectLatest { (busy, speaking, listening) ->
-            if (speaking && !listening && !session.typing && session.orb(Orb.BargeIn)) {
+            if (speaking && !listening && !session.apart && !session.typing && session.orb(Orb.BargeIn)) {
                 barge.start { lead -> if (speaker.speaking && !speech.listening) handsFree(lead) else lead.drop() }
             } else {
                 barge.stop()
@@ -542,7 +542,7 @@ fun VoiceScreen(
 
         viewing?.let { path -> ImageViewer(path, viewed) { viewing = null } }
         if (tuning) {
-            VoiceSettings(session, speaker, runtime.screenTasks, runtime.skydive) {
+            VoiceSettings(session, speaker, runtime.screenTasks, runtime.skydive, runtime.readAloud) {
                 tuning = false
                 speaker.stop()
             }

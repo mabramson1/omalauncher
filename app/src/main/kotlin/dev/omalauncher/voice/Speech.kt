@@ -531,6 +531,8 @@ class Speech(
 
         fun available(context: Context) = ParakeetModel.used(context, Locale.getDefault()) || onDeviceAvailable(context) || regularService(context) != null || canSpeakNow(context)
 
+        fun listensInBackground(context: Context) = ParakeetModel.used(context, Locale.getDefault()) || onDeviceAvailable(context) || regularService(context) != null
+
         /**
          * Real recognizers say so with their android.speech meta-data; FUTO Voice Input has a stand-in without, that
          * answers nothing, and Android makes it the phone's pick when it's the only one.

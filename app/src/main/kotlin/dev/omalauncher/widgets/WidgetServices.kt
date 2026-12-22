@@ -188,7 +188,7 @@ class WidgetServices(
     private val streams = Streams(proot, scope)
 
     val media = Media(context)
-    private val notifications = Notifications(context, media, ::profileKind)
+    internal val notifications = Notifications(context, media, ::profileKind)
     val volume = Volume(context)
     private val alarm = Alarm(context)
     private val modes = Modes(context)
@@ -629,7 +629,7 @@ class WidgetServices(
                     "access" to Bool(ScreenAgent.on),
                     "wakeWordReady" to Bool(WakeWordService.declared(context) && WakeWordModel.files.downloaded(context) && context.hasPermission(Manifest.permission.RECORD_AUDIO)),
                     "phrase" to Str(voice.wakePhrase.said),
-                    "phrases" to Lst(WakeWordModel.Phrase.entries.map { Str(it.said) }),
+                    "phrases" to Lst((WakeWordModel.phrases + voice.wakePhrase).distinct().map { Str(it.said) }),
                     "phase" to Str(voice.phase.name.lowercase()),
                     "busy" to Bool(voice.busy),
                     "step" to (voice.steps.lastOrNull()?.trim()?.takeIf { it.isNotEmpty() }?.let(::Str) ?: Null),
@@ -650,7 +650,7 @@ class WidgetServices(
             "task" -> second.textOrNull()?.let(runtime::runScreenTask)
             "phrase" -> {
                 val said = second.textOrNull() ?: return
-                val phrase = WakeWordModel.Phrase.entries.firstOrNull { it.said.equals(said, ignoreCase = true) || it.name.equals(said, ignoreCase = true) } ?: return
+                val phrase = (WakeWordModel.phrases + voice.wakePhrase).firstOrNull { it.said.equals(said, ignoreCase = true) || it.name.equals(said, ignoreCase = true) } ?: return
                 voice.useWakePhrase(phrase)
                 WakeWordService.sync(context)
             }

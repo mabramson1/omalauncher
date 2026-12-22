@@ -2,6 +2,7 @@ package dev.omalauncher.widgets.runtime
 
 import android.app.ActivityOptions
 import android.app.Notification
+import android.app.Person
 import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Context
@@ -75,6 +76,36 @@ class Notifications(
             }
         return Obj(mapOf("available" to bool(available), "count" to Num(shown.size.toDouble()), "items" to Lst(items)))
     }
+
+    data class Incoming(
+        val key: String,
+        val app: String,
+        val from: String,
+        val group: String?,
+        val text: String,
+        val at: Long,
+        val canReply: Boolean,
+    )
+
+    fun messages(): List<Incoming> =
+        shown().mapNotNull { sbn ->
+            if (sbn.packageName == context.packageName) return@mapNotNull null
+            val said = if (Build.VERSION.SDK_INT >= 30) runCatching { Notification.MessagingStyle.Message.getMessagesFromBundleArray(sbn.notification.extras.getParcelableArray(Notification.EXTRA_MESSAGES)) }.getOrNull().orEmpty() else emptyList()
+            if (said.isEmpty() && sbn.notification.category != Notification.CATEGORY_MESSAGE) return@mapNotNull null
+            val last = said.lastOrNull()
+            val sender = last?.senderPerson
+            if (last != null && (sender == null || sender.isSame(me(sbn)))) return@mapNotNull null
+            val from = sender?.name?.toString()?.takeIf { it.isNotBlank() } ?: title(sbn) ?: return@mapNotNull null
+            val text = last?.text?.toString()?.takeIf { it.isNotBlank() } ?: text(sbn) ?: return@mapNotNull null
+            Incoming(sbn.key, labels[sbn.packageName], from, group(sbn), text, last?.timestamp?.takeIf { it > 0 } ?: sbn.postTime, actions(sbn).any(::replies))
+        }
+
+    private fun me(sbn: StatusBarNotification): Person? = runCatching { sbn.notification.extras.getParcelable<Person>(Notification.EXTRA_MESSAGING_PERSON) }.getOrNull()
+
+    private fun Person.isSame(other: Person?) = other != null && name?.toString() == other.name?.toString() && key == other.key
+
+    private fun group(sbn: StatusBarNotification): String? =
+        (extra(sbn, Notification.EXTRA_CONVERSATION_TITLE) ?: title(sbn))?.takeIf { runCatching { sbn.notification.extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) }.getOrDefault(false) }
 
     private fun actions(sbn: StatusBarNotification): List<Notification.Action> = sbn.notification.actions.orEmpty().toList()
 

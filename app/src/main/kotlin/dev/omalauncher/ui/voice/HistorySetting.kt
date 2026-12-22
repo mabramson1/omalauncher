@@ -63,10 +63,8 @@ internal fun HistorySetting(
 }
 
 internal fun taskName(asked: String): String? =
-    asked
-        .replace(Regex("[^\\p{L}\\p{N} _-]"), " ")
-        .replace(Regex("\\s+"), " ")
-        .trim()
+    ScreenTasks
+        .named(asked)
         .take(MAX_NAME)
         .trim()
         .takeIf(ScreenTasks::valid)

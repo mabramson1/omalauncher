@@ -67,5 +67,7 @@ class ScreenTasks(
         private val NAME = Regex("[\\p{L}\\p{N}][\\p{L}\\p{N} _-]{0,39}")
 
         fun valid(name: String) = NAME.matches(name.trim())
+
+        fun named(asked: String): String = asked.replace(Regex("[^\\p{L}\\p{N} _-]"), " ").replace(Regex("\\s+"), " ").trim()
     }
 }

@@ -28,6 +28,8 @@ class TaskHistory(
         write()
     }
 
+    fun times(asked: String): Int = runs.count { it.outcome == Outcome.Done && alike(it.asked, asked) }
+
     fun clear() {
         runs.clear()
         write()
@@ -75,5 +77,19 @@ class TaskHistory(
 
     companion object {
         private const val MAX = 40
+        private const val ALIKE = 0.8
+
+        fun alike(
+            a: String,
+            b: String,
+        ): Boolean {
+            val one = Quick.plain(a).split(' ').toSet()
+            val two = Quick.plain(b).split(' ').toSet()
+            val all = (one + two).size
+            if (one.filter(::counts) != two.filter(::counts)) return false
+            return all > 0 && (one intersect two).size >= all * ALIKE
+        }
+
+        private fun counts(word: String) = word.any(Char::isDigit)
     }
 }

@@ -21,28 +21,66 @@ internal object WakeWordModel {
 
     val files = ModelFiles("wakeword", "wakeword", PARTS, pref = "wakeword")
 
-    enum class Phrase(
+    data class Phrase(
+        val name: String,
         val said: String,
-        val clear: List<String>,
-        val close: List<String>,
+        val clear: List<String> = emptyList(),
+        val close: List<String> = emptyList(),
     ) {
-        HeyOma(
+        val own get() = name == OWN
+
+        val word get() = WakeVoices.Word(if (own) "Own-" + said.replace(' ', '-') else name, said)
+
+        val stop
+            get() =
+                when {
+                    own -> said.removePrefix("hey ").removePrefix("okay ").let { WakeVoices.Word("StopOwn-" + it.replace(' ', '-'), "$it, stop") }
+                    this == HEY_COMPUTER -> WakeVoices.Word("StopComputer", "computer, stop")
+                    else -> WakeVoices.Word("StopOma", "oma, stop")
+                }
+    }
+
+    private const val OWN = "Own"
+
+    private val HEY_OMA =
+        Phrase(
+            "HeyOma",
             "hey oma",
             listOf("▁HE Y ▁O MA", "▁HE Y O MA", "▁HE Y ▁OH MA", "▁HE Y ▁OH ▁MA", "▁HE Y OM A", "▁HE Y ▁O ▁MA", "▁HA Y ▁O MA"),
             listOf("▁HE Y ▁A L MA", "▁HE ▁O MA", "▁HE Y ▁OH ▁MY", "▁HE Y ▁A L MO"),
-        ),
-        OkayOma(
+        )
+
+    private val OKAY_OMA =
+        Phrase(
+            "OkayOma",
             "okay oma",
             listOf("▁OKAY ▁O MA", "▁O K ▁O MA", "▁OKAY ▁OH MA", "▁O K ▁OH MA", "▁OKAY O MA"),
             listOf("▁OKAY ▁A L MA", "▁O K LA MA", "▁O K ▁A L MA", "▁OKAY ▁OH ▁MY", "▁O K ▁OH ▁MY"),
-        ),
-        HeyComputer("hey computer", listOf("▁HE Y ▁COMP U TER", "▁HE ▁COMP U TER", "▁HA Y ▁COMP U TER"), listOf("▁THEY ▁COMP U TER", "▁TAKE ▁COMP U TER")),
-        ;
+        )
 
-        val word get() = WakeVoices.Word(name, said)
+    private val HEY_COMPUTER = Phrase("HeyComputer", "hey computer", listOf("▁HE Y ▁COMP U TER", "▁HE ▁COMP U TER", "▁HA Y ▁COMP U TER"), listOf("▁THEY ▁COMP U TER", "▁TAKE ▁COMP U TER"))
 
-        val stop get() = if (this == HeyComputer) WakeVoices.Word("StopComputer", "computer, stop") else WakeVoices.Word("StopOma", "oma, stop")
+    val phrases = listOf(HEY_OMA, OKAY_OMA, HEY_COMPUTER)
+
+    fun phrase(
+        name: String?,
+        said: String?,
+    ): Phrase = if (name == OWN) own(said.orEmpty()) ?: HEY_OMA else phrases.firstOrNull { it.name == name } ?: HEY_OMA
+
+    fun own(said: String): Phrase? {
+        val words = said.lowercase().replace(NOT_WORDS, " ").trim().split(' ').filter { it.isNotEmpty() }
+        if (words.size !in 1..MOST_WORDS || words.sumOf { it.length } < LEAST_LETTERS || words.any { it == "stop" }) return null
+        val clean = words.joinToString(" ")
+        return phrases.firstOrNull { it.said == clean } ?: Phrase(OWN, clean)
     }
+
+    fun easilyMistaken(phrase: Phrase): Boolean = phrase.own && VOWELS.findAll(phrase.said).count() < LEAST_SYLLABLES
+
+    private val NOT_WORDS = Regex("[^\\p{L}\\p{N}']+")
+    private val VOWELS = Regex("[aeiouyà-ÿ]+")
+    private const val MOST_WORDS = 4
+    private const val LEAST_LETTERS = 4
+    private const val LEAST_SYLLABLES = 3
 
     const val CLEAR = "clear"
     const val CLOSE = "close"

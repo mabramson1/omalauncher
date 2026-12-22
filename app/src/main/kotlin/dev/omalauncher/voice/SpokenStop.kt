@@ -1,19 +1,31 @@
 package dev.omalauncher.voice
 
 internal object SpokenStop {
+    @Volatile private var ownCall: Regex? = null
+
+    @Volatile private var ownName: Regex? = null
+
+    fun answersTo(phrase: String?) {
+        val name = phrase?.removePrefix("hey ")?.removePrefix("okay ")
+        ownCall = name?.let { Regex("^\\W*(?:(?:hey|hay|hi|ok|okay)\\W+)?${spelled(it)}(?![\\p{L}\\p{N}'])$PAUSE", RegexOption.IGNORE_CASE) }
+        ownName = name?.let { Regex(" ${spelled(it)}$", RegexOption.IGNORE_CASE) }
+    }
+
+    private fun spelled(name: String) = name.split(' ').joinToString("[\\s,.!?…-]+", transform = Regex::escape)
+
     fun matches(said: String): Boolean = plain(said).let { STOP.matches(it) || SOFT.matches(it) }
 
     fun firm(said: String): Boolean = STOP.matches(plain(said))
 
     fun hushes(said: String): Boolean = HUSH.matches(plain(said))
 
-    fun unnamed(said: String): String = said.replaceFirst(CALLED, "").replaceFirst(NAMED, "").trimStart()
+    fun unnamed(said: String): String = (ownCall?.let { said.replaceFirst(it, "") } ?: said).replaceFirst(CALLED, "").replaceFirst(NAMED, "").trimStart()
 
     fun afterTheCall(
         said: String,
         names: List<String> = emptyList(),
     ): String? {
-        val call = CALL.find(said) ?: names.firstNotNullOfOrNull { Regex("(?<![\\p{L}\\p{N}'])${it.split(' ').joinToString("[\\s,.!?…-]+", transform = Regex::escape)}(?![\\p{L}\\p{N}'])$PAUSE", RegexOption.IGNORE_CASE).find(said) }
+        val call = CALL.find(said) ?: names.firstNotNullOfOrNull { Regex("(?<![\\p{L}\\p{N}'])${spelled(it)}(?![\\p{L}\\p{N}'])$PAUSE", RegexOption.IGNORE_CASE).find(said) }
         return call?.let { said.substring(it.range.last + 1).trimStart() }
     }
 
@@ -24,7 +36,7 @@ internal object SpokenStop {
             .filter { it.count(Char::isLetter) >= NAME_LETTERS && it.count { c -> c == ' ' } < NAME_WORDS }.distinct()
 
     private fun plain(said: String): String =
-        unnamed(said).lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim().replace(LAST_NAME, "").trim()
+        unnamed(said).lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim().replace(LAST_NAME, "").let { t -> ownName?.let { t.replace(it, "") } ?: t }.trim()
 
     private val MENTIONED = Regex("\\bstop\\b", RegexOption.IGNORE_CASE)
     private const val NAME_LETTERS = 5

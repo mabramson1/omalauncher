@@ -33,6 +33,8 @@ enum class Orb(
     Share("orbShare", "share", true),
     FastPath("orbFastPath", "fastPath", true),
     Quick("orbQuick", "quick", true),
+    Learn("orbLearn", "learn", true),
+    Handoff("orbHandoff", "handoff", true),
     Conversation("orbConversation", "conversation", true),
     BargeIn("orbBargeIn", "bargeIn", true),
     Gemini("orbGemini", "gemini", true),

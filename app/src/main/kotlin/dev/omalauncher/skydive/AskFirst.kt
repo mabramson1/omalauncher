@@ -33,6 +33,20 @@ internal object AskFirst {
         }
     }
 
+    fun mayRepeat(trail: List<List<String>>): Boolean {
+        val searches = trail.any { step -> step.any(SEARCH::containsMatchIn) }
+        return trail.isNotEmpty() &&
+            trail.none { step ->
+                when (step.firstOrNull()) {
+                    "tap", "hold" -> step.drop(1).any(::risky)
+                    "enter" -> !searches
+                    "key" -> step.getOrNull(1).equals("enter", ignoreCase = true) && !searches
+                    "do", "run" -> true
+                    else -> false
+                }
+            }
+    }
+
     private fun replayed(step: List<String>): Boolean =
         when (step.firstOrNull()) {
             "tap", "hold" -> step.drop(1).any(::risky)

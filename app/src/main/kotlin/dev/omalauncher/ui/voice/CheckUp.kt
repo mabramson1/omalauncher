@@ -273,6 +273,7 @@ private fun wakeWord(session: VoiceSession): Finding {
         status == null -> Finding(name, Health.Bad, stringResource(R.string.voice_wake_off), stringResource(R.string.check_start)) { WakeWordService.sync(context) }
         status == R.string.voice_wake_no_microphone || status == R.string.voice_wake_muted || status == R.string.voice_wake_broken -> Finding(name, Health.Bad, stringResource(status))
         status == R.string.voice_wake_saver || status == R.string.voice_wake_call -> Finding(name, Health.Could, stringResource(status))
+        session.wakePhrase.own && !WakeVoices.knows(context, session.wakePhrase.word) -> Finding(name, Health.Bad, stringResource(R.string.voice_wake_own_teach, session.wakePhrase.said))
         !WakeVoices.knows(context, session.wakePhrase.word) -> Finding(name, Health.Could, stringResource(R.string.check_wake_teach))
         else -> Finding(name, Health.Good, stringResource(R.string.voice_teach_known))
     }

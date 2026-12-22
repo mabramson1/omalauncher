@@ -77,6 +77,7 @@ import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.system.LiveUpdates
 import dev.omalauncher.system.QuickPhone
+import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.system.Routines
 import dev.omalauncher.terminal.TerminalLibrary
 import dev.omalauncher.theme.Style
@@ -235,7 +236,7 @@ class Runtime(
         ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, skydiveConsent, save = { _, _ -> null }, tasks = screenTasks, swift = true, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) })
     }
 
-    private val skydiveHolder = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }, { voice.orb(Orb.SkydiveInstant) }, { voice.orb(Orb.SkydiveTouch) }, screenTasks::steps, skydiveExtras()) }
+    private val skydiveHolder: Lazy<Skydive> = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }, { voice.orb(Orb.SkydiveInstant) }, { voice.orb(Orb.SkydiveTouch) }, screenTasks::steps, skydiveExtras()) }
 
     private fun skydiveExtras() =
         Skydive.Extras(
@@ -250,12 +251,14 @@ class Runtime(
             quick = { quickPhone.does(it) },
         )
 
-    private val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
+    val readAloud: ReadAloud by lazy { ReadAloud(context, scope, { voice }, speaker, { widgets.services.notifications }) { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off } }
 
-    val skydive by skydiveHolder
+    internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
 
-    fun startSkydive(): Boolean {
-        if (!ScreenAgent.declared(context) || !skydive.start()) return false
+    val skydive: Skydive by skydiveHolder
+
+    fun startSkydive(first: String? = null): Boolean {
+        if (!ScreenAgent.declared(context) || !skydive.start(first)) return false
         VoiceActivity.front?.backInstantly()
         return true
     }
@@ -385,7 +388,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive, ::stopScreen, { quickPhone.does(it) }).also(::showVoiceLive).also(::sampleScreen) }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive, ::stopScreen, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.content.res.Resources
 import android.media.AudioManager
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -34,6 +35,7 @@ import dev.omalauncher.voice.WakeWordModel
 
 class WakeWordService : Service() {
     private val main = Handler(Looper.getMainLooper())
+    private val whileLocked by lazy { LockedVoice(this, runtime) }
     private var wake: WakeWord? = null
     private var listeningFor: List<Any>? = null
     private val runtime get() = (application as App).runtime
@@ -98,7 +100,7 @@ class WakeWordService : Service() {
             override fun woken(lead: Lead) {
                 main.post {
                     runtime.voice.log.note("heard the wake word")
-                    if (trying) heardATry(lead) else runtime.woken(lead)
+                    if (trying) heardATry(lead) else if (locked) whileLocked.woken(lead) else runtime.woken(lead)
                 }
             }
 
@@ -114,12 +116,20 @@ class WakeWordService : Service() {
             }
         }
 
+    private val locked get() = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    private fun resting(): Boolean {
+        val lit = getSystemService(PowerManager::class.java)?.isInteractive == true
+        if (lit && !locked) return false
+        return !runtime.voice.whileLocked || !(lit || getSystemService(BatteryManager::class.java)?.isCharging == true)
+    }
+
     private fun why(): Int? =
         when {
-            getSystemService(PowerManager::class.java)?.isInteractive != true || getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true -> R.string.voice_wake_locked
+            resting() -> R.string.voice_wake_locked
             getSystemService(PowerManager::class.java)?.isPowerSaveMode == true -> R.string.voice_wake_saver
             getSystemService(AudioManager::class.java)?.mode != AudioManager.MODE_NORMAL -> R.string.voice_wake_call
-            Speech.listeningAnywhere || learning -> R.string.voice_wake_talking
+            Speech.listeningAnywhere || learning || runtime.voice.apart -> R.string.voice_wake_talking
             runtime.speaker.speaking && runtime.voice.let { it.orb(Orb.BargeIn) && !it.typing && (it.talkHere || VoiceActivity.front != null) } -> R.string.voice_wake_speaking
             else -> null
         }

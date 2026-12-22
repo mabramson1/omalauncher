@@ -29,6 +29,8 @@ import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
 import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.Proot
+import dev.omalauncher.linux.ScreenTasks
+import dev.omalauncher.skydive.AskFirst
 import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
 import kotlinx.coroutines.CancellationException
@@ -60,10 +62,17 @@ class VoiceSession(
     private val fastPath: (String) -> String? = { null },
     private val geminiLive: () -> Boolean = { false },
     private val goLive: () -> Boolean = { false },
-    private val skydive: () -> Boolean = { false },
+    private val skydive: (String?) -> Boolean = { false },
     private val stopScreen: () -> Unit = {},
     private val quick: suspend (Quick) -> Quick.Done? = { null },
+    private val canSkydive: () -> Boolean = { false },
+    private val tasks: Tasks? = null,
 ) {
+    class Tasks(
+        val knows: (String) -> Boolean,
+        val keep: (String, List<List<String>>) -> Boolean,
+    )
+
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
     /**
@@ -349,11 +358,42 @@ class VoiceSession(
 
     fun orb(o: Orb): Boolean = orbs.getValue(o).value
 
-    internal var wakePhrase by mutableStateOf(WakeWordModel.Phrase.entries.firstOrNull { it.name == saved?.optString("wakePhrase") } ?: WakeWordModel.Phrase.HeyOma)
+    internal var wakePhrase by mutableStateOf(WakeWordModel.phrase(saved?.optString("wakePhrase"), saved?.optString("wakeWords")))
         private set
 
     internal fun useWakePhrase(p: WakeWordModel.Phrase) {
         wakePhrase = p
+        SpokenStop.answersTo(p.said.takeIf { p.own })
+        saveSettings()
+    }
+
+    init {
+        SpokenStop.answersTo(wakePhrase.said.takeIf { wakePhrase.own })
+    }
+
+    var readsMessages by mutableStateOf(saved?.optBoolean("readsMessages") == true)
+        private set
+
+    var readsFrom by mutableStateOf(saved?.optJSONArray("readsFrom")?.let { a -> (0 until a.length()).map(a::optString).toSet() } ?: emptySet<String>())
+        private set
+
+    fun useReadsMessages(on: Boolean) {
+        readsMessages = on
+        saveSettings()
+    }
+
+    fun useReadsFrom(people: Set<String>) {
+        readsFrom = people
+        saveSettings()
+    }
+
+    var apart by mutableStateOf(false)
+
+    internal var whileLocked by mutableStateOf(saved?.optBoolean("whileLocked") == true)
+        private set
+
+    internal fun useWhileLocked(on: Boolean) {
+        whileLocked = on
         saveSettings()
     }
 
@@ -435,6 +475,7 @@ class VoiceSession(
     }
 
     fun askWhenAttached(text: String) {
+        if (settledOffer(text)) return
         val q = quickOf(text) ?: return askAgent(text)
         hushed = false
         held = null
@@ -486,7 +527,93 @@ class VoiceSession(
         looked = null
     }
 
+    private class Offer(
+        val id: String,
+        val yes: () -> Unit,
+        val no: () -> Unit,
+        val late: () -> Unit,
+    )
+
+    private var offer: Offer? = null
+
+    private fun offer(
+        label: String,
+        late: () -> Unit = {},
+        no: () -> Unit = {},
+        yes: () -> Unit,
+    ) {
+        val o = Offer("$OFFER${SystemClock.uptimeMillis()}", yes, no, late)
+        offer = o
+        approvals += Approval(o.id, Act(Act.Verb.Tool), label, label, "", null, listOf(str(R.string.voice_yes), str(R.string.voice_no)))
+        settle()
+        say(label)
+        scope.launch {
+            delay(OFFER_MS)
+            if (offer !== o) return@launch
+            withdrawOffer()
+            o.late()
+        }
+    }
+
+    private fun withdrawOffer() {
+        val o = offer ?: return
+        offer = null
+        approvals.removeAll { it.id == o.id }
+        settle()
+    }
+
+    private fun settledOffer(text: String): Boolean {
+        val o = offer ?: return false
+        val said = SpokenStop.unnamed(text).trim()
+        val no = YesNo.NO.containsMatchIn(said)
+        val yes = !no && YesNo.YES.containsMatchIn(said)
+        withdrawOffer()
+        hushed = false
+        held = null
+        if (yes) o.yes() else if (no) o.no()
+        return yes || no
+    }
+
+    private val declined by lazy { runCatching { JSONArray(File(dir, "offers.json").readText()).let { a -> (0 until a.length()).map(a::optString) } }.getOrDefault(emptyList()).toMutableList() }
+
+    private fun offerToKeep() {
+        val t = tasks ?: return
+        if (!orb(Orb.Learn) || approvals.isNotEmpty() || typing) return
+        val run = history.runs.firstOrNull()?.takeIf { it.outcome == TaskHistory.Outcome.Done } ?: return
+        val name = ScreenTasks.named(run.asked).takeIf(ScreenTasks::valid) ?: return
+        val times = history.times(run.asked)
+        if (times < TIMES_TO_OFFER || !AskFirst.mayRepeat(run.trail) || t.knows(run.asked) || declined.any { TaskHistory.alike(it, run.asked) }) return
+        offer(
+            str(R.string.voice_offer_keep, run.asked.trim().trimEnd('.', '!', '?'), times),
+            no = {
+                declined += run.asked
+                writeFile(File(dir, "offers.json"), JSONArray(declined.takeLast(MOST_DECLINED)).toString())
+            },
+        ) {
+            if (!t.keep(name, run.trail)) return@offer
+            transcript += Entry("note", str(R.string.voice_offer_kept, name))
+            saveTranscript()
+            say(str(R.string.voice_offer_kept_say))
+        }
+    }
+
     private fun askAgent(text: String) {
+        val said = SpokenStop.unnamed(text).trim()
+        if (orb(Orb.Handoff) && orb(Orb.Skydive) && !busy && !typing && approvals.isEmpty() && LIVE.containsMatchIn(said) && !SKYDIVE.containsMatchIn(said) && canSkydive()) {
+            hushed = false
+            held = null
+            return offer(str(R.string.voice_offer_skydive), late = { send(text) }, no = { send(text) }) {
+                transcript += Entry("you", said)
+                transcript += Entry("note", str(R.string.skydive_note))
+                saveTranscript()
+                dropGlances()
+                skydive(said)
+            }
+        }
+        send(text)
+    }
+
+    private fun send(text: String) {
         attachVideo()
         whenAttached { ask(text, auto = false) }
     }
@@ -662,7 +789,7 @@ class VoiceSession(
         held = null
         if (!auto) log.asked(said, typing)
         if (!auto) autoTurns = 0
-        if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && SKYDIVE.containsMatchIn(said) && skydive()) {
+        if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && SKYDIVE.containsMatchIn(said) && skydive(requestIn(said))) {
             transcript += Entry("you", said)
             transcript += Entry("note", str(R.string.skydive_note))
             saveTranscript()
@@ -844,6 +971,7 @@ class VoiceSession(
     }
 
     fun stop() {
+        withdrawOffer()
         autoTurns = MAX_AUTO_TURNS
         log.note("stop")
         log.ended("stopped")
@@ -944,6 +1072,10 @@ class VoiceSession(
         answer: String?,
     ) {
         val a = approvals.firstOrNull { it.id == id } ?: return
+        offer?.takeIf { it.id == id }?.let { o ->
+            withdrawOffer()
+            return if (answer != null && YesNo.YES.containsMatchIn(answer)) o.yes() else o.no()
+        }
         approvals.remove(a)
         if (answer == null) {
             transcript += Entry("note", "✗ " + str(R.string.voice_skipped))
@@ -1169,6 +1301,7 @@ class VoiceSession(
 
     private fun dropWork() {
         if (approvals.isNotEmpty()) seen()
+        offer = null
         approvals.clear()
         turns = 0
         endReply()
@@ -1344,6 +1477,7 @@ class VoiceSession(
                             unseen = notice ?: answerTo(transcript)
                             if (e.error == null && !e.cancelled) say(spoken(R.string.voice_say_done))
                         }
+                        if (!goingOn && prompted && e.error == null && !e.cancelled) offerToKeep()
                         scheduleIdleStop()
                     }
                 }
@@ -1498,7 +1632,7 @@ class VoiceSession(
     private fun saveSettings() =
         writeFile(
             settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, "onlyMe" to onlyMe, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
+            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, "onlyMe" to onlyMe, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name, "wakeWords" to wakePhrase.said, "whileLocked" to whileLocked, "readsMessages" to readsMessages, "readsFrom" to JSONArray(readsFrom.toList())).toString(),
         )
 
     private fun writeFile(
@@ -1540,7 +1674,22 @@ class VoiceSession(
         private const val AUTO_NOTES =
             "When you finish something on the screen and learned what would make the next time quicker in that app (where a button is, an intro or ad to skip, a setting like game speed), " +
                 "keep it in one line with `omalauncher screen note <text>` while the app is in front; skip it when there's nothing new."
+        private const val OFFER = "offer:"
+        private const val OFFER_MS = 45_000L
+        private const val TIMES_TO_OFFER = 3
+        private const val MOST_DECLINED = 60
         private val SKYDIVE = Regex("\\b(sky ?dive|skydive mode)\\b", RegexOption.IGNORE_CASE)
+        private val WITH_SKYDIVE = Regex("(?:\\s*,?\\s*\\b(?:with|using|in|on|through)\\s+(?:the\\s+)?sky ?dive(?:\\s+mode)?)|(?:\\b(?:please\\s+)?(?:(?:start|open|turn on|use|launch|switch to|go to|hand (?:it|this|that) to|ask)\\s+)?(?:the\\s+)?sky ?dive(?:\\s+mode)?\\s*(?:,|:|\\band\\b|\\bto\\b|\\bfor\\b)?\\s*)", RegexOption.IGNORE_CASE)
+        private val LIVE =
+            Regex(
+                "\\b(?:(?:walk|talk|guide|take) me through|show me (?:how|where) to|help me (?:fill|navigate|use|set up|get through|play)|play (?:\\S+ ){1,3}(?:for|with) me|let['’]s play|do (?:this|it) with me|" +
+                    "(?:watch|look at) (?:this|my screen|the screen) (?:and|while)|(?:swipe|scroll) through (?:my|the|this|these)|keep (?:playing|swiping|tapping))\\b",
+                RegexOption.IGNORE_CASE,
+            )
+
+        internal fun live(said: String) = LIVE.containsMatchIn(said)
+
+        internal fun requestIn(said: String): String? = said.replace(WITH_SKYDIVE, " ").trim().trim(',', '.', ' ').takeIf { it.split(Regex("\\s+")).size >= 2 }
         private const val GEMINI_HANDS =
             "Gemini Live is open: the user is talking with Gemini, which sees the screen and answers out loud. You're the hands: do on the screen what the user asks, " +
                 "keep your reply to a few words since Gemini does the talking, and don't repeat what Gemini says."

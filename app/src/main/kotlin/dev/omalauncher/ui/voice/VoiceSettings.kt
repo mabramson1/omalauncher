@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,12 +39,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
 import dev.omalauncher.ScreenAgent
@@ -47,6 +54,7 @@ import dev.omalauncher.Skydive
 import dev.omalauncher.WakeWordService
 import dev.omalauncher.linux.ScreenTasks
 import dev.omalauncher.system.AppLanguage
+import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
@@ -81,6 +89,7 @@ internal fun VoiceSettings(
     speaker: Speaker,
     tasks: ScreenTasks? = null,
     skydive: Skydive? = null,
+    readAloud: ReadAloud? = null,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -297,6 +306,7 @@ internal fun VoiceSettings(
                 OrbSwitch(session, Orb.Video, R.string.voice_video, R.string.voice_video_hint)
                 if (session.orb(Orb.Video)) OrbSwitch(session, Orb.Watch, R.string.voice_watch, R.string.voice_watch_hint)
             }
+            if (readAloud != null) Section(stringResource(R.string.voice_section_messages)) { MessagesSetting(session, readAloud) }
             Section(stringResource(R.string.voice_section_more)) {
                 OrbSwitch(session, Orb.Share, R.string.voice_share, R.string.voice_share_hint)
                 if (WakeWordService.declared(context)) WakeWordSetting(session)
@@ -489,11 +499,12 @@ private fun WakeWordSetting(session: VoiceSession) {
             }
             if (on) {
                 WakeWordTry(session.wakePhrase.said)
-                Row { for (p in WakeWordModel.Phrase.entries) Chip(p.said, if (p == session.wakePhrase) Palette.accent else Palette.muted) { session.useWakePhrase(p) } }
+                PhrasePicker(session)
                 if (downloaded && context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
                     WakeVoiceSetting(session.wakePhrase.word, R.string.voice_teach_hint, R.string.voice_teach_known)
                     WakeVoiceSetting(session.wakePhrase.stop, R.string.voice_teach_stop_hint, R.string.voice_teach_stop_known)
                     OnlyMeSetting(session)
+                    LockedSetting(session)
                 }
                 when {
                     files.downloading -> Note(if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Palette.muted)
@@ -506,6 +517,87 @@ private fun WakeWordSetting(session: VoiceSession) {
             Note(stringResource(R.string.voice_wake_hint, files.size(context, files.size)), Palette.muted)
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PhrasePicker(session: VoiceSession) {
+    val now = session.wakePhrase
+    var writing by remember { mutableStateOf(false) }
+    val typed = rememberTextFieldState()
+    FlowRow {
+        for (p in WakeWordModel.phrases) Chip(p.said, if (p == now) Palette.accent else Palette.muted) { session.useWakePhrase(p) }
+        Chip(if (now.own) now.said else stringResource(R.string.voice_wake_own), if (now.own) Palette.accent else Palette.muted) { writing = !writing }
+    }
+    if (writing) {
+        BasicTextField(
+            state = typed,
+            textStyle = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small),
+            cursorBrush = SolidColor(Palette.accent),
+            lineLimits = TextFieldLineLimits.SingleLine,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).border(1.dp, Palette.muted, LauncherStyle.shape(6.dp)).padding(8.dp),
+        )
+        val own = WakeWordModel.own(typed.text.toString())
+        Note(stringResource(if (typed.text.isNotBlank() && own == null) R.string.voice_wake_own_bad else R.string.voice_wake_own_hint), Palette.muted)
+        if (own != null) {
+            if (WakeWordModel.easilyMistaken(own)) Note(stringResource(R.string.voice_wake_own_short), Palette.named("yellow") ?: Palette.accent)
+            BracketAction(stringResource(R.string.voice_wake_own_use, own.said), Palette.accent) {
+                session.useWakePhrase(own)
+                typed.clearText()
+                writing = false
+            }
+        }
+    }
+    val context = LocalContext.current
+    val known = remember(now, WakeVoices.changes) { WakeVoices.knows(context, now.word) }
+    if (now.own && !known) Note(stringResource(R.string.voice_wake_own_teach, now.said), Palette.named("yellow") ?: Palette.accent)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MessagesSetting(
+    session: VoiceSession,
+    readAloud: ReadAloud,
+) {
+    val context = LocalContext.current
+    val allowed = rememberOnResume { NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName) }
+    LaunchedEffect(session.readsMessages) { readAloud.sync() }
+    Setting(stringResource(R.string.voice_messages)) {
+        Row { OnOff(session.readsMessages, session::useReadsMessages) }
+        Note(stringResource(R.string.voice_messages_hint), Palette.muted)
+    }
+    if (!session.readsMessages) return
+    if (!allowed) {
+        Note(stringResource(R.string.voice_messages_access), Palette.named("yellow") ?: Palette.accent)
+        BracketAction(stringResource(R.string.check_open_settings), Palette.accent) { runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    }
+    Setting(stringResource(R.string.voice_messages_from)) {
+        FlowRow {
+            Chip(stringResource(R.string.voice_messages_everyone), if (session.readsFrom.isEmpty()) Palette.accent else Palette.muted) { session.useReadsFrom(emptySet()) }
+            for (name in (session.readsFrom + readAloud.senders).distinct()) {
+                val on = name in session.readsFrom
+                Chip(name, if (on) Palette.accent else Palette.muted) { session.useReadsFrom(if (on) session.readsFrom - name else session.readsFrom + name) }
+            }
+        }
+        Note(stringResource(R.string.voice_messages_from_hint), Palette.muted)
+    }
+}
+
+@Composable
+private fun <T> rememberOnResume(read: () -> T): T {
+    var value by remember { mutableStateOf(read()) }
+    LifecycleResumeEffect(Unit) {
+        value = read()
+        onPauseOrDispose {}
+    }
+    return value
+}
+
+@Composable
+private fun LockedSetting(session: VoiceSession) {
+    Note(stringResource(R.string.voice_while_locked), Palette.muted)
+    Row { OnOff(session.whileLocked, session::useWhileLocked) }
+    Note(stringResource(R.string.voice_while_locked_hint), Palette.muted)
 }
 
 @Composable
@@ -615,6 +707,8 @@ private val SCREEN_EXTRAS =
 private val CONVERSATION =
     listOf(
         Triple(Orb.Quick, R.string.voice_quick, R.string.voice_quick_hint),
+        Triple(Orb.Learn, R.string.voice_learn, R.string.voice_learn_hint),
+        Triple(Orb.Handoff, R.string.voice_handoff, R.string.voice_handoff_hint),
         Triple(Orb.AutoModel, R.string.voice_auto_model, R.string.voice_auto_model_hint),
         Triple(Orb.Conversation, R.string.voice_conversation, R.string.voice_conversation_hint),
         Triple(Orb.BargeIn, R.string.voice_barge_in, R.string.voice_barge_in_hint),

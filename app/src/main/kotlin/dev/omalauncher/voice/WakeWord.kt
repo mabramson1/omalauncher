@@ -131,7 +131,7 @@ internal class WakeWord(
 
     private fun loop() {
         val wake =
-            runCatching { Ear("wake", WakeWordModel.lines(phrase)) }.getOrElse {
+            runCatching { if (phrase.own) null else Ear("wake", WakeWordModel.lines(phrase)) }.getOrElse {
                 Log.w(TAG, "can't load the wake word model", it)
                 running = false
                 events.state(State.Broken)
@@ -148,6 +148,7 @@ internal class WakeWord(
         val tail = Tail(RATE * TAIL_S)
         val chunk = FloatArray(CHUNK)
         var wokenAt = 0L
+        val names = print?.heardAs.orEmpty() + if (phrase.own) listOf(phrase.said) else emptyList()
         var closeAt = 0L
         var againAt = 0L
         var handing = false
@@ -155,7 +156,7 @@ internal class WakeWord(
             while (running) {
                 if (!handing && events.paused()) {
                     release()
-                    wake.reset()
+                    wake?.reset()
                     stop?.reset()
                     mine?.reset()
                     myStop?.reset()
@@ -204,14 +205,14 @@ internal class WakeWord(
                     if (told) {
                         stopAt = 0
                         stopAgainAt = now + AGAIN_MS
-                        wake.reset()
+                        wake?.reset()
                         wokenAt = 0
                         events.stopped()
                         continue
                     }
                 }
                 if (closeAt == 0L && wokenAt == 0L) {
-                    when (wake.hears(samples)) {
+                    when (wake?.hears(samples)) {
                         null -> Unit
                         WakeWordModel.CLOSE -> closeAt = now
                         else -> wokenAt = now
@@ -223,21 +224,21 @@ internal class WakeWord(
                 if (closeAt > 0 && now - closeAt >= REST_MS) {
                     closeAt = 0
                     againAt = now + AGAIN_MS
-                    if (hears(tail.copy()) { SpokenStop.afterTheCall(it, print?.heardAs.orEmpty()) != null }) wokenAt = now else events.almost()
+                    if (hears(tail.copy()) { SpokenStop.afterTheCall(it, names) != null }) wokenAt = now else events.almost()
                 }
                 if (wokenAt > 0 && (!working || now - wokenAt >= STOP_FOLLOWS_MS)) {
                     if (speaker != null && !itsMe(speaker, tail.copy())) {
                         wokenAt = 0
                         againAt = now + AGAIN_MS
-                        wake.reset()
+                        wake?.reset()
                         events.almost()
                         continue
                     }
                     handing = true
                     wokenAt = now
-                    wake.reset()
+                    wake?.reset()
                     againAt = now + AGAIN_MS
-                    events.woken(Lead(tail, called = true, print?.heardAs.orEmpty(), ::release))
+                    events.woken(Lead(tail, called = true, names, ::release))
                 }
                 if (handing) stop?.reset()
             }
@@ -245,7 +246,7 @@ internal class WakeWord(
             running = false
         } finally {
             release()
-            wake.release()
+            wake?.release()
             stop?.release()
             speaker?.release()
         }
