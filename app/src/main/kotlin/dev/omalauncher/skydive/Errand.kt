@@ -92,8 +92,8 @@ internal class Errand(
                         is Line.Step -> {
                             val shown = shown(line.words)
                             var why = inTurn { hands.step(line.words, v, later = steps > 0) }
-                            if (why?.startsWith(Autopilot.ASKS) == true) {
-                                val label = why.removePrefix(Autopilot.ASKS)
+                            if (why?.startsWith(Spot.ASKS) == true) {
+                                val label = why.removePrefix(Spot.ASKS)
                                 if (!allowed(label)) return End(How.Stuck, "the user said no to \"$label\"; don't do it")
                                 why = inTurn { hands.step(line.words, v, later = steps > 0, yesTo = label) }
                             }

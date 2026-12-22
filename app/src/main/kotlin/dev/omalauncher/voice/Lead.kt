@@ -37,6 +37,9 @@ internal class Tail(
         return out
     }
 
+    @Synchronized
+    fun last(samples: Int): FloatArray = copy().let { it.copyOfRange(maxOf(0, it.size - samples), it.size) }
+
     private fun trim(to: Int) {
         while (chunks.isNotEmpty() && size - chunks.first().size >= to) size -= chunks.removeFirst().size
     }

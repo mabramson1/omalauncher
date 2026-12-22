@@ -14,7 +14,7 @@ class LiveProtocolTest {
         assertEquals("h1", setup.getJSONObject("sessionResumption").getString("handle"))
         assertTrue(setup.getJSONObject("contextWindowCompression").has("slidingWindow"))
         val names = setup.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("name") } }
-        assertTrue(names.containsAll(listOf("read_screen", "tap", "type_text", "steps", "draw", "game")))
+        assertTrue(names.containsAll(listOf("read_screen", "tap", "type_text", "steps", "draw", LiveProtocol.DO_IT)))
         assertFalse(JSONObject(LiveProtocol.setup("m", "x", null)).getJSONObject("setup").getJSONObject("sessionResumption").has("handle"))
     }
 
@@ -69,7 +69,7 @@ class LiveProtocolTest {
     }
 
     @Test fun toolsBlockSoSpeakingOverThemStopsThem() {
-        fun tools(plain: Boolean) = JSONObject(LiveProtocol.setup("m", "x", null, plain = plain)).getJSONObject("setup").let { it to it.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").getJSONObject(1) }
+        fun tools(plain: Boolean) = JSONObject(LiveProtocol.setup("m", "x", null, plain = plain)).getJSONObject("setup").let { it to it.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").getJSONObject(2) }
         val (setup, tap) = tools(plain = false)
         assertEquals("BLOCKING", tap.getString("behavior"))
         assertEquals(500, setup.getJSONObject("realtimeInputConfig").getJSONObject("automaticActivityDetection").getInt("silenceDurationMs"))
@@ -77,13 +77,6 @@ class LiveProtocolTest {
         assertFalse(plainTap.has("behavior"))
         assertFalse(bare.has("realtimeInputConfig"))
         assertTrue(JSONObject(LiveProtocol.audioPaused()).getJSONObject("realtimeInput").getBoolean("audioStreamEnd"))
-    }
-
-    @Test fun theAutopilotAndTheThinkerAreOfferedOnlyWhenTheyAreOn() {
-        fun names(extras: Set<String>) =
-            JSONObject(LiveProtocol.setup("m", "x", null, extras = extras)).getJSONObject("setup").getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("name") } }
-        assertFalse(names(emptySet()).any { it == LiveProtocol.AUTOPILOT || it == LiveProtocol.THINK })
-        assertTrue(names(setOf(LiveProtocol.AUTOPILOT, LiveProtocol.THINK)).containsAll(listOf(LiveProtocol.AUTOPILOT, LiveProtocol.THINK, "tap")))
     }
 
     @Test fun aFailedConnectionNeverShowsTheKey() {

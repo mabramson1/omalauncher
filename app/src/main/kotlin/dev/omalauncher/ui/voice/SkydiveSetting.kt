@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -28,6 +29,7 @@ import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.voice.ParakeetModel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -62,6 +64,7 @@ internal fun SkydiveSetting(skydive: Skydive) {
         if (skydive.checking) BasicText(stringResource(R.string.skydive_key_checking), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         skydive.keyCheck?.let { (ok, said) -> BasicText(said, style = Mono.copy(color = if (ok) Palette.green else Palette.red, fontSize = TextSize.Small)) }
         skydive.error?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
+        KeenEars()
         val used = skydive.usage
         BasicText(
             if (used.listenedMs == 0L && used.frames == 0L) {
@@ -78,21 +81,33 @@ internal fun SkydiveSetting(skydive: Skydive) {
             Chip(stringResource(R.string.skydive_voice_default), if (skydive.voice == null) Palette.accent else Palette.muted) { skydive.useVoice(null) }
             for (v in Skydive.VOICES) Chip(v, if (skydive.voice == v) Palette.accent else Palette.muted) { skydive.useVoice(v) }
         }
-        BasicText(stringResource(R.string.skydive_language), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-        Row {
-            Chip(stringResource(R.string.style_on), if (skydive.matchLanguage) Palette.accent else Palette.muted) { skydive.useLanguage(true) }
-            Chip(stringResource(R.string.style_off), if (skydive.matchLanguage) Palette.muted else Palette.accent) { skydive.useLanguage(false) }
-        }
-        BasicText(stringResource(R.string.skydive_language_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         BasicText(stringResource(R.string.skydive_any_app), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row {
             Chip(stringResource(R.string.style_on), if (skydive.anyApp) Palette.accent else Palette.muted) { skydive.useAnyApp(true) }
             Chip(stringResource(R.string.style_off), if (skydive.anyApp) Palette.muted else Palette.accent) { skydive.useAnyApp(false) }
         }
         BasicText(stringResource(R.string.skydive_any_app_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        skydive.routes?.let { SkydiveRoutes(it) }
         if (skydive.hasLog) {
             Row(Modifier.offset(x = (-8).dp).padding(top = 8.dp)) { BracketAction(stringResource(R.string.skydive_log_share), Palette.accent) { skydive.sharedLog()?.let { shareFile(context, it) } } }
             BasicText(stringResource(R.string.skydive_log_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        }
+    }
+}
+
+@Composable
+private fun KeenEars() {
+    val context = LocalContext.current
+    val files = ParakeetModel.files
+    val locale = LocalConfiguration.current.locales[0]
+    files.changes
+    if (ParakeetModel.used(context, locale) || !ParakeetModel.speaks(locale)) return
+    BasicText(stringResource(R.string.skydive_ears), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.named("yellow") ?: Palette.accent, fontSize = TextSize.Small))
+    Row(Modifier.offset(x = (-8).dp)) {
+        when {
+            files.downloading -> BasicText(stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Modifier.offset(x = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            files.downloaded(context) -> BracketAction(stringResource(R.string.check_turn_on), Palette.accent) { files.setOn(context, true) }
+            else -> BracketAction(stringResource(R.string.check_download, files.size(context, files.size)), Palette.accent) { files.download(context) }
         }
     }
 }

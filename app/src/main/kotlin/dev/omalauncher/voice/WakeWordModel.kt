@@ -46,8 +46,8 @@ internal object WakeWordModel {
         Phrase(
             "HeyOma",
             "hey oma",
-            listOf("▁HE Y ▁O MA", "▁HE Y O MA", "▁HE Y ▁OH MA", "▁HE Y ▁OH ▁MA", "▁HE Y OM A", "▁HE Y ▁O ▁MA", "▁HA Y ▁O MA"),
-            listOf("▁HE Y ▁A L MA", "▁HE ▁O MA", "▁HE Y ▁OH ▁MY", "▁HE Y ▁A L MO"),
+            listOf("▁HE Y ▁O MA", "▁HE Y O MA", "▁HE Y ▁OH MA", "▁HE Y ▁OH ▁MA", "▁HE Y OM A", "▁HE Y ▁O ▁MA", "▁HA Y ▁O MA", "▁HI ▁O MA", "▁HI O MA", "▁HI ▁OH MA", "▁HI ▁OH ▁MA", "▁HI OM A", "▁HI ▁O ▁MA", "▁HIGH ▁O MA"),
+            listOf("▁HE Y ▁A L MA", "▁HE ▁O MA", "▁HE Y ▁OH ▁MY", "▁HE Y ▁A L MO", "▁HI ▁A L MA", "▁HI ▁OH ▁MY", "▁HIGH ▁OH ▁MA", "▁HI ▁A L MO"),
         )
 
     private val OKAY_OMA =

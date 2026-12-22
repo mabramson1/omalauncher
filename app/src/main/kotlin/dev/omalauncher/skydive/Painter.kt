@@ -4,38 +4,24 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.Typeface
 import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenView
 import java.io.ByteArrayOutputStream
-import java.util.Locale
 
 internal object Painter {
     fun jpeg(
-        now: Frames.Moment,
-        older: List<Frames.Moment>,
+        now: Pixels,
         view: ScreenView?,
         quality: Int,
     ): ByteArray {
-        val main = bitmap(now.pixels)
+        val main = bitmap(now)
         val size = maxOf(main.width, main.height) * TEXT
-        val layout = Frames.layout(main.width, main.height, older.size)
-        val plain = older.isEmpty() && view == null
-        val sheet = if (plain) main else Bitmap.createBitmap(layout.width, layout.height, Bitmap.Config.ARGB_8888)
-        if (!plain) {
+        val sheet = if (view == null) main else Bitmap.createBitmap(main.width, main.height, Bitmap.Config.ARGB_8888)
+        if (view != null) {
             val canvas = Canvas(sheet)
-            canvas.drawColor(Color.BLACK)
             canvas.drawBitmap(main, 0f, 0f, null)
-            for ((box, moment) in layout.older.zip(older)) {
-                val small = bitmap(moment.pixels)
-                canvas.drawBitmap(small, null, Rect(box.left, box.top, box.left + box.width, box.top + box.height), smooth)
-                small.recycle()
-                tag(canvas, String.format(Locale.ROOT, "%.1f s before", (now.at - moment.at) / 1000f), box.left.toFloat(), box.top.toFloat(), size)
-            }
-            if (view != null) {
-                if (view.nodes.isEmpty()) ruler(canvas, main.width, main.height, size) else for (t in Frames.tags(view, main.width, main.height, size)) tag(canvas, t.text, t.x, t.y, size)
-            }
+            if (view.nodes.isEmpty()) ruler(canvas, main.width, main.height, size) else for (t in Frames.tags(view, main.width, main.height, size)) tag(canvas, t.text, t.x, t.y, size)
         }
         val out = ByteArrayOutputStream()
         sheet.compress(Bitmap.CompressFormat.JPEG, quality, out)
@@ -90,8 +76,6 @@ internal object Painter {
             color = Color.YELLOW
             strokeWidth = 2f
         }
-
-    private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
 
     private const val TEXT = 0.015f
 }

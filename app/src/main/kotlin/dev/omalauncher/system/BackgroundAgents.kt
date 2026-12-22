@@ -29,14 +29,6 @@ class BackgroundAgents(
     private val nm = context.getSystemService(NotificationManager::class.java)
     private val ids = AtomicInteger(BASE_ID)
 
-    val thinker: String? get() = agent()?.takeIf { AgentHeadless.thought(it.first, "") != null }?.second
-
-    suspend fun think(question: String): String? {
-        val command = agent()?.let { AgentHeadless.thought(it.first, question) } ?: return null
-        val r = shell("cd ~ && $command", THINK_SECONDS)
-        return r.out.trim().ifEmpty { r.err.trim() }.ifEmpty { null }?.take(MAX_TEXT)
-    }
-
     fun run(
         ask: String,
         continuing: Boolean = false,
@@ -105,7 +97,6 @@ class BackgroundAgents(
         private const val CHANNEL = "agent-answers"
         private const val BASE_ID = 7_000
         private const val SECONDS = 600
-        private const val THINK_SECONDS = 240
         private const val MAX_TEXT = 6_000
         private const val TITLE = 60
     }

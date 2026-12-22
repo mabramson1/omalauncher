@@ -24,6 +24,11 @@ class SpokenStopTest {
         }
     }
 
+    @Test fun aNameHeardWrongBeforeStopIsStillAStop() {
+        for (said in listOf("Alma stop.", "Oh my stop.", "Omer, stop.", "Almost stop.", "Oma stopped.", "Hey on my stop.", "Hey you almost stopped it.", "O must stop.")) assertTrue(said, SpokenStop.sounds(said))
+        for (said in listOf("That's my stop.", "The bus stop", "He stopped by yesterday", "They stopped the heparin", "We almost stopped the drug", "Oma, stop the music", "it stopped")) assertFalse(said, SpokenStop.sounds(said))
+    }
+
     @Test fun beQuietOnlySilencesIt() {
         for (said in listOf("Be quiet", "stop talking", "Oma, shut up please", "Hey Oma, stop talking.")) {
             assertTrue(said, SpokenStop.hushes(said))
@@ -44,6 +49,12 @@ class SpokenStopTest {
     @Test fun onlyWhatFollowsTheWakeWordCounts() {
         for ((said, rest) in listOf("so yeah. Hey Oma, open Maps" to "open Maps", "Heyoma stop." to "stop.", "Haoma, call Dana" to "call Dana", "Okay, Alma." to "", "Hey computer what time is it" to "what time is it")) assertEquals(said, rest, SpokenStop.afterTheCall(said))
         for (said in listOf("Hey, almost done here, give me five more minutes.", "Okay, all my patients are seen", "Hey, oh my, that is a lot of proteinuria.", "I had a coma patient", "They Omar", "the diploma is on the wall", "Hey, oh man, I forgot")) assertEquals(said, null, SpokenStop.afterTheCall(said))
+    }
+
+    @Test fun itsCalledOnlyAtTheStartOfWhatsSaid() {
+        for (said in listOf("Hi Oma.", "Hioma.", "Hyoma", "Hey Oma!", "Highoma.", "Hi, Oma, open Maps", "Hey computer", "So, hey Oma.")) assertTrue(said, SpokenStop.calls(said))
+        for (said in listOf("Oma is my grandmother", "I told her all about it and then said hey Oma, open Maps", "Hi, how are you?", "Hi mom.", "Hey honey", "Hi Tom, are you there?", "")) assertFalse(said, SpokenStop.calls(said))
+        assertTrue(SpokenStop.calls("Pay, Homer.", listOf("pay homer")))
     }
 
     @Test fun whatWasSaidDuringTheHandoverIsKept() {

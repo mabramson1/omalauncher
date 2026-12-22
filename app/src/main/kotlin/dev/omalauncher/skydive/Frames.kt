@@ -5,45 +5,11 @@ import dev.omalauncher.linux.ScreenView
 import kotlin.math.abs
 
 internal object Frames {
-    class Moment(
-        val pixels: Pixels,
-        val at: Long,
-    )
-
     class Tag(
         val text: String,
         val x: Float,
         val y: Float,
     )
-
-    data class Box(
-        val left: Int,
-        val top: Int,
-        val width: Int,
-        val height: Int,
-    )
-
-    class Layout(
-        val width: Int,
-        val height: Int,
-        val older: List<Box>,
-    )
-
-    fun layout(
-        width: Int,
-        height: Int,
-        older: Int,
-    ): Layout {
-        if (older == 0) return Layout(width, height, emptyList())
-        if (width > height) {
-            val w = (width - GAP) / 2
-            val h = height * w / width
-            return Layout(width, height + GAP + h, List(older.coerceAtMost(2)) { Box(it * (w + GAP), height + GAP, w, h) })
-        }
-        val h = (height - GAP) / 2
-        val w = width * h / height
-        return Layout(width + GAP + w, height, List(older.coerceAtMost(2)) { Box(width + GAP, it * (h + GAP), w, h) })
-    }
 
     fun tags(
         view: ScreenView,
@@ -101,7 +67,6 @@ internal object Frames {
         b: IntArray,
     ): Int = a.indices.count { abs(a[it] - b[it]) > STEP } * 100 / a.size
 
-    const val GAP = 6
     private const val MOST = 0.5f
     private const val LETTER = 0.62f
     private const val MAX_TAGS = 40

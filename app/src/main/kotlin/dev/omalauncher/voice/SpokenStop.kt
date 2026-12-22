@@ -17,6 +17,8 @@ internal object SpokenStop {
 
     fun firm(said: String): Boolean = STOP.matches(plain(said))
 
+    fun sounds(said: String): Boolean = firm(said) || NEARLY.matches(words(said))
+
     fun hushes(said: String): Boolean = HUSH.matches(plain(said))
 
     fun unnamed(said: String): String = (ownCall?.let { said.replaceFirst(it, "") } ?: said).replaceFirst(CALLED, "").replaceFirst(NAMED, "").trimStart()
@@ -29,6 +31,11 @@ internal object SpokenStop {
         return call?.let { said.substring(it.range.last + 1).trimStart() }
     }
 
+    fun calls(
+        said: String,
+        names: List<String> = emptyList(),
+    ): Boolean = afterTheCall(said, names)?.let { rest -> said.trimEnd().length - rest.trimEnd().length <= CALL_LETTERS + (names.maxOfOrNull { it.length } ?: 0) } == true
+
     fun mentions(said: String): Boolean = MENTIONED.containsMatchIn(said)
 
     fun names(heard: List<String>): List<String> =
@@ -36,14 +43,17 @@ internal object SpokenStop {
             .filter { it.count(Char::isLetter) >= NAME_LETTERS && it.count { c -> c == ' ' } < NAME_WORDS }.distinct()
 
     private fun plain(said: String): String =
-        unnamed(said).lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim().replace(LAST_NAME, "").let { t -> ownName?.let { t.replace(it, "") } ?: t }.trim()
+        words(unnamed(said)).replace(LAST_NAME, "").let { t -> ownName?.let { t.replace(it, "") } ?: t }.trim()
+
+    private fun words(said: String): String = said.lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim()
 
     private val MENTIONED = Regex("\\bstop\\b", RegexOption.IGNORE_CASE)
     private const val NAME_LETTERS = 5
+    private const val CALL_LETTERS = 14
     private const val NAME_WORDS = 3
     private const val GREETING = "(?:hey|hay|hi|ok|okay|o\\.?k\\.?)\\W*"
-    private const val OMA = "omas?|oma's|omar|omer|ohma|oh ma|o ma|omma|uma|alma|homa"
-    private const val ONE_WORD = "he?oma|hey?oma|haoma|hayoma|ayoma|helma|okoma"
+    private const val OMA = "elma|omas?|oma's|omar|omer|ohma|oh ma|o ma|omma|uma|alma|homa"
+    private const val ONE_WORD = "he?oma|hey?oma|haoma|hayoma|hi?y?oma|highoma|hajoma|haima|hiama|ioma|ayoma|helma|okoma"
     private const val PAUSE = "[\\s,.!?…-]*"
     private val CALLED =
         Regex("^\\W*(?:$GREETING(?:$OMA|oh my|o my|computer)|$ONE_WORD)\\b$PAUSE", RegexOption.IGNORE_CASE)
@@ -57,6 +67,7 @@ internal object SpokenStop {
         "(?: (?:it|that|this|now|please|everything|all of it|there|here|right there|right now|right away|immediately|working|the task|this task|that task|the job|already|" +
             "doing (?:that|this|it)|what you're doing|what you are doing|whatever you're doing|thanks|thank you))*"
     private val STOP = Regex("$BEFORE(?:stop|halt|abort|quit|freeze)(?: (?:stop|halt))*$AFTER")
+    private val NEARLY = Regex("(?:(?:hey|they|you|oh?|on|i) )*(?:omas?|oma's|omar|omer|alma|elma|haoma|heyoma|almost|my|must) stop(?:ped)?(?: (?:it|that|now|please))*")
     private val SOFT = Regex("$BEFORE(?:cancel$AFTER|never ?mind(?: that)?|forget (?:it|that|about it)|(?:that's |that is )?enough|don't do (?:it|that))")
     private val HUSH = Regex("$BEFORE(?:stop (?:talking|speaking|reading)|be quiet|quiet|silence|shut up|hush)(?: (?:please|now))*")
 }

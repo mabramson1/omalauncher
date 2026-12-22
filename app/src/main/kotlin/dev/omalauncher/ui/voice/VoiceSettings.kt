@@ -143,7 +143,13 @@ internal fun VoiceSettings(
         BasicText(stringResource(R.string.voice_voice), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
         Column(Modifier.heightIn(max = (configuration.screenHeightDp * SCROLL_PART).dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CheckUp(session, speaker, skydive)
-            Section(stringResource(R.string.voice_section_speech), open = true) {
+            if (skydive != null && ScreenAgent.declared(context)) {
+                Section(stringResource(R.string.voice_section_skydive), open = true) {
+                    OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
+                    if (session.orb(Orb.Skydive)) SkydiveSetting(skydive)
+                }
+            }
+            Section(stringResource(R.string.voice_section_speech)) {
                 var pickLanguage by remember { mutableStateOf(false) }
                 Setting(stringResource(R.string.voice_language)) {
                     Box {
@@ -279,24 +285,6 @@ internal fun VoiceSettings(
                     }
                     for ((o, name, hint) in SCREEN_EXTRAS) OrbSwitch(session, o, name, hint)
                 }
-                Section(stringResource(R.string.voice_section_skydive)) {
-                    OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
-                    if (session.orb(Orb.Skydive) && skydive != null) {
-                        SkydiveSetting(skydive)
-                        OrbSwitch(session, Orb.SkydiveIdle, R.string.skydive_idle_setting, R.string.skydive_idle_setting_hint)
-                        OrbSwitch(session, Orb.SkydiveInstant, R.string.skydive_instant_setting, if (ParakeetModel.used(context, speaker.locale)) R.string.skydive_instant_setting_hint else R.string.skydive_instant_setting_slow)
-                        OrbSwitch(session, Orb.SkydiveFast, R.string.skydive_fast_setting, R.string.skydive_fast_setting_hint)
-                        if (session.orb(Orb.SkydiveFast)) OrbSwitch(session, Orb.SkydiveHead, R.string.skydive_head_setting, R.string.skydive_head_setting_hint)
-                        OrbSwitch(session, Orb.SkydiveTouch, R.string.skydive_touch_setting, R.string.skydive_touch_setting_hint)
-                        OrbSwitch(session, Orb.SkydiveMemory, R.string.skydive_memory_setting, R.string.skydive_memory_setting_hint)
-                        if (session.orb(Orb.SkydiveMemory)) skydive.routes?.let { SkydiveRoutes(it) }
-                        OrbSwitch(session, Orb.SkydiveAutopilot, R.string.skydive_autopilot_setting, R.string.skydive_autopilot_setting_hint)
-                        OrbSwitch(session, Orb.SkydiveThink, R.string.skydive_think_setting, if (skydive.thinker == null) R.string.skydive_think_setting_none else R.string.skydive_think_setting_hint)
-                        OrbSwitch(session, Orb.SkydiveNumbers, R.string.skydive_numbers_setting, R.string.skydive_numbers_setting_hint)
-                        OrbSwitch(session, Orb.SkydiveStrip, R.string.skydive_strip_setting, R.string.skydive_strip_setting_hint)
-                        OrbSwitch(session, Orb.SkydiveGame, R.string.skydive_game_setting, R.string.skydive_game_setting_hint)
-                    }
-                }
             } else {
                 Section(stringResource(R.string.voice_section_orb)) {
                     Setting(stringResource(R.string.voice_home_bubble)) {
@@ -307,7 +295,6 @@ internal fun VoiceSettings(
                     }
                 }
             }
-            Section(stringResource(R.string.voice_gemini_button)) { OrbSwitch(session, Orb.Gemini, R.string.voice_gemini, R.string.voice_gemini_hint) }
             Section(stringResource(R.string.voice_section_video)) {
                 OrbSwitch(session, Orb.Video, R.string.voice_video, R.string.voice_video_hint)
                 if (session.orb(Orb.Video)) OrbSwitch(session, Orb.Watch, R.string.voice_watch, R.string.voice_watch_hint)

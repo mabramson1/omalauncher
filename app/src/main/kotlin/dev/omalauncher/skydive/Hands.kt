@@ -146,7 +146,7 @@ internal class Hands(
             val step = if (later) sameThing(words, shown, v) ?: return LOOK_FIRST else words
             AskFirst.risk(step, v, task)?.let { risk ->
                 habits?.askedFirst()
-                if (risk != yesTo) return Autopilot.ASKS + risk
+                if (risk != yesTo) return Spot.ASKS + risk
             }
             val kept = keep(step, v)
             val answer = commands().run(step)
@@ -222,7 +222,7 @@ internal class Hands(
             }
         val p = picture ?: frame(actedAt) ?: control()?.look(SIGHT_EDGE) ?: return null
         picture = p
-        return Sight.look(p, x, y)?.let { RouteStep(listOf(word, Autopilot.percent(x), Autopilot.percent(y)), sight = it) }
+        return Sight.look(p, x, y)?.let { RouteStep(listOf(word, Spot.percent(x), Spot.percent(y)), sight = it) }
     }
 
     private fun at(
@@ -270,7 +270,7 @@ internal class Hands(
                     NOT_THERE -> if (opened == null) first else fromItsStart(opened, s)
                     else -> first
                 }
-            if (why != null) return Played(did, why.removePrefix(Autopilot.ASKS), why.startsWith(Autopilot.ASKS))
+            if (why != null) return Played(did, why.removePrefix(Spot.ASKS), why.startsWith(Spot.ASKS))
             did += s.words.filterIndexed { n, w -> n == 0 || w != "text" }.joinToString(" ")
         }
         return Played(did, null, asks = false)
@@ -296,8 +296,8 @@ internal class Hands(
             val v = read()
             var step: List<String>? = s.words
             if (s.sight != null) {
-                val spot = Autopilot.place(s.words.drop(1).joinToString(" ")) ?: return NOT_THERE
-                step = control()?.look(SIGHT_EDGE)?.let { Sight.find(it, s.sight, spot.first, spot.second) }?.let { listOf(s.words[0], Autopilot.percent(it.x), Autopilot.percent(it.y)) }
+                val spot = Spot.place(s.words.drop(1).joinToString(" ")) ?: return NOT_THERE
+                step = control()?.look(SIGHT_EDGE)?.let { Sight.find(it, s.sight, spot.first, spot.second) }?.let { listOf(s.words[0], Spot.percent(it.x), Spot.percent(it.y)) }
             } else if (s.words.size == 3) {
                 val i = v?.let { only(it, if (s.words[1] == "text") s.words[2] else s.words[1]) }
                 if (i != null && s.was != null && switchAt(v, i)?.let { it != s.was } == true) return null
@@ -305,7 +305,7 @@ internal class Hands(
             }
             var why = NOT_THERE
             if (step != null) {
-                AskFirst.risk(step, v, task)?.let { return Autopilot.ASKS + it }
+                AskFirst.risk(step, v, task)?.let { return Spot.ASKS + it }
                 val answer = commands().run(step)
                 acted()
                 if (answer.text.startsWith("ok")) return null
@@ -316,18 +316,6 @@ internal class Hands(
             sleep(REPLAY_STEP_MS)
         }
     }
-
-    suspend fun auto(
-        step: List<String>,
-        v: ScreenView?,
-    ): String? {
-        AskFirst.risk(step, v ?: fresh(), task)?.let { return Autopilot.ASKS + it }
-        val answer = commands().run(step).text
-        acted()
-        return if (answer.startsWith("ok")) null else answer.substringAfter(": ").take(MAX_ERROR)
-    }
-
-    suspend fun picture(): Pixels? = control()?.takeUnless { it.locked() }?.look(SIGHT_EDGE, again = false)
 
     suspend fun listing(): ScreenView? {
         val age = now() - viewAt

@@ -79,6 +79,7 @@ internal class Ears(
             var length = 0
             var tooLong = false
             val dip = Dip()
+            val gain = WakeWord.Gain(LEVEL_FADE)
             var guess: String? = null
             var acted: String? = null
             var spokenFor = 0
@@ -88,7 +89,7 @@ internal class Ears(
                     window[filled++] = ((pcm[i * 2].toInt() and 0xff) or (pcm[i * 2 + 1].toInt() shl 8)) / 32768f
                     if (filled < WINDOW) continue
                     filled = 0
-                    vad.acceptWaveform(window)
+                    vad.acceptWaveform(gain.level(window))
                     if (length + WINDOW > MAX_PHRASE) {
                         tooLong = speaking
                         System.arraycopy(phrase, length - KEEP, phrase, 0, KEEP)
@@ -167,6 +168,7 @@ internal class Ears(
             b: String,
         ): Boolean = a.filter(Char::isLetterOrDigit).equals(b.filter(Char::isLetterOrDigit), ignoreCase = true)
 
+        private const val LEVEL_FADE = 0.995f
         private const val GUESS_FROM = 9
         private const val GUESS_TO = 80
         private const val HURRY_EVERY = 10

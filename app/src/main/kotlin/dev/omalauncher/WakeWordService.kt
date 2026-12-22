@@ -93,7 +93,7 @@ class WakeWordService : Service() {
 
             override fun paused(): Boolean = why().also { resting = it } != null
 
-            override fun working() = runtime.voice.busy || runtime.bell.ringing != null
+            override fun working() = runtime.atWork
 
             override fun state(state: WakeWord.State) {
                 val now =

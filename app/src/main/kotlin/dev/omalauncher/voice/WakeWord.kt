@@ -10,6 +10,7 @@ import android.util.Log
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.KeywordSpotter
 import com.k2fsa.sherpa.onnx.KeywordSpotterConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
@@ -142,6 +143,7 @@ internal class WakeWord(
         val mine = print?.let { VoicePrint.Matcher(it, checked) }
         val myStop = stopPrint?.let { VoicePrint.Matcher(it, checked) }
         val speaker = if (onlyMe && print?.voice != null) runCatching { SpeakerCheck(context) }.onFailure { Log.w(TAG, "can't tell voices apart", it) }.getOrNull() else null
+        val bursts = if (checked) Bursts() else null
         var stopAt = 0L
         var stopAgainAt = 0L
         val gain = Gain()
@@ -152,6 +154,7 @@ internal class WakeWord(
         var closeAt = 0L
         var againAt = 0L
         var handing = false
+        var restingSince = 0L
         try {
             while (running) {
                 if (!handing && events.paused()) {
@@ -160,14 +163,18 @@ internal class WakeWord(
                     stop?.reset()
                     mine?.reset()
                     myStop?.reset()
+                    bursts?.reset()
                     stopAt = 0
                     tail.take()
                     wokenAt = 0
                     closeAt = 0
+                    if (restingSince == 0L) restingSince = SystemClock.elapsedRealtime()
+                    if (SystemClock.elapsedRealtime() - restingSince > LETS_GO_MS) giveBack()
                     events.state(State.Resting)
                     Thread.sleep(PAUSED_MS)
                     continue
                 }
+                restingSince = 0
                 val r = record ?: if (handing) null else open()?.also { record = it }
                 if (r == null) {
                     if (handing) {
@@ -193,6 +200,23 @@ internal class WakeWord(
                 val ownStop = myStop?.hears(raw)?.takeIf { now >= stopAgainAt }
                 val samples = gain.level(raw)
                 val working = events.working()
+                val part = bursts?.hears(raw, working)
+                if (part != null && wokenAt == 0L) {
+                    val said = textOf(tail.last(part))
+                    val rest = SpokenStop.afterTheCall(said, names)
+                    if (working && now >= stopAgainAt && (SpokenStop.sounds(said) || (rest != null && SpokenStop.matches(rest)))) {
+                        stopAt = 0
+                        stopAgainAt = now + AGAIN_MS
+                        wake?.reset()
+                        events.stopped()
+                        continue
+                    }
+                    if (now >= againAt && SpokenStop.calls(said, names)) {
+                        wokenAt = now - STOP_FOLLOWS_MS
+                        closeAt = 0
+                        tail.keep(part)
+                    }
+                }
                 if (working || wokenAt > 0) {
                     val ear = stop ?: Ear("stop", WakeWordModel.stopLines()).also { stop = it }
                     if (stopAt == 0L && ownStop == VoicePrint.Matcher.Match.Close) stopAt = now
@@ -226,7 +250,7 @@ internal class WakeWord(
                     againAt = now + AGAIN_MS
                     if (hears(tail.copy()) { SpokenStop.afterTheCall(it, names) != null }) wokenAt = now else events.almost()
                 }
-                if (wokenAt > 0 && (!working || now - wokenAt >= STOP_FOLLOWS_MS)) {
+                if (wokenAt != 0L && (!working || now - wokenAt >= STOP_FOLLOWS_MS)) {
                     if (speaker != null && !itsMe(speaker, tail.copy())) {
                         wokenAt = 0
                         againAt = now + AGAIN_MS
@@ -238,6 +262,7 @@ internal class WakeWord(
                     wokenAt = now
                     wake?.reset()
                     againAt = now + AGAIN_MS
+                    bursts?.reset()
                     events.woken(Lead(tail, called = true, names, ::release))
                 }
                 if (handing) stop?.reset()
@@ -249,6 +274,7 @@ internal class WakeWord(
             wake?.release()
             stop?.release()
             speaker?.release()
+            giveBack()
         }
     }
 
@@ -266,23 +292,31 @@ internal class WakeWord(
         means: (String) -> Boolean,
     ): Boolean {
         if (!ParakeetModel.used(context, Locale.getDefault())) return false
-        return runCatching {
-            val recognizer = Parakeet.borrow(context)
-            try {
-                means(Parakeet.textOf(recognizer, samples))
-            } finally {
-                Parakeet.giveBack()
-            }
-        }.onFailure { Log.w(TAG, "can't check what was said", it) }.getOrDefault(false)
+        return means(textOf(samples))
     }
 
-    internal class Gain {
+    private var recognizer: OfflineRecognizer? = null
+
+    private fun textOf(samples: FloatArray): String =
+        runCatching { Parakeet.textOf(recognizer ?: Parakeet.borrow(context).also { recognizer = it }, samples) }
+            .onFailure { Log.w(TAG, "can't check what was said", it) }
+            .getOrDefault("")
+
+    private fun giveBack() {
+        if (recognizer == null) return
+        recognizer = null
+        Parakeet.giveBack()
+    }
+
+    internal class Gain(
+        private val fade: Float = FADE,
+    ) {
         private var peak = TARGET
 
         fun level(samples: FloatArray): FloatArray {
             var loudest = 0f
             for (s in samples) if (abs(s) > loudest) loudest = abs(s)
-            peak = maxOf(loudest, peak * FADE, FLOOR)
+            peak = maxOf(loudest, peak * fade, FLOOR)
             val by = (TARGET / peak).coerceIn(1f, MOST)
             return if (by == 1f) samples else FloatArray(samples.size) { samples[it] * by }
         }
@@ -310,6 +344,7 @@ internal class WakeWord(
         const val HANDING_MS = 6_000L
         const val STOP_FOLLOWS_MS = 900L
         const val SAID_MS = 1_600
+        const val LETS_GO_MS = 30_000L
         const val TAIL_S = 9
     }
 }

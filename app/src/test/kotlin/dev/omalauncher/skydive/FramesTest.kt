@@ -13,16 +13,6 @@ class FramesTest {
 
     private fun button(vararg bounds: Int) = ScreenNode("Button", "x", "", "", bounds.toList(), click = true)
 
-    @Test fun earlierMomentsSitBesideAnUprightScreenAndBelowAWideOne() {
-        val upright = Frames.layout(590, 1280, 2)
-        assertEquals(1280, upright.height)
-        assertTrue(upright.older.all { it.left > 590 && it.left + it.width <= upright.width && it.top + it.height <= 1280 })
-        val wide = Frames.layout(1280, 590, 2)
-        assertEquals(1280, wide.width)
-        assertTrue(wide.older.all { it.top > 590 && it.left + it.width <= 1280 && it.top + it.height <= wide.height })
-        assertEquals(590, Frames.layout(590, 1280, 0).width)
-    }
-
     @Test fun onlyWhatCanBePressedIsNumberedAndNumbersDontOverlap() {
         val tags =
             Frames.tags(

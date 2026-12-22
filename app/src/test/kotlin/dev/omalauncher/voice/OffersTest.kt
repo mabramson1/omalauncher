@@ -32,7 +32,14 @@ class OffersTest {
         assertEquals("find me a flight to Boston", VoiceSession.requestIn("Start skydive and find me a flight to Boston"))
         assertEquals("order coffee", VoiceSession.requestIn("use Skydive to order coffee"))
         assertEquals("fill in this form", VoiceSession.requestIn("fill in this form with skydive"))
+        assertEquals("order me a coffee", VoiceSession.requestIn("Go live and order me a coffee"))
         assertNull(VoiceSession.requestIn("start skydive"))
+        assertNull(VoiceSession.requestIn("okay, go live"))
         assertNull(VoiceSession.requestIn("Skydive mode, please"))
+    }
+
+    @Test fun goingLiveIsSkydive() {
+        for (said in listOf("Go live.", "okay, go live", "Gemini live", "start gemini live and read this", "use skydive for this", "sky dive")) assertTrue(said, VoiceSession.wantsSkydive(said))
+        for (said in listOf("when does the game go live", "where do penguins live", "is the site live", "find live music")) assertFalse(said, VoiceSession.wantsSkydive(said))
     }
 }

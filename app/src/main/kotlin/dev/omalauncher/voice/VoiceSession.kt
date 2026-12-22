@@ -35,7 +35,6 @@ import dev.omalauncher.linux.killTree
 import dev.omalauncher.wayland.GuestImages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import dev.omalauncher.system.GeminiLive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -60,10 +59,9 @@ class VoiceSession(
     private val isScreenShot: (String) -> Boolean = { false },
     private val trail: () -> List<List<String>> = { emptyList() },
     private val fastPath: (String) -> String? = { null },
-    private val geminiLive: () -> Boolean = { false },
-    private val goLive: () -> Boolean = { false },
     private val skydive: (String?) -> Boolean = { false },
     private val stopScreen: () -> Unit = {},
+    private val goOn: () -> Unit = {},
     private val quick: suspend (Quick) -> Quick.Done? = { null },
     private val canSkydive: () -> Boolean = { false },
     private val tasks: Tasks? = null,
@@ -610,7 +608,7 @@ class VoiceSession(
 
     private fun askAgent(text: String) {
         val said = SpokenStop.unnamed(text).trim()
-        if (orb(Orb.Handoff) && orb(Orb.Skydive) && !busy && !typing && approvals.isEmpty() && LIVE.containsMatchIn(said) && !SKYDIVE.containsMatchIn(said) && canSkydive()) {
+        if (orb(Orb.Handoff) && orb(Orb.Skydive) && !busy && !typing && approvals.isEmpty() && LIVE.containsMatchIn(said) && !wantsSkydive(said) && canSkydive()) {
             hushed = false
             held = null
             return offer(str(R.string.voice_offer_skydive), late = { send(text) }, no = { send(text) }) {
@@ -800,15 +798,9 @@ class VoiceSession(
         held = null
         if (!auto) log.asked(said, typing)
         if (!auto) autoTurns = 0
-        if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && SKYDIVE.containsMatchIn(said) && skydive(requestIn(said))) {
+        if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && wantsSkydive(said) && skydive(requestIn(said))) {
             transcript += Entry("you", said)
             transcript += Entry("note", str(R.string.skydive_note))
-            saveTranscript()
-            return
-        }
-        if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Gemini) && GeminiLive.ASKED.containsMatchIn(said) && goLive()) {
-            transcript += Entry("you", said)
-            transcript += Entry("note", str(R.string.voice_note_gemini))
             saveTranscript()
             return
         }
@@ -877,6 +869,7 @@ class VoiceSession(
         about = null
         if (orb(Orb.AutoModel)) link?.retune(!auto && quick(said))
         val images = if (inline) parts.filterIsInstance<Attachment.Picture>().mapNotNull(::inlined) else emptyList()
+        goOn()
         link?.prompt(withNote(text), images)
         checkIn()
     }
@@ -932,9 +925,8 @@ class VoiceSession(
             }
         toldTyping = typing
         val hint = if (hinted) null else hints().also { hinted = true }
-        val live = GEMINI_HANDS.takeIf { orb(Orb.Gemini) && geminiLive() }
         val did = phoneDid.toList().also { phoneDid.clear() }.takeIf { it.isNotEmpty() }?.let { "Since your last message the phone itself did or said this at the user's word, without you: ${it.joinToString("; ")}." }
-        val all = listOfNotNull(note, live, hint, did).joinToString(" ").ifEmpty { null }
+        val all = listOfNotNull(note, hint, did).joinToString(" ").ifEmpty { null }
         return if (all == null) said else "($all)\n\n$said"
     }
 
@@ -1555,7 +1547,7 @@ class VoiceSession(
         text: String,
         reply: Boolean = false,
     ) {
-        if (typing || (reply && brief) || (reply && watchTurn) || (orb(Orb.Gemini) && geminiLive())) return
+        if (typing || (reply && brief) || (reply && watchTurn)) return
         val clean = spokenText(text)
         if (clean.isEmpty()) return
         if (hushed) {
@@ -1689,7 +1681,9 @@ class VoiceSession(
         private const val OFFER_MS = 45_000L
         private const val TIMES_TO_OFFER = 3
         private const val MOST_DECLINED = 60
-        private val SKYDIVE = Regex("\\b(sky ?dive|skydive mode)\\b", RegexOption.IGNORE_CASE)
+        private const val GO_LIVE = "^\\W*(?:(?:hey|ok|okay|oma|please|can you|could you|let['’]?s|now)\\W+)*(?:(?:go|start|talk|open|use) (?:gemini )?live|gemini live|live with gemini)"
+        private val SKYDIVE = Regex("(?:\\bsky ?dive|$GO_LIVE)\\b", RegexOption.IGNORE_CASE)
+        private val LIVE_WORDS = Regex("$GO_LIVE\\b(?:\\s*(?:,|and|to))?", RegexOption.IGNORE_CASE)
         private val WITH_SKYDIVE = Regex("(?:\\s*,?\\s*\\b(?:with|using|in|on|through)\\s+(?:the\\s+)?sky ?dive(?:\\s+mode)?)|(?:\\b(?:please\\s+)?(?:(?:start|open|turn on|use|launch|switch to|go to|hand (?:it|this|that) to|ask)\\s+)?(?:the\\s+)?sky ?dive(?:\\s+mode)?\\s*(?:,|:|\\band\\b|\\bto\\b|\\bfor\\b)?\\s*)", RegexOption.IGNORE_CASE)
         private val LIVE =
             Regex(
@@ -1700,10 +1694,9 @@ class VoiceSession(
 
         internal fun live(said: String) = LIVE.containsMatchIn(said)
 
-        internal fun requestIn(said: String): String? = said.replace(WITH_SKYDIVE, " ").trim().trim(',', '.', ' ').takeIf { it.split(Regex("\\s+")).size >= 2 }
-        private const val GEMINI_HANDS =
-            "Gemini Live is open: the user is talking with Gemini, which sees the screen and answers out loud. You're the hands: do on the screen what the user asks, " +
-                "keep your reply to a few words since Gemini does the talking, and don't repeat what Gemini says."
+        internal fun wantsSkydive(said: String) = SKYDIVE.containsMatchIn(said)
+
+        internal fun requestIn(said: String): String? = said.replace(LIVE_WORDS, " ").replace(WITH_SKYDIVE, " ").trim().trim(',', '.', ' ').takeIf { it.split(Regex("\\s+")).size >= 2 }
         private const val UNDO = "When the user says undo, reverse your last screen action with `omalauncher screen undo`, once per action to undo."
         private const val SOLVER =
             "In Balatro, don't work out hands in your head: read the hand, jokers and hand levels off the screen and run `omalauncher game balatro` (see --help), " +

@@ -27,7 +27,6 @@ import dev.omalauncher.apps.androidAppKey
 import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.ScreenStep
-import dev.omalauncher.system.GeminiLive
 import dev.omalauncher.voice.VideoFeed
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
@@ -89,6 +88,7 @@ import dev.omalauncher.theme.WallpaperFile
 import dev.omalauncher.theme.wallpaperProblems
 import dev.omalauncher.ui.KeyboardBridge
 import dev.omalauncher.voice.Speaker
+import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.ui.home.TerminalTiles
 import dev.omalauncher.ui.terminal.FontFilesCache
@@ -201,7 +201,7 @@ class Runtime(
             proot.guestFile(path)?.takeIf { it.parentFile?.isDirectory == true }?.let { file ->
                 runCatching { file.writeBytes(png) }.getOrNull()?.let { proot.guestFs.normalize(path) }
             }
-        }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, doing = { step -> scope.launch { screenStep = step to System.currentTimeMillis() } }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) }, held = { screenHeld })
+        }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, doing = { step -> scope.launch { screenStep = step to System.currentTimeMillis() } }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) }, held = { screenHeld || voice.woken != null || Speech.listeningAnywhere })
     }
 
     var screenUsedAt by mutableLongStateOf(0L)
@@ -225,8 +225,6 @@ class Runtime(
             else -> null
         }
 
-    val geminiLive by lazy { GeminiLive(context) { ScreenAgent.control } }
-
     private val skydiveConsent =
         object : ScreenConsent {
             override suspend fun ask(app: ScreenApp) = if (skydive.anyApp) ScreenAnswer.Yes else screenApps.ask(app)
@@ -238,22 +236,18 @@ class Runtime(
         ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, skydiveConsent, save = { _, _ -> null }, tasks = screenTasks, swift = true, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) })
     }
 
-    private val skydiveHolder: Lazy<Skydive> = lazy { Skydive(context, scope, { skydiveCommands }, { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() }, { screenTasks.names() }, { voice.orb(Orb.SkydiveIdle) }, { voice.orb(Orb.SkydiveGame) }, { voice.orb(Orb.SkydiveInstant) }, { voice.orb(Orb.SkydiveTouch) }, screenTasks::steps, skydiveExtras()) }
-
-    private fun skydiveExtras() =
-        Skydive.Extras(
-            memory = { voice.orb(Orb.SkydiveMemory) },
-            autopilot = { voice.orb(Orb.SkydiveAutopilot) },
-            strip = { voice.orb(Orb.SkydiveStrip) },
-            numbers = { voice.orb(Orb.SkydiveNumbers) },
-            think = { voice.orb(Orb.SkydiveThink) },
-            fast = { voice.orb(Orb.SkydiveFast) },
-            headStart = { voice.orb(Orb.SkydiveHead) },
-            routes = Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
-            thinker = { backgroundAgents.thinker },
-            ask = { question -> backgroundAgents.think(question) },
-            quick = { quickPhone.does(it) },
-        )
+    private val skydiveHolder: Lazy<Skydive> =
+        lazy {
+            Skydive(
+                context,
+                scope,
+                { skydiveCommands },
+                { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() },
+                { screenTasks.names() },
+                screenTasks::steps,
+                Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
+            ) { quickPhone.does(it) }
+        }
 
     val bell by lazy { Bell(context) }
 
@@ -268,12 +262,6 @@ class Runtime(
     fun startSkydive(first: String? = null): Boolean {
         if (!ScreenAgent.declared(context) || !skydive.start(first)) return false
         VoiceActivity.front?.backInstantly()
-        return true
-    }
-
-    fun goLive(): Boolean {
-        if (!geminiLive.installed) return false
-        scope.launch { geminiLive.start(share = ScreenAgent.control != null) }
         return true
     }
 
@@ -295,7 +283,9 @@ class Runtime(
 
     val screenNotes by lazy { ScreenNotes(File(context.filesDir, "screen-notes")) }
 
-    private var taskJob: Job? = null
+    @Volatile private var taskJob: Job? = null
+
+    internal val atWork get() = voice.busy || speaker.speaking || taskJob?.isActive == true || bell.ringing != null
 
     private fun stopScreen() {
         taskJob?.cancel()
@@ -397,7 +387,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive, ::stopScreen, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {
@@ -1191,7 +1181,7 @@ class Runtime(
         private const val STOP_REQUEST = 6101
         private const val WAIT_LIVE = "wait"
         private const val WOKEN_MS = 6_000L
-        private const val STOP_LASTS_MS = 2_000L
+        private const val STOP_LASTS_MS = 15_000L
         private const val ROUTINE_SHELL_SECONDS = 120
         private const val MCP_SETUP_SECONDS = 120
         private const val SETUP_DONE = "setup_done"
