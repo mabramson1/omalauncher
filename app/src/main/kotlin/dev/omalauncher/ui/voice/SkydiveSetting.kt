@@ -15,6 +15,10 @@ import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalConfiguration
@@ -64,6 +68,11 @@ internal fun SkydiveSetting(skydive: Skydive) {
         if (skydive.checking) BasicText(stringResource(R.string.skydive_key_checking), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         skydive.keyCheck?.let { (ok, said) -> BasicText(said, style = Mono.copy(color = if (ok) Palette.green else Palette.red, fontSize = TextSize.Small)) }
         skydive.error?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small)) }
+        if (skydive.hasKey) {
+            var testing by remember { mutableStateOf(false) }
+            BracketAction(stringResource(R.string.skydive_test), Palette.accent, Modifier.offset(x = (-8).dp)) { testing = skydive.state == Skydive.State.Off }
+            if (testing) SkydiveTest(skydive) { testing = false }
+        }
         KeenEars()
         val used = skydive.usage
         BasicText(

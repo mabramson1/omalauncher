@@ -83,7 +83,7 @@ class ErrandTest {
     @Test fun nothingIsSentWithoutAYes() {
         phone.nodes = listOf(button("Send"), button("Photos"))
         answers += listOf("tap Send")
-        assertEquals(Errand.How.Stuck, go().how)
+        assertEquals(Errand.How.Declined, go().how)
         assertEquals(listOf("Send"), questions)
         assertTrue(phone.done.isEmpty())
 
@@ -92,6 +92,13 @@ class ErrandTest {
         answers += listOf("DONE sent")
         assertEquals(Errand.How.Done, go().how)
         assertEquals(listOf("tap 0"), phone.done)
+    }
+
+    @Test fun aNoIsToldApartFromGettingStuck() {
+        phone.nodes = listOf(button("Send"))
+        yes = false
+        answers += listOf("tap Send")
+        assertEquals(Errand.How.Declined, go().how)
     }
 
     @Test fun noAnswerIsNotANo() {

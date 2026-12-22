@@ -12,6 +12,7 @@ internal class Errand(
     private val inTurn: suspend (suspend () -> String?) -> String?,
     private val log: Log,
     private val game: (ScreenView?) -> Boolean = { false },
+    private val alone: Boolean = false,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     class Shot(
@@ -30,7 +31,7 @@ internal class Errand(
         fun note(text: String)
     }
 
-    enum class How { Done, Asks, Stuck, NotForThePhone }
+    enum class How { Declined, Done, Asks, Stuck, NotForThePhone }
 
     class End(
         val how: How,
@@ -92,7 +93,7 @@ internal class Errand(
             val asked = now()
             val first = maybe && turn == 0
             val level = if (blank || careful || playing) FastModel.Level.Sharp else FastModel.Level.Quick
-            val lines = think(FastModel.Request(INSTRUCTION + (if (playing) PLAY else "") + if (first) MAYBE else "", prompt(goal, lately, history, v, hands.about(v), shot != null, blank), shot?.jpeg, level))
+            val lines = think(FastModel.Request(INSTRUCTION + (if (playing) PLAY else "") + (if (alone) ALONE else "") + if (first) MAYBE else "", prompt(goal, lately, history, v, hands.about(v), shot != null, blank), shot?.jpeg, level))
             val from = did.size
             var steps = 0
             var heard = false
@@ -103,7 +104,7 @@ internal class Errand(
                         heard = true
                         log.decided(now() - asked, lines.by)
                     }
-                    if (first && steps == 0 && line !is Line.Step) return End(How.NotForThePhone, "")
+                    if (first && steps == 0 && (line == Line.NotForThePhone || (line !is Line.Step && !alone))) return End(How.NotForThePhone, "")
                     decided = true
                     when (line) {
                         is Line.Done -> if (steps == 0) return End(How.Done, line.said) else break
@@ -116,7 +117,7 @@ internal class Errand(
                             if (why?.startsWith(Spot.ASKS) == true) {
                                 val label = why.removePrefix(Spot.ASKS)
                                 val yes = allowed(label) ?: return End(How.Asks, "whether to \"$label\"; they haven't answered yet.", label)
-                                if (!yes) return End(How.Stuck, "the user said no to \"$label\"; don't do it")
+                                if (!yes) return End(How.Declined, "the user said no to \"$label\"; don't do it")
                                 why = inTurn { hands.step(line.words, v, later = steps > 0, yesTo = label) }
                             }
                             if (why == null) {
@@ -171,7 +172,7 @@ internal class Errand(
                 "market://search?q=…, spotify:search:…, https://www.amazon.com/s?k=…, mailto:someone@example.com?subject=…, tel:…, smsto:number?body=…, " +
                 "and settings:wifi, settings:bluetooth, settings:display, settings:sound, settings:battery, settings:apps, settings:location, settings:storage, settings:accessibility, settings:about."
 
-        private const val INSTRUCTION =
+        internal const val INSTRUCTION =
             "You're the hands of a voice assistant on the user's Android phone. You get a goal, what was done so far and what's on the screen now, and answer with the next steps, one per line, and nothing else: no numbering, no explanations. " +
                 "They're done the moment you write them. Speed matters, so foresee: give every step you're sure of, also those on the screens that come after, where you tap things by the text they'll most likely have; each waits up to three seconds for its text to show. " +
                 "Stop where you'd have to see the result to decide.\n" +
@@ -204,6 +205,10 @@ internal class Errand(
         private const val PLAY =
             "\nThis is a game. Play it to win: read every number, card and piece in the picture, think about the rules and what the best move is, then give all the taps of that one move and stop, so you see what came of it. " +
                 "Go on from move to move until the goal is reached; don't ask in between."
+
+        private const val ALONE =
+            "\nWhat follows DONE and ASK is read out to the user word for word: one short, natural sentence, such as \"Sent.\" or \"The total is 42 dollars.\", never a list of the steps. " +
+                "What only the user knows and the goal doesn't say, such as who a message goes to or what it should say, ASK."
 
         private const val MAYBE =
             "\nThis time the goal is just what the user said, as speech-to-text heard it. If that isn't clearly something to do on the phone now, such as a question to the assistant, small talk, half a sentence, words to someone else, or asking to be shown or talked through something, the whole answer is the line NO."

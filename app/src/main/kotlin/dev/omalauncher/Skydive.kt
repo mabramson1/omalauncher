@@ -4,6 +4,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Base64
@@ -24,6 +25,7 @@ import dev.omalauncher.net.WebSocket
 import dev.omalauncher.net.openHttp
 import dev.omalauncher.skydive.Approvals
 import dev.omalauncher.skydive.AskFirst
+import dev.omalauncher.skydive.SelfTest
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -45,8 +47,10 @@ import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.LiveAudio
 import dev.omalauncher.voice.LiveEvent
 import dev.omalauncher.voice.LiveProtocol
+import dev.omalauncher.voice.ParakeetModel
 import dev.omalauncher.voice.Quick
 import dev.omalauncher.voice.Route
+import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.SpokenStop
 import dev.omalauncher.widgets.runtime.SecretBox
 import kotlinx.coroutines.CancellationException
@@ -86,9 +90,21 @@ class Skydive(
     private val key: () -> String? = { savedKey(context) },
     private val url: (String) -> String = LiveProtocol::url,
     private val web: ((String) -> HttpURLConnection)? = null,
+    private val aloud: Aloud? = null,
+    private val done: (HandOver) -> Unit = {},
     private val quick: suspend (Quick) -> Quick.Done? = { null },
 ) {
     enum class Answers { Oma, Auto, Skydive }
+
+    interface Aloud {
+        val speaking: Boolean
+
+        fun say(text: String)
+
+        fun hush()
+
+        fun inTalk(on: Boolean)
+    }
 
     class HandOver(
         val asked: String,
@@ -102,6 +118,7 @@ class Skydive(
         val same: (LiveEvent.Call) -> Boolean = { true },
     ) {
         var endedAt = 0L
+        var did: List<String> = emptyList()
         var message = ""
         var toldAt = 0L
     }
@@ -162,6 +179,27 @@ class Skydive(
     }
 
     private var appAsk: AppAsk? = null
+
+    var alone by mutableStateOf(false)
+        private set
+
+    private class Asking(
+        val goal: String,
+        val question: String,
+        val did: List<String>,
+    )
+
+    private var asking: Asking? = null
+
+    private var spoken = ""
+
+    private var spokenUntil = LONG_AGO
+
+    private var aloneEndedAt = LONG_AGO
+
+    private var requests = 0
+
+    private val aloneDid = ArrayList<Pair<String, List<String>>>()
 
     private val turn = StringBuilder()
 
@@ -258,6 +296,8 @@ class Skydive(
     private val dropped = HashSet<String>()
 
     private val acting = Mutex()
+
+    private val keepingLog = Mutex()
 
     private var running: Deferred<*>? = null
 
@@ -523,9 +563,15 @@ class Skydive(
     fun start(first: String? = null): Boolean = begin(first, null)
 
     @MainThread
+    fun quickly(said: String): Boolean = aloud != null && begin(said, null, quick = true)
+
+    val hearsItself get() = ParakeetModel.used(context, Locale.getDefault())
+
+    @MainThread
     internal fun begin(
         first: String?,
         lead: Lead?,
+        quick: Boolean = false,
     ): Boolean {
         if (state != State.Off) return true.also { lead?.drop() }
         error = null
@@ -540,7 +586,13 @@ class Skydive(
         owed = false
         counted = false
         toldLimited = false
-        lines.clear()
+        alone = quick
+        if (!quick || SystemClock.uptimeMillis() - aloneEndedAt > SAME_TALK_MS) lines.clear()
+        asking = null
+        spoken = ""
+        spokenUntil = LONG_AGO
+        requests = 0
+        aloneDid.clear()
         question = null
         approvals.begin()
         waiting = null
@@ -562,7 +614,7 @@ class Skydive(
         dropped.clear()
         unsaid.clear()
         apps = null
-        log.start("connecting to ${LiveProtocol.MODEL}")
+        log.start(if (quick) "quick mode, without a live talk" else "connecting to ${LiveProtocol.MODEL}")
         comeback = Comeback()
         live =
             CoroutineScope(
@@ -594,6 +646,10 @@ class Skydive(
                 before = null
                 if (paused || muted) return@start
                 for (piece in said) {
+                    if (quick) {
+                        ears.feed(piece)
+                        continue
+                    }
                     val out = valve.through(piece, if (ears.ready) ears.speaking else null)
                     if (out.closes && setUp) socket?.send(LiveProtocol.audioPaused())
                     for (open in out.pieces) for (p in early.through(open, setUp)) socket?.send(LiveProtocol.audio(Base64.encodeToString(p, Base64.NO_WRAP)))
@@ -603,9 +659,17 @@ class Skydive(
             }
         if (!listening) return fail(context.getString(R.string.skydive_mic_gone))
         if (lead != null) live.launch { greetIfQuiet(startedAt) }
-        live.launch { guard() }
         live.launch(Dispatchers.IO) { runCatching { fast.warm() } }
         ScreenAgent.skydive(true)
+        if (quick) {
+            state = State.Listening
+            aloud?.inTalk(true)
+            live.launch { linger() }
+            firstWords = null
+            if (first != null) aloneHears(first)
+            return true
+        }
+        live.launch { guard() }
         connect(key)
         return true
     }
@@ -637,6 +701,13 @@ class Skydive(
         socket = null
         turnPaid()
         saveUsage()
+        if (alone) {
+            aloud?.hush()
+            aloud?.inTalk(false)
+            aloneEndedAt = SystemClock.uptimeMillis()
+            for ((asked, did) in aloneDid) done(HandOver(asked, did, "", dropped = false))
+            aloneDid.clear()
+        }
         SkydiveService.stop(context)
         ScreenAgent.skydive(false)
         log.add("ended")
@@ -649,11 +720,84 @@ class Skydive(
 
     @MainThread
     private fun saveLog() {
-        val text = log.text()
+        keepLog(log.text())
+    }
+
+    @MainThread
+    private fun keepLog(text: String) {
+        val head = "=== ${java.time.LocalDateTime.now().withNano(0)}, ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}"
         scope.launch {
-            withContext(Dispatchers.IO) { runCatching { logFile().apply { parentFile?.mkdirs() }.writeText(text) }.onFailure { Log.w(TAG, "can't keep the session log", it) } }
+            keepingLog.withLock {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        val f = logFile().apply { parentFile?.mkdirs() }
+                        val before = if (f.exists()) f.readText() else ""
+                        f.writeText((before + head + "\n" + text.trimEnd() + "\n\n").takeLast(MOST_LOG))
+                    }.onFailure { Log.w(TAG, "can't keep the session log", it) }
+                }
+            }
             hasLog = logFile().exists()
         }
+    }
+
+    @MainThread
+    private suspend fun reachesLive(): String? {
+        val key = key() ?: return context.getString(R.string.skydive_no_key)
+        val ready = CompletableDeferred<String?>()
+        var ws: WebSocket? = null
+        val job =
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val s = WebSocket.connect(url(key), connectTimeout = CONNECT_MS, maxMessage = MAX_MESSAGE, pingEvery = PING_MS)
+                    ws = s
+                    s.send(LiveProtocol.setup(LiveProtocol.MODEL, INSTRUCTION, null, voice, Locale.getDefault().toLanguageTag(), false, oma()))
+                    fun read(message: String) {
+                        if (runCatching { LiveProtocol.read(message) }.getOrDefault(emptyList()).any { it == LiveEvent.Ready }) ready.complete(null)
+                    }
+                    val closed = s.listen(onText = ::read, onBinary = { read(it.toString(Charsets.UTF_8)) })
+                    ready.complete(LiveProtocol.withoutSecrets(closed.reason.ifBlank { closed.code.toString() }))
+                } catch (e: IOException) {
+                    ready.complete(LiveProtocol.withoutSecrets(e.message ?: e.javaClass.simpleName))
+                }
+            }
+        try {
+            return withTimeoutOrNull(DOWN_MS) { ready.await() ?: "" }.let { if (it == null) context.getString(R.string.skydive_no_answer) else it.ifEmpty { null } }
+        } finally {
+            withContext(NonCancellable + Dispatchers.IO) { runCatching { ws?.cancel() } }
+            job.cancel()
+        }
+    }
+
+    @MainThread
+    private suspend fun hearsYes(): SelfTest.Heard {
+        if (!hearsItself || !audio.allowed) return SelfTest.Heard(ears = false, said = null, ms = 0)
+        val heard = CompletableDeferred<Pair<String, Long>>()
+        val own = Ears(context) { text, at -> if (text.any(Char::isLetterOrDigit)) heard.complete(text to at) }
+        val mic = LiveAudio(context)
+        var listens = false
+        try {
+            own.start()
+            if (!mic.start { if (listens) own.feed(it) }) return SelfTest.Heard(ears = true, said = null, ms = 0)
+            withTimeoutOrNull(EARS_MS) { while (!own.ready) delay(NUDGE_STEP_MS) } ?: return SelfTest.Heard(ears = false, said = null, ms = 0)
+            aloud?.inTalk(true)
+            aloud?.say(context.getString(R.string.skydive_test_say))
+            withTimeoutOrNull(EARS_MS) { do delay(NUDGE_STEP_MS) while (aloud?.speaking == true) }
+            listens = true
+            val said = withTimeoutOrNull(SAYS_MS) { heard.await() } ?: return SelfTest.Heard(ears = true, said = null, ms = SAYS_MS)
+            return SelfTest.Heard(ears = true, said = said.first, ms = (SystemClock.uptimeMillis() - said.second).coerceAtLeast(0))
+        } finally {
+            aloud?.inTalk(false)
+            own.stop()
+            mic.stop()
+        }
+    }
+
+    internal fun selfTest() = SelfTest(fast, control, ::reachesLive, ::hearsYes)
+
+    @MainThread
+    internal fun tested(results: List<SelfTest.Result>) {
+        saveUsage()
+        keepLog("self-test\n" + results.joinToString("\n"))
     }
 
     fun sharedLog(): File? = logFile().takeIf { it.exists() }
@@ -673,6 +817,12 @@ class Skydive(
         if (said.isEmpty()) return false
         if (state == State.Off) return start(said)
         lastActive = SystemClock.uptimeMillis()
+        if (alone) {
+            hush()
+            spoken = ""
+            aloneHears(said)
+            return true
+        }
         if (!setUp) {
             firstWords = said
             return true
@@ -1053,6 +1203,7 @@ class Skydive(
                         override fun note(text: String) = log.add("fast hands: ${untyped(text)}")
                     },
                 game = { v -> v != null && isGame(v.app.pkg) },
+                alone = alone,
             )
         val s = Sent(goal, byEars, told = !byEars, errand)
         sent = s
@@ -1075,7 +1226,7 @@ class Skydive(
                 sent = null
                 if (state == State.Acting && calls.isEmpty()) state = State.Listening
                 log.add("fast hands ended (${end.how}) after ${SystemClock.uptimeMillis() - began} ms, ${errand.did.size} steps" + if (end.said.isEmpty()) "" else ": ${end.said}")
-                if (end.how != Errand.How.NotForThePhone) ended(s, end)
+                if (alone) aloneEnded(s, end) else if (end.how != Errand.How.NotForThePhone) ended(s, end)
             }
     }
 
@@ -1131,8 +1282,109 @@ class Skydive(
         nudge("($message)")
     }
 
+    @MainThread
+    private fun aloneSays(text: String) {
+        val said = text.trim().ifEmpty { return }
+        turn.clear()
+        turn.append(said)
+        turnOver = true
+        reply.clear()
+        reply.append(said)
+        lines += false to said
+        spoken = said
+        lastActive = SystemClock.uptimeMillis()
+        spokenUntil = lastActive
+        log.add("says: $said")
+        aloud?.say(said)
+    }
+
+    @MainThread
+    private fun hush() {
+        if (aloud?.speaking != true) return
+        aloud.hush()
+        spokenUntil = SystemClock.uptimeMillis()
+    }
+
+    @MainThread
+    private fun aloneHears(said: String) {
+        lines += true to said
+        while (lines.size > MAX_LINES) lines.removeAt(0)
+        log.userSpoke(said)
+        touchedAt = 0
+        toldToStopAt = Long.MIN_VALUE
+        instant(said, SystemClock.uptimeMillis(), early = true)
+    }
+
+    @MainThread
+    private suspend fun linger() {
+        var ticks = 0
+        while (state != State.Off) {
+            delay(LINGER_STEP_MS)
+            val now = SystemClock.uptimeMillis()
+            if (aloud?.speaking == true) {
+                spokenUntil = now
+                if (state == State.Listening) state = State.Speaking
+            } else if (state == State.Speaking) {
+                state = State.Listening
+            }
+            val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+            if (audio.inCall || locked) return stop()
+            val waits = review != null || appAsk != null
+            if (sent != null || running != null || acting.isLocked || waits || aloud?.speaking == true || ears.speaking) lastActive = now
+            val patience =
+                when {
+                    keeping != null || numbering != null -> IDLE_MS
+                    asking != null || waiting != null -> ANSWER_LINGER_MS
+                    else -> LINGER_MS
+                }
+            if (now - lastActive > patience || (Speech.listeningAnywhere && now - lastActive > ELSEWHERE_MS && now - startedAt > ELSEWHERE_MS * 3)) return stop()
+            if (++ticks % (SAVE_TICKS * FRAME_MS / LINGER_STEP_MS).toInt() == 0) {
+                saveUsage()
+                if (overLimit()) return fail(context.getString(R.string.skydive_over_limit, limit)).let {}
+            }
+        }
+    }
+
+    private fun echoes(
+        said: String,
+        saidAt: Long,
+    ): Boolean {
+        if (audio.privately || spoken.isEmpty()) return false
+        if (aloud?.speaking != true && saidAt - spokenUntil > ECHO_MS) return false
+        fun words(t: String) = t.lowercase().split(NOT_A_WORD).filter { it.isNotEmpty() }
+        val heard = words(said)
+        val own = words(spoken).toSet()
+        return aloud?.speaking == true || saidAt - spokenUntil < TALKED_OVER_MS || heard.count { it in own } * 2 >= heard.size
+    }
+
+    @MainThread
+    private fun aloneEnded(
+        s: Sent,
+        end: Errand.End,
+    ) {
+        val did = s.errand.did.toList()
+        if (end.how == Errand.How.Done || end.how == Errand.How.Declined) habits?.turnOver() else habits?.spoil()
+        lastActive = SystemClock.uptimeMillis()
+        if (did.isNotEmpty() && end.how != Errand.How.Stuck) aloneDid += s.goal to did
+        when (end.how) {
+            Errand.How.Done -> aloneSays(end.said.ifBlank { context.getString(R.string.skydive_quick_done) })
+            Errand.How.Declined -> aloneSays(context.getString(R.string.skydive_quick_wont))
+            Errand.How.Asks -> {
+                if (end.waitsFor != null) {
+                    waiting = Waiting(end.waitsFor, emptyList(), goal = s.goal, did = did)
+                } else {
+                    asking = Asking(s.goal, end.said, did)
+                    aloneSays(end.said)
+                }
+            }
+            Errand.How.NotForThePhone -> if (requests <= 1 || Route.onlyAsks(s.goal)) passOn(s.goal) else log.add("not taken as meant for the phone")
+            Errand.How.Stuck -> passOn(s.goal, did)
+        }
+    }
+
     private suspend fun askAloud(label: String): Boolean? {
         if (approvals.covers(label)) return true
+        if (alone) withContext(Dispatchers.Main) { aloneSays(context.getString(R.string.skydive_quick_press, label)) }
         withContext(Dispatchers.Main) {
             question = Question(label, SystemClock.uptimeMillis())
             approvals.asks(label)
@@ -1173,6 +1425,7 @@ class Skydive(
         withContext(Dispatchers.Main) {
             appAsk = mine
             log.add("asks whether it may use $app")
+            if (alone) aloneSays(context.getString(R.string.skydive_quick_app, app))
             if (setUp) socket?.send(LiveProtocol.text("(Ask the user out loud now, in one short sentence, whether you may use $app. Call no tool: their answer goes straight to the phone.)"))
         }
         try {
@@ -1259,6 +1512,7 @@ class Skydive(
 
     @MainThread
     private suspend fun nudge(text: String) {
+        if (alone) return
         val until = SystemClock.uptimeMillis() + NUDGE_WAIT_MS
         while (SystemClock.uptimeMillis() < until && (!setUp || paused || audio.playing || ears.speaking || calls.isNotEmpty() || review != null || appAsk != null)) delay(NUDGE_STEP_MS)
         if (state == State.Off || !setUp) return
@@ -1301,6 +1555,11 @@ class Skydive(
     ) {
         if (state == State.Off) return
         val said = SpokenStop.unnamed(SpokenStop.withoutLiveCall(heard))
+        if (alone && SpokenStop.callsLive(heard)) {
+            stop()
+            begin(said.takeIf { it.any(Char::isLetterOrDigit) }, null)
+            return
+        }
         val mine = ++phrases
         val command = Instant.read(said)
         val called = heard.any(Char::isLetterOrDigit) && said.none(Char::isLetterOrDigit)
@@ -1320,11 +1579,20 @@ class Skydive(
                 halt("The user said to stop. Do nothing more until they ask.")
                 log.quick("stop", SystemClock.uptimeMillis() - saidAt)
             }
+            if (alone) {
+                asking = null
+                waiting = null
+                hush()
+                if (kept == null) stop()
+            }
             return
         }
         toldToStopAt = Long.MIN_VALUE
         if (called) return attend(saidAt)
         if (oma()) Route.toOma(said)?.let { return passOn(it) }
+        if (alone) {
+            if (aloneTakes(said, saidAt)) return
+        }
         val asking = question?.let { SystemClock.uptimeMillis() - it.askedAt < ASKING_MS } == true
         val clear = !audio.playing || audio.privately
         if (clear && ears.ready && decide(said, turn.toString(), saidAt)) return
@@ -1339,7 +1607,8 @@ class Skydive(
         }
         val open = Habits.leavesItOpen(reply.toString())
         reply.clear()
-        val busy = calls.isNotEmpty() || sent != null || SystemClock.uptimeMillis() - touchedAt < HANDS_OFF_MS
+        val busy = calls.isNotEmpty() || sent != null || (!alone && SystemClock.uptimeMillis() - touchedAt < HANDS_OFF_MS)
+        requests++
         val fresh = !open && !busy && said.trim().split(' ').size >= FEWEST_WORDS && SystemClock.uptimeMillis() - lastActed > SAME_TASK_MS
         if (fresh) waiting = null
         approvals.requested(said, fresh)
@@ -1365,8 +1634,8 @@ class Skydive(
                 return@launch
             }
             if (busy) return@launch
-            if ((command == null || !carryOut(command, saidAt)) && !open) {
-                if (!setUp) unheard = said
+            if ((command == null || !carryOut(command, saidAt)) && (!open || alone)) {
+                if (!setUp && !alone) unheard = said
                 headStart(said, mine)
             }
         }
@@ -1375,9 +1644,54 @@ class Skydive(
     private fun stops(said: String) = SpokenStop.matches(said) || SpokenStop.sounds(said)
 
     @MainThread
-    private fun passOn(asked: String) {
+    private fun aloneTakes(
+        said: String,
+        saidAt: Long,
+    ): Boolean {
+        if (echoes(said, saidAt)) return true
+        hush()
+        val words = said.trim().split(' ').size
+        val pureNo = PLAIN_NO.matches(said.trim())
+        if (review != null || appAsk != null || waiting != null) {
+            if ((AskFirst.saidYes(said) || pureNo) && decide(said, turn.toString(), saidAt)) return true
+            if (pureNo) {
+                waiting = null
+                lastActive = SystemClock.uptimeMillis()
+                return true
+            }
+        }
+        val a = asking
+        if (a != null && sent == null) {
+            asking = null
+            approvals.requested(said, fresh = false)
+            approvals.answered(said, a.question)
+            send("${a.goal}\n(You asked: \"${a.question}\" The user answered: \"${said.trim()}\")", byEars = false, a.did)
+            return true
+        }
+        if (words < FEWEST_ALONE) return sent != null || review != null
+        val s = sent
+        if (s != null) {
+            val before = s.errand.did.toList()
+            recall()
+            approvals.requested(said, fresh = false)
+            send(s.goal + "\n(Heard since, if it's meant for you: \"${said.trim()}\")", byEars = false, before)
+            return true
+        }
+        return false
+    }
+
+    @MainThread
+    private fun passOn(
+        asked: String,
+        before: List<String> = emptyList(),
+    ) {
         if (state == State.Off) return
-        val did = sent?.errand?.did?.toList().orEmpty()
+        val did = sent?.errand?.did?.toList() ?: before
+        if (alone && !oma()) {
+            stop()
+            begin(asked + if (did.isEmpty()) "" else " (Already done: ${did.joinToString(", ")}.)", null)
+            return
+        }
         val talk = lines.takeLast(LATELY).joinToString("\n") { (user, text) -> (if (user) "user: " else "skydive: ") + text.trim() }
         log.add("passed on to oma")
         stop()
@@ -1386,6 +1700,11 @@ class Skydive(
 
     @MainThread
     private fun attend(saidAt: Long) {
+        if (alone) {
+            hush()
+            recall()
+            return aloneSays(context.getString(R.string.skydive_quick_yes))
+        }
         if (!setUp) return
         audio.flush()
         val goal = sent?.goal
@@ -1401,6 +1720,10 @@ class Skydive(
         said: String,
         phrase: Int,
     ) {
+        if (alone) {
+            if (phrase == phrases && sent == null && running == null && state != State.Off && said.trim().split(' ').size >= FEWEST_ALONE) send(said.trim(), byEars = true)
+            return
+        }
         if (phrase != phrases || !setUp || calls.isNotEmpty() || sent != null || state == State.Off || said.trim().split(' ').size < FEWEST_WORDS || Route.onlyAsks(said)) return
         send(said.trim(), byEars = true)
     }
@@ -1518,6 +1841,7 @@ class Skydive(
             }
             withContext(Dispatchers.Default) { after(played) }
             mine.endedAt = SystemClock.uptimeMillis()
+            mine.did = did
             log.add("$how, ${began - saidAt} ms after the last word, in ${mine.endedAt - began} ms: ${did.joinToString(", ", transform = ::untyped)}" + (played.stopped?.let { "; stopped at: $it" } ?: ""))
             if (did.isEmpty()) {
                 remembered = null
@@ -1534,6 +1858,13 @@ class Skydive(
                         else -> " Look whether the screen now is what they asked for; do only what's missing, and don't do any of it again."
                     }
                 )
+        }
+        lastActive = SystemClock.uptimeMillis()
+        if (alone) {
+            val asked = lines.lastOrNull { (user, _) -> user }?.second ?: return
+            if (state == State.Off || sent != null) return
+            if (more) send(asked, byEars = false, mine.did) else aloneDid += asked to mine.did
+            return
         }
         sendFrame()
         if (!more) return
@@ -1818,6 +2149,23 @@ class Skydive(
         private const val ANSWER_WAIT_MS = 1_200L
         private const val ANSWER_REST_MS = 400L
         private const val ANSWER_STEP_MS = 50L
+        private const val MOST_LOG = 150_000
+        private const val EARS_MS = 8_000L
+        private const val SAYS_MS = 9_000L
+        private const val LINGER_STEP_MS = 100L
+        private const val ELSEWHERE_MS = 600L
+        private const val LINGER_MS = 6_000L
+        private const val ANSWER_LINGER_MS = 25_000L
+        private const val SAME_TALK_MS = 2 * 60_000L
+        private const val ECHO_MS = 1_200L
+        private const val TALKED_OVER_MS = 200L
+        private const val FEWEST_ALONE = 2
+        private val NOT_A_WORD = Regex("[^\\p{L}\\p{N}]+")
+        private val PLAIN_NO =
+            Regex(
+                "\\W*(?:no|nope|nah|don'?t|don’t|do not|never ?mind|cancel|not now)(?:\\W+(?:no|please|thanks|thank you|don'?t|don’t|do not|do|send|press|post|pay|delete|call|that|it|this|now|oma))*\\W*",
+                RegexOption.IGNORE_CASE,
+            )
         private const val LONG_AGO = Long.MIN_VALUE / 2
         private const val LIMITED_MS = 60_000L
         private const val HEAD_START_MS = 1_800L

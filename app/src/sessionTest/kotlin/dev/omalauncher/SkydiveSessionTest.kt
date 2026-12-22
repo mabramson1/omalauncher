@@ -162,6 +162,29 @@ class SkydiveSessionTest {
 
     @Volatile private var cards = false
     @Volatile private var card: CompletableDeferred<Boolean>? = null
+    @Volatile private var agent = true
+    private val told = ArrayList<Skydive.HandOver>()
+    private val spoke = ArrayList<String>()
+    @Volatile private var speaks = 0
+
+    private val mouth =
+        object : Skydive.Aloud {
+            override val speaking get() = speaks > 0
+
+            override fun say(text: String) {
+                spoke += text
+            }
+
+            override fun hush() {
+                speaks = 0
+            }
+
+            override fun inTalk(on: Boolean) = Unit
+        }
+
+    private fun hear(text: String) = Skydive::class.java.getDeclaredMethod("instant", String::class.java, Long::class.javaPrimitiveType, Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(sky, text, android.os.SystemClock.uptimeMillis(), true)
+
+    private fun prompt(o: JSONObject) = o.getJSONArray("input").getJSONObject(0).getString("text")
 
     private val sky: Skydive by lazy {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
@@ -174,7 +197,7 @@ class SkydiveSessionTest {
                         sky.askFor(app.label, { reply.complete(it) }) { if (reply.await()) ScreenAnswer.Yes else ScreenAnswer.No }
                     }
                 }, save = { _, _ -> null }, swift = true, sleep = {})
-        Skydive(app, scope, { commands }, oma = { true }, handOver = { handed += it }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" }, web = { URI("http://127.0.0.1:${model.address.port}/").toURL().openConnection() as HttpURLConnection })
+        Skydive(app, scope, { commands }, oma = { agent }, handOver = { handed += it }, aloud = mouth, done = { told += it }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" }, web = { URI("http://127.0.0.1:${model.address.port}/").toURL().openConnection() as HttpURLConnection })
     }
 
     private fun wait(what: String, ms: Int = 20_000, until: () -> Boolean) {
@@ -524,7 +547,7 @@ class SkydiveSessionTest {
         pass(700)
         t.call("1", "do_it", JSONObject().put("goal", "Show the newest photos"))
         wait("the tap", 1_800) { "tap 2" in phone.done }
-        assertEquals(1, asked.size)
+        assertEquals(1, asked.count { "1. " !in prompt(it) })
         wait("an answer") { t.answers().isNotEmpty() }
         assertTrue(t.answers()[0].toString(), "already on it" in t.answers()[0].getJSONObject("response").getString("result"))
     }
@@ -590,6 +613,160 @@ class SkydiveSessionTest {
         assertEquals(1, frames())
         phone.picture = screen(200)
         wait("the change", 4_000) { frames() == 2 }
+    }
+
+    @Test fun quickModeDoesItWithoutALiveTalkAndEndsByItself() {
+        thinks = { o -> if ("1. " !in prompt(o)) listOf("tap Photos") else listOf("DONE Your photos are open.") }
+        assertTrue(sky.quickly("show me my newest photos"))
+        wait("the tap", 1_500) { "tap 2" in phone.done }
+        wait("it says so", 1_500) { spoke == listOf("Your photos are open.") }
+        assertTrue(sky.state != Skydive.State.Off)
+        wait("it ends", 9_000) { sky.state == Skydive.State.Off }
+        assertTrue(talks.isEmpty())
+        assertTrue(handed.isEmpty())
+        assertEquals(listOf("show me my newest photos"), told.map { it.asked })
+        assertEquals(listOf("tap Photos"), told[0].did)
+    }
+
+    @Test fun quickModeAsksOnceOutLoudAndASpokenYesSendsIt() {
+        thinks = { o -> if ("1. " !in prompt(o)) listOf("tap Send") else listOf("DONE Sent.") }
+        sky.quickly("tell Dana I'm late")
+        wait("the question", 2_000) { spoke.lastOrNull() == "Shall I press Send?" }
+        pass(900)
+        assertEquals(0, sent())
+        hear("yes")
+        wait("sent", 1_500) { sent() == 1 }
+        wait("said", 1_500) { spoke.last() == "Sent." }
+        assertEquals(2, spoke.size)
+    }
+
+    @Test fun aNoInQuickModeSendsNothing() {
+        thinks = { listOf("tap Send") }
+        sky.quickly("tell Dana I'm late")
+        wait("the question", 2_000) { sky.review == "Send" }
+        pass(900)
+        hear("no don't send it")
+        wait("okay", 1_500) { spoke.last() == "Okay, I won't." }
+        pass(500)
+        assertEquals(0, sent())
+        assertTrue(handed.isEmpty())
+    }
+
+    @Test fun itsOwnQuestionHeardThroughTheSpeakerIsNoAnswer() {
+        thinks = { listOf("tap Send") }
+        sky.quickly("tell Dana I'm late")
+        wait("the question", 2_000) { sky.review == "Send" }
+        speaks = 1
+        pass(300)
+        hear("yes")
+        hear("shall I press send")
+        speaks = 0
+        pass(50)
+        hear("yes")
+        pass(500)
+        hear("shall I press send")
+        pass(300)
+        assertEquals(0, sent())
+        assertEquals("Send", sky.review)
+        pass(1_000)
+        hear("yes")
+        wait("sent", 1_500) { sent() == 1 }
+    }
+
+    @Test fun quickModeAsksWhatItNeedsToKnowAndGoesOnWithTheAnswer() {
+        thinks = { o ->
+            when {
+                "The user answered" !in prompt(o) -> listOf("ASK What should it say?")
+                "1. " !in prompt(o) -> listOf("tap Photos")
+                else -> listOf("DONE Okay.")
+            }
+        }
+        sky.quickly("text Dana")
+        wait("the question", 2_000) { spoke.lastOrNull() == "What should it say?" }
+        pass(10_000)
+        assertTrue(sky.state != Skydive.State.Off)
+        hear("late")
+        wait("it goes on", 1_500) { "tap 2" in phone.done }
+        assertTrue("The user answered: \"late\"" in prompt(asked[1]))
+        assertTrue("text Dana" in prompt(asked[1]))
+    }
+
+    @Test fun aCorrectionWhileItWorksChangesWhatItDoes() {
+        thinks = { o -> if ("Heard since" in prompt(o)) listOf("DONE The other one it is.") else listOf("tap Photos", "wait \"Never there\"") }
+        thinksMs = 300
+        sky.quickly("open the first album")
+        wait("a step", 2_000) { "tap 2" in phone.done }
+        pass(150)
+        hear("no I meant the second album")
+        wait("it changed", 3_000) { spoke.lastOrNull() == "The other one it is." }
+        assertTrue("1. tap Photos" in prompt(asked.last()))
+    }
+
+    @Test fun stopEndsQuickModeAtOnce() {
+        thinks = { listOf("tap Photos", "wait \"Never there\"") }
+        sky.quickly("open the first album")
+        wait("a step", 2_000) { phone.done.isNotEmpty() }
+        hear("stop")
+        assertEquals(Skydive.State.Off, sky.state)
+        val before = asked.size
+        pass(700)
+        assertEquals(before, asked.size)
+        assertTrue(handed.isEmpty())
+    }
+
+    @Test fun whatIsntForThePhoneGoesToOma() {
+        thinks = { listOf("NO") }
+        sky.quickly("write a poem about my app")
+        wait("handed over", 2_500) { handed.size == 1 }
+        assertEquals("write a poem about my app", handed[0].asked)
+        assertFalse(handed[0].dropped)
+        assertEquals(Skydive.State.Off, sky.state)
+    }
+
+    @Test fun strayWordsAfterwardsAreLeftAlone() {
+        thinks = { o -> if ("photos" !in prompt(o).substringBefore("\n\n")) listOf("NO") else if ("1. " !in prompt(o)) listOf("tap Photos") else listOf("DONE There.") }
+        sky.quickly("show me my newest photos")
+        wait("done", 2_500) { spoke.isNotEmpty() }
+        pass(1_500)
+        hear("and then he said that we should leave")
+        wait("it ends", 9_000) { sky.state == Skydive.State.Off }
+        assertTrue(handed.isEmpty())
+        assertEquals(1, spoke.size)
+    }
+
+    @Test fun whenItGetsStuckOmaTakesOverWithWhatWasDone() {
+        thinks = { o -> if ("1. " !in prompt(o)) listOf("tap Photos") else listOf("STUCK there's no such album") }
+        sky.quickly("open the holiday album")
+        wait("handed over", 10_000) { handed.size == 1 }
+        assertEquals(listOf("tap Photos"), handed[0].did)
+    }
+
+    @Test fun withoutAnAgentALiveTalkTakesOver() {
+        agent = false
+        thinks = { listOf("NO") }
+        sky.quickly("write a poem about my app")
+        val t = up()
+        wait("the words", 2_000) { t.texts().any { "poem" in it } }
+        assertFalse(sky.alone)
+    }
+
+    @Test fun heySkydiveOpensTheLiveTalkFromQuickMode() {
+        thinks = { listOf("wait \"Never there\"") }
+        sky.quickly("open the first album")
+        pass(300)
+        hear("hey skydive open my photos")
+        val t = up()
+        wait("the words", 2_000) { t.texts().any { "open my photos" in it } }
+    }
+
+    @Test fun aSpokenYesAnswersTheCardForAnAppInQuickModeToo() {
+        cards = true
+        thinks = { o -> if ("1. " !in prompt(o)) listOf("tap Photos") else listOf("DONE There.") }
+        sky.quickly("look at my newest pictures")
+        wait("the question", 2_500) { spoke.lastOrNull() == "May I use Chat?" }
+        pass(900)
+        hear("sure")
+        wait("the tap", 2_000) { "tap 2" in phone.done }
     }
 
     @Test fun losingScreenAccessDoesntBreakTheTalk() {

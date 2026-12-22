@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.max as maxDp
 import androidx.compose.ui.unit.min as minDp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
+import dev.omalauncher.Skydive
 import dev.omalauncher.Runtime
 import dev.omalauncher.ScreenAgent
 import dev.omalauncher.SettingsPage
@@ -194,7 +195,7 @@ fun VoiceScreen(
         if (!shown || !canHear) return@LaunchedEffect
         var answered = session.transcript.count { it.who == "agent" }
         snapshotFlow { Triple(session.busy || session.approvals.isNotEmpty(), speaker.speaking, speech.listening) }.collectLatest { (busy, speaking, listening) ->
-            if (speaking && !listening && !session.apart && !session.typing && session.orb(Orb.BargeIn)) {
+            if (speaking && !listening && runtime.skydive.state == Skydive.State.Off && !session.apart && !session.typing && session.orb(Orb.BargeIn)) {
                 barge.start { lead -> if (speaker.speaking && !speech.listening) handsFree(lead) else lead.drop() }
             } else {
                 barge.stop()

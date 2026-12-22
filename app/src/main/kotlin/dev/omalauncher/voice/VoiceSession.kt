@@ -61,6 +61,7 @@ class VoiceSession(
     private val trail: () -> List<List<String>> = { emptyList() },
     private val fastPath: (String) -> String? = { null },
     private val skydive: (String?) -> Boolean = { false },
+    private val quickly: (String) -> Boolean = { false },
     private val stopScreen: () -> Unit = {},
     private val goOn: () -> Unit = {},
     private val quick: suspend (Quick) -> Quick.Done? = { null },
@@ -628,12 +629,19 @@ class VoiceSession(
     fun takeOver(left: Skydive.HandOver) {
         if (agent == null || (left.dropped && (busy || !online()))) return
         val said = requestIn(left.asked) ?: left.asked
+        val quick = listOf(Entry("you", said), Entry("note", str(R.string.skydive_quick_note)))
+        if (transcript.takeLast(quick.size) == quick) repeat(quick.size) { transcript.removeAt(transcript.lastIndex) }
         val note = if (left.dropped) R.string.skydive_handed_over else R.string.skydive_passed_on
         log.note("takes over from skydive")
         transcript += Entry("note", str(note))
         if (left.dropped) say(spoken(note))
         learnsFrom(left)
         ask(said, auto = false)
+    }
+
+    fun learnsWhatWasDone(left: Skydive.HandOver) {
+        phoneDid += "did \"${left.asked.lineSequence().first().take(NOTE_KEPT)}\" with these steps on the screen: ${left.did.joinToString(", ").take(NOTE_KEPT)}"
+        while (phoneDid.size > MOST_DID) phoneDid.removeFirst()
     }
 
     fun learnsFrom(left: Skydive.HandOver) {
@@ -654,12 +662,13 @@ class VoiceSession(
     }
 
     private fun wentLive(said: String): Boolean {
-        if (!skydive(said)) return false
+        val quick = quickly(said)
+        if (!quick && !skydive(said)) return false
         hushed = false
         held = null
-        log.note("goes to skydive")
+        log.note(if (quick) "goes to the fast hands" else "goes to skydive")
         transcript += Entry("you", said)
-        transcript += Entry("note", str(R.string.skydive_note))
+        transcript += Entry("note", str(if (quick) R.string.skydive_quick_note else R.string.skydive_note))
         saveTranscript()
         dropGlances()
         return true
