@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -260,6 +261,28 @@ fun VoiceScreen(
     // The keyboard coming up mustn't turn a phone held upright into landscape.
     val wide = LocalWindowInfo.current.containerSize.let { it.width > it.height }
 
+    val chips: @Composable () -> Unit = {
+        if (session.orb(Orb.Skydive) && ScreenAgent.declared(context)) {
+            Chip(stringResource(R.string.skydive_chip), Palette.accent) {
+                if (runtime.skydive.hasKey) {
+                    if (!runtime.startSkydive()) session.notice = runtime.skydive.error
+                } else {
+                    tuning = true
+                }
+            }
+        }
+        if (session.orb(Orb.Gemini) && runtime.geminiLive.installed) Chip(stringResource(R.string.voice_gemini_button), Palette.accent) { runtime.goLive() }
+        if (ScreenAgent.declared(context) && !ScreenAgent.on) Chip("○ " + stringResource(R.string.voice_screen), Palette.accent) { runCatching { context.startActivity(ScreenAgent.settings()) } }
+        if (session.orb(Orb.Video) && !session.feed.live) Chip("○ " + stringResource(R.string.voice_video_button), Palette.muted) { session.videoOn(true) }
+        Chip((if (session.approveAll) "● " else "○ ") + stringResource(R.string.voice_allow_all), if (session.approveAll) yellow else Palette.muted) { session.approveEverything(!session.approveAll) }
+        if (!session.busy && session.transcript.isEmpty() && session.canResume) {
+            Chip(stringResource(R.string.voice_resume), Palette.accent) {
+                speech.cancel()
+                session.resume()
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize().background(Palette.background).safeDrawingPadding()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -309,46 +332,20 @@ fun VoiceScreen(
                         )
                     }
                 }
-                if (ready && ScreenAgent.declared(context) && !ScreenAgent.on) {
-                    Chip("○ " + stringResource(R.string.voice_screen), Palette.accent) { runCatching { context.startActivity(ScreenAgent.settings()) } }
-                }
-                if (ready) Chip((if (session.approveAll) "● " else "○ ") + stringResource(R.string.voice_allow_all), if (session.approveAll) yellow else Palette.muted) { session.approveEverything(!session.approveAll) }
-                if (ready && !session.busy) {
-                    if (session.transcript.isNotEmpty()) {
-                        TopIcon(Icons.Plus, stringResource(R.string.voice_new)) {
-                            speaker.stop()
-                            session.startOver()
-                        }
-                    } else if (session.canResume) {
-                        Chip(stringResource(R.string.voice_resume), Palette.accent) {
-                            speech.cancel()
-                            session.resume()
-                        }
+                if (wide && ready) chips()
+                if (ready && !session.busy && session.transcript.isNotEmpty()) {
+                    TopIcon(Icons.Plus, stringResource(R.string.voice_new)) {
+                        speaker.stop()
+                        session.startOver()
                     }
                 }
-                if (ready && session.orb(Orb.Skydive) && ScreenAgent.declared(context)) {
-                    Chip(stringResource(R.string.skydive_chip), Palette.accent) {
-                        if (runtime.skydive.hasKey) {
-                            if (!runtime.startSkydive()) session.notice = runtime.skydive.error
-                        } else {
-                            tuning = true
-                        }
-                    }
-                }
-                if (ready && session.orb(Orb.Gemini) && runtime.geminiLive.installed) {
-                    Chip(stringResource(R.string.voice_gemini_button), Palette.accent) { runtime.goLive() }
-                }
-                if (ready && session.orb(Orb.Video) && !session.feed.live) {
-                    Chip("○ " + stringResource(R.string.voice_video_button), Palette.muted) { session.videoOn(true) }
-                }
-                if (ready) {
-                    TopIcon(Icons.Gear, stringResource(R.string.voice_voice)) {
-                        // Listening while samples play would hear them.
-                        speech.cancel()
-                        tuning = true
-                    }
+                TopIcon(Icons.Gear, stringResource(R.string.voice_voice)) {
+                    // Listening while samples play would hear them.
+                    speech.cancel()
+                    tuning = true
                 }
             }
+            if (!wide && ready) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) { chips() }
             if (ready && session.feed.live) VideoPanel(session, shown)
 
             if (installing != null) {
