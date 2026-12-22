@@ -285,6 +285,8 @@ internal fun VoiceSettings(
                         SkydiveSetting(skydive)
                         OrbSwitch(session, Orb.SkydiveIdle, R.string.skydive_idle_setting, R.string.skydive_idle_setting_hint)
                         OrbSwitch(session, Orb.SkydiveInstant, R.string.skydive_instant_setting, if (ParakeetModel.used(context, speaker.locale)) R.string.skydive_instant_setting_hint else R.string.skydive_instant_setting_slow)
+                        OrbSwitch(session, Orb.SkydiveFast, R.string.skydive_fast_setting, R.string.skydive_fast_setting_hint)
+                        if (session.orb(Orb.SkydiveFast)) OrbSwitch(session, Orb.SkydiveHead, R.string.skydive_head_setting, R.string.skydive_head_setting_hint)
                         OrbSwitch(session, Orb.SkydiveTouch, R.string.skydive_touch_setting, R.string.skydive_touch_setting_hint)
                         OrbSwitch(session, Orb.SkydiveMemory, R.string.skydive_memory_setting, R.string.skydive_memory_setting_hint)
                         if (session.orb(Orb.SkydiveMemory)) skydive.routes?.let { SkydiveRoutes(it) }

@@ -509,4 +509,8 @@
     <string name="bell_waiting_channel">Timers and alarms to come</string>
     <string name="bell_ringing">Tap to stop.</string>
     <string name="bell_cancel">Cancel</string>
+    <string name="skydive_fast_setting">fast hands</string>
+    <string name="skydive_fast_setting_hint">for anything with several steps, a second, quicker gemini model on the same key looks at the screen and acts, several steps at a time, while the voice goes on talking. it asks before it sends, pays or deletes. it adds a little to what your key costs.</string>
+    <string name="skydive_head_setting">head start</string>
+    <string name="skydive_head_setting_hint">the fast hands start the moment you stop talking, before the voice has worked out what you want. words that aren’t for the phone are left alone. quicker still with the offline speech model.</string>
 </resources>

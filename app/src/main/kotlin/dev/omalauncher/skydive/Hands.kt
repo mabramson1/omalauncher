@@ -101,16 +101,24 @@ internal class Hands(
         for ((i, step) in steps.withIndex()) {
             if (step.isEmpty()) return error("step ${i + 1} is empty or its quotes don't close")
             val where = if (steps.size > 1) "step ${i + 1} of ${steps.size} (${step.joinToString(" ")}): " else ""
-            val v = look(step)
-            val kept = keep(step, v)
+            var v = look(step)
+            var kept = keep(step, v)
             if (!already(step)) {
-                AskFirst.risk(step, v, task)?.let { risk ->
-                    habits?.askedFirst()
-                    ask(risk, confirmed)?.let { no -> return Outcome(seen(no.apply { if (i > 0) put("done_before_it", i) })) }
+                val until = now() + if (i > 0) LATER_MS else 0
+                var quick: Boolean
+                while (true) {
+                    AskFirst.risk(step, v, task)?.let { risk ->
+                        habits?.askedFirst()
+                        ask(risk, confirmed)?.let { no -> return Outcome(seen(no.apply { if (i > 0) put("done_before_it", i) })) }
+                    }
+                    quick = blind(step, v) && steps.getOrNull(i + 1)?.let { blind(it, v) } == true
+                    val answer = commands().run(step, quick)
+                    if (answer.text.startsWith("ok")) break
+                    if (now() >= until || !mayCome(step, answer)) return seenOutcome(JSONObject().put("error", where + answer.text.substringAfter(": ").take(MAX_ERROR)))
+                    sleep(REPLAY_STEP_MS)
+                    v = read()
+                    kept = keep(step, v)
                 }
-                val quick = blind(step, v) && steps.getOrNull(i + 1)?.let { blind(it, v) } == true
-                val answer = commands().run(step, quick).text
-                if (!answer.startsWith("ok")) return seenOutcome(JSONObject().put("error", where + answer.substringAfter(": ").take(MAX_ERROR)))
                 remember(step, byInstant = false)
                 acted(quick)
             }
@@ -118,6 +126,56 @@ internal class Hands(
         }
         return seenOutcome(JSONObject().put("result", "done"))
     }
+
+    private fun mayCome(
+        step: List<String>,
+        answer: PhoneBridge.Answer,
+    ) = answer is PhoneBridge.Answer.Error && step[0] in COMES && NOT_YET.any { it in answer.text }
+
+    suspend fun step(
+        words: List<String>,
+        shown: ScreenView?,
+        later: Boolean,
+        yesTo: String? = null,
+    ): String? {
+        val until = now() + if (later) LATER_MS else SOON_MS
+        var first = true
+        while (true) {
+            val v = if (first && !later) shown else read()
+            first = false
+            val step = if (later) sameThing(words, shown, v) ?: return LOOK_FIRST else words
+            AskFirst.risk(step, v, task)?.let { risk ->
+                habits?.askedFirst()
+                if (risk != yesTo) return Autopilot.ASKS + risk
+            }
+            val kept = keep(step, v)
+            val answer = commands().run(step)
+            if (answer.text.startsWith("ok")) {
+                acted()
+                if (step[0] != "wait") habits?.did(kept)
+                return null
+            }
+            if (now() >= until || !mayCome(step, answer)) return answer.text.substringAfter(": ").take(MAX_ERROR)
+            sleep(REPLAY_STEP_MS)
+        }
+    }
+
+    private fun sameThing(
+        words: List<String>,
+        shown: ScreenView?,
+        now: ScreenView?,
+    ): List<String>? {
+        val id = words.getOrNull(1)?.toIntOrNull()?.takeIf { (words[0] in setOf("tap", "hold") && words.size == 2) || (words[0] in setOf("fill", "set") && words.size == 3) } ?: return words
+        val was = shown?.ids?.indexOf(id)?.takeIf { it >= 0 }?.let(shown.nodes::get) ?: return null
+        val still = now?.ids?.indexOf(id)?.takeIf { it >= 0 }?.let(now.nodes::get)
+        if (still != null && still.role == was.role && still.res == was.res && (still.edit || still.said == was.said)) return words
+        val name = was.said.firstOrNull() ?: return null
+        return if (words.size == 2) listOf(words[0], "text", name) else listOf(words[0], name, words[2])
+    }
+
+    suspend fun onScreen(): ScreenView? = recent() ?: read()
+
+    fun about(v: ScreenView?): List<String> = v?.app?.pkg?.let { listOfNotNull(aboutApp(it)) + notesOf(it) }.orEmpty()
 
     private fun acted(quick: Boolean = false) {
         if (quick) return
@@ -561,31 +619,36 @@ internal class Hands(
 
     private fun error(why: String) = Outcome(JSONObject().put("error", why))
 
-    private companion object {
-        val QUIET = setOf("note", "notes", "unnote", "tasks", "save", "forget", "dump")
-        const val NAVIGATES = "maps"
-        const val MAX_RESULT = 6_000
-        const val MAX_SCREEN = 5_000
-        const val MAX_ERROR = 600
-        const val MAX_STEPS = 12
-        const val MAX_LATELY = 12
-        const val SAME_MS = 6_000L
-        const val FRESH_MS = 1_200L
-        const val WAIT_S = 5
-        const val WAIT_MAX_S = 20
-        const val DOT_PART = 18
-        const val NOT_THERE = "the next button isn't on the screen"
-        const val SIGHT_EDGE = 640
-        const val REPLAY_FIRST_MS = 2_000L
-        const val REPLAY_WAIT_MS = 4_000L
-        const val REPLAY_STEP_MS = 120L
-        const val LISTED_MS = 1_000L
-        const val JUST_READ_MS = 700L
-        const val WARM_MS = 8_000L
-        const val MOST_SCROLLS = 40
-        const val SCROLLED_MS = 250L
-        const val SEARCH_LABEL = 40
-        val SEARCHES = Regex("\\b(search|find|where to|look up)", RegexOption.IGNORE_CASE)
-        val COMPOSES = Regex("message|chat|reply|comment|compose|post|note", RegexOption.IGNORE_CASE)
+    companion object {
+        const val LOOK_FIRST = "it has to look again first"
+        private const val LATER_MS = 3_000L
+        private const val SOON_MS = 700L
+        private val COMES = setOf("tap", "hold", "type", "fill", "set", "key", "enter", "scroll")
+        private val NOT_YET = listOf("nothing on the screen says", "nothing can say", "no text field has the focus", "nothing on the screen scrolls", "nothing on the screen to read", "no such node")
+        private val QUIET = setOf("note", "notes", "unnote", "tasks", "save", "forget", "dump")
+        private const val NAVIGATES = "maps"
+        private const val MAX_RESULT = 6_000
+        private const val MAX_SCREEN = 5_000
+        private const val MAX_ERROR = 600
+        private const val MAX_STEPS = 12
+        private const val MAX_LATELY = 12
+        private const val SAME_MS = 6_000L
+        private const val FRESH_MS = 1_200L
+        private const val WAIT_S = 5
+        private const val WAIT_MAX_S = 20
+        private const val DOT_PART = 18
+        private const val NOT_THERE = "the next button isn't on the screen"
+        private const val SIGHT_EDGE = 640
+        private const val REPLAY_FIRST_MS = 2_000L
+        private const val REPLAY_WAIT_MS = 4_000L
+        private const val REPLAY_STEP_MS = 120L
+        private const val LISTED_MS = 1_000L
+        private const val JUST_READ_MS = 700L
+        private const val WARM_MS = 8_000L
+        private const val MOST_SCROLLS = 40
+        private const val SCROLLED_MS = 250L
+        private const val SEARCH_LABEL = 40
+        private val SEARCHES = Regex("\\b(search|find|where to|look up)", RegexOption.IGNORE_CASE)
+        private val COMPOSES = Regex("message|chat|reply|comment|compose|post|note", RegexOption.IGNORE_CASE)
     }
 }

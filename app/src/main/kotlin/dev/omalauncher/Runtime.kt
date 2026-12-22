@@ -247,6 +247,8 @@ class Runtime(
             strip = { voice.orb(Orb.SkydiveStrip) },
             numbers = { voice.orb(Orb.SkydiveNumbers) },
             think = { voice.orb(Orb.SkydiveThink) },
+            fast = { voice.orb(Orb.SkydiveFast) },
+            headStart = { voice.orb(Orb.SkydiveHead) },
             routes = Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
             thinker = { backgroundAgents.thinker },
             ask = { question -> backgroundAgents.think(question) },

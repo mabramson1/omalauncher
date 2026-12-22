@@ -46,6 +46,10 @@ class LiveAudio(
 
     val inCall get() = audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_RINGTONE
 
+    val through: String get() = if (Build.VERSION.SDK_INT >= 31) audio.communicationDevice?.let { "${it.productName}, type ${it.type}" } ?: "the phone's own pick" else "the phone's own pick"
+
+    val privately get() = Build.VERSION.SDK_INT >= 31 && recording && audio.communicationDevice?.type.let { it != null && it != AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && it != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
+
     private val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
 
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attributes).setOnAudioFocusChangeListener {}.build()

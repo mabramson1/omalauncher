@@ -48,4 +48,6 @@ enum class Orb(
     SkydiveStrip("orbSkydiveStrip", "skydiveStrip", true),
     SkydiveNumbers("orbSkydiveNumbers", "skydiveNumbers", true),
     SkydiveThink("orbSkydiveThink", "skydiveThink", true),
+    SkydiveFast("orbSkydiveFast", "skydiveFast", true),
+    SkydiveHead("orbSkydiveHead", "skydiveHead", true),
 }

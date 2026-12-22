@@ -8,6 +8,8 @@ internal class SkydiveLog(
     private val thinking = ArrayList<Long>()
     private val acting = ArrayList<Long>()
     private val replying = ArrayList<Long>()
+    private val deciding = ArrayList<Long>()
+    private var errands = 0
     private var instant = 0
     private var userAt = 0L
     private var answeredAt = 0L
@@ -18,6 +20,8 @@ internal class SkydiveLog(
         thinking.clear()
         acting.clear()
         replying.clear()
+        deciding.clear()
+        errands = 0
         instant = 0
         userAt = 0
         answeredAt = 0
@@ -76,12 +80,25 @@ internal class SkydiveLog(
     }
 
     @Synchronized
+    fun decided(ms: Long) {
+        deciding += ms
+        add("fast hands: first step after $ms ms")
+    }
+
+    @Synchronized
+    fun did(step: String) {
+        errands++
+        add("fast hands: $step")
+    }
+
+    @Synchronized
     fun text(): String =
         buildString {
             appendLine("Skydive session log")
             appendLine("first reply after you spoke: ${sum(replying)}")
             appendLine("Gemini deciding between steps: ${sum(thinking)}")
             appendLine("phone doing a step: ${sum(acting)}")
+            appendLine("fast hands deciding: ${sum(deciding)}, for $errands steps")
             appendLine("instant commands: $instant")
             appendLine()
             lines.forEach(::appendLine)

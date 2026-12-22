@@ -453,7 +453,7 @@ class ScreenCommands(
                 if (id != null) return Answer.Ok(view.line(id))
             }
             if (now() >= until) return Answer.Error(c.hidden()?.takeIf { view == null }?.let(::withheld) ?: "nothing said \"${rest[0]}\" within $seconds s")
-            sleep(WAIT_STEP_MS)
+            sleep(if (swift) SWIFT_STEP_MS else WAIT_STEP_MS)
         }
     }
 
@@ -662,12 +662,13 @@ class ScreenCommands(
         private const val WAIT_S = 10
         private const val WAIT_MAX_S = 90
         private const val BUDGET_MS = 100_000L
-        private const val OPEN_USAGE = "screen open <app|link>: an Android or Linux app's name, package or id, or a link such as https://…, tel:…, geo:…"
+        private const val OPEN_USAGE = "screen open <app|link>: an Android or Linux app's name, package or id, or a link such as https://…, tel:…, geo:…, settings:bluetooth"
         private const val WAIT_USAGE = "screen wait <text> [seconds]: until a node says it, $WAIT_S s unless given, at most $WAIT_MAX_S"
         private val KEY_USAGE = "screen key <key>: one of ${ScreenKey.entries.joinToString(", ") { it.word }}"
         private const val NOTHING = "nothing on the screen to read; is it on and unlocked?"
         private const val WAIT_STEP_MS = 500L
         private const val HASTY_MS = 70L
+        private const val SWIFT_STEP_MS = 120L
         private const val MAX_LISTED = 6
         private const val SCROLL_USAGE = "screen scroll up|down|left|right [id] | to <text>: the list a node of the last dump is in, or the screen's biggest; to looks for a text, down to the end and then up"
         private const val SCROLLS_MAX = 25

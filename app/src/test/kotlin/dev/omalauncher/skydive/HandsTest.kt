@@ -25,7 +25,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class HandsTest {
-    private class Phone : ScreenControl {
+    internal class Phone : ScreenControl {
         val done = ArrayList<String>()
         var slow = 0
         var picture: Pixels? = null
@@ -45,7 +45,13 @@ class HandsTest {
 
         override suspend fun aside() = Unit
 
-        override suspend fun read() = ScreenView(app, 1000, 2000, keyboard = false, nodes = nodes)
+        var onRead: Phone.() -> Unit = {}
+        var ids: List<Int>? = null
+
+        override suspend fun read(): ScreenView {
+            onRead()
+            return ScreenView(app, 1000, 2000, keyboard = false, nodes = nodes, ids = ids ?: nodes.indices.toList())
+        }
 
         override fun hidden(): String? = null
 
@@ -289,6 +295,16 @@ class HandsTest {
         phone.scrolled = { if (left-- > 0) phone.nodes = page.map { it.copy(text = it.text + left) } }
         assertEquals("scroll to the bottom", at(Instant.ToTheEnd("down")))
         assertEquals(4, phone.done.size)
+    }
+
+    @Test fun aChainWaitsForAButtonThatComesLater() {
+        val before = phone.nodes
+        var reads = 0
+        phone.after = { done -> if (done == "open") reads = 0 }
+        phone.onRead = { if (++reads == 4) nodes = before + ScreenNode("Button", "Directions", "", "", listOf(0, 600, 200, 700), click = true) }
+        assertEquals("done", run("steps", "steps" to JSONArray(listOf("open Maps", "tap Directions"))).getString("result"))
+        assertEquals(listOf("open Maps", "tap 4"), phone.done)
+        assertTrue("a first step doesn't wait", "Nowhere" in run("tap", "target" to "Nowhere").getString("error"))
     }
 
     @Test fun aGameNeedsThePicture() {

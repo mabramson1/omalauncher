@@ -23,6 +23,8 @@ import dev.omalauncher.net.WebSocket
 import dev.omalauncher.net.openHttp
 import dev.omalauncher.skydive.AskFirst
 import dev.omalauncher.skydive.Autopilot
+import dev.omalauncher.skydive.Errand
+import dev.omalauncher.skydive.FastModel
 import dev.omalauncher.skydive.Frames
 import dev.omalauncher.skydive.Habits
 import dev.omalauncher.skydive.Hands
@@ -78,6 +80,8 @@ class Skydive(
         val strip: () -> Boolean = { false },
         val numbers: () -> Boolean = { false },
         val think: () -> Boolean = { false },
+        val fast: () -> Boolean = { false },
+        val headStart: () -> Boolean = { false },
         val routes: Routes? = null,
         val thinker: () -> String? = { null },
         val ask: suspend (String) -> String? = { null },
@@ -95,8 +99,9 @@ class Skydive(
         val listenedMs: Long,
         val frames: Long,
         val spokeMs: Long,
+        val fast: Long,
     ) {
-        val dollars get() = LiveProtocol.cost(listenedMs, frames, spokeMs)
+        val dollars get() = LiveProtocol.cost(listenedMs, frames, spokeMs) + fast / 1e6
     }
 
     enum class State { Off, Connecting, Listening, Speaking, Acting }
@@ -233,6 +238,21 @@ class Skydive(
             habits = habits,
             frame = { since -> framed?.takeIf { framedAt > since && System.currentTimeMillis() - framedAt < FRAMED_MS } },
         )
+
+    private val fast = FastModel(::key)
+
+    private class Sent(
+        val goal: String,
+        val byEars: Boolean,
+        var told: Boolean,
+        val errand: Errand,
+    ) {
+        var job: Job? = null
+    }
+
+    private var sent: Sent? = null
+
+    private var heardAt = 0L
 
     private val ears =
         Ears(
@@ -382,18 +402,20 @@ class Skydive(
 
     private fun readUsage(): Usage {
         val m = month()
-        return Usage(m, prefs.getLong("listened-$m", 0), prefs.getLong("frames-$m", 0), prefs.getLong("spoke-$m", 0))
+        return Usage(m, prefs.getLong("listened-$m", 0), prefs.getLong("frames-$m", 0), prefs.getLong("spoke-$m", 0), prefs.getLong("fast-$m", 0))
     }
 
     @MainThread
     private fun saveUsage() {
         val spoke = spokeBytes.getAndSet(0) * 1000 / (LiveProtocol.OUT_RATE * 2)
-        if (listenedMs == 0L && framesSent == 0L && spoke == 0L) return
+        val fastSpent = fast.takeSpent()
+        if (listenedMs == 0L && framesSent == 0L && spoke == 0L && fastSpent == 0L) return
         val now = readUsage()
         prefs.edit()
             .putLong("listened-${now.month}", now.listenedMs + listenedMs)
             .putLong("frames-${now.month}", now.frames + framesSent)
             .putLong("spoke-${now.month}", now.spokeMs + spoke)
+            .putLong("fast-${now.month}", now.fast + fastSpent)
             .apply()
         listenedMs = 0
         framesSent = 0
@@ -446,6 +468,7 @@ class Skydive(
                 }
             }
         if (listens) ears.start()
+        if (extras.fast()) scope.launch(Dispatchers.IO) { runCatching { fast.warm() } }
         ScreenAgent.skydive(true)
         connect(key)
         return true
@@ -463,6 +486,7 @@ class Skydive(
         running = null
         piloting?.cancel()
         piloting = null
+        recall()
         keeping?.cancel()
         keeping = null
         last = null
@@ -537,6 +561,7 @@ class Skydive(
         touchedAt = SystemClock.uptimeMillis()
         keeping?.cancel()
         keeping = null
+        if (review == null) recall()?.let { did -> scope.launch { nudge("(The user touched the screen and took over, so the fast hands stopped. They had done: ${did.ifEmpty { "nothing" }}. Don't go on by yourself; wait for what they say, and say nothing now.)") } }
         if ((calls.isNotEmpty() || running != null) && review == null) halt("The user touched the screen and took over. Don't go on by yourself: wait for what they say.")
     }
 
@@ -565,7 +590,7 @@ class Skydive(
 
     private fun connect(key: String) {
         val instruction = instruction()
-        val tools = setOfNotNull(LiveProtocol.AUTOPILOT.takeIf { extras.autopilot() }, LiveProtocol.THINK.takeIf { canThink })
+        val tools = setOfNotNull(LiveProtocol.AUTOPILOT.takeIf { extras.autopilot() }, LiveProtocol.THINK.takeIf { canThink }, LiveProtocol.DO_IT.takeIf { extras.fast() })
         val speech = if (plainSpeech) null else voice
         val language = if (plainSpeech || !matchLanguage) null else Locale.getDefault().toLanguageTag()
         scope.launch(Dispatchers.IO) {
@@ -605,12 +630,14 @@ class Skydive(
     private fun instruction(): String {
         val tasks = taskNames()
         val saved = if (tasks.isEmpty()) "" else " Saved tasks that run in seconds with the screen tool, \"run <name>\": ${tasks.joinToString(", ")}."
-        return INSTRUCTION + (if (extras.numbers()) NUMBERS_ON else "") + (if (extras.strip()) STRIP_ON else "") + (if (remembers) MEMORY_ON else "") + (if (extras.autopilot()) AUTOPILOT_ON else "") + (if (canThink) THINK_ON.format(extras.thinker()) else "") + (if (instantOn()) INSTANT_ON else "") + saved
+        return INSTRUCTION + (if (extras.numbers()) NUMBERS_ON else "") + (if (extras.strip()) STRIP_ON else "") + (if (remembers) MEMORY_ON else "") + (if (extras.autopilot()) AUTOPILOT_ON else "") + (if (canThink) THINK_ON.format(extras.thinker()) else "") + (if (extras.fast()) FAST_ON else "") + (if (instantOn()) INSTANT_ON else "") + saved
     }
 
     private val remembers get() = habits != null && extras.memory()
 
-    private val listens get() = instantOn() || remembers || extras.autopilot()
+    private val listens get() = instantOn() || remembers || extras.autopilot() || headStarts
+
+    private val headStarts get() = extras.fast() && extras.headStart()
 
     private val canThink get() = extras.think() && extras.thinker() != null
 
@@ -635,6 +662,7 @@ class Skydive(
                 retries = 0
                 state = State.Listening
                 log.add("ready on $model" + (if (useToken) "" else ", with the key itself") + if (ears.ready) ", instant commands heard on the phone" else "")
+                log.add("sound through ${audio.through}")
                 if (frames == null) frames = scope.launch { watch() }
                 val first = firstWords
                 firstWords = null
@@ -643,6 +671,7 @@ class Skydive(
                     lines += true to first
                     log.userSpoke(first)
                     socket?.send(LiveProtocol.text(first))
+                    headStart(first, phrases)
                 } else if (!greeted) {
                     greeted = true
                     socket?.send(LiveProtocol.text(HELLO))
@@ -658,7 +687,7 @@ class Skydive(
                 if ((calls.isNotEmpty() || running != null) && review == null) halt("The user spoke over you. Listen to what they want now.")
             }
             LiveEvent.TurnDone -> {
-                if (calls.isEmpty()) habits?.turnOver()
+                if (calls.isEmpty() && sent == null) habits?.turnOver()
                 if (state != State.Acting) state = State.Listening
             }
             is LiveEvent.Heard -> {
@@ -703,7 +732,7 @@ class Skydive(
                     log.acted(shown.substringBefore(' ') + (outcome.json.optString("error").takeIf { it.isNotEmpty() }?.let { " failed ($it)" } ?: ""), SystemClock.uptimeMillis() - began)
                     socket?.send(LiveProtocol.answer(e.id, e.name, outcome.json))
                 }
-                if (calls.isEmpty() && state == State.Acting) state = State.Listening
+                if (calls.isEmpty() && sent == null && state == State.Acting) state = State.Listening
             }
             if (forced) sendFrame(force = true)
         }
@@ -715,12 +744,14 @@ class Skydive(
     ): Hands.Outcome? {
         val looks = e.name in LOOKS
         if (!looks && haltedAt >= askedAt) return stopped()
+        sent?.takeIf { e.name !in LOOKS || e.name == LiveProtocol.DO_IT }?.let { s -> meanwhile(s, e)?.let { return it } }
         val known = remembered
         if (known != null && e.name !in UNSEEN && askedAt <= known.endedAt + REMEMBERED_MS && (known.toldAt == 0L || askedAt < known.toldAt)) {
             known.toldAt = SystemClock.uptimeMillis()
             return withContext(Dispatchers.Default) { hands.told(known.message) }
         }
         if (e.name == LiveProtocol.THINK) return think(e.args)
+        if (e.name == LiveProtocol.DO_IT) return doIt(e.args)
         val patience = SystemClock.uptimeMillis() + PATIENCE_MS
         while (!looks && touchStops() && SystemClock.uptimeMillis() - touchedAt < HANDS_OFF_MS && SystemClock.uptimeMillis() < patience) delay(HANDS_OFF_STEP_MS)
         if (!looks && haltedAt >= askedAt) return stopped()
@@ -755,6 +786,148 @@ class Skydive(
                 running = null
             }
         }
+
+    private fun answer(
+        key: String,
+        text: String,
+    ) = Hands.Outcome(JSONObject().put(key, text))
+
+    @MainThread
+    private fun meanwhile(
+        s: Sent,
+        e: LiveEvent.Call,
+    ): Hands.Outcome? {
+        if (e.name == LiveProtocol.DO_IT && e.args.optBoolean("stop")) return null
+        if (!s.errand.decided) {
+            recall()
+            return null
+        }
+        if (!s.told) {
+            s.told = true
+            return answer("result", "The phone's fast hands are already on it since the moment the user asked. So far: ${s.errand.did.joinToString(", ").ifEmpty { "starting" }}. Leave the screen to them; you get a message when it's done.")
+        }
+        if (e.name == LiveProtocol.DO_IT) return null
+        return answer("error", "The fast hands are busy with \"${s.goal}\"; leave the screen to them until their message comes. To change what they do, call do_it with the new goal; to stop them, do_it with stop.")
+    }
+
+    @MainThread
+    private suspend fun doIt(args: JSONObject): Hands.Outcome {
+        val before = sent?.errand?.did.orEmpty().toList()
+        val was = recall()
+        if (args.optBoolean("stop")) return answer("result", if (was != null) "they stopped; done so far: ${was.ifEmpty { "nothing" }}" else "they weren't doing anything")
+        if (!extras.fast()) return answer("error", "the user turned the fast hands off; use the other tools")
+        val goal = args.optString("goal").trim()
+        if (goal.isEmpty()) return answer("error", "goal is empty")
+        if (remembers) habits?.called(withContext(Dispatchers.Default) { front() }, early = ears.ready)
+        send(goal, byEars = false, before)
+        return answer("result", "The fast hands are on it. Say a few words at most, and leave the screen to them; you get a message when it's done.")
+    }
+
+    @MainThread
+    private fun recall(): String? {
+        val s = sent ?: return null
+        sent = null
+        s.job?.cancel()
+        reviewed?.complete(false)
+        if (state == State.Acting && calls.isEmpty()) state = State.Listening
+        if (!s.errand.decided) return null
+        habits?.spoil()
+        log.add("fast hands stopped")
+        return s.errand.did.joinToString(", ")
+    }
+
+    @MainThread
+    private fun send(
+        goal: String,
+        byEars: Boolean,
+        before: List<String> = emptyList(),
+    ) {
+        val errand =
+            Errand(
+                hands,
+                think = { fast.start(scope, it) },
+                allowed = ::askAloud,
+                picture = { withContext(Dispatchers.Default) { ScreenAgent.control?.takeUnless { it.locked() }?.glance(ERRAND_EDGE, ERRAND_QUALITY) } },
+                inTurn = { step -> acting.withLock { withContext(Dispatchers.Default) { step() } } },
+                log =
+                    object : Errand.Log {
+                        override fun decided(ms: Long) = log.decided(ms)
+
+                        override fun did(step: String) {
+                            log.did(untyped(step))
+                            lastActive = SystemClock.uptimeMillis()
+                            lastActed = lastActive
+                            scope.launch { if (sent != null && state != State.Off) state = State.Acting }
+                        }
+
+                        override fun note(text: String) = log.add("fast hands: ${untyped(text)}")
+                    },
+            )
+        val s = Sent(goal, byEars, told = !byEars, errand)
+        sent = s
+        if (!byEars) state = State.Acting
+        log.add("fast hands ${if (byEars) "listening to" else "sent for"}: $goal")
+        val lately = lines.takeLast(LATELY).joinToString("\n") { (user, text) -> (if (user) "user: " else "assistant: ") + text.trim() }
+        s.job =
+            scope.launch {
+                val began = SystemClock.uptimeMillis()
+                val end =
+                    try {
+                        errand.run(goal, lately, maybe = byEars && before.isEmpty(), before)
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (x: Exception) {
+                        Log.w(TAG, "the fast hands failed", x)
+                        Errand.End(Errand.How.Stuck, x.message ?: "something went wrong")
+                    }
+                if (sent !== s) return@launch
+                sent = null
+                if (state == State.Acting && calls.isEmpty()) state = State.Listening
+                log.add("fast hands ended (${end.how}) after ${SystemClock.uptimeMillis() - began} ms, ${errand.did.size} steps" + if (end.said.isEmpty()) "" else ": ${end.said}")
+                if (end.how != Errand.How.NotForThePhone) ended(s, end)
+            }
+    }
+
+    @MainThread
+    private suspend fun ended(
+        s: Sent,
+        end: Errand.End,
+    ) {
+        if (end.how == Errand.How.Done) habits?.turnOver() else habits?.spoil()
+        val did = s.errand.did.joinToString(", ").ifEmpty { "nothing" }
+        val message =
+            when (end.how) {
+                Errand.How.Asks -> "The fast hands need the user to decide: ${end.said} They had done: $did. Ask the user, then call do_it again with the whole goal and the answer."
+                Errand.How.Done -> "The fast hands are done with \"${s.goal}\". They did: $did. ${end.said} Tell the user in a few words; don't do any of it again."
+                else -> "The fast hands got stuck on \"${s.goal}\": ${end.said}. They had done: $did. Go on from there yourself with the other tools, or tell the user."
+            }
+        if (!s.told) {
+            val mine =
+                Remembered().apply {
+                    endedAt = SystemClock.uptimeMillis()
+                    this.message = message
+                }
+            remembered = mine
+            delay(REMEMBERED_MS)
+            if (remembered !== mine || mine.toldAt != 0L || state == State.Off) return
+            mine.toldAt = SystemClock.uptimeMillis()
+        }
+        nudge("($message)")
+    }
+
+    private suspend fun askAloud(label: String): Boolean {
+        withContext(Dispatchers.Main) {
+            question = Question(label, SystemClock.uptimeMillis())
+            audio.flush()
+            socket?.send(LiveProtocol.text("(Ask the user out loud now, in one short sentence, whether to \"$label\". Call no tool: their answer goes straight to the phone.)"))
+        }
+        val yes = askOnScreen(label)
+        withContext(Dispatchers.Main) {
+            question = null
+            log.add((if (yes) "allowed: " else "not allowed: ") + label)
+        }
+        return yes
+    }
 
     private suspend fun think(args: JSONObject): Hands.Outcome {
         val name = extras.thinker()?.takeIf { extras.think() } ?: return Hands.Outcome(JSONObject().put("error", "the user turned this off, or no agent is set up"))
@@ -874,6 +1047,11 @@ class Skydive(
                 piloting = null
                 log.add("autopilot stopped")
             }
+            if (sent != null) {
+                audio.flush()
+                recall()?.let { did -> scope.launch { nudge("(The user said stop, and the fast hands stopped. They had done: ${did.ifEmpty { "nothing" }}. Do nothing more until the user asks; say one word at most.)") } }
+                log.quick("stop", SystemClock.uptimeMillis() - saidAt)
+            }
             if (calls.isNotEmpty() || running != null || audio.playing) {
                 audio.flush()
                 halt("The user said to stop. Do nothing more until they ask.")
@@ -882,10 +1060,21 @@ class Skydive(
             return
         }
         val asking = question?.let { SystemClock.uptimeMillis() - it.askedAt < ASKING_MS } == true
-        if (audio.playing || review != null || asking) return
+        val clear = !audio.playing || audio.privately
+        if (clear && review != null && question?.let { SystemClock.uptimeMillis() - it.askedAt > ASKED_MS } == true) {
+            if (AskFirst.saidYes(said)) answerReview(true) else if (AskFirst.saidNo(said)) answerReview(false)
+        }
+        if (!clear || review != null || asking) return
+        val goesOn = sent?.takeIf { it.byEars && !it.told && SystemClock.uptimeMillis() - heardAt < JOINS_MS }
+        heardAt = SystemClock.uptimeMillis()
+        if (goesOn != null) {
+            val before = goesOn.errand.did.toList()
+            recall()
+            return send(goesOn.goal + " " + said.trim(), byEars = true, before)
+        }
         val open = Habits.leavesItOpen(reply.toString())
         reply.clear()
-        val busy = calls.isNotEmpty() || (touchStops() && SystemClock.uptimeMillis() - touchedAt < HANDS_OFF_MS)
+        val busy = calls.isNotEmpty() || sent != null || (touchStops() && SystemClock.uptimeMillis() - touchedAt < HANDS_OFF_MS)
         scope.launch {
             if (remembers) {
                 val match =
@@ -900,7 +1089,10 @@ class Skydive(
                     return@launch
                 }
             }
-            if (!instantOn()) return@launch
+            if (!instantOn()) {
+                if (!busy && !open) headStart(said, mine)
+                return@launch
+            }
             val quick = quickOf(said)
             if (quick != null) {
                 val did = runCatching { extras.quick(quick) }.getOrNull() ?: return@launch
@@ -909,15 +1101,24 @@ class Skydive(
                 already(did.note)
                 return@launch
             }
-            if (busy || command == null) return@launch
-            carryOut(command, saidAt)
+            if (busy) return@launch
+            if ((command == null || !carryOut(command, saidAt)) && !open) headStart(said, mine)
         }
+    }
+
+    @MainThread
+    private fun headStart(
+        said: String,
+        phrase: Int,
+    ) {
+        if (!headStarts || phrase != phrases || !setUp || calls.isNotEmpty() || sent != null || state == State.Off || said.trim().split(' ').size < FEWEST_WORDS) return
+        send(said.trim(), byEars = true)
     }
 
     private suspend fun carryOut(
         command: Instant,
         saidAt: Long,
-    ) {
+    ): Boolean {
         lastActive = SystemClock.uptimeMillis()
         when (command) {
             is Instant.Numbers -> {
@@ -941,13 +1142,14 @@ class Skydive(
                 val done =
                     acting.withLock {
                         stoppable { listOfNotNull(runCatching { hands.instant(command) { appNames() } }.getOrElse { if (it is CancellationException) throw it else null }) }?.firstOrNull()?.also { habits?.turnOver() }
-                    } ?: return
+                    } ?: return false
                 last = command
                 log.quick(untyped(done), SystemClock.uptimeMillis() - saidAt)
                 if (command is Instant.Search || command is Instant.Type || command is Instant.ToTheEnd) already(done)
                 sendFrame(force = true)
             }
         }
+        return true
     }
 
     private fun already(what: String) {
@@ -1139,7 +1341,7 @@ class Skydive(
             val now = SystemClock.uptimeMillis()
             thoughts.removeAll { !it.isActive }
             val alone = now - lastActive > ALONE_MS && piloting != null
-            if (idleStop() && now - lastActive > IDLE_MS && calls.isEmpty() && review == null && piloting == null && thoughts.isEmpty()) {
+            if (idleStop() && now - lastActive > IDLE_MS && calls.isEmpty() && review == null && piloting == null && sent == null && thoughts.isEmpty()) {
                 fail(context.getString(R.string.skydive_idle))
                 return
             }
@@ -1294,6 +1496,9 @@ class Skydive(
             " The phone remembers how you did something and does it from memory the moment the user asks again; a tool's answer then says what's already done, so do only what's left. Don't ask questions such as \"anything else?\" when you're done."
         private const val AUTOPILOT_ON = " For anything repetitive, or that has to be quicker than you, use the autopilot tool instead of tapping again and again yourself."
         private const val THINK_ON = " For anything that needs real thinking or research, pass it to %s with the think tool and keep the conversation going; do quick things yourself."
+        private const val FAST_ON =
+            " For anything that takes more than one tap, call do_it with the whole goal: the phone's fast hands then do it several times quicker than you can, while you go on talking. " +
+                "Use tap, type_text and steps yourself only for a single thing, or when they're stuck. They may already have started when you call it; its answer says so. Their messages come in parentheses and are from the phone, not the user."
         private const val INSTANT_ON =
             " The phone itself does short commands the moment they're said, before you can: back, home, scroll, open an app, tap a button by its name, number or place in a list, type, search, again, several such steps in one breath, " +
                 "and the volume, torch, music, timers and alarms. A tool's answer then says it's already done; leave it at that. When the user says a bare number or \"show numbers\", that's the phone's too."
@@ -1319,11 +1524,17 @@ class Skydive(
         private const val DROP_MS = 150L
         private const val GUESS_MS = 350L
         private const val ASKING_MS = 20_000L
+        private const val ASKED_MS = 700L
+        private const val JOINS_MS = 2_500L
+        private const val FEWEST_WORDS = 3
+        private const val LATELY = 6
+        private const val ERRAND_EDGE = 1024
+        private const val ERRAND_QUALITY = 60
         private const val QUESTION_MS = 2 * 60_000L
         private const val ANSWER_WAIT_MS = 1_200L
         private const val ANSWER_REST_MS = 400L
         private const val ANSWER_STEP_MS = 50L
-        private val LOOKS = setOf("read_screen", "draw", "game", LiveProtocol.THINK)
+        private val LOOKS = setOf("read_screen", "draw", "game", LiveProtocol.THINK, LiveProtocol.DO_IT)
         private val UNSEEN = setOf("draw", "game", LiveProtocol.THINK)
         private val SETUP_PROBLEM = Regex("behavior|realtime_?input|activity_?detection|silence|unknown name|invalid json|schema", RegexOption.IGNORE_CASE)
         private const val VOICE = "voice"

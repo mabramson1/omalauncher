@@ -32,6 +32,7 @@ import dev.omalauncher.linux.ScreenShot
 import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.linux.ScrollWay
 import dev.omalauncher.linux.appsCalled
+import dev.omalauncher.linux.settingsPage
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -295,8 +296,11 @@ internal class ScreenAccess(
     }
 
     override suspend fun open(target: String): String? {
+        val page = settingsPage(target)
         val intent =
-            if (LINK.matches(target)) {
+            if (page != null) {
+                Intent(page)
+            } else if (LINK.matches(target)) {
                 Intent(Intent.ACTION_VIEW, Uri.parse(target))
             } else {
                 val pm = service.packageManager

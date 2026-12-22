@@ -159,6 +159,7 @@ object LiveProtocol {
 
     const val AUTOPILOT = "autopilot"
     const val THINK = "think"
+    const val DO_IT = "do_it"
 
     private fun tools(
         plain: Boolean,
@@ -204,6 +205,15 @@ object LiveProtocol {
                         "minutes" to JSONObject().put("type", "NUMBER").put("description", "At most this long, 5 unless given, 60 at most"),
                         "stop" to flag("True to turn it off; nothing else is needed then"),
                     ),
+                ),
+            )
+        }
+        if (DO_IT in extras) {
+            tools.put(
+                fn(
+                    DO_IT,
+                    "Have the phone's fast hands do something that takes more than one tap, in any app: they look at the screen and act several times quicker than you can, while you and the user go on talking. You get a message when it's done, stuck, or needs an answer. They ask the user by themselves before anything is sent, paid or deleted.",
+                    mapOf("goal" to text("Everything to do, in one or two sentences, with every name, text and choice it needs, such as: in Maps, find the closest open pharmacy and start walking directions"), "stop" to flag("True to stop what they're doing; no goal is needed then")),
                 ),
             )
         }
