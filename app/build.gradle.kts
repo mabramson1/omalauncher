@@ -31,8 +31,8 @@ android {
         applicationId = "dev.omalauncher"
         minSdk = 29
         targetSdk = 37
-        versionCode = 60
-        versionName = "2.1.0"
+        versionCode = 61
+        versionName = "2.2.0"
         ndk { abiFilters += "arm64-v8a" }
         providers.gradleProperty("appIdSuffix").orNull?.let { applicationIdSuffix = it }
         providers.gradleProperty("versionNameSuffix").orNull?.let { versionNameSuffix = it }
