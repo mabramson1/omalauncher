@@ -62,7 +62,7 @@ internal object SpokenStop {
     private val CALLED =
         Regex("^\\W*(?:$GREETING(?:$OMA|oh my|o my|computer)|$ONE_WORD)\\b$PAUSE", RegexOption.IGNORE_CASE)
     private val CALL = Regex("(?<![\\p{L}\\p{N}'])(?:$GREETING(?:$OMA|computer)|$ONE_WORD)\\b$PAUSE", RegexOption.IGNORE_CASE)
-    private val LIVE_CALL = Regex("^\\W*(?:(?:hey|hay|hi|high|ok|okay|take)\\W+(?:sky ?d\\w*|sky|skype|guy (?:die|dive|dyes?))\\b|sky ?dive\\W*$)$PAUSE", RegexOption.IGNORE_CASE)
+    private val LIVE_CALL = Regex("^\\W*(?:(?:hey|hay|hi|high|ok|okay|take)\\W+(?:sky ?d\\w*|sky|skype|guy (?:die|dive|dyes?))\\b|(?:\\w{1,6}\\W+)?sky ?d(?:ive|ye)s?(?=\\W*(?:$|[,.!?])))$PAUSE", RegexOption.IGNORE_CASE)
     private val NAMED = Regex("^\\W*(?:oma|ohma|omma)\\b[\\s,.!?…-]*", RegexOption.IGNORE_CASE)
     private val LAST_NAME = Regex(" (oma|omar|omer|ohma|oh ma|oh my|omma|uma|alma)$")
     private val MARKS = Regex("[^\\p{L}\\p{N}' ]")

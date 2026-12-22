@@ -62,6 +62,8 @@ internal class FastModel(
                 lines.close()
             } catch (e: IOException) {
                 lines.close(if (call.stopped) null else e)
+            } catch (e: Exception) {
+                lines.close(if (call.stopped) null else IOException(e.message ?: e.javaClass.simpleName, e))
             }
         }
         return object : Lines {
@@ -108,13 +110,15 @@ internal class FastModel(
     ) {
         val key = key() ?: throw Refused(0, "no Gemini key")
         val tier = if (request.careful) careful else quick
+        var spare: String? = null
         while (true) {
             try {
-                return once(key, tier, request, call, line)
+                return once(key, tier, spare ?: tier.models[tier.at], request, call, line)
             } catch (e: Refused) {
                 when {
                     e.code == HttpURLConnection.HTTP_BAD_REQUEST && !plain -> plain = true
-                    e.code in UNKNOWN_MODEL && tier.at < tier.models.lastIndex -> tier.at++
+                    e.code in BUSY && spare == null -> spare = tier.models.first { it != tier.models[tier.at] }
+                    e.code in UNKNOWN_MODEL && spare == null && tier.at < tier.models.lastIndex -> tier.at++
                     else -> throw e
                 }
             }
@@ -124,6 +128,7 @@ internal class FastModel(
     private fun once(
         key: String,
         tier: Tier,
+        model: String,
         request: Request,
         call: Call,
         line: (String) -> Unit,
@@ -134,7 +139,7 @@ internal class FastModel(
         c.doOutput = true
         c.setRequestProperty("x-goog-api-key", key)
         c.setRequestProperty("Content-Type", "application/json")
-        c.outputStream.use { it.write(body(tier.models[tier.at], tier.thinking, request, plain).toString().toByteArray()) }
+        c.outputStream.use { it.write(body(model, tier.thinking, request, plain).toString().toByteArray()) }
         val code = c.responseCode
         if (code != HttpURLConnection.HTTP_OK) {
             val said = c.errorStream?.use { it.readBytes() }?.toString(Charsets.UTF_8).orEmpty()
@@ -150,6 +155,7 @@ internal class FastModel(
         private const val CONNECT_MS = 4_000
         private const val READ_MS = 12_000
         private const val MOST_WORDS = 400
+        private val BUSY = setOf(429, 500, 502, 503, 504)
         private val UNKNOWN_MODEL = setOf(400, 403, 404)
 
         fun body(

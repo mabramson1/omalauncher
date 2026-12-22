@@ -22,6 +22,10 @@ import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.net.WebSocket
 import dev.omalauncher.net.openHttp
 import dev.omalauncher.skydive.AskFirst
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import dev.omalauncher.skydive.Comeback
 import dev.omalauncher.skydive.Early
 import dev.omalauncher.skydive.Errand
 import dev.omalauncher.skydive.FastModel
@@ -74,6 +78,9 @@ class Skydive(
     val routes: Routes? = null,
     private val oma: () -> Boolean = { false },
     private val handOver: (HandOver) -> Unit = {},
+    private val control: () -> ScreenControl? = { ScreenAgent.control },
+    private val key: () -> String? = { savedKey(context) },
+    private val url: (String) -> String = LiveProtocol::url,
     private val quick: suspend (Quick) -> Quick.Done? = { null },
 ) {
     enum class Answers { Oma, Auto, Skydive }
@@ -157,25 +164,21 @@ class Skydive(
 
     private var inGame = false
 
-    private val audio = LiveAudio(context)
+    private val audio = LiveAudio(context) { scope.launch { if (state != State.Off) lost(context.getString(R.string.skydive_mic_gone)) } }
+
+    private var live: CoroutineScope = scope
+
+    @Volatile private var comeback = Comeback()
+
+    private var downSince = 0L
 
     @Volatile private var socket: WebSocket? = null
 
     @Volatile private var setUp = false
 
-    private var handle: String? = null
-
-    private var model = LiveProtocol.MODEL
-
-    private var resume = false
-
     private var frames: Job? = null
 
     private var listening = false
-
-    private var connected = false
-
-    private var retries = 0
 
     private var greeted = false
 
@@ -218,7 +221,7 @@ class Skydive(
     private val hands =
         Hands(
             commands,
-            { ScreenAgent.control },
+            control,
             ::gate,
             notesOf,
             { pkg -> if (isGame(pkg)) GAME_ON else null },
@@ -228,7 +231,7 @@ class Skydive(
             frame = { since -> framed?.takeIf { framedAt > since && System.currentTimeMillis() - framedAt < FRAMED_MS } },
         )
 
-    private val fast = FastModel(::key)
+    private val fast = FastModel(key)
 
     private class Sent(
         val goal: String,
@@ -271,7 +274,7 @@ class Skydive(
 
     private fun ready() {
         if (state == State.Off || !acting.tryLock()) return
-        scope.launch {
+        live.launch {
             try {
                 withContext(Dispatchers.Default) { runCatching { hands.warm() } }
             } finally {
@@ -300,12 +303,6 @@ class Skydive(
     @Volatile private var paused = false
 
     private var lastActive = 0L
-
-    private var useToken = true
-
-    private var plainSpeech = false
-
-    private var plainSetup = false
 
     var muted by mutableStateOf(false)
         private set
@@ -420,8 +417,6 @@ class Skydive(
         usage = readUsage()
     }
 
-    private fun key(): String? = savedKey(context)
-
     @MainThread
     fun start(first: String? = null): Boolean = begin(first, null)
 
@@ -433,7 +428,7 @@ class Skydive(
         if (state != State.Off) return true.also { lead?.drop() }
         error = null
         val key = key() ?: return fail(context.getString(R.string.skydive_no_key))
-        if (ScreenAgent.control == null) return fail(context.getString(R.string.skydive_no_screen))
+        if (control() == null) return fail(context.getString(R.string.skydive_no_screen))
         if (!audio.allowed) return fail(context.getString(R.string.skydive_no_mic))
         lines.clear()
         question = null
@@ -451,18 +446,25 @@ class Skydive(
         unsaid.clear()
         apps = null
         log.start("connecting to ${LiveProtocol.MODEL}")
-        connected = false
-        handle = null
-        model = LiveProtocol.MODEL
+        comeback = Comeback()
+        live =
+            CoroutineScope(
+                scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +
+                    CoroutineExceptionHandler { _, e ->
+                        Log.w(TAG, "something in skydive failed", e)
+                        scope.launch { log.add("something failed: ${e.javaClass.simpleName} ${e.message.orEmpty()}") }
+                    },
+            )
+        calls.clear()
+        paused = false
+        touchedAt = 0
+        haltedAt = 0
         state = State.Connecting
-        retries = 0
-        useToken = true
-        plainSpeech = false
-        plainSetup = false
         inGame = false
         lastLook = null
         startedAt = SystemClock.uptimeMillis()
         lastActive = startedAt
+        downSince = startedAt
         SkydiveService.start(context)
         greeted = lead != null
         ears.start()
@@ -478,9 +480,10 @@ class Skydive(
                     ears.feed(piece)
                 }
             }
-        if (!listening) lead?.drop()
-        if (lead != null) scope.launch { greetIfQuiet(startedAt) }
-        scope.launch(Dispatchers.IO) { runCatching { fast.warm() } }
+        if (!listening) return fail(context.getString(R.string.skydive_mic_gone))
+        if (lead != null) live.launch { greetIfQuiet(startedAt) }
+        live.launch { guard() }
+        live.launch(Dispatchers.IO) { runCatching { fast.warm() } }
         ScreenAgent.skydive(true)
         connect(key)
         return true
@@ -491,7 +494,6 @@ class Skydive(
         if (state == State.Off) return
         state = State.Off
         setUp = false
-        resume = false
         frames?.cancel()
         frames = null
         running?.cancel()
@@ -516,6 +518,8 @@ class Skydive(
         ScreenAgent.skydive(false)
         log.add("ended")
         saveLog()
+        if (live !== scope) live.cancel()
+        live = scope
     }
 
     private fun logFile() = File(File(context.cacheDir, "share"), "skydive-log.txt")
@@ -557,7 +561,7 @@ class Skydive(
         touchedAt = 0
         toldToStopAt = Long.MIN_VALUE
         socket?.send(LiveProtocol.text(said))
-        scope.launch {
+        live.launch {
             delay(TYPED_MS)
             instant(said, SystemClock.uptimeMillis() - TYPED_MS, early = true)
         }
@@ -570,7 +574,7 @@ class Skydive(
         touchedAt = SystemClock.uptimeMillis()
         keeping?.cancel()
         keeping = null
-        if (review == null) recall()?.let { did -> scope.launch { nudge("(The user touched the screen and took over, so the fast hands stopped. They had done: ${did.ifEmpty { "nothing" }}. Don't go on by yourself; wait for what they say, and say nothing now.)") } }
+        if (review == null) recall()?.let { did -> live.launch { nudge("(The user touched the screen and took over, so the fast hands stopped. They had done: ${did.ifEmpty { "nothing" }}. Don't go on by yourself; wait for what they say, and say nothing now.)") } }
         if ((calls.isNotEmpty() || running != null) && review == null) halt("The user touched the screen and took over. Don't go on by yourself: wait for what they say.")
     }
 
@@ -598,24 +602,57 @@ class Skydive(
     }
 
     private fun connect(key: String) {
+        val here = live
+        val way = comeback
         val instruction = instruction()
-        val speech = if (plainSpeech) null else voice
-        val language = if (plainSpeech) null else Locale.getDefault().toLanguageTag()
-        scope.launch(Dispatchers.IO) {
+        val speech = if (way.plainSpeech) null else voice
+        val language = if (way.plainSpeech) null else Locale.getDefault().toLanguageTag()
+        here.launch(Dispatchers.IO) {
             val closed =
                 try {
-                    val url = (if (useToken) token(key)?.let(LiveProtocol::tokenUrl) else null) ?: LiveProtocol.url(key).also { useToken = false }
-                    val ws = WebSocket.connect(url, maxMessage = MAX_MESSAGE)
+                    val to = (if (way.token) token(key)?.let(LiveProtocol::tokenUrl) else null) ?: url(key).also { way.withoutToken() }
+                    val ws = WebSocket.connect(to, connectTimeout = CONNECT_MS, maxMessage = MAX_MESSAGE, pingEvery = PING_MS)
+                    if (!here.isActive) return@launch ws.cancel()
                     socket = ws
-                    ws.send(LiveProtocol.setup(model, instruction, handle, speech, language, plainSetup, oma()))
-                    ws.listen(onText = ::received, onBinary = { received(it.toString(Charsets.UTF_8)) })
-                } catch (e: IOException) {
+                    if (!here.isActive) {
+                        if (socket === ws) socket = null
+                        return@launch ws.cancel()
+                    }
+                    ws.send(LiveProtocol.setup(way.model, instruction, way.handle, speech, language, way.plainSetup, oma()))
+                    ws.listen(onText = { received(here, it) }, onBinary = { received(here, it.toString(Charsets.UTF_8)) })
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
                     val why = LiveProtocol.withoutSecrets(e.message ?: e.javaClass.simpleName)
                     Log.w(TAG, "the live connection failed: $why")
                     WebSocket.Closed(-1, why)
                 }
             withContext(Dispatchers.Main) { closed(key, closed) }
         }
+    }
+
+    @MainThread
+    private suspend fun guard() {
+        while (state != State.Off) {
+            delay(GUARD_STEP_MS)
+            if (!setUp && !paused && SystemClock.uptimeMillis() - downSince > DOWN_MS) return lost(context.getString(R.string.skydive_no_answer))
+        }
+    }
+
+    @MainThread
+    private fun lost(reason: String) {
+        if (state == State.Off) return
+        rememberLeft()
+        val rest = left
+        fail(context.getString(R.string.skydive_closed, reason.trimEnd('.')))
+        if (rest != null) handOver(HandOver(rest.asked, rest.did, "", dropped = true))
+    }
+
+    @MainThread
+    private fun rememberLeft() {
+        if (left != null || stopHolds) return
+        val done = remembered?.let { it.endedAt > heardAt } == true
+        left = leftOver(lines, firstWords ?: sent?.goal ?: unheard, working = calls.isNotEmpty(), done = done)?.let { Left(it, sent?.errand?.did?.toList().orEmpty()) }
     }
 
     @WorkerThread
@@ -641,14 +678,17 @@ class Skydive(
         return INSTRUCTION + saved + if (oma()) OMA else ""
     }
 
-    private fun received(message: String) {
-        val events = LiveProtocol.read(message)
+    private fun received(
+        here: CoroutineScope,
+        message: String,
+    ) {
+        val events = runCatching { LiveProtocol.read(message) }.onFailure { Log.w(TAG, "a message it can't read", it) }.getOrDefault(emptyList())
         for (e in events) {
-            if (e is LiveEvent.Audio) {
+            if (e is LiveEvent.Audio && here.isActive) {
                 runCatching { Base64.decode(e.base64, Base64.DEFAULT).also { spokeBytes.addAndGet(it.size.toLong()) }.let(audio::play) }
             }
         }
-        if (events.isNotEmpty()) scope.launch(Dispatchers.Main) { for (e in events) handle(e) }
+        if (events.isNotEmpty()) here.launch(Dispatchers.Main) { for (e in events) runCatching { handle(e) }.onFailure { Log.w(TAG, "couldn't handle ${e.javaClass.simpleName}", it) } }
     }
 
     @MainThread
@@ -658,12 +698,11 @@ class Skydive(
         when (e) {
             LiveEvent.Ready -> {
                 setUp = true
-                connected = true
-                retries = 0
+                comeback.ready()
                 state = State.Listening
-                log.add("ready on $model" + (if (useToken) "" else ", with the key itself") + if (ears.ready) ", instant commands heard on the phone" else "")
+                log.add("ready on ${comeback.model}" + (if (comeback.token) "" else ", with the key itself") + if (ears.ready) ", instant commands heard on the phone" else "")
                 log.add("sound through ${audio.through}")
-                if (frames == null) frames = scope.launch { watch() }
+                if (frames == null) frames = live.launch { watch() }
                 val first = firstWords
                 firstWords = null
                 if (first != null) {
@@ -687,6 +726,7 @@ class Skydive(
                 if ((calls.isNotEmpty() || running != null) && review == null) halt("The user spoke over you. Listen to what they want now.")
             }
             LiveEvent.TurnDone -> {
+                comeback.works()
                 if (calls.isEmpty() && sent == null) habits?.turnOver()
                 if (state != State.Acting) state = State.Listening
             }
@@ -710,8 +750,8 @@ class Skydive(
                 dropped += e.ids
                 if (calls.keys.firstOrNull() in e.ids) running?.cancel()
             }
-            LiveEvent.GoingAway -> resume = true
-            is LiveEvent.Resumable -> handle = e.handle
+            LiveEvent.GoingAway -> comeback.leaving()
+            is LiveEvent.Resumable -> comeback.handle = e.handle
         }
     }
 
@@ -720,14 +760,23 @@ class Skydive(
         val askedAt = SystemClock.uptimeMillis()
         state = State.Acting
         calls[e.id] = askedAt
-        val shown = shown(e)
+        val shown = runCatching { shown(e) }.getOrDefault(e.name)
         log.replied("action")
         log.called(shown)
-        scope.launch {
+        live.launch {
             var forced = false
             acting.withLock {
                 val began = SystemClock.uptimeMillis()
-                val outcome = if (state == State.Off || e.id in dropped) null else act(e, askedAt)
+                val outcome =
+                    try {
+                        if (state == State.Off || e.id in dropped) null else act(e, askedAt)
+                    } catch (c: CancellationException) {
+                        if (!isActive) throw c
+                        stopped()
+                    } catch (x: Exception) {
+                        Log.w(TAG, "${e.name} failed", x)
+                        answer("error", x.message ?: "failed")
+                    }
                 if (outcome?.picture == true) sendFrame(force = true) else forced = true
                 calls.remove(e.id)
                 lastActed = SystemClock.uptimeMillis()
@@ -749,7 +798,7 @@ class Skydive(
         if ((!looks || e.name == LiveProtocol.DO_IT && !e.args.optBoolean("stop")) && (stopHolds || haltedAt >= askedAt)) return stopped()
         if (e.name == LiveProtocol.ASK_OMA) {
             val asked = e.args.optString("request")
-            scope.launch { passOn(asked) }
+            live.launch { passOn(asked) }
             return null
         }
         sent?.takeIf { e.name !in LOOKS || e.name == LiveProtocol.DO_IT }?.let { s -> meanwhile(s, e)?.let { return it } }
@@ -776,7 +825,7 @@ class Skydive(
         }
     }
 
-    private fun front(): String? = runCatching { ScreenAgent.control?.front()?.pkg }.getOrNull()
+    private fun front(): String? = runCatching { control()?.front()?.pkg }.getOrNull()
 
     private suspend fun <T : Any> stoppable(block: suspend () -> T): T? =
         supervisorScope {
@@ -851,7 +900,7 @@ class Skydive(
                 hands,
                 think = { fast.start(scope, it) },
                 allowed = ::askAloud,
-                picture = { withContext(Dispatchers.Default) { ScreenAgent.control?.takeUnless { it.locked() }?.glance(ERRAND_EDGE, ERRAND_QUALITY) } },
+                picture = { withContext(Dispatchers.Default) { control()?.takeUnless { it.locked() }?.glance(ERRAND_EDGE, ERRAND_QUALITY) } },
                 inTurn = { step -> acting.withLock { withContext(Dispatchers.Default) { step() } } },
                 log =
                     object : Errand.Log {
@@ -861,7 +910,7 @@ class Skydive(
                             log.did(untyped(step))
                             lastActive = SystemClock.uptimeMillis()
                             lastActed = lastActive
-                            scope.launch { if (sent != null && state != State.Off) state = State.Acting }
+                            live.launch { if (sent != null && state != State.Off) state = State.Acting }
                         }
 
                         override fun note(text: String) = log.add("fast hands: ${untyped(text)}")
@@ -873,7 +922,7 @@ class Skydive(
         log.add("fast hands ${if (byEars) "listening to" else "sent for"}: $goal")
         val lately = lines.takeLast(LATELY).joinToString("\n") { (user, text) -> (if (user) "user: " else "assistant: ") + text.trim() }
         s.job =
-            scope.launch {
+            live.launch {
                 val began = SystemClock.uptimeMillis()
                 val end =
                     try {
@@ -968,7 +1017,7 @@ class Skydive(
         unsaid.append(piece)
         unsaidJob?.cancel()
         unsaidJob =
-            scope.launch {
+            live.launch {
                 delay(GUESS_MS)
                 val said = unsaid.toString()
                 unsaid.clear()
@@ -995,7 +1044,7 @@ class Skydive(
             if (kept != null) log.quick("stop scrolling", SystemClock.uptimeMillis() - saidAt)
             if (sent != null) {
                 audio.flush()
-                recall()?.let { did -> scope.launch { nudge("(The user said stop, and the fast hands stopped. They had done: ${did.ifEmpty { "nothing" }}. Do nothing more until the user asks; say one word at most.)") } }
+                recall()?.let { did -> live.launch { nudge("(The user said stop, and the fast hands stopped. They had done: ${did.ifEmpty { "nothing" }}. Do nothing more until the user asks; say one word at most.)") } }
                 log.quick("stop", SystemClock.uptimeMillis() - saidAt)
             }
             if (calls.isNotEmpty() || running != null || audio.playing) {
@@ -1024,7 +1073,7 @@ class Skydive(
         val open = Habits.leavesItOpen(reply.toString())
         reply.clear()
         val busy = calls.isNotEmpty() || sent != null || SystemClock.uptimeMillis() - touchedAt < HANDS_OFF_MS
-        scope.launch {
+        live.launch {
             val match =
                 withContext(Dispatchers.Default) {
                     val front = front()
@@ -1073,7 +1122,7 @@ class Skydive(
         if (calls.isNotEmpty() || running != null) halt("The user called you. Stop and listen to what they want now.")
         log.quick("called", SystemClock.uptimeMillis() - saidAt)
         val doing = if (goal != null && did != null) " The fast hands were on \"$goal\" and stopped after: ${did.ifEmpty { "nothing" }}. Go on with it only if they say so." else ""
-        scope.launch { nudge("(The user called you by your name.$doing Say \"yes?\" and listen.)") }
+        live.launch { nudge("(The user called you by your name.$doing Say \"yes?\" and listen.)") }
     }
 
     @MainThread
@@ -1132,7 +1181,7 @@ class Skydive(
 
     private fun keep(way: String) {
         keeping =
-            scope.launch {
+            live.launch {
                 for (n in 1..MOST_KEPT) {
                     if (!acting.withLock { withContext(Dispatchers.Default) { hands.scrolls(way) } }) break
                     delay(KEEP_MS)
@@ -1148,12 +1197,12 @@ class Skydive(
         if (state != State.Off || !on) ScreenAgent.draw(emptyList())
         if (!on) return
         numbering =
-            scope.launch {
+            live.launch {
                 var shown = emptyList<Mark>()
                 var drawnAt = 0L
                 while (true) {
                     val now = SystemClock.uptimeMillis()
-                    if ((ScreenAgent.control?.quietFor() ?: 0) > STILL_MS || now - drawnAt > RENUMBER_MS) {
+                    if ((control()?.quietFor() ?: 0) > STILL_MS || now - drawnAt > RENUMBER_MS) {
                         val marks = if (acting.tryLock()) try { withContext(Dispatchers.Default) { hands.numbers(true) } } finally { acting.unlock() } else null
                         if (marks != null && (marks != shown || now - drawnAt > NUMBERS_MS / 2)) {
                             ScreenAgent.draw(marks, NUMBERS_MS)
@@ -1234,7 +1283,7 @@ class Skydive(
         val q = question ?: return
         q.answer.append(text)
         q.answeredAt = SystemClock.uptimeMillis()
-        scope.launch {
+        live.launch {
             delay(ANSWER_REST_MS)
             if (question !== q || SystemClock.uptimeMillis() - q.answeredAt < ANSWER_REST_MS) return@launch
             val said = q.answer.toString()
@@ -1263,72 +1312,52 @@ class Skydive(
         if (state == State.Off) return
         socket = null
         setUp = false
+        downSince = SystemClock.uptimeMillis()
         val reason = closed.reason
-        if (left == null && !stopHolds) {
-            val done = remembered?.let { it.endedAt > heardAt } == true
-            left = leftOver(lines, firstWords ?: sent?.goal ?: unheard, working = calls.isNotEmpty(), done = done)?.let { Left(it, sent?.errand?.did?.toList().orEmpty()) }
-        }
+        rememberLeft()
         dropped += calls.keys
         running?.cancel()
         log.add("connection closed (${closed.code}) $reason")
-        when {
-            resume && handle != null -> {
-                resume = false
-                connect(key)
-            }
-            !connected && useToken -> {
-                useToken = false
-                connect(key)
-            }
-            !connected && !plainSpeech && SPEECH_PROBLEM.containsMatchIn(reason) -> {
-                plainSpeech = true
-                connect(key)
-            }
-            !connected && !plainSetup && SETUP_PROBLEM.containsMatchIn(reason) -> {
-                plainSetup = true
-                connect(key)
-            }
-            !connected && model == LiveProtocol.MODEL && MODEL_PROBLEM.containsMatchIn(reason) -> {
-                model = LiveProtocol.FALLBACK_MODEL
-                connect(key)
-            }
-            connected && retries < MAX_RETRIES && !REFUSED.containsMatchIn(reason) -> {
-                retries++
-                if (retries == MAX_RETRIES - 1) handle = null
-                scope.launch {
-                    delay(RETRY_MS * retries)
-                    if (state != State.Off && socket == null) connect(key)
-                }
-            }
-            else -> {
-                val rest = left
-                fail(context.getString(R.string.skydive_closed, reason.ifBlank { closed.code.toString() }))
-                if (rest != null) handOver(HandOver(rest.asked, rest.did, "", dropped = true))
-            }
+        val wait = comeback.after(reason) ?: return lost(reason.ifBlank { closed.code.toString() })
+        live.launch {
+            delay(wait)
+            if (state != State.Off && socket == null) connect(key)
         }
     }
 
     private suspend fun watch() {
         var ticks = 0
-        while (scope.isActive && state != State.Off) {
-            val power = context.getSystemService(PowerManager::class.java)
-            val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
-            val rest = audio.inCall || power?.isInteractive == false || locked
-            if (rest && !paused) socket?.send(LiveProtocol.audioPaused())
-            paused = rest
-            val now = SystemClock.uptimeMillis()
-            if (now - lastActive > IDLE_MS && calls.isEmpty() && review == null && sent == null) {
-                fail(context.getString(R.string.skydive_idle))
-                return
-            }
-            if (!paused) {
-                if (setUp) listenedMs += FRAME_MS
-                inGame = withContext(Dispatchers.Default) { ScreenAgent.control?.front()?.let { isGame(it.pkg) } == true }
-                if (inGame || calls.isEmpty()) sendFrame(force = inGame)
+        while (state != State.Off) {
+            try {
+                if (!look()) return
+            } catch (c: CancellationException) {
+                throw c
+            } catch (x: Exception) {
+                Log.w(TAG, "couldn't look at the screen", x)
             }
             if (++ticks % SAVE_TICKS == 0) saveUsage()
             delay(FRAME_MS)
         }
+    }
+
+    private suspend fun look(): Boolean {
+        val power = context.getSystemService(PowerManager::class.java)
+        val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+        val rest = audio.inCall || power?.isInteractive == false || locked
+        if (rest && !paused) socket?.send(LiveProtocol.audioPaused())
+        if (!rest && paused) audio.settle()
+        paused = rest
+        val now = SystemClock.uptimeMillis()
+        if (now - lastActive > IDLE_MS && calls.isEmpty() && review == null && sent == null) {
+            fail(context.getString(R.string.skydive_idle))
+            return false
+        }
+        if (!paused) {
+            if (setUp) listenedMs += FRAME_MS
+            inGame = withContext(Dispatchers.Default) { control()?.front()?.let { isGame(it.pkg) } == true }
+            if (inGame || calls.isEmpty()) sendFrame(force = inGame)
+        }
+        return true
     }
 
     private fun isGame(pkg: String): Boolean =
@@ -1339,8 +1368,8 @@ class Skydive(
     private suspend fun lookAndSend(force: Boolean) {
         val due = lastFrameAt + FRAME_MS - SystemClock.uptimeMillis()
         if (due > 0) if (force) delay(due) else return
-        if (!setUp || paused) return
-        val c = ScreenAgent.control?.takeUnless { it.locked() } ?: return
+        if (!setUp || paused || (socket?.waiting ?: 0) > BACKLOG) return
+        val c = control()?.takeUnless { it.locked() } ?: return
         val picture = c.look(FRAME_EDGE) ?: return
         val look = withContext(Dispatchers.Default) { Frames.glimpse(picture) }
         val now = SystemClock.uptimeMillis()
@@ -1478,7 +1507,6 @@ class Skydive(
         private const val ANSWER_STEP_MS = 50L
         private val LOOKS = setOf("read_screen", "draw", LiveProtocol.DO_IT)
         private val UNSEEN = setOf("draw")
-        private val SETUP_PROBLEM = Regex("behavior|realtime_?input|activity_?detection|silence|unknown name|invalid json|schema", RegexOption.IGNORE_CASE)
         private const val VOICE = "voice"
         private fun prefs(context: Context) = context.getSharedPreferences("skydive", Context.MODE_PRIVATE)
 
@@ -1486,18 +1514,18 @@ class Skydive(
             prefs(context).getString(KEY, null)?.let { runCatching { Base64.decode(it, Base64.NO_WRAP) }.getOrNull() }?.let(SecretBox::unseal)?.toString(Charsets.UTF_8)
 
         val VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
-        private val SPEECH_PROBLEM = Regex("voice|language|speech", RegexOption.IGNORE_CASE)
         private const val REVIEW_MS = 30_000L
         private const val MAX_LINES = 40
+        private const val CONNECT_MS = 8_000
+        private const val PING_MS = 4_000
+        private const val GUARD_STEP_MS = 500L
+        private const val DOWN_MS = 14_000L
+        private const val BACKLOG = 15
         private const val MAX_MESSAGE = 8 * 1024 * 1024
-        private const val MAX_RETRIES = 3
-        private const val RETRY_MS = 1_000L
-        private val REFUSED = Regex("api key|quota|exhausted|billing|permission|invalid", RegexOption.IGNORE_CASE)
         private const val ANSWERS_BY_MS = 2_000L
         private const val CALLED = "(The user just called you by your name. If they asked for something, do it; if not, say \"yes?\" and listen.)"
         private const val OMA = " Oma is also the name of the user's own AI agent on this phone. When what they say starts with that name, they mean you; when they say \"ask Oma\" or \"switch to Oma\", they mean that agent: call ask_oma."
         private const val HELLO = "(The user just turned you on. Say hi in a few words and ask what to do.)"
-        private val MODEL_PROBLEM = Regex("model|not found|not supported|permission|unavailable", RegexOption.IGNORE_CASE)
         private const val INSTRUCTION =
             "You are Skydive, a voice agent living on the user's Android phone; the user may also call you Oma. You see the phone's screen as live video, one frame a second, and you talk with the user while things get done on it. " +
                 "Speak briefly and naturally, like a friend sitting next to them; they can interrupt you any time. Be quick: act first and say a few words while or after it, instead of announcing it. " +

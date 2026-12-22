@@ -46,12 +46,12 @@ internal class WakeWord(
 
     @Volatile private var record: AudioRecord? = null
 
-    private var thread: Thread? = null
+    @Volatile private var thread: Thread? = null
 
     fun start() {
         if (running) return
         running = true
-        thread = Thread(::loop, "wake-word").apply { isDaemon = true }.also { it.start() }
+        Thread(::keepGoing, "wake-word").apply { isDaemon = true }.also { thread = it }.start()
     }
 
     fun stop() {
@@ -130,6 +130,31 @@ internal class WakeWord(
         return r
     }
 
+    private fun keepGoing() {
+        var failures = 0
+        while (running) {
+            val began = SystemClock.elapsedRealtime()
+            try {
+                loop()
+            } catch (_: InterruptedException) {
+                return
+            } catch (e: Exception) {
+                Log.w(TAG, "the wake word stopped, starting it again", e)
+            }
+            if (!running) return
+            failures = if (SystemClock.elapsedRealtime() - began > WELL_MS) 1 else failures + 1
+            if (failures > MOST_FAILURES) {
+                running = false
+                return events.state(State.Broken)
+            }
+            try {
+                Thread.sleep(PAUSED_MS shl failures)
+            } catch (_: InterruptedException) {
+                return
+            }
+        }
+    }
+
     private fun loop() {
         val wake =
             runCatching { if (phrase.own) null else Ear("wake", WakeWordModel.lines(phrase)) }.getOrElse {
@@ -188,6 +213,10 @@ internal class WakeWord(
                     continue
                 }
                 val n = r.read(chunk, 0, chunk.size, AudioRecord.READ_BLOCKING)
+                if (n < 0 && record != null) {
+                    release()
+                    Thread.sleep(PAUSED_MS)
+                }
                 if (n <= 0 || record == null) continue
                 tail.add(chunk, n)
                 val now = SystemClock.elapsedRealtime()
@@ -344,6 +373,8 @@ internal class WakeWord(
         const val REST_MS = 300L
         const val AGAIN_MS = 1_000L
         const val PAUSED_MS = 500L
+        const val WELL_MS = 60_000L
+        const val MOST_FAILURES = 6
         const val AFTER_MS = 1_000L
         const val HANDING_MS = 6_000L
         const val STOP_FOLLOWS_MS = 900L

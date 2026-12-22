@@ -26,9 +26,9 @@ internal class Ears(
 ) {
     private val main = Handler(Looper.getMainLooper())
 
-    private val queue = LinkedBlockingQueue<ByteArray>(MAX_QUEUED)
+    @Volatile private var queue = LinkedBlockingQueue<ByteArray>(MAX_QUEUED)
 
-    @Volatile private var running = false
+    @Volatile private var thread: Thread? = null
 
     @Volatile var ready = false
         private set
@@ -37,42 +37,50 @@ internal class Ears(
         private set
 
     fun start(): Boolean {
-        if (running) return true
+        if (thread != null) return true
         if (!ParakeetModel.used(context, Locale.getDefault())) return false
-        running = true
-        Thread(::run, "skydive-ears").start()
+        queue = LinkedBlockingQueue(MAX_QUEUED)
+        Thread(::run, "skydive-ears").also { thread = it }.start()
         return true
     }
 
     fun feed(pcm: ByteArray) {
-        if (running) queue.offer(pcm)
+        if (thread != null) queue.offer(pcm)
     }
 
     fun stop() {
-        running = false
+        thread = null
         ready = false
+        speaking = false
         queue.clear()
     }
 
     @WorkerThread
     private fun run() {
+        val me = Thread.currentThread()
         try {
-            listen()
+            listen(me, queue)
         } catch (e: Exception) {
             Log.w(TAG, "instant commands stopped listening", e)
         } finally {
             Parakeet.giveBack()
-            ready = false
-            speaking = false
+            if (thread === me) {
+                thread = null
+                ready = false
+                speaking = false
+            }
         }
     }
 
     @WorkerThread
-    private fun listen() {
+    private fun listen(
+        me: Thread,
+        queue: LinkedBlockingQueue<ByteArray>,
+    ) {
         val recognizer = Parakeet.borrow(context)
         val vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = File(ParakeetModel.dir(context), ParakeetModel.VAD).path, threshold = 0.5f, minSilenceDuration = PAUSE_S, minSpeechDuration = 0.12f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
         try {
-            ready = running
+            ready = thread === me
             val window = FloatArray(WINDOW)
             var filled = 0
             val phrase = FloatArray(MAX_PHRASE)
@@ -83,7 +91,7 @@ internal class Ears(
             var guess: String? = null
             var acted: String? = null
             var spokenFor = 0
-            while (running) {
+            while (thread === me) {
                 val pcm = queue.poll(POLL_MS, TimeUnit.MILLISECONDS) ?: continue
                 for (i in 0 until pcm.size / 2) {
                     window[filled++] = ((pcm[i * 2].toInt() and 0xff) or (pcm[i * 2 + 1].toInt() shl 8)) / 32768f
@@ -98,7 +106,7 @@ internal class Ears(
                     System.arraycopy(window, 0, phrase, length, WINDOW)
                     length += WINDOW
                     if (vad.isSpeechDetected()) {
-                        if (!speaking) main.post { if (running) began() }
+                        if (!speaking) main.post { if (thread === me) began() }
                         speaking = true
                     }
                     val pausing = dip.add(window)
@@ -111,7 +119,7 @@ internal class Ears(
                         if (text.isNotBlank() && certain(text, pausing.quiet)) {
                             acted = text
                             val at = SystemClock.uptimeMillis() - DIP_MS
-                            main.post { if (running) heard(text, at) }
+                            main.post { if (thread === me) heard(text, at) }
                         }
                     }
                     if (!speaking && length > KEEP) {
@@ -129,7 +137,7 @@ internal class Ears(
                     length = 0
                     tooLong = false
                     speaking = false
-                    if (text.isNotBlank() && !again) main.post { if (running) heard(text, saidAt) }
+                    if (text.isNotBlank() && !again) main.post { if (thread === me) heard(text, saidAt) }
                 }
             }
         } finally {

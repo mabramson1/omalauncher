@@ -1,5 +1,6 @@
 package dev.omalauncher.skydive
 
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,6 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -75,8 +77,21 @@ class FastModelTest {
         assertEquals("image/jpeg", sent[3].getJSONArray("input").getJSONObject(1).getString("mime_type"))
     }
 
+    @Test fun aBusyModelIsPassedOverForThisOnceOnly() {
+        val m = model(503 to "{}", 200 to piece("home"), 200 to piece("back"))
+        assertEquals(listOf("home"), m.all())
+        assertEquals(listOf("back"), m.all())
+        assertEquals(listOf("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"), sent.map { it.getString("model") })
+    }
+
+    @Test fun anAnswerThatBreaksEndsTheWaiting() =
+        runBlocking {
+            val lines = FastModel({ "key" }) { error("no such thing") }.start(this, FastModel.Request("be quick", "goal"))
+            assertTrue(runCatching { lines.next() }.exceptionOrNull() is IOException)
+        }
+
     @Test fun aUsedUpQuotaIsSaidPlainly() {
-        val e = assertThrows(FastModel.Refused::class.java) { model(429 to "{\"error\":{\"message\":\"quota exceeded\"}}").all() }
+        val e = assertThrows(FastModel.Refused::class.java) { model(429 to "{}", 429 to "{\"error\":{\"message\":\"quota exceeded\"}}").all() }
         assertEquals("quota exceeded", e.message)
     }
 }

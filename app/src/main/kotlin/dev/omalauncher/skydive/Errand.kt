@@ -64,6 +64,7 @@ internal class Errand(
         var idle = 0
         var broken = 0
         var careful = false
+        var same: Pair<Int, List<String>>? = null
         for (turn in 0 until MAX_TURNS) {
             if (now() - began > MAX_MS) break
             val v = hands.onScreen()
@@ -73,6 +74,7 @@ internal class Errand(
             val asked = now()
             val first = maybe && turn == 0
             val lines = think(FastModel.Request(INSTRUCTION + if (first) MAYBE else "", prompt(goal, lately, history, v, hands.about(v)), shot, careful))
+            val from = did.size
             var steps = 0
             var heard = false
             try {
@@ -120,7 +122,10 @@ internal class Errand(
             } finally {
                 lines.stop()
             }
-            if (steps == 0) idle++ else idle = 0
+            broken = 0
+            val round = v?.takeUnless { blank }?.let { it.brief(MAX_SCREEN).hashCode() to did.drop(from) }
+            if (steps == 0 || (round != null && round == same)) idle++ else idle = 0
+            same = round
             if (idle >= MOST_IDLE) return End(How.Stuck, "nothing it tried worked")
             careful = idle > 0
         }

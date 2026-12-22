@@ -25,18 +25,19 @@ import kotlin.math.max
 
 class LiveAudio(
     private val context: Context,
+    private val lost: () -> Unit = {},
 ) {
     private val audio = context.getSystemService(AudioManager::class.java)
 
     @Volatile private var recording = false
 
-    private var mic: Thread? = null
+    @Volatile private var mic: Thread? = null
 
-    private var track: AudioTrack? = null
+    @Volatile private var track: AudioTrack? = null
 
     private val queued = java.util.concurrent.LinkedBlockingQueue<ByteArray>()
 
-    private var speaker: Thread? = null
+    @Volatile private var speaker: Thread? = null
 
     private var oldMode = AudioManager.MODE_NORMAL
 
@@ -72,9 +73,15 @@ class LiveAudio(
         audio.registerAudioDeviceCallback(devices, Handler(Looper.getMainLooper()))
         track = runCatching { player() }.onFailure { Log.w(TAG, "no audio out", it) }.getOrNull()?.also { it.play() }
         recording = true
-        speaker = Thread(::speak, "live-speaker").apply { start() }
-        mic = Thread({ listen(heard) }, "live-mic").apply { start() }
+        speaker = Thread(::speak, "live-speaker").also { speaker = it }.apply { start() }
+        mic = Thread({ listen(heard) }, "live-mic").also { mic = it }.apply { start() }
         return true
+    }
+
+    fun settle() {
+        if (!recording) return
+        runCatching { audio.mode = AudioManager.MODE_IN_COMMUNICATION }
+        route()
     }
 
     fun play(pcm: ByteArray) {
@@ -83,11 +90,22 @@ class LiveAudio(
 
     @WorkerThread
     private fun speak() {
-        while (recording) {
+        val me = Thread.currentThread()
+        var broken = 0
+        while (recording && speaker === me) {
             val pcm = runCatching { queued.poll(POLL_MS, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrNull() ?: continue
-            runCatching { track?.write(pcm, 0, pcm.size) }
+            val written = runCatching { track?.write(pcm, 0, pcm.size) }.getOrNull() ?: -1
+            if (written < 0 && recording && speaker === me && broken++ < MOST_BROKEN) again()
             playedAt = SystemClock.uptimeMillis()
         }
+    }
+
+    @WorkerThread
+    private fun again() {
+        Log.w(TAG, "the voice went quiet, starting it again")
+        val old = track
+        track = runCatching { player() }.getOrNull()?.also { it.play() }
+        runCatching { old?.release() }
     }
 
     fun flush() {
@@ -135,13 +153,29 @@ class LiveAudio(
     }
 
     @WorkerThread
-    @SuppressLint("MissingPermission")
     private fun listen(heard: (ByteArray) -> Unit) {
+        val me = Thread.currentThread()
+        var failures = 0
+        while (recording && mic === me) {
+            val began = SystemClock.uptimeMillis()
+            record(me, heard)
+            if (!recording || mic !== me) return
+            failures = if (SystemClock.uptimeMillis() - began > WELL_MS) 1 else failures + 1
+            if (failures > MOST_BROKEN) return lost()
+            Thread.sleep(REOPEN_MS * failures)
+        }
+    }
+
+    @WorkerThread
+    @SuppressLint("MissingPermission")
+    private fun record(
+        me: Thread,
+        heard: (ByteArray) -> Unit,
+    ) {
         val size = max(AudioRecord.getMinBufferSize(LiveProtocol.IN_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), CHUNK * 4)
         val record = runCatching { AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, LiveProtocol.IN_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size) }.getOrNull()
         if (record == null || record.state != AudioRecord.STATE_INITIALIZED) {
             record?.release()
-            recording = false
             return
         }
         val echo = runCatching { if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(record.audioSessionId)?.apply { enabled = true } else null }.getOrNull()
@@ -149,7 +183,7 @@ class LiveAudio(
         val chunk = ByteArray(CHUNK)
         try {
             record.startRecording()
-            while (recording) {
+            while (recording && mic === me) {
                 val n = record.read(chunk, 0, chunk.size)
                 if (n <= 0) break
                 heard(chunk.copyOf(n))
@@ -168,6 +202,9 @@ class LiveAudio(
         private const val TAG = "live-audio"
         private const val CHUNK = 1280
         private const val POLL_MS = 200L
+        private const val WELL_MS = 3_000L
+        private const val REOPEN_MS = 200L
+        private const val MOST_BROKEN = 5
         private const val TAIL_MS = 700L
         private val PREFERRED =
             listOf(

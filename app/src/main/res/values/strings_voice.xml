@@ -492,4 +492,6 @@
     <string name="skydive_answers_oma_hint">always oma, on your own subscriptions; the gemini key isn’t used. say “hey skydive” to go live.</string>
     <string name="skydive_answers_skydive_hint">straight to skydive, live. say “ask oma” to pass something on. if gemini can’t start or drops out, oma takes over.</string>
     <string name="skydive_passed_on">Skydive passed this on to Oma.</string>
+    <string name="skydive_mic_gone">the microphone stopped or isn’t free</string>
+    <string name="skydive_no_answer">no answer from Gemini</string>
 </resources>

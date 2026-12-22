@@ -126,6 +126,8 @@ class WebSocket private constructor(
         }
     }
 
+    val waiting: Int get() = writer.queue.size
+
     val isOpen get() = !closeSent && !socket.isClosed
 
     fun send(text: String) = queue(TEXT, text.toByteArray(Charsets.UTF_8))

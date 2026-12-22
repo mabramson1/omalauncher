@@ -15,6 +15,8 @@ val prootNdk = rootProject.file("scripts/fetch-proot.sh").readLines().first { it
 
 val sherpaAar = file("libs/sherpa-onnx.aar")
 
+val sessionTests = providers.gradleProperty("sessionTests")
+
 android {
     namespace = "dev.omalauncher"
     lint {
@@ -73,6 +75,16 @@ android {
 
     // android.util.Log and friends are no-ops in JVM tests instead of throwing.
     testOptions { unitTests.isReturnDefaultValues = true }
+    if (sessionTests.isPresent) {
+        sourceSets.getByName("test").kotlin.srcDir("src/sessionTest/kotlin")
+        testOptions.unitTests.isIncludeAndroidResources = true
+        testOptions.unitTests.all { test ->
+            sessionTests.get().ifEmpty { null }?.let { jars ->
+                test.systemProperty("robolectric.offline", "true")
+                test.systemProperty("robolectric.dependency.dir", jars)
+            }
+        }
+    }
 
     signingConfigs {
         create("release") {
@@ -217,6 +229,7 @@ dependencies {
     // Play's library brings fragment 1.0.0, too old for registerForActivityResult.
     "playImplementation"(libs.androidx.fragment)
     testImplementation(libs.junit)
+    if (sessionTests.isPresent) testImplementation("org.robolectric:robolectric:4.18.1")
     // android.jar only has stubs of org.json.
     testImplementation(libs.org.json)
 }

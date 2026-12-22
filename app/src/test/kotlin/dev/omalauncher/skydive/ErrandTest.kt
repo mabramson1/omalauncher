@@ -120,6 +120,14 @@ class ErrandTest {
         assertEquals(4, asked.size)
     }
 
+    @Test fun theSameStepOnTheSameScreenOverAndOverEnds() {
+        phone.nodes = listOf(button("Like"))
+        repeat(12) { answers += listOf("tap Like") }
+        assertEquals(Errand.How.Stuck, go().how)
+        assertEquals(5, asked.size)
+        assertTrue(asked[2].careful)
+    }
+
     @Test fun aBrokenConnectionIsTriedOnceMore() {
         repeat(3) { answers += listOf("!") }
         assertEquals(Errand.How.Stuck, go().how)

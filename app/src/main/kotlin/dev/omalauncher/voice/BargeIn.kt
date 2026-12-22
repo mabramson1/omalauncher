@@ -29,7 +29,7 @@ class BargeIn(
 ) {
     @Volatile private var running = false
 
-    private var thread: Thread? = null
+    @Volatile private var thread: Thread? = null
 
     private val main = Handler(Looper.getMainLooper())
 
@@ -37,7 +37,7 @@ class BargeIn(
         if (running) return
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
         running = true
-        thread = Thread({ run(heard) }, "barge-in").apply { start() }
+        Thread({ run(heard) }, "barge-in").also { thread = it }.start()
     }
 
     fun stop() {
@@ -75,7 +75,7 @@ class BargeIn(
             var floor = 0f
             var loud = 0L
             var handedAt = 0L
-            while (running || (handing.get() && SystemClock.uptimeMillis() - handedAt < HANDING_MS)) {
+            while ((running && thread === Thread.currentThread()) || (handing.get() && SystemClock.uptimeMillis() - handedAt < HANDING_MS)) {
                 val n = record.read(chunk, 0, WINDOW, AudioRecord.READ_BLOCKING)
                 if (n <= 0) break
                 tail.add(chunk, n)
