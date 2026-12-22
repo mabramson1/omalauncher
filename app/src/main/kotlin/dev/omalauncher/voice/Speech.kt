@@ -109,7 +109,7 @@ class Speech(
         if (!available) {
             lead?.drop()
             error = context.getString(R.string.prompt_speech_no_recognizer)
-            return
+            return onDone("")
         }
         held = hold
         this.quietStop = quietStop

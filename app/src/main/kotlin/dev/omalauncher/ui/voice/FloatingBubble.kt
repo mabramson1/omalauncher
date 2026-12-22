@@ -307,6 +307,7 @@ class FloatingBubble(
             rt.skydive.stop()
         } else {
             speech?.cancel()
+            rt.voice.hush()
             runCatching { context.startActivity(Intent(context, SkydiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
     }
@@ -340,7 +341,7 @@ class FloatingBubble(
             return
         }
         s.start(hold = true, quietStop = voice.sendAfter.takeIf { it > 0 } ?: FOLLOW_UP_QUIET_MS, waitStop = FOLLOW_UP_MS, lead = lead, clean = SpokenStop::unnamed) { heard ->
-            if (heard.isNotBlank()) said(voice, heard)
+            if (heard.isNotBlank()) said(voice, heard) else voice.heardNothing()
         }
     }
 
@@ -411,7 +412,7 @@ class FloatingBubble(
             snapshotFlow { speaker.speaking && voice.talkHere && voice.orb(Orb.BargeIn) && !speech.listening && !voice.typing && runtime()?.geminiLive?.live() != true }.collect { on ->
                 if (on) {
                     barge.start { lead ->
-                        voice.hush()
+                        voice.listenFirst()
                         followUp(voice, speech, lead)
                     }
                 } else {

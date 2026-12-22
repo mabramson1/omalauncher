@@ -20,6 +20,7 @@ import kotlin.math.abs
 internal class WakeWord(
     private val context: Context,
     private val phrase: WakeWordModel.Phrase,
+    private val print: VoicePrint?,
     private val events: Events,
 ) {
     enum class State { Listening, Resting, NoMicrophone, Muted, Broken }
@@ -34,6 +35,8 @@ internal class WakeWord(
         fun woken(lead: Lead)
 
         fun stopped()
+
+        fun almost()
     }
 
     @Volatile private var running = false
@@ -133,11 +136,13 @@ internal class WakeWord(
                 return
             }
         var stop: Ear? = null
+        val mine = print?.let { VoicePrint.Matcher(it, checked = ParakeetModel.used(context, Locale.getDefault())) }
         val gain = Gain()
         val tail = Tail(RATE * TAIL_S)
         val chunk = FloatArray(CHUNK)
         var wokenAt = 0L
         var closeAt = 0L
+        var againAt = 0L
         var handing = false
         try {
             while (running) {
@@ -145,6 +150,7 @@ internal class WakeWord(
                     release()
                     wake.reset()
                     stop?.reset()
+                    mine?.reset()
                     tail.take()
                     wokenAt = 0
                     closeAt = 0
@@ -172,7 +178,9 @@ internal class WakeWord(
                     continue
                 }
                 events.state(if (runCatching { r.activeRecordingConfiguration?.isClientSilenced }.getOrNull() == true) State.Muted else State.Listening)
-                val samples = gain.level(if (n == chunk.size) chunk else chunk.copyOf(n))
+                val raw = if (n == chunk.size) chunk else chunk.copyOf(n)
+                val own = mine?.hears(raw)?.takeIf { now >= againAt }
+                val samples = gain.level(raw)
                 val working = events.working()
                 if (working || wokenAt > 0) {
                     val ear = stop ?: Ear("stop", WakeWordModel.stopLines()).also { stop = it }
@@ -189,17 +197,21 @@ internal class WakeWord(
                         WakeWordModel.CLOSE -> closeAt = now
                         else -> wokenAt = now
                     }
+                    if (wokenAt == 0L && own == VoicePrint.Matcher.Match.Sure) wokenAt = now
+                    if (wokenAt == 0L && closeAt == 0L && own == VoicePrint.Matcher.Match.Close) closeAt = now
                     if (closeAt > 0 || wokenAt > 0) tail.keep(RATE * SAID_MS / 1000)
                 }
                 if (closeAt > 0 && now - closeAt >= REST_MS) {
                     closeAt = 0
-                    if (reallySaid(tail.copy())) wokenAt = now
+                    againAt = now + AGAIN_MS
+                    if (reallySaid(tail.copy())) wokenAt = now else events.almost()
                 }
                 if (wokenAt > 0 && (!working || now - wokenAt >= STOP_FOLLOWS_MS)) {
                     handing = true
                     wokenAt = now
                     wake.reset()
-                    events.woken(Lead(tail, called = true, ::release))
+                    againAt = now + AGAIN_MS
+                    events.woken(Lead(tail, called = true, print?.heardAs.orEmpty(), ::release))
                 }
                 if (handing) stop?.reset()
             }
@@ -217,7 +229,7 @@ internal class WakeWord(
         return runCatching {
             val recognizer = Parakeet.borrow(context)
             try {
-                SpokenStop.afterTheCall(Parakeet.textOf(recognizer, samples)) != null
+                SpokenStop.afterTheCall(Parakeet.textOf(recognizer, samples), print?.heardAs.orEmpty()) != null
             } finally {
                 Parakeet.giveBack()
             }
@@ -252,6 +264,7 @@ internal class WakeWord(
         const val SCORE = 1.5f
         const val THRESHOLD = 0.2f
         const val REST_MS = 300L
+        const val AGAIN_MS = 1_000L
         const val PAUSED_MS = 500L
         const val AFTER_MS = 1_000L
         const val HANDING_MS = 6_000L

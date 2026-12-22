@@ -27,13 +27,14 @@ import dev.omalauncher.system.hasPermission
 import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Speech
+import dev.omalauncher.voice.WakeVoices
 import dev.omalauncher.voice.WakeWord
 import dev.omalauncher.voice.WakeWordModel
 
 class WakeWordService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var wake: WakeWord? = null
-    private var listeningFor: WakeWordModel.Phrase? = null
+    private var listeningFor: Pair<WakeWordModel.Phrase, Int>? = null
     private val runtime get() = (application as App).runtime
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -54,10 +55,11 @@ class WakeWordService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (listeningFor != phrase) {
+        val wanted = phrase to WakeVoices.changes
+        if (listeningFor != wanted) {
             wake?.stop()
-            listeningFor = phrase
-            wake = WakeWord(this, phrase, events).also { it.start() }
+            listeningFor = wanted
+            wake = WakeWord(this, phrase, WakeVoices.load(this, phrase), events).also { it.start() }
             Speech.claim = { wake?.release() }
         }
         return START_NOT_STICKY
@@ -92,7 +94,14 @@ class WakeWordService : Service() {
             }
 
             override fun woken(lead: Lead) {
-                main.post { if (trying) heardATry(lead) else runtime.woken(lead) }
+                main.post {
+                    runtime.voice.log.note("heard the wake word")
+                    if (trying) heardATry(lead) else runtime.woken(lead)
+                }
+            }
+
+            override fun almost() {
+                main.post { runtime.voice.log.note("almost the wake word") }
             }
 
             override fun stopped() {
@@ -108,7 +117,7 @@ class WakeWordService : Service() {
             getSystemService(PowerManager::class.java)?.isInteractive != true || getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true -> R.string.voice_wake_locked
             getSystemService(PowerManager::class.java)?.isPowerSaveMode == true -> R.string.voice_wake_saver
             getSystemService(AudioManager::class.java)?.mode != AudioManager.MODE_NORMAL -> R.string.voice_wake_call
-            Speech.listeningAnywhere -> R.string.voice_wake_talking
+            Speech.listeningAnywhere || learning -> R.string.voice_wake_talking
             runtime.speaker.speaking && runtime.voice.let { it.orb(Orb.BargeIn) && !it.typing && (it.talkHere || VoiceActivity.front != null) } -> R.string.voice_wake_speaking
             else -> null
         }
@@ -144,6 +153,8 @@ class WakeWordService : Service() {
             private set
 
         @Volatile var trying = false
+
+        @Volatile var learning = false
 
         fun declared(context: Context): Boolean =
             declaredHere ?: runCatching { context.packageManager.getServiceInfo(ComponentName(context, WakeWordService::class.java), 0) }.isSuccess.also { declaredHere = it }

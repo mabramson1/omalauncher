@@ -25,4 +25,14 @@ class VoiceSpeedTest {
         assertEquals(1f, own, 0f)
         assertEquals(1.23f, stretched, 0.01f)
     }
+
+    @Test
+    fun sendsByItselfUnlessToldNotTo() {
+        assertEquals(2_000L, VoiceSession.savedSendAfter(null))
+        assertEquals("0 was only the old default", 2_000L, VoiceSession.savedSendAfter(JSONObject("""{"sendAfter":0}""")))
+        assertEquals(4_000L, VoiceSession.savedSendAfter(JSONObject("""{"sendAfter":4000}""")))
+        assertEquals(0L, VoiceSession.savedSendAfter(JSONObject("""{"sendAfter":0,"sendWhenQuiet":0}""")))
+        assertEquals(1_000L, VoiceSession.savedSendAfter(JSONObject("""{"sendAfter":1000,"sendWhenQuiet":1000}""")))
+        assertEquals(2_000L, VoiceSession.savedSendAfter(JSONObject("""{"sendWhenQuiet":77}""")))
+    }
 }

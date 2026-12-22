@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,13 +57,17 @@ import dev.omalauncher.ui.DialogFrame
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.ScreenAccessRow
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.voice.GeminiVoice
 import dev.omalauncher.voice.ModelFiles
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.ParakeetModel
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.SupertonicModel
+import dev.omalauncher.voice.VoicePrint
 import dev.omalauncher.voice.VoiceSession
+import dev.omalauncher.voice.WakeLesson
+import dev.omalauncher.voice.WakeVoices
 import dev.omalauncher.voice.WakeWordModel
 import java.util.Locale
 import androidx.compose.foundation.rememberScrollState
@@ -122,6 +128,7 @@ internal fun VoiceSettings(
     DialogFrame(onDismiss) {
         BasicText(stringResource(R.string.voice_voice), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
         Column(Modifier.heightIn(max = (configuration.screenHeightDp * SCROLL_PART).dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CheckUp(session, speaker, skydive)
             Section(stringResource(R.string.voice_section_speech), open = true) {
                 var pickLanguage by remember { mutableStateOf(false) }
                 Setting(stringResource(R.string.voice_language)) {
@@ -151,6 +158,8 @@ internal fun VoiceSettings(
                 }
 
                 Reading(shown)
+
+                if (skydive != null) GeminiReading(session, skydive) { sample() }
 
                 if (bySupertonic) {
                     SupertonicVoice(session.voice) { use(voice = it) }
@@ -327,6 +336,33 @@ private fun Reading(language: String) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GeminiReading(
+    session: VoiceSession,
+    skydive: Skydive,
+    sample: () -> Unit,
+) = Setting(stringResource(R.string.voice_gemini_reads)) {
+    Row {
+        OnOff(session.geminiReads) {
+            session.useGeminiReads(it)
+            sample()
+        }
+    }
+    if (session.geminiReads) {
+        if (!skydive.hasKey) Note(stringResource(R.string.voice_gemini_reads_no_key), Palette.named("yellow") ?: Palette.accent)
+        FlowRow {
+            for (v in GeminiVoice.VOICES) {
+                Chip(v, if (v == session.geminiVoice) Palette.accent else Palette.muted) {
+                    session.useGeminiVoice(v)
+                    sample()
+                }
+            }
+        }
+    }
+    Note(stringResource(R.string.voice_gemini_reads_hint), Palette.muted)
+}
+
 @Composable
 private fun OnDevice(
     name: String,
@@ -440,7 +476,7 @@ private fun WakeWordSetting(session: VoiceSession) {
     val downloaded = remember(files.changes) { files.downloaded(context) }
     val on = session.orb(Orb.WakeWord)
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { WakeWordService.sync(context) }
-    LaunchedEffect(on, downloaded, session.wakePhrase) { WakeWordService.sync(context) }
+    LaunchedEffect(on, downloaded, session.wakePhrase, WakeVoices.changes) { WakeWordService.sync(context) }
     Setting(stringResource(R.string.voice_wake_word)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row {
@@ -453,6 +489,7 @@ private fun WakeWordSetting(session: VoiceSession) {
             if (on) {
                 WakeWordTry(session.wakePhrase.said)
                 Row { for (p in WakeWordModel.Phrase.entries) Chip(p.said, if (p == session.wakePhrase) Palette.accent else Palette.muted) { session.useWakePhrase(p) } }
+                if (downloaded && context.hasPermission(Manifest.permission.RECORD_AUDIO)) WakeVoiceSetting(session.wakePhrase)
                 when {
                     files.downloading -> Note(if (files.checking) stringResource(R.string.voice_parakeet_checking) else stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Palette.muted)
                     !downloaded -> {
@@ -464,6 +501,49 @@ private fun WakeWordSetting(session: VoiceSession) {
             Note(stringResource(R.string.voice_wake_hint, files.size(context, files.size)), Palette.muted)
         }
     }
+}
+
+@Composable
+private fun WakeVoiceSetting(phrase: WakeWordModel.Phrase) {
+    val context = LocalContext.current
+    val known = remember(phrase, WakeVoices.changes) { WakeVoices.knows(context, phrase) }
+    var lesson by remember(phrase) { mutableStateOf<WakeLesson?>(null) }
+    val now = lesson
+    if (now == null) {
+        Note(stringResource(if (known) R.string.voice_teach_known else R.string.voice_teach_hint), if (known) Palette.green else Palette.muted)
+        Row {
+            BracketAction(stringResource(if (known) R.string.voice_teach_again else R.string.voice_teach), Palette.accent) { lesson = WakeLesson(context.applicationContext, phrase) { lesson = null } }
+            if (known) BracketAction(stringResource(R.string.voice_teach_forget), Palette.muted) { WakeVoices.forget(context, phrase) }
+        }
+        return
+    }
+    DisposableEffect(now) {
+        WakeWordService.learning = true
+        Speech.quiet()
+        Speech.claim?.invoke()
+        now.start()
+        onDispose {
+            now.cancel()
+            WakeWordService.learning = false
+        }
+    }
+    when (now.step) {
+        WakeLesson.Step.Saving -> Note(stringResource(R.string.voice_teach_saving), Palette.accent)
+        WakeLesson.Step.NoMicrophone -> Note(stringResource(R.string.voice_wake_no_microphone), Palette.red)
+        WakeLesson.Step.Failed -> Note(stringResource(R.string.voice_teach_failed), Palette.red)
+        else -> {
+            BasicText(stringResource(R.string.voice_teach_say, phrase.said, now.taken + 1, VoicePrint.TAKES), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(LauncherStyle.shape(2.dp)).background(Palette.muted.copy(alpha = 0.25f))) {
+                Box(Modifier.fillMaxWidth(now.level).fillMaxHeight().background(Palette.accent))
+            }
+            when (now.step) {
+                WakeLesson.Step.Again -> Note(stringResource(R.string.voice_teach_unclear), Palette.named("yellow") ?: Palette.accent)
+                WakeLesson.Step.Different -> Note(stringResource(R.string.voice_teach_different), Palette.named("yellow") ?: Palette.accent)
+                else -> Note(stringResource(R.string.voice_teach_vary), Palette.muted)
+            }
+        }
+    }
+    BracketAction(stringResource(R.string.voice_parakeet_cancel), Palette.muted) { lesson = null }
 }
 
 @Composable

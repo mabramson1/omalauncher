@@ -379,7 +379,7 @@ class Runtime(
 
     val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
 
-    val speaker = Speaker(context)
+    val speaker = Speaker(context) { Skydive.savedKey(context) }
 
     private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { geminiLive.live() }, ::goLive, ::startSkydive, ::stopScreen).also(::showVoiceLive).also(::sampleScreen) }
 

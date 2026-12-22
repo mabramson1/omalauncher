@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.collectLatest
 internal fun rememberTalk(
     session: VoiceSession,
     speech: Speech,
-    waitStop: Long = QUIET_STOP_MS,
     ask: (String) -> Unit = session::ask,
 ): () -> Unit {
     val context = LocalContext.current
@@ -31,16 +30,18 @@ internal fun rememberTalk(
 
     fun listen() {
         // The reply still coming would be read aloud into the microphone.
-        session.hush()
+        session.log.note("listening: tapped")
+        session.listenFirst()
         // Android's recognizers' own end of speech cuts in at a breath.
-        val after = session.sendAfter.takeIf { it > 0 } ?: QUIET_STOP_MS
-        speech.start(hold = true, quietStop = after, waitStop = waitStop) { heard -> if (heard.isNotBlank()) ask(heard) }
+        val byItself = session.sendAfter.takeIf { it > 0 }
+        speech.start(hold = true, quietStop = byItself ?: QUIET_STOP_MS, waitStop = if (byItself == null) QUIET_STOP_MS else TAP_WAIT_MS) { heard -> if (heard.isNotBlank()) ask(heard) else session.heardNothing() }
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) listen() }
     return {
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         if (speech.listening) {
+            if (speech.text.isBlank()) session.hush()
             speech.stop()
         } else if (context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
             listen()
@@ -62,9 +63,10 @@ internal fun rememberHandsFree(
     return { lead ->
         if (context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            session.hush()
+            session.log.note(if (lead == null) "listening: your turn" else if (lead.called) "listening: called" else "listening: talked over")
+            session.listenFirst()
             val mustBeCalled = lead?.called == true && speech.keepsLead
-            speech.start(hold = true, quietStop = session.sendAfter.takeIf { it > 0 } ?: HANDS_FREE_QUIET_MS, waitStop = waitStop, lead = lead, clean = { if (mustBeCalled) SpokenStop.afterTheCall(it).orEmpty() else SpokenStop.unnamed(it) }) { heard -> if (heard.isNotBlank()) ask(heard) }
+            speech.start(hold = true, quietStop = session.quietHandsFree, waitStop = waitStop, lead = lead, clean = { if (mustBeCalled) SpokenStop.afterTheCall(it, lead?.names.orEmpty()).orEmpty() else SpokenStop.unnamed(it) }) { heard -> if (heard.isNotBlank()) ask(heard) else session.heardNothing() }
         } else {
             lead?.drop()
         }
@@ -98,6 +100,6 @@ internal fun WakeAndStop(
 }
 
 private const val QUIET_STOP_MS = 30_000L
-private const val HANDS_FREE_QUIET_MS = 1_500L
+private const val TAP_WAIT_MS = 12_000L
 private const val HANDS_FREE_WAIT_MS = 7_000L
 private const val NOTHING_MORE_MS = 400L

@@ -43,6 +43,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.lang.ref.Reference
+import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.Executors
 
 @MainThread
@@ -268,6 +270,9 @@ class VoiceSession(
     private var keptEarly = false
 
     private var hushed = false
+
+    private var held: ArrayList<String>? = null
+
     private var lastEvent = 0L
     private var doneAt = 0L
 
@@ -330,8 +335,10 @@ class VoiceSession(
     var rate by mutableFloatStateOf(savedRate(saved))
         private set
 
-    var sendAfter by mutableLongStateOf(saved?.optLong("sendAfter", DEFAULT_SEND_AFTER)?.takeIf { it in SEND_AFTER } ?: DEFAULT_SEND_AFTER)
+    var sendAfter by mutableLongStateOf(savedSendAfter(saved))
         private set
+
+    val quietHandsFree: Long get() = sendAfter.takeIf { it != 0L && it != DEFAULT_SEND_AFTER } ?: HANDS_FREE_QUIET_MS
 
     var homeBubble by mutableStateOf(saved?.optBoolean("homeBubble", true) ?: true)
         private set
@@ -352,8 +359,32 @@ class VoiceSession(
 
     internal var woken by mutableStateOf<Lead?>(null)
 
+    var geminiVoice by mutableStateOf(saved?.optString("geminiVoice")?.takeIf { it in GeminiVoice.VOICES } ?: GeminiVoice.VOICES.first())
+        private set
+
+    fun useGeminiVoice(name: String) {
+        geminiVoice = name
+        tellSpeaker()
+        saveSettings()
+    }
+
+    var geminiReads by mutableStateOf(saved?.optBoolean("geminiReads") == true)
+        private set
+
+    fun useGeminiReads(on: Boolean) {
+        geminiReads = on
+        tellSpeaker()
+        saveSettings()
+    }
+
+    private fun tellSpeaker() = speaker.use(language, voice, rate, geminiVoice.takeIf { geminiReads })
+
+    internal val log = OmaLog(SystemClock::elapsedRealtime) { LocalTime.now().truncatedTo(ChronoUnit.SECONDS).toString() }
+
     init {
-        speaker.use(language, voice, rate)
+        tellSpeaker()
+        speaker.sounded = log::sounded
+        speaker.tell = log::note
     }
 
     fun useVoice(
@@ -364,7 +395,7 @@ class VoiceSession(
         this.language = language
         this.voice = voice
         this.rate = rate
-        speaker.use(language, voice, rate)
+        tellSpeaker()
         saveSettings()
     }
 
@@ -554,7 +585,7 @@ class VoiceSession(
         auto: Boolean,
     ) {
         val said = if (auto) text.trim() else SpokenStop.unnamed(text).trim()
-        if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return
+        if (said.isEmpty() && (attached.isEmpty() || approvals.isNotEmpty())) return heardNothing()
         if (agent == null) return
         if (!auto && attached.isEmpty()) {
             if (SpokenStop.hushes(said)) return hush()
@@ -565,6 +596,9 @@ class VoiceSession(
             return
         }
         stoppedAt = 0
+        hushed = false
+        held = null
+        if (!auto) log.asked(said, typing)
         if (!auto) autoTurns = 0
         if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && SKYDIVE.containsMatchIn(said) && skydive()) {
             transcript += Entry("you", said)
@@ -589,7 +623,6 @@ class VoiceSession(
         turnFrom = SystemClock.uptimeMillis()
         seen()
         notice = null
-        hushed = false
         val kept = reply.isNotBlank()
         keepReply()
         approvals.firstOrNull()?.let { a ->
@@ -704,8 +737,23 @@ class VoiceSession(
     }
 
     fun hush() {
+        held = null
         hushed = true
         speaker.stop()
+    }
+
+    fun listenFirst() {
+        if (!hushed) held = ArrayList(speaker.unsaid())
+        hushed = true
+        speaker.stop()
+    }
+
+    fun heardNothing() {
+        log.note("heard nothing")
+        val left = held ?: return
+        held = null
+        hushed = false
+        if (!typing) left.forEach(speaker::speak)
     }
 
     fun type(on: Boolean) {
@@ -732,6 +780,8 @@ class VoiceSession(
 
     fun stop() {
         autoTurns = MAX_AUTO_TURNS
+        log.note("stop")
+        log.ended("stopped")
         stopScreen()
         finishRun(TaskHistory.Outcome.Stopped)
         val open = turns
@@ -740,6 +790,7 @@ class VoiceSession(
         turns = 0
         buffer = ""
         endReply()
+        held = null
         speaker.stop()
         checkIns?.cancel()
         afterStop = null
@@ -1044,6 +1095,7 @@ class VoiceSession(
         afterStop = null
         main.removeCallbacks(force)
         if (turns > 0) saveSession(busy = true)
+        held = null
         speaker.stop()
         dropWork()
         phase = Phase.Off
@@ -1119,6 +1171,7 @@ class VoiceSession(
                 }
                 is LinkEvent.Text -> {
                     heardBack = true
+                    log.wrote()
                     var d = e.text
                     if (afterTool && reply.isNotEmpty() && !reply.last().isWhitespace()) d = " " + d.trimStart()
                     afterTool = false
@@ -1127,20 +1180,26 @@ class VoiceSession(
                     handOver(final = false)
                     if (phase != Phase.Approval) phase = Phase.Working
                 }
-                LinkEvent.Thinking -> heardBack = true
+                LinkEvent.Thinking -> {
+                    heardBack = true
+                    log.sign()
+                }
                 LinkEvent.Working -> {
                     heardBack = true
+                    log.sign()
                     handOver(final = true)
                     afterTool = true
                     if (phase != Phase.Approval) phase = Phase.Working
                 }
                 is LinkEvent.Step -> {
+                    log.note("step: ${e.act.verb.name}")
                     steps += (if (e.sub) "  " else "") + shown(e.act)
                     while (steps.size > 50) steps.removeAt(0)
                     for (path in e.images) if (!isScreenShot(path)) keepImage(path)
                 }
                 is LinkEvent.Ask -> {
                     heardBack = true
+                    log.note("asks for a yes")
                     val a = Approval(e.id, e.act, shown(e.act), said(e.act), e.detail.take(400), e.key)
                     if (approveAll || Steps.covered(e.key, always)) {
                         link?.answer(e.id, true, false, null)
@@ -1205,6 +1264,7 @@ class VoiceSession(
                         notice = str(R.string.voice_nothing_to_say, name)
                     }
                     if (turns == 0) {
+                        log.ended(if (e.error != null) "failed: ${e.error}" else if (e.cancelled) "cancelled" else "done")
                         settle()
                         tell(notice ?: answerTo(transcript))
                         val goingOn = e.error == null && !e.cancelled && approvals.isEmpty() && keepingOn
@@ -1226,6 +1286,7 @@ class VoiceSession(
                 is LinkEvent.Retrying -> notice = str(R.string.voice_retrying, e.error)
                 is LinkEvent.Failed -> {
                     val wasBusy = busy
+                    log.ended("failed: ${e.message}")
                     stopAgent()
                     notice = "$name: " + e.message.ifEmpty { str(R.string.voice_failed) }
                     tell(notice)
@@ -1284,9 +1345,13 @@ class VoiceSession(
         text: String,
         reply: Boolean = false,
     ) {
-        if (typing || hushed || (reply && brief) || (reply && watchTurn) || (orb(Orb.Gemini) && geminiLive())) return
+        if (typing || (reply && brief) || (reply && watchTurn) || (orb(Orb.Gemini) && geminiLive())) return
         val clean = spokenText(text)
         if (clean.isEmpty()) return
+        if (hushed) {
+            held?.add(clean)
+            return
+        }
         speaker.speak(clean)
     }
 
@@ -1368,7 +1433,7 @@ class VoiceSession(
     private fun saveSettings() =
         writeFile(
             settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "homeBubble" to homeBubble, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
+            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name).toString(),
         )
 
     private fun writeFile(
@@ -1524,7 +1589,16 @@ class VoiceSession(
 
         val SEND_AFTER = listOf(0L, 1_000L, 2_000L, 4_000L)
 
-        const val DEFAULT_SEND_AFTER = 0L
+        const val DEFAULT_SEND_AFTER = 2_000L
+
+        private const val HANDS_FREE_QUIET_MS = 1_500L
+
+        internal fun savedSendAfter(saved: JSONObject?): Long {
+            val old = saved?.optLong("sendAfter")?.takeIf { it > 0 } ?: DEFAULT_SEND_AFTER
+            val chosen = if (saved?.has("sendWhenQuiet") == true) saved.optLong("sendWhenQuiet") else old
+            return chosen.takeIf { it in SEND_AFTER } ?: DEFAULT_SEND_AFTER
+        }
+
         const val IDLE_STOP_MS = 10 * 60_000L
         const val RESUME_MS = 12 * 3_600_000L
         const val QUIET_MS = 120_000L

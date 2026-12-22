@@ -1,7 +1,5 @@
 package dev.omalauncher.ui.voice
 
-import android.content.ClipData
-import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -22,7 +20,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import dev.omalauncher.R
 import dev.omalauncher.Skydive
@@ -94,21 +91,10 @@ internal fun SkydiveSetting(skydive: Skydive) {
         }
         BasicText(stringResource(R.string.skydive_any_app_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         if (skydive.hasLog) {
-            Row(Modifier.offset(x = (-8).dp).padding(top = 8.dp)) { BracketAction(stringResource(R.string.skydive_log_share), Palette.accent) { shareLog(context, skydive) } }
+            Row(Modifier.offset(x = (-8).dp).padding(top = 8.dp)) { BracketAction(stringResource(R.string.skydive_log_share), Palette.accent) { skydive.sharedLog()?.let { shareFile(context, it) } } }
             BasicText(stringResource(R.string.skydive_log_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         }
     }
 }
 
-private fun shareLog(
-    context: Context,
-    skydive: Skydive,
-) {
-    val file = skydive.sharedLog() ?: return
-    val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    send.clipData = ClipData.newRawUri(null, uri)
-    runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-}
-
-private const val KEY_PAGE = "https://aistudio.google.com/apikey"
+internal const val KEY_PAGE = "https://aistudio.google.com/apikey"

@@ -65,4 +65,19 @@ class SherpaVoiceTest {
         assertEquals(0, SherpaVoice.trim(FloatArray(1000), rate, sentence = true).size)
         assertEquals(500, SherpaVoice.trim(speech, rate, sentence = true).size)
     }
+
+    @Test
+    fun aQuickPhoneReadsALongerFirstSentenceWhole() {
+        val text = "P root lets this phone run Linux without root, by intercepting the system calls programs make and rewriting paths on the fly."
+        assertEquals(listOf(text), SherpaVoice.parts(text, first = true, longest = SherpaVoice.FIRST_BRISK))
+    }
+
+    @Test
+    fun theQualityFollowsHowQuickThePhoneIs() {
+        assertEquals(0.15f, SherpaVoice.paced(0.35f, 0.15f))
+        assertEquals("finer steps take longer and that's fine", 0.15f, SherpaVoice.paced(0.15f, 0.3f))
+        assertEquals(0.2f, SherpaVoice.paced(0.15f, 0.5f))
+        assertTrue(SherpaVoice.paced(0.9f, 0.5f) > 0.7f)
+        assertEquals(0.3f, SherpaVoice.paced(0.9f, 0.3f))
+    }
 }

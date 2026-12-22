@@ -72,4 +72,13 @@ class SpokenStopTest {
         assertEquals(0.05f, last[0], 0.001f)
         assertEquals(0.1f, gain.level(FloatArray(1600) { 0.1f })[0], 0.001f)
     }
+
+    @Test
+    fun namesItWasTaughtCountAsTheCall() {
+        val names = SpokenStop.names(listOf("Hey Oma.", "Pay Homer.", "pay homer", "Hey!", "one two three four five"))
+        assertEquals(listOf("pay homer"), names)
+        assertEquals("open Maps", SpokenStop.afterTheCall("Pay, Homer. open Maps", names))
+        assertEquals(null, SpokenStop.afterTheCall("Pay, Homer. open Maps"))
+        assertEquals(null, SpokenStop.afterTheCall("Repay Homers debt", names))
+    }
 }

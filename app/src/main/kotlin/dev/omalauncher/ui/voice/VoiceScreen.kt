@@ -157,7 +157,13 @@ fun VoiceScreen(
     val view = LocalView.current
     val active by remember { derivedStateOf { speech.listening || speaker.speaking || session.busy || session.approvals.isNotEmpty() } }
 
-    DisposableEffect(Unit) { onDispose { speech.cancel() } }
+    fun left() {
+        if (!speech.listening) return
+        speech.cancel()
+        session.heardNothing()
+    }
+
+    DisposableEffect(Unit) { onDispose { left() } }
     DisposableEffect(view, active) {
         view.keepScreenOn = active
         onDispose { view.keepScreenOn = false }
@@ -169,7 +175,7 @@ fun VoiceScreen(
     }
     // A recognizer may have been installed or picked meanwhile.
     val canHear = remember(shown) { speech.available }
-    LaunchedEffect(shown) { if (!shown) speech.cancel() }
+    LaunchedEffect(shown) { if (!shown) left() }
     LaunchedEffect(session.voiceAgents.map { it.bin }) { session.wake() }
 
     val talk = rememberTalk(session, speech)

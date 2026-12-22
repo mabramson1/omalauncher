@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -27,6 +28,7 @@ import java.util.Locale
 @MainThread
 class Speaker(
     private val context: Context,
+    private val geminiKey: () -> String? = { null },
 ) {
     private val engineThread = Dispatchers.IO.limitedParallelism(1)
     private val engineCalls = CoroutineScope(SupervisorJob() + engineThread)
@@ -51,20 +53,48 @@ class Speaker(
     var problem by mutableStateOf<String?>(null)
         private set
 
+    private val gemini = GeminiVoice(geminiKey, SystemClock::elapsedRealtime)
+
     private val supertonic =
         SherpaVoice(
             context,
-            chunk = { main.post { if (speaking) words++ } },
+            chunk = {
+                main.post {
+                    if (speaking) words++
+                    began()
+                }
+            },
             done = { main.post(::finished) },
             failed = { main.post { problem = CANT_READ } },
+            gemini = gemini,
+            unread = { text, why ->
+                main.post {
+                    tell("Gemini's voice failed: $why")
+                    if (speaking && text.isNotEmpty()) aloud(text)
+                }
+            },
         )
+
+    var sounded: () -> Unit = {}
+
+    var tell: (String) -> Unit = {}
+
+    private var silent = true
+
+    private var online: String? = null
+
+    private fun began() {
+        if (!speaking || !silent) return
+        silent = false
+        sounded()
+    }
 
     private fun supertonicLanguage(locale: Locale = this.locale) = AppLanguage.short(locale.language).takeIf { SupertonicModel.used(context, it) }
 
     fun supertonic(language: String) = SupertonicModel.used(context, AppLanguage.short(language))
 
     fun warmUp() {
-        if (supertonicLanguage() != null) supertonic.warmUp()
+        if (online == null && supertonicLanguage() != null) supertonic.warmUp()
         followPick()
         start()
     }
@@ -87,6 +117,11 @@ class Speaker(
     }
 
     private val waiting = ArrayDeque<String>()
+
+    private val pending = ArrayDeque<String>()
+
+    fun unsaid(): List<String> = pending.toList()
+
     private var next = 0
 
     private var queued = 0
@@ -95,13 +130,25 @@ class Speaker(
     fun speak(text: String) {
         if (text.isBlank()) return
         followPick()
+        if (!speaking) silent = true
         speaking = true
+        pending += text
+        online?.let {
+            problem = null
+            queued++
+            supertonic.say(text, SupertonicModel.code(AppLanguage.short(locale.language)), rate, SupertonicModel.sid(voice) ?: 0, it)
+            return
+        }
         supertonicLanguage()?.let {
             problem = null
             queued++
             supertonic.say(text, SupertonicModel.code(it), rate, SupertonicModel.sid(voice) ?: 0)
             return
         }
+        aloud(text)
+    }
+
+    private fun aloud(text: String) {
         if (!ready) {
             waiting += text
             start()
@@ -112,6 +159,7 @@ class Speaker(
 
     fun stop() {
         waiting.clear()
+        pending.clear()
         queued = 0
         speaking = false
         tts?.let { engine -> engineCalls.launch { engine.stop() } }
@@ -135,6 +183,7 @@ class Speaker(
                     if (supertonicLanguage() == null) {
                         problem = NO_ENGINE
                         speaking = false
+                        pending.clear()
                     }
                     return@TextToSpeech
                 }
@@ -147,7 +196,7 @@ class Speaker(
                 )
                 tts?.setOnUtteranceProgressListener(
                     object : UtteranceProgressListener() {
-                        override fun onStart(id: String?) {}
+                        override fun onStart(id: String?) = main.post(::began).let {}
 
                         override fun onRangeStart(
                             id: String?,
@@ -184,15 +233,22 @@ class Speaker(
 
     private fun finished() {
         queued = (queued - 1).coerceAtLeast(0)
-        if (queued == 0 && waiting.isEmpty()) speaking = false
+        pending.removeFirstOrNull()
+        if (queued == 0 && waiting.isEmpty()) {
+            speaking = false
+            pending.clear()
+        }
     }
 
     fun use(
         language: String?,
         voice: String?,
         rate: Float,
+        online: String? = null,
     ) {
         this.language = language
+        this.online = online
+        gemini.retry()
         this.voice = voice
         this.rate = rate
     }

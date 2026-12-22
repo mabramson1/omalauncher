@@ -9,11 +9,23 @@ internal object SpokenStop {
 
     fun unnamed(said: String): String = said.replaceFirst(CALLED, "").replaceFirst(NAMED, "").trimStart()
 
-    fun afterTheCall(said: String): String? = CALL.find(said)?.let { said.substring(it.range.last + 1).trimStart() }
+    fun afterTheCall(
+        said: String,
+        names: List<String> = emptyList(),
+    ): String? {
+        val call = CALL.find(said) ?: names.firstNotNullOfOrNull { Regex("(?<![\\p{L}\\p{N}'])${it.split(' ').joinToString("[\\s,.!?…-]+", transform = Regex::escape)}(?![\\p{L}\\p{N}'])$PAUSE", RegexOption.IGNORE_CASE).find(said) }
+        return call?.let { said.substring(it.range.last + 1).trimStart() }
+    }
+
+    fun names(heard: List<String>): List<String> =
+        heard.filter { afterTheCall(it) == null }.map { it.lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim() }
+            .filter { it.count(Char::isLetter) >= NAME_LETTERS && it.count { c -> c == ' ' } < NAME_WORDS }.distinct()
 
     private fun plain(said: String): String =
         unnamed(said).lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim().replace(LAST_NAME, "").trim()
 
+    private const val NAME_LETTERS = 5
+    private const val NAME_WORDS = 3
     private const val GREETING = "(?:hey|hay|hi|ok|okay|o\\.?k\\.?)\\W*"
     private const val OMA = "omas?|oma's|omar|omer|ohma|oh ma|o ma|omma|uma|alma|homa"
     private const val ONE_WORD = "he?oma|hey?oma|haoma|hayoma|ayoma|helma|okoma"

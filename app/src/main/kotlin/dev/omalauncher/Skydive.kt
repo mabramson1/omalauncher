@@ -120,7 +120,7 @@ class Skydive(
 
     private var question: Question? = null
 
-    private val prefs = context.getSharedPreferences("skydive", Context.MODE_PRIVATE)
+    private val prefs = prefs(context)
 
     var hasKey by mutableStateOf(prefs.contains(KEY))
         private set
@@ -368,8 +368,7 @@ class Skydive(
         usage = readUsage()
     }
 
-    private fun key(): String? =
-        prefs.getString(KEY, null)?.let { runCatching { Base64.decode(it, Base64.NO_WRAP) }.getOrNull() }?.let(SecretBox::unseal)?.toString(Charsets.UTF_8)
+    private fun key(): String? = savedKey(context)
 
     @MainThread
     fun start(first: String? = null): Boolean {
@@ -1185,6 +1184,11 @@ class Skydive(
         private val SETUP_PROBLEM = Regex("behavior|realtime_?input|activity_?detection|silence|unknown name|invalid json|schema", RegexOption.IGNORE_CASE)
         private const val VOICE = "voice"
         private const val LANGUAGE = "language"
+        private fun prefs(context: Context) = context.getSharedPreferences("skydive", Context.MODE_PRIVATE)
+
+        fun savedKey(context: Context): String? =
+            prefs(context).getString(KEY, null)?.let { runCatching { Base64.decode(it, Base64.NO_WRAP) }.getOrNull() }?.let(SecretBox::unseal)?.toString(Charsets.UTF_8)
+
         val VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
         private val SPEECH_PROBLEM = Regex("voice|language|speech", RegexOption.IGNORE_CASE)
         private const val REVIEW_MS = 30_000L
