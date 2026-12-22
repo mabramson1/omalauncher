@@ -55,6 +55,10 @@ internal class SherpaVoice(
 
     @Volatile private var track: AudioTrack? = null
 
+    @Volatile var usage = AudioAttributes.USAGE_ASSISTANT
+
+    private var trackUsage = usage
+
     @Volatile private var playing = -1
 
     fun warmUp() {
@@ -206,12 +210,14 @@ internal class SherpaVoice(
     }
 
     private fun track(rate: Int): AudioTrack {
-        track?.let { if (it.sampleRate == rate) return it else close() }
+        val usage = usage
+        track?.let { if (it.sampleRate == rate && trackUsage == usage) return it else close() }
+        trackUsage = usage
         // Room for Android to speed it up: with only the minimum, a speed above 1 is refused as out of range.
         val size = maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT) * 4, rate)
         return AudioTrack
             .Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
             .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).build())
             .setBufferSizeInBytes(size)
             .setTransferMode(AudioTrack.MODE_STREAM)

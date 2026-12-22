@@ -387,6 +387,17 @@ class VoiceSession(
         saveSettings()
     }
 
+    var headphones by mutableStateOf(saved?.optJSONObject("headphones")?.let { o -> o.keys().asSequence().associateWith { o.optBoolean(it) } } ?: emptyMap<String, Boolean>())
+        private set
+
+    fun useHeadphones(
+        name: String,
+        on: Boolean,
+    ) {
+        headphones = headphones + (name to on)
+        saveSettings()
+    }
+
     var apart by mutableStateOf(false)
 
     internal var whileLocked by mutableStateOf(saved?.optBoolean("whileLocked") == true)
@@ -1632,7 +1643,7 @@ class VoiceSession(
     private fun saveSettings() =
         writeFile(
             settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, "onlyMe" to onlyMe, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name, "wakeWords" to wakePhrase.said, "whileLocked" to whileLocked, "readsMessages" to readsMessages, "readsFrom" to JSONArray(readsFrom.toList())).toString(),
+            json("agent" to agent?.bin, "approveAll" to approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, "onlyMe" to onlyMe, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name, "wakeWords" to wakePhrase.said, "whileLocked" to whileLocked, "readsMessages" to readsMessages, "readsFrom" to JSONArray(readsFrom.toList()), "headphones" to JSONObject(headphones)).toString(),
         )
 
     private fun writeFile(

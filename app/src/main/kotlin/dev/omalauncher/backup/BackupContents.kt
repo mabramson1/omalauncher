@@ -73,7 +73,7 @@ object BackupContents {
             "stacks" to Prefs(BackupPart.Home),
         )
 
-    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused", "appwidgets", "browser-link", "skydive")
+    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused", "appwidgets", "browser-link", "skydive", "bell")
 
     fun savesFile(path: String): Boolean {
         if (BackupPart.entries.any { path in it.singleFiles }) return true

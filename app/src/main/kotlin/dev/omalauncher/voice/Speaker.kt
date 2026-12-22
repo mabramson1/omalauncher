@@ -99,6 +99,16 @@ class Speaker(
         start()
     }
 
+    var usage = AudioAttributes.USAGE_ASSISTANT
+        set(value) {
+            if (field == value) return
+            field = value
+            supertonic.usage = value
+            tts?.let { engine -> engineCalls.launch { engine.setAudioAttributes(speech()) } }
+        }
+
+    private fun speech() = AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+
     private var startedWith: String? = null
 
     private var starts = 0
@@ -187,13 +197,7 @@ class Speaker(
                     }
                     return@TextToSpeech
                 }
-                tts?.setAudioAttributes(
-                    AudioAttributes
-                        .Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANT)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build(),
-                )
+                tts?.setAudioAttributes(speech())
                 tts?.setOnUtteranceProgressListener(
                     object : UtteranceProgressListener() {
                         override fun onStart(id: String?) = main.post(::began).let {}

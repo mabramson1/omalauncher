@@ -542,7 +542,7 @@ fun VoiceScreen(
 
         viewing?.let { path -> ImageViewer(path, viewed) { viewing = null } }
         if (tuning) {
-            VoiceSettings(session, speaker, runtime.screenTasks, runtime.skydive, runtime.readAloud) {
+            VoiceSettings(session, speaker, runtime.screenTasks, runtime.skydive, runtime.readAloud, runtime.headphones) {
                 tuning = false
                 speaker.stop()
             }

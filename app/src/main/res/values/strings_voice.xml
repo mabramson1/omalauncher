@@ -473,7 +473,7 @@
     <string name="voice_handoff_hint">when you ask for something better done live, like “walk me through this form”, it asks whether to start skydive with your request already in it.</string>
     <string name="voice_section_messages">messages in your ears</string>
     <string name="voice_messages">reads new messages to you</string>
-    <string name="voice_messages_hint">with headphones in, it reads new messages from any chat app and you can answer by talking: “reply on my way”. it reads your answer back and sends only after your yes. it also works with the phone locked. while another app is open or the screen is off, it can hear your answer only with the wake word on. a bluetooth speaker or car counts as headphones too, so others may hear.</string>
+    <string name="voice_messages_hint">with headphones in, it reads new messages from any chat app, and you can answer after the beep: “reply on my way”. it reads your answer back and sends only after your yes. it listens through the headphones’ own microphone if they have one, and works with the phone locked or in a pocket. a quiet notification stays while this is on: Android asks for one.</string>
     <string name="voice_messages_access">it needs notification access to see new messages.</string>
     <string name="voice_messages_from">from</string>
     <string name="voice_messages_everyone">everyone</string>
@@ -487,4 +487,26 @@
     <string name="read_gone">That message is gone, so I couldn’t reply.</string>
     <string name="read_from">%1$s, on %2$s</string>
     <string name="read_from_group">%1$s in %2$s, on %3$s</string>
+    <string name="read_standing_by">Ready to read your messages</string>
+    <string name="read_try">try it</string>
+    <string name="read_try_hint">reads a made-up message in your headphones and lets you answer it. nothing is sent.</string>
+    <string name="read_try_from">Oma</string>
+    <string name="read_try_text">this is a try. Say “reply, I hear you”</string>
+    <string name="read_try_done">That works. This was only a try, so nothing was sent.</string>
+    <string name="read_try_no_headphones">no headphones: put them in, and if they’re listed above, tap them.</string>
+    <string name="read_try_no_microphone">it needs the microphone to hear your answer.</string>
+    <string name="read_try_busy">something else is talking or listening. try again in a moment.</string>
+    <string name="read_try_heard">heard “%1$s” through %2$s.</string>
+    <string name="read_try_silence">nothing heard through %1$s.</string>
+    <string name="read_try_headset">the headphones’ microphone</string>
+    <string name="read_try_phone">the phone’s microphone</string>
+    <string name="voice_headphones">headphones</string>
+    <string name="voice_headphones_here">● %1$s</string>
+    <string name="voice_headphones_hint">tap a bluetooth device to count it as headphones or not. cars and speakers don’t count unless you pick them. a cable always counts.</string>
+    <string name="voice_headphones_nearby">without the nearby devices permission it can’t tell earbuds from a car or a speaker, so only the ones you tap count.</string>
+    <string name="voice_headphones_allow">allow nearby devices</string>
+    <string name="bell_channel">Timers and alarms</string>
+    <string name="bell_waiting_channel">Timers and alarms to come</string>
+    <string name="bell_ringing">Tap to stop.</string>
+    <string name="bell_cancel">Cancel</string>
 </resources>

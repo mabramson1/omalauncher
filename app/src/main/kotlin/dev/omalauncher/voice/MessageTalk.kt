@@ -75,8 +75,8 @@ internal class MessageTalk(
         val AGAIN = Regex("(?:please )?(?:(?:read|say) (?:it|that|this) )?(?:again|once more|one more time)|repeat(?: (?:it|that))?|what(?: was that)?")
         val CANCEL = Regex("(?:no|nope|nah|no thanks|no thank you|not now|later|ignore(?: it| that)?|skip(?: it| that)?|dismiss(?: it)?|stop|cancel|never ?mind|don't(?: reply| send(?: it)?)?|that's (?:fine|ok|okay)|okay|ok)")
         val REPLY = Regex("(?:yes|yeah|yep|sure|please)?(?: ?please)? ?(?:reply|respond|answer|(?:write|text|message)(?: (?:him|her|them))? back)?(?: (?:to )?(?:it|him|her|them|that))?(?: please)?")
-        val WITH_WORDS = Regex("(?:(?:yes|yeah|ok|okay|sure|please)[,.]?\\s+)?(?:(?:reply|respond|answer|write|text)(?:\\s+back)?(?:\\s+(?:to\\s+)?(?:him|her|them))?(?:\\s+(?:with|saying|that|and say))*|say|tell\\s+(?:him|her|them))[,:]?\\s+(.+)", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        val INSTEAD = Regex("(?:no[,.]?\\s+)?(?:say|make it|change it to|write)[,:]?\\s+(.+)", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val WITH_WORDS = Regex("(?:(?:yes|yeah|ok|okay|sure|please)[,.]?\\s+)?(?:(?:reply|respond|answer|write|text)(?:\\s+back)?(?:\\s+(?:to\\s+)?(?:him|her|them))?(?:\\s+(?:with|saying|that|and say))*|say|tell\\s+(?:him|her|them))[,:.]?\\s+(.+)", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val INSTEAD = Regex("(?:no[,.]?\\s+)?(?:say|make it|change it to|write)[,:.]?\\s+(.+)", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val SEND = Regex("(?:yes|yeah|yep|yup|sure|ok|okay|correct|right|perfect|go ahead|do it)?(?: please)?(?: ?send(?: it| that)?)?(?: please)?")
     }
 }

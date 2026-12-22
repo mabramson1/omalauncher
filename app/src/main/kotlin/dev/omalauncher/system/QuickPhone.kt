@@ -40,15 +40,19 @@ class QuickPhone(
     private val apps: () -> AndroidAppCatalog,
     private val usage: AppUsage,
     private val calendar: PhoneCalendar,
+    private val bell: () -> Bell,
     private val scroll: suspend (String) -> Boolean,
 ) {
-    suspend fun does(q: Quick): Quick.Done? =
+    suspend fun does(
+        q: Quick,
+        locked: Boolean = false,
+    ): Quick.Done? =
         when (q) {
             is Quick.Torch -> torch(q.on)
             is Quick.Volume -> volume(q.to)
             is Quick.Media -> media(q.word)
-            is Quick.Timer -> timer(q.seconds)
-            is Quick.Alarm -> alarm(q.at)
+            is Quick.Timer -> timer(q.seconds, locked)
+            is Quick.Alarm -> alarm(q.at, locked)
             is Quick.Quiet -> quiet(q.on)
             is Quick.Open -> open(q.name)
             is Quick.Go -> go(q.place)
@@ -89,16 +93,24 @@ class QuickPhone(
         )
     }
 
-    private fun timer(seconds: Int): Quick.Done? {
+    private fun timer(
+        seconds: Int,
+        locked: Boolean,
+    ): Quick.Done? {
+        val done = str(R.string.quick_timer, length(seconds)).let { Quick.Done(it, it) }
+        if (locked) return done.takeIf { bell().set(System.currentTimeMillis() + seconds * 1_000L, done.note, counts = true) }
         val set = Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, seconds).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-        if (!start(set)) return null
-        return str(R.string.quick_timer, length(seconds)).let { Quick.Done(it, it) }
+        return done.takeIf { start(set) }
     }
 
-    private fun alarm(at: LocalTime): Quick.Done? {
+    private fun alarm(
+        at: LocalTime,
+        locked: Boolean,
+    ): Quick.Done? {
+        val done = str(R.string.quick_alarm, clock(at)).let { Quick.Done(it, it) }
+        if (locked) return done.takeIf { bell().set(next(at, ZonedDateTime.now()).toInstant().toEpochMilli(), done.note, counts = false) }
         val set = Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, at.hour).putExtra(AlarmClock.EXTRA_MINUTES, at.minute).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-        if (!start(set)) return null
-        return str(R.string.quick_alarm, clock(at)).let { Quick.Done(it, it) }
+        return done.takeIf { start(set) }
     }
 
     private fun start(intent: Intent): Boolean {
@@ -247,6 +259,11 @@ class QuickPhone(
         private fun Obj.text(key: String) = (fields[key] as? Str)?.v.orEmpty()
 
         private fun Obj.number(key: String) = (fields[key] as? Num)?.v ?: 0.0
+
+        internal fun next(
+            at: LocalTime,
+            now: ZonedDateTime,
+        ): ZonedDateTime = now.with(at).let { if (it.isAfter(now)) it else now.plusDays(1).with(at) }
 
         internal fun heardAs(
             said: String,

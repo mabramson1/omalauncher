@@ -29,6 +29,7 @@ import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.SpeakerModel
 import dev.omalauncher.voice.Speech
+import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.voice.WakeVoices
 import dev.omalauncher.voice.WakeWord
 import dev.omalauncher.voice.WakeWordModel
@@ -49,13 +50,17 @@ class WakeWordService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
-        val phrase = runtime.voice.wakePhrase
+        val phrase = runtime.voice.wakePhrase.takeIf { wakes(this, runtime.voice) }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.wake_channel), NotificationManager.IMPORTANCE_MIN))
         val started = runCatching { startForeground(ID, notification(phrase), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) }
         if (started.isFailure) {
             Log.w(TAG, "can't listen in the background", started.exceptionOrNull())
             stopSelf()
+            return START_NOT_STICKY
+        }
+        if (phrase == null) {
+            letGo()
             return START_NOT_STICKY
         }
         val onlyMe = runtime.voice.onlyMe && SpeakerModel.files.downloaded(this)
@@ -69,11 +74,16 @@ class WakeWordService : Service() {
         return START_NOT_STICKY
     }
 
-    override fun onDestroy() {
+    private fun letGo() {
         wake?.stop()
         wake = null
+        listeningFor = null
         Speech.claim = null
         status = null
+    }
+
+    override fun onDestroy() {
+        letGo()
         super.onDestroy()
     }
 
@@ -83,7 +93,7 @@ class WakeWordService : Service() {
 
             override fun paused(): Boolean = why().also { resting = it } != null
 
-            override fun working() = runtime.voice.busy
+            override fun working() = runtime.voice.busy || runtime.bell.ringing != null
 
             override fun state(state: WakeWord.State) {
                 val now =
@@ -119,6 +129,7 @@ class WakeWordService : Service() {
     private val locked get() = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
 
     private fun resting(): Boolean {
+        if (runtime.bell.ringing != null) return false
         val lit = getSystemService(PowerManager::class.java)?.isInteractive == true
         if (lit && !locked) return false
         return !runtime.voice.whileLocked || !(lit || getSystemService(BatteryManager::class.java)?.isCharging == true)
@@ -140,11 +151,11 @@ class WakeWordService : Service() {
         tries++
     }
 
-    private fun notification(phrase: WakeWordModel.Phrase): Notification {
+    private fun notification(phrase: WakeWordModel.Phrase?): Notification {
         val off = PendingIntent.getActivity(this, ID, VoiceActivity.back(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification
             .Builder(this, CHANNEL)
-            .setContentTitle(getString(R.string.wake_listening, phrase.said))
+            .setContentTitle(if (phrase == null) getString(R.string.read_standing_by) else getString(R.string.wake_listening, phrase.said))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .setContentIntent(off)
@@ -171,11 +182,16 @@ class WakeWordService : Service() {
         fun declared(context: Context): Boolean =
             declaredHere ?: runCatching { context.packageManager.getServiceInfo(ComponentName(context, WakeWordService::class.java), 0) }.isSuccess.also { declaredHere = it }
 
+        private fun wakes(
+            context: Context,
+            voice: VoiceSession,
+        ) = voice.orb(Orb.WakeWord) && WakeWordModel.files.downloaded(context)
+
         @MainThread
         fun sync(context: Context) {
             if (!declared(context)) return
             val voice = (context.applicationContext as App).runtime.voice
-            val wanted = voice.orb(Orb.WakeWord) && WakeWordModel.files.downloaded(context) && context.hasPermission(Manifest.permission.RECORD_AUDIO)
+            val wanted = context.hasPermission(Manifest.permission.RECORD_AUDIO) && (voice.readsMessages || wakes(context, voice))
             val intent = Intent(context, WakeWordService::class.java)
             if (wanted) {
                 runCatching { context.startForegroundService(intent) }.onFailure { Log.w(TAG, "can't start", it) }

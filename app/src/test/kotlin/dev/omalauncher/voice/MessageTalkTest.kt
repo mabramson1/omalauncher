@@ -14,7 +14,7 @@ class MessageTalkTest {
     }
 
     @Test fun nothingIsSentWithoutAYesToTheVeryWords() {
-        assertEquals(Step.Confirm("On my way"), after("Reply on my way."))
+        for (said in listOf("Reply on my way.", "Reply. On my way.", "reply, on my way", "Tell him: on my way")) assertEquals(said, Step.Confirm("On my way"), after(said))
         assertEquals(Step.Send("On my way"), after("Reply on my way.", "Yes, send it."))
         assertEquals(Step.Send("I'm running late"), after("tell her I'm running late", "send it"))
         for (no in listOf("no", "", "wait, stop", "cancel", "don't send it", "never mind")) assertEquals(no, Step.NotSent, after("say yes please", no).let { if (it is Step.Confirm) after("say yes please", no, no) else it })

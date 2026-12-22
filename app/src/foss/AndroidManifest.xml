@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Widgets' android.calls reads the phone's own calls from the call log, only after a tap on calls("request"). Play
          allows the call log only to the default phone app, so the Play build doesn't have it and keeps the phone's calls
@@ -16,11 +17,28 @@
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <!-- The wake word listens in a microphone foreground service, which Play allows only with a declaration. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Android ignores a change of audio mode, which a headset's microphone needs, from an app without it. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- A clock app's activity doesn't start behind the lock screen, so timers and alarms said to a locked phone ring here. -->
+    <uses-permission
+        android:name="android.permission.USE_EXACT_ALARM"
+        tools:ignore="ExactAlarm" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
 
     <application>
+        <receiver
+            android:name="dev.omalauncher.system.BellReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <service
             android:name="dev.omalauncher.WakeWordService"
             android:exported="false"

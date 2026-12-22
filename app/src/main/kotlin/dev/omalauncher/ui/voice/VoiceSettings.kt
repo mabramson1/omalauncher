@@ -54,6 +54,9 @@ import dev.omalauncher.Skydive
 import dev.omalauncher.WakeWordService
 import dev.omalauncher.linux.ScreenTasks
 import dev.omalauncher.system.AppLanguage
+import kotlinx.coroutines.delay
+import dev.omalauncher.ui.rememberAskPermission
+import dev.omalauncher.system.Headphones
 import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.theme.LauncherStyle
@@ -90,6 +93,7 @@ internal fun VoiceSettings(
     tasks: ScreenTasks? = null,
     skydive: Skydive? = null,
     readAloud: ReadAloud? = null,
+    headphones: Headphones? = null,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -306,7 +310,7 @@ internal fun VoiceSettings(
                 OrbSwitch(session, Orb.Video, R.string.voice_video, R.string.voice_video_hint)
                 if (session.orb(Orb.Video)) OrbSwitch(session, Orb.Watch, R.string.voice_watch, R.string.voice_watch_hint)
             }
-            if (readAloud != null) Section(stringResource(R.string.voice_section_messages)) { MessagesSetting(session, readAloud) }
+            if (readAloud != null && headphones != null) Section(stringResource(R.string.voice_section_messages)) { MessagesSetting(session, readAloud, headphones) }
             Section(stringResource(R.string.voice_section_more)) {
                 OrbSwitch(session, Orb.Share, R.string.voice_share, R.string.voice_share_hint)
                 if (WakeWordService.declared(context)) WakeWordSetting(session)
@@ -558,12 +562,22 @@ private fun PhrasePicker(session: VoiceSession) {
 private fun MessagesSetting(
     session: VoiceSession,
     readAloud: ReadAloud,
+    headphones: Headphones,
 ) {
     val context = LocalContext.current
     val allowed = rememberOnResume { NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName) }
-    LaunchedEffect(session.readsMessages) { readAloud.sync() }
+    val microphone = rememberAskPermission(Manifest.permission.RECORD_AUDIO) { WakeWordService.sync(context) }
+    LaunchedEffect(session.readsMessages) {
+        readAloud.sync()
+        WakeWordService.sync(context)
+    }
     Setting(stringResource(R.string.voice_messages)) {
-        Row { OnOff(session.readsMessages, session::useReadsMessages) }
+        Row {
+            OnOff(session.readsMessages) {
+                session.useReadsMessages(it)
+                if (it && !context.hasPermission(Manifest.permission.RECORD_AUDIO)) microphone()
+            }
+        }
         Note(stringResource(R.string.voice_messages_hint), Palette.muted)
     }
     if (!session.readsMessages) return
@@ -580,6 +594,37 @@ private fun MessagesSetting(
             }
         }
         Note(stringResource(R.string.voice_messages_from_hint), Palette.muted)
+    }
+    HeadphonesSetting(session, headphones)
+    BracketAction(stringResource(R.string.read_try), Palette.accent) { readAloud.tryIt() }
+    Note(readAloud.tried ?: stringResource(R.string.read_try_hint), if (readAloud.tried == null) Palette.muted else Palette.foreground)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HeadphonesSetting(
+    session: VoiceSession,
+    headphones: Headphones,
+) {
+    var looks by remember { mutableIntStateOf(0) }
+    val nearby = rememberAskPermission(Manifest.permission.BLUETOOTH_CONNECT) { looks++ }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(LOOK_AGAIN_MS)
+            looks++
+        }
+    }
+    val devices = remember(looks, session.headphones) { headphones.devices() }
+    val sees = remember(looks) { headphones.seesKinds }
+    Setting(stringResource(R.string.voice_headphones)) {
+        FlowRow {
+            for (d in devices) Chip(if (d.connected) stringResource(R.string.voice_headphones_here, d.name) else d.name, if (d.counts) Palette.accent else Palette.muted) { session.useHeadphones(d.name, !d.counts) }
+        }
+        Note(stringResource(R.string.voice_headphones_hint), Palette.muted)
+        if (!sees) {
+            Note(stringResource(R.string.voice_headphones_nearby), Palette.named("yellow") ?: Palette.accent)
+            BracketAction(stringResource(R.string.voice_headphones_allow), Palette.accent) { nearby() }
+        }
     }
 }
 
@@ -693,6 +738,8 @@ private fun WakeWordTry(phrase: String) {
 }
 
 private const val SCROLL_PART = 0.7f
+
+private const val LOOK_AGAIN_MS = 2_000L
 
 private val SCREEN_EXTRAS =
     listOf(

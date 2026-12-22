@@ -3,10 +3,13 @@ package dev.omalauncher.system
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
-import android.media.AudioDeviceInfo
+import android.media.AudioAttributes
 import android.media.AudioManager
 import androidx.annotation.MainThread
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import dev.omalauncher.R
 import dev.omalauncher.voice.MessageTalk
 import dev.omalauncher.voice.Speaker
@@ -29,10 +32,14 @@ class ReadAloud(
     private val scope: CoroutineScope,
     private val voice: () -> VoiceSession,
     private val speaker: Speaker,
+    private val headphones: Headphones,
     private val notifications: () -> Notifications,
     private val elsewhere: () -> Boolean,
 ) {
     val senders = mutableStateListOf<String>()
+
+    var tried by mutableStateOf<String?>(null)
+        private set
 
     private var watching: Job? = null
 
@@ -66,14 +73,12 @@ class ReadAloud(
         while (senders.size > SENDERS) senders.removeAt(senders.lastIndex)
         val fresh = all.filter { it.at > newest - SLACK_MS && read.add(it.key + "|" + it.at + "|" + it.text.hashCode()) }.sortedBy { it.at }
         while (read.size > REMEMBERED) read.remove(read.first())
-        if (fresh.isEmpty() || !inTheEars() || !undisturbed()) return
+        if (fresh.isEmpty() || !headphones.inEars() || !undisturbed()) return
         val from = voice().readsFrom
         waiting += fresh.filter { from.isEmpty() || it.from in from }
         while (waiting.size > MOST_WAITING) waiting.removeFirst()
         if (waiting.isNotEmpty() && talking?.isActive != true) talking = scope.launch { goThrough() }
     }
-
-    private fun inTheEars(): Boolean = context.getSystemService(AudioManager::class.java)?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.any { it.type in EARS } == true
 
     private fun undisturbed(): Boolean = context.getSystemService(NotificationManager::class.java)?.currentInterruptionFilter.let { it == null || it == NotificationManager.INTERRUPTION_FILTER_ALL || it == NotificationManager.INTERRUPTION_FILTER_UNKNOWN }
 
@@ -84,14 +89,43 @@ class ReadAloud(
         while (true) {
             val m = waiting.removeFirstOrNull() ?: return
             withTimeoutOrNull(PATIENCE_MS) { while (!free()) delay(STEP_MS) } ?: continue
-            if (!inTheEars()) continue
-            voice().apart = true
-            try {
-                talk(m)
-            } finally {
-                voice().apart = false
-            }
+            if (!headphones.inEars()) continue
+            during { talk(m) }
         }
+    }
+
+    private suspend fun during(what: suspend () -> Unit) {
+        voice().apart = true
+        headphones.quietOthers()
+        try {
+            what()
+        } finally {
+            speaker.usage = AudioAttributes.USAGE_ASSISTANT
+            headphones.closeMicrophone()
+            headphones.letOthers()
+            voice().apart = false
+        }
+    }
+
+    fun tryIt() {
+        if (talking?.isActive == true) return
+        tried = null
+        val problem =
+            when {
+                !headphones.inEars() -> R.string.read_try_no_headphones
+                !context.hasPermission(Manifest.permission.RECORD_AUDIO) || !Speech.listensInBackground(context) -> R.string.read_try_no_microphone
+                !free() -> R.string.read_try_busy
+                else -> null
+            }
+        if (problem != null) {
+            tried = str(problem)
+            return
+        }
+        talking =
+            scope.launch {
+                during { talk(Notifications.Incoming("", str(R.string.app_name), str(R.string.read_try_from), null, str(R.string.read_try_text), 0, true)) }
+                if (waiting.isNotEmpty()) goThrough()
+            }
     }
 
     private suspend fun talk(m: Notifications.Incoming) {
@@ -100,14 +134,21 @@ class ReadAloud(
         val what = VoiceSession.spokenText(m.text).take(LONGEST)
         val from = if (m.group == null) str(R.string.read_from, m.from, m.app) else str(R.string.read_from_group, m.from, m.group, m.app)
         if (!say(str(if (replies) R.string.read_message_reply else R.string.read_message, from, what)) || !replies) return
+        val through = headphones.openMicrophone()
+        speaker.usage = headphones.usage
         while (true) {
+            val said = listen(talk.dictating) ?: return
+            if (m.key.isEmpty()) {
+                val by = str(if (through) R.string.read_try_headset else R.string.read_try_phone)
+                tried = if (said.isEmpty()) str(R.string.read_try_silence, by) else str(R.string.read_try_heard, said, by)
+            }
             val goesOn =
-                when (val step = talk.heard(listen(talk.dictating) ?: return)) {
+                when (val step = talk.heard(said)) {
                     MessageTalk.Step.Read -> say(what)
                     MessageTalk.Step.AskWhat -> say(str(R.string.read_what_to_say))
                     is MessageTalk.Step.Confirm -> say(str(R.string.read_confirm, step.text, m.group ?: m.from))
                     is MessageTalk.Step.Send -> {
-                        say(str(if (sent(m, step.text)) R.string.read_sent else R.string.read_gone))
+                        say(str(if (m.key.isEmpty()) R.string.read_try_done else if (sent(m, step.text)) R.string.read_sent else R.string.read_gone))
                         false
                     }
                     MessageTalk.Step.NotSent -> {
@@ -130,9 +171,10 @@ class ReadAloud(
     }
 
     private suspend fun say(text: String): Boolean {
+        if (!headphones.inEars()) return false
         speaker.speak(text)
         while (speaker.speaking) {
-            if (!inTheEars()) {
+            if (!headphones.inEars()) {
                 speaker.stop()
                 return false
             }
@@ -145,7 +187,9 @@ class ReadAloud(
         var heard: String? = null
         try {
             speech.start(hold = true, quietStop = if (longer) DICTATED_MS else QUIET_MS, waitStop = WAIT_MS) { heard = it }
-            withTimeoutOrNull(LONGEST_ANSWER_MS) { while (speech.listening) delay(STEP_MS) }
+            withTimeoutOrNull(STARTS_MS) { while (speech.preparing) delay(STEP_MS) }
+            headphones.beep()
+            withTimeoutOrNull(LONGEST_ANSWER_MS) { while (speech.listening && headphones.inEars()) delay(STEP_MS) }
         } finally {
             speech.cancel()
         }
@@ -167,16 +211,8 @@ class ReadAloud(
         const val LONGEST = 500
         const val QUIET_MS = 1_300L
         const val DICTATED_MS = 2_000L
-        const val WAIT_MS = 6_000L
+        const val WAIT_MS = 8_000L
+        const val STARTS_MS = 3_000L
         const val LONGEST_ANSWER_MS = 45_000L
-        val EARS =
-            setOf(
-                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-                AudioDeviceInfo.TYPE_BLE_HEADSET,
-                AudioDeviceInfo.TYPE_HEARING_AID,
-                AudioDeviceInfo.TYPE_WIRED_HEADSET,
-                AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-                AudioDeviceInfo.TYPE_USB_HEADSET,
-            )
     }
 }

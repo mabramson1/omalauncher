@@ -31,10 +31,14 @@ internal class LockedVoice(
 
     private fun carryOut(said: String) {
         runtime.voice.log.note("asked while locked")
+        if (SpokenStop.matches(said)) {
+            tick()
+            return runtime.stopEverything()
+        }
         val q = Quick.read(said, LocalTime.now())
         if (q?.harmless != true) return runtime.speaker.speak(context.getString(R.string.locked_unlock_first))
         scope.launch {
-            val did = runCatching { runtime.quickPhone.does(q) }.getOrNull() ?: return@launch runtime.speaker.speak(context.getString(R.string.locked_could_not))
+            val did = runCatching { runtime.quickPhone.does(q, locked = true) }.getOrNull() ?: return@launch runtime.speaker.speak(context.getString(R.string.locked_could_not))
             tick()
             did.aloud?.let(runtime.speaker::speak)
         }

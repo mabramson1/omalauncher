@@ -76,6 +76,8 @@ import dev.omalauncher.skydive.Routes
 import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.system.LiveUpdates
+import dev.omalauncher.system.Bell
+import dev.omalauncher.system.Headphones
 import dev.omalauncher.system.QuickPhone
 import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.system.Routines
@@ -251,9 +253,13 @@ class Runtime(
             quick = { quickPhone.does(it) },
         )
 
-    val readAloud: ReadAloud by lazy { ReadAloud(context, scope, { voice }, speaker, { widgets.services.notifications }) { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off } }
+    val bell by lazy { Bell(context) }
 
-    internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
+    val headphones: Headphones by lazy { Headphones(context) { voice.headphones } }
+
+    val readAloud: ReadAloud by lazy { ReadAloud(context, scope, { voice }, speaker, headphones, { widgets.services.notifications }) { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off } }
+
+    internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar, { bell }) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
 
     val skydive: Skydive by skydiveHolder
 
@@ -311,6 +317,7 @@ class Runtime(
     }
 
     fun stopEverything() {
+        bell.hush()
         stopScreen()
         if (skydiveHolder.isInitialized()) skydive.stop()
         if (voiceSession.isInitialized()) voice.stop()
