@@ -340,7 +340,7 @@ class FloatingBubble(
             lead?.drop()
             return
         }
-        s.start(hold = true, quietStop = voice.sendAfter.takeIf { it > 0 } ?: FOLLOW_UP_QUIET_MS, waitStop = FOLLOW_UP_MS, lead = lead, clean = SpokenStop::unnamed) { heard ->
+        s.start(hold = true, quietStop = voice.sendAfter.takeIf { it > 0 } ?: FOLLOW_UP_QUIET_MS, waitStop = FOLLOW_UP_MS, lead = lead, clean = SpokenStop::unnamed, paused = voice::pausedAt) { heard ->
             if (heard.isNotBlank()) said(voice, heard) else voice.heardNothing()
         }
     }

@@ -223,7 +223,7 @@ class Runtime(
             "open" -> step.target?.let { context.getString(R.string.live_step_open, it) }
             "tap", "hold" -> step.target?.let { context.getString(R.string.live_step_tap, it) } ?: context.getString(R.string.live_step_tap_spot)
             "type", "fill" -> step.target?.let { context.getString(R.string.live_step_type, it) }
-            "scroll", "swipe" -> context.getString(R.string.live_step_scroll)
+            "scroll", "swipe", "drag" -> context.getString(R.string.live_step_scroll)
             else -> null
         }
 
@@ -288,6 +288,10 @@ class Runtime(
         if (!ScreenAgent.declared(context) || !skydive.hearsItself || !skydive.quickly(said)) return false
         VoiceActivity.front?.backInstantly()
         return true
+    }
+
+    private fun soonSkydive(said: String) {
+        if (VoiceActivity.front == null && ScreenAgent.declared(context) && skydive.hearsItself) skydive.foresee(said)
     }
 
     private fun goLive(
@@ -438,7 +442,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

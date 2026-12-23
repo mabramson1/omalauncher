@@ -62,6 +62,7 @@ class VoiceSession(
     private val fastPath: (String) -> String? = { null },
     private val skydive: (String?) -> Boolean = { false },
     private val quickly: (String) -> Boolean = { false },
+    private val soon: (String) -> Unit = {},
     private val stopScreen: () -> Unit = {},
     private val goOn: () -> Unit = {},
     private val quick: suspend (Quick) -> Quick.Done? = { null },
@@ -659,6 +660,11 @@ class VoiceSession(
         if (wantsSkydive(said) || tasks?.knows?.invoke(said) == true) return false
         if (System.currentTimeMillis() - lastEvent < FOLLOWS_MS && Route.followsUp(said)) return false
         return Route.onScreen(said, apps)
+    }
+
+    fun pausedAt(heard: String) {
+        val said = SpokenStop.unnamed(heard).trim()
+        if (said.isNotEmpty() && quickOf(heard) == null && goesLive(said)) soon(said)
     }
 
     private fun wentLive(said: String): Boolean {

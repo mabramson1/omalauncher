@@ -1,23 +1,28 @@
 package dev.omalauncher.skydive
 
+import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.linux.splitStep
 import java.io.IOException
+import kotlin.math.hypot
 
 internal class Errand(
     private val hands: Hands,
     private val think: suspend (FastModel.Request) -> FastModel.Lines,
     private val allowed: suspend (String) -> Boolean?,
-    private val picture: suspend () -> Shot?,
+    private val picture: suspend (numbers: ScreenView?) -> Shot?,
     private val inTurn: suspend (suspend () -> String?) -> String?,
     private val log: Log,
     private val game: (ScreenView?) -> Boolean = { false },
     private val alone: Boolean = false,
+    private val peek: suspend () -> Pixels? = { null },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     class Shot(
         val jpeg: ByteArray,
         val glimpse: IntArray? = null,
+        val pixels: Pixels? = null,
+        val numbered: Boolean = false,
     )
 
     interface Log {
@@ -48,6 +53,11 @@ internal class Errand(
             val said: String,
         ) : Line
 
+        data class Expect(
+            val text: String,
+            val said: String,
+        ) : Line
+
         data class Asks(
             val said: String,
         ) : Line
@@ -64,14 +74,39 @@ internal class Errand(
     @Volatile var decided = false
         private set
 
+    class Scene(
+        val view: ScreenView?,
+        val shot: Shot?,
+        val playing: Boolean,
+        val blank: Boolean,
+        val at: Long,
+    ) {
+        val dark get() = blank && shot == null
+    }
+
+    class Plan(
+        val scene: Scene,
+        val lines: FastModel.Lines,
+        val asked: Long,
+    ) {
+        fun drop() = lines.stop()
+    }
+
+    suspend fun foresee(
+        goal: String,
+        lately: String,
+    ): Plan? = scene(careful = false).takeUnless { it.dark }?.let { ask(goal, lately, emptyList(), it, first = true, careful = false) }
+
     suspend fun run(
         goal: String,
         lately: String,
         maybe: Boolean = false,
         before: List<String> = emptyList(),
+        foreseen: suspend () -> Plan? = { null },
     ): End {
         val history = ArrayList(before)
         val began = now()
+        var ready = foreseen()?.let { if (stands(it)) it else null.also { _ -> it.drop() } }
         var idle = 0
         var broken = 0
         var careful = false
@@ -79,24 +114,26 @@ internal class Errand(
         var before: IntArray? = null
         var pointed = false
         var turn = -1
+        val aim = Aim()
         while (true) {
             turn++
-            val v = hands.onScreen()
-            val playing = game(v)
-            if (turn >= (if (playing) MOST_MOVES else MAX_TURNS) || now() - began > if (playing) MAX_GAME_MS else MAX_MS) break
-            val blank = Listing.bare(v)
-            val shot = if (blank || careful || playing || (v != null && Listing.patchy(v))) picture() else null
-            if (blank && shot == null) return End(How.Stuck, "the screen can't be read")
-            val unmoved = before?.let { a -> shot?.glimpse?.let { Frames.same(a, it) } } == true
+            val foretold = ready
+            ready = null
+            val s = foretold?.scene ?: scene(careful)
+            val v = s.view
+            if (turn >= (if (s.playing) MOST_MOVES else MAX_TURNS) || now() - began > if (s.playing) MAX_GAME_MS else MAX_MS) break
+            if (s.dark) return End(How.Stuck, "the screen can't be read")
+            val unmoved = before?.let { a -> s.shot?.glimpse?.let { Frames.same(a, it) } } == true
             if (pointed && unmoved) history += MISSED
-            before = shot?.glimpse
-            val asked = now()
+            before = s.shot?.glimpse
             val first = maybe && turn == 0
-            val level = if (blank || careful || playing) FastModel.Level.Sharp else FastModel.Level.Quick
-            val lines = think(FastModel.Request(INSTRUCTION + (if (playing) PLAY else "") + (if (alone) ALONE else "") + if (first) MAYBE else "", prompt(goal, lately, history, v, hands.about(v), shot != null, blank), shot?.jpeg, level))
+            val plan = foretold ?: ask(goal, lately, history, s, first, careful)
+            val asked = maxOf(plan.asked, began)
+            val lines = plan.lines
             val from = did.size
             var steps = 0
             var heard = false
+            var late = false
             try {
                 while (true) {
                     val line = read((lines.next() ?: break)) ?: continue
@@ -108,17 +145,28 @@ internal class Errand(
                     decided = true
                     when (line) {
                         is Line.Done -> if (steps == 0) return End(How.Done, line.said) else break
+                        is Line.Expect -> {
+                            if (steps > 0 && hands.comes(line.text, v)) return End(How.Done, line.said)
+                            if (steps > 0) log.note("what it expected didn't show up, so it looks again")
+                            break
+                        }
                         is Line.Asks -> if (steps == 0) return End(How.Asks, line.said) else break
                         is Line.Stuck -> if (careful) return End(How.Stuck, line.said) else break
                         Line.NotForThePhone -> break
                         is Line.Step -> {
                             val shown = shown(line.words)
-                            var why = inTurn { hands.step(line.words, v, later = steps > 0) }
+                            val words = if (steps == 0) aim.at(line.words, s.shot?.pixels) else line.words
+                            if (words == null) {
+                                late = true
+                                log.note("the screen changed there before $shown, so it looks again")
+                                break
+                            }
+                            var why = inTurn { hands.step(words, v, later = steps > 0) }
                             if (why?.startsWith(Spot.ASKS) == true) {
                                 val label = why.removePrefix(Spot.ASKS)
                                 val yes = allowed(label) ?: return End(How.Asks, "whether to \"$label\"; they haven't answered yet.", label)
                                 if (!yes) return End(How.Declined, "the user said no to \"$label\"; don't do it")
-                                why = inTurn { hands.step(line.words, v, later = steps > 0, yesTo = label) }
+                                why = inTurn { hands.step(words, v, later = steps > 0, yesTo = label) }
                             }
                             if (why == null) {
                                 steps++
@@ -136,6 +184,10 @@ internal class Errand(
                     }
                 }
             } catch (e: IOException) {
+                if (foretold != null && steps == 0) {
+                    turn--
+                    continue
+                }
                 if (first && steps == 0) return End(How.NotForThePhone, "")
                 if (e is FastModel.Refused || ++broken >= MOST_BROKEN) return End(How.Stuck, "no answer from the quick model: ${e.message}")
                 log.note("no answer: ${e.message}")
@@ -144,15 +196,76 @@ internal class Errand(
                 lines.stop()
             }
             broken = 0
+            if (late) {
+                pointed = false
+                continue
+            }
             val now = did.drop(from)
             pointed = now.isNotEmpty() && now.all { POINTED.matches(it) }
-            val round = if (blank) (if (unmoved) 0 else turn + 1) to now else v?.let { it.brief(MAX_SCREEN).hashCode() to now }
-            if (steps == 0 || (round != null && round.second == same?.second && (if (blank) unmoved else round.first == same.first))) idle++ else idle = 0
+            val round = if (s.blank) (if (unmoved) 0 else turn + 1) to now else v?.let { it.brief(MAX_SCREEN).hashCode() to now }
+            if (steps == 0 || (round != null && round.second == same?.second && (if (s.blank) unmoved else round.first == same.first))) idle++ else idle = 0
             same = round
             if (idle >= MOST_IDLE) return End(How.Stuck, "nothing it tried worked")
             careful = idle > 0
         }
         return End(How.Stuck, "it took too long")
+    }
+
+    private suspend fun scene(careful: Boolean): Scene {
+        val at = now()
+        val v = hands.onScreen()
+        val playing = game(v)
+        val blank = Listing.bare(v)
+        val shot = if (blank || careful || playing || (v != null && Listing.patchy(v))) picture(v.takeUnless { blank || playing }) else null
+        return Scene(v, shot, playing, blank, at)
+    }
+
+    private suspend fun ask(
+        goal: String,
+        lately: String,
+        history: List<String>,
+        s: Scene,
+        first: Boolean,
+        careful: Boolean,
+    ): Plan {
+        val asked = now()
+        val level = if (s.blank || careful || s.playing) FastModel.Level.Sharp else FastModel.Level.Quick
+        val instruction = INSTRUCTION + (if (s.playing) PLAY else "") + (if (alone) ALONE else "") + if (first) MAYBE else ""
+        return Plan(s, think(FastModel.Request(instruction, prompt(goal, lately, history, s.view, hands.about(s.view), s.shot != null, s.blank, s.shot?.numbered == true), s.shot?.jpeg, level)), asked)
+    }
+
+    private suspend fun stands(p: Plan): Boolean = hands.untouchedSince(p.scene.at) || hands.onScreen()?.brief(MAX_SCREEN) == p.scene.view?.brief(MAX_SCREEN)
+
+    private inner class Aim {
+        private var checks = true
+        private var skipped: Pair<Float, Float>? = null
+
+        suspend fun at(
+            words: List<String>,
+            then: Pixels?,
+        ): List<String>? {
+            if (then == null || words.size < 3 || words[0] !in PLACED) return words
+            val x = part(words[1]) ?: return words
+            val y = part(words[2]) ?: return words
+            val before = skipped
+            skipped = null
+            if (before != null) {
+                if (hypot(before.first - x, before.second - y) < SAME_PLACE) checks = false
+                return words
+            }
+            if (!checks) return words
+            val looks = Sight.look(then, x, y) ?: return words
+            val now = peek() ?: return words
+            val found = Sight.find(now, looks, x, y, everywhere = false)
+            if (found == null) {
+                skipped = x to y
+                return null
+            }
+            if (hypot(found.x - x, found.y - y) < MOVED) return words
+            return listOf(words[0], Spot.percent(found.x), Spot.percent(found.y)) + words.drop(3)
+        }
+
+        private fun part(word: String) = word.takeIf { it.endsWith('%') }?.dropLast(1)?.toFloatOrNull()?.div(100)
     }
 
     companion object {
@@ -161,7 +274,11 @@ internal class Errand(
         private const val MOST_MOVES = 150
         private const val MAX_GAME_MS = 15 * 60_000L
         private const val MISSED = "(nothing on the screen changed after that: it missed; look again where the thing really is)"
-        private val POINTED = Regex("(?:tap|hold|swipe) \\d+ \\d+.*")
+        private val POINTED = Regex("(?:tap|hold|swipe|drag) \\d+ \\d+.*")
+        private val PLACED = setOf("tap", "hold", "swipe", "drag")
+        private const val SAME_PLACE = 0.04f
+        private const val MOVED = 0.012f
+        private val EXPECTED = Regex("[\"“]([^\"”]+)[\"”]\\s*(.*)")
         private const val MOST_IDLE = 4
         private const val MOST_BROKEN = 2
         private const val MAX_SCREEN = 7_000
@@ -180,7 +297,8 @@ internal class Errand(
                 "open <app name or link>\n" +
                 "tap <number in brackets, or text>\n" +
                 "tap <x> <y>   (a place in the picture for what has no number: x first, from 0 at its left edge to 1000 at its right, then y, from 0 at its top to 1000 at its bottom)\n" +
-                "swipe <x1> <y1> <x2> <y2>   (a drag, between two such places)\n" +
+                "swipe <x1> <y1> <x2> <y2>   (a flick between two such places, which lists and pages follow)\n" +
+                "drag <x1> <y1> <x2> <y2>   (carries what's at the first place to the second and lets go of it there, such as a card, a slider or a map; with the word hold after it when it has to be pressed until it comes loose, such as an app icon)\n" +
                 "type \"<text>\"   (into the focused field)\n" +
                 "fill <number or text> \"<text>\"   (replaces what the field holds)\n" +
                 "enter\n" +
@@ -192,6 +310,9 @@ internal class Errand(
                 "back\n" +
                 "home\n" +
                 "A single number is only for what's listed now. With a picture, aim at the middle of the thing itself, not of its label or the space around it. " + LINKS + "\n" +
+                "When these steps finish the goal, add one last line:\n" +
+                "EXPECT \"<text>\" <what to tell the user, in a few words>   (the text is a few words that the screen shows only once it worked and doesn't show now, the way the app itself most likely writes them, such as \"Alarm set\", or a message as it stands in the chat once it's sent. " +
+                "The phone looks for them and you needn't look again. Leave the line out when you can't tell what will show, or when the user wants to know something that's on the screen)\n" +
                 "Or the whole answer is one of these lines:\n" +
                 "DONE <what to tell the user, in a few words, with the answer if they asked for one>   (only once the screen shows that it's done)\n" +
                 "ASK <question>   (only the user can decide it, such as which one; never to ask whether you may)\n" +
@@ -207,7 +328,7 @@ internal class Errand(
                 "Go on from move to move until the goal is reached; don't ask in between."
 
         private const val ALONE =
-            "\nWhat follows DONE and ASK is read out to the user word for word: one short, natural sentence, such as \"Sent.\" or \"The total is 42 dollars.\", never a list of the steps. " +
+            "\nWhat follows DONE, EXPECT and ASK is read out to the user word for word: one short, natural sentence, such as \"Sent.\" or \"The total is 42 dollars.\", never a list of the steps. " +
                 "What only the user knows and the goal doesn't say, such as who a message goes to or what it should say, ASK."
 
         private const val MAYBE =
@@ -221,6 +342,7 @@ internal class Errand(
             about: List<String>,
             pictured: Boolean = false,
             blank: Boolean = false,
+            numbered: Boolean = false,
         ): String =
             buildString {
                 append("Goal: ").append(goal.trim())
@@ -230,7 +352,7 @@ internal class Errand(
                 if (about.isNotEmpty()) append("\n\nKnown about this app: ").append(about.joinToString("; "))
                 append("\n\nOn the screen now: ")
                 if (view == null || blank) append(view?.app?.label?.let { "$it, " }.orEmpty()).append("see the picture; nothing useful is listed") else append(view.brief(MAX_SCREEN))
-                if (pictured && !blank) append("\n\nThe picture shows the same screen, with what the list leaves out.")
+                if (pictured && !blank) append("\n\nThe picture shows the same screen, with what the list leaves out." + if (numbered) " Its small yellow numbers are the ones in brackets, for tap <number>." else "")
             }
 
         fun read(line: String): Line? {
@@ -240,6 +362,7 @@ internal class Errand(
             val rest = text.substringAfter(' ', "").trim()
             return when (word) {
                 "DONE" -> Line.Done(rest)
+                "EXPECT" -> EXPECTED.matchEntire(rest)?.let { Line.Expect(it.groupValues[1].trim(), it.groupValues[2].trim()) }
                 "ASK" -> Line.Asks(rest)
                 "STUCK" -> Line.Stuck(rest)
                 "NO", "NONE" -> Line.NotForThePhone
@@ -254,6 +377,7 @@ internal class Errand(
             val words = splitStep(rest) ?: listOf(rest.trim('"'))
             return when (word) {
                 "open" -> listOf("open", words.joinToString(" ")).takeIf { words.isNotEmpty() }
+                "drag" -> Spot.scaled(listOf(word) + words).takeIf { words.size in 4..5 && it.subList(1, 5).all { w -> w.endsWith('%') } && it.drop(5).all { w -> w == "hold" } }
                 "swipe" -> Spot.scaled(listOf(word) + words).takeIf { words.size == 4 && it.drop(1).all { w -> w.endsWith('%') } }
                 "tap", "hold" ->
                     when {

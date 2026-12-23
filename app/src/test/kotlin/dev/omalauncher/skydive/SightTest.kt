@@ -17,7 +17,7 @@ class SightTest {
             "SKIP" to listOf("01111100010111011110", "10000100100010010001", "01110111000010011110", "00001100100010010000", "11110100010111010000"),
         )
 
-    private fun screen(
+    internal fun screen(
         buttons: List<Triple<String, Float, Float>>,
         seed: Int = 1,
         width: Int = 640,

@@ -85,6 +85,8 @@ class Speech(
 
     private var retried = false
 
+    private var paused: ((String) -> Unit)? = null
+
     private val main = Handler(Looper.getMainLooper())
 
     private val onDeviceAvailable get() = onDeviceAvailable(context)
@@ -99,9 +101,11 @@ class Speech(
         waitStop: Long? = quietStop,
         lead: Lead? = null,
         clean: (String) -> String = { it },
+        paused: ((String) -> Unit)? = null,
         onDone: (String) -> Unit,
     ) {
         cancel()
+        this.paused = paused
         this.clean = clean
         active?.takeIf { it !== this }?.cancel()
         active = this
@@ -155,6 +159,7 @@ class Speech(
                         finished = join(finished, text)
                         partial = ""
                         this@Speech.text = finished
+                        if (held && text.isNotBlank()) paused?.invoke(clean(finished))
                     }
 
                     override fun level(level: Float) {
@@ -220,6 +225,7 @@ class Speech(
     fun cancel() {
         held = false
         onDone = null
+        paused = null
         finished = ""
         partial = ""
         text = ""

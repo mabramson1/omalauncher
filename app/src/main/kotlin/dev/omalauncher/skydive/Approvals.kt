@@ -89,7 +89,7 @@ internal class Approvals(
         }
         if (!AskFirst.saidYes(said)) return
         if (NO_MORE.containsMatchIn(said)) trusted = true
-        asked?.takeIf { now() - askedAt < ASKED_MS }?.let(::yes)
+        asked?.takeIf { now() - askedAt < ASKED_MS }?.let { return yes(it) }
         if (question.trim().endsWith("?")) for (would in WOULD.findAll(question)) yes(would.groupValues[1])
     }
 

@@ -11,6 +11,7 @@ import dev.omalauncher.linux.splitStep
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.hypot
 
 internal class Hands(
     private val commands: () -> ScreenCommands,
@@ -57,11 +58,21 @@ internal class Hands(
 
     private val told = HashSet<String>()
 
+    @Volatile private var concern: Pair<String, Concern>? = null
+
+    fun concern(label: String): Concern? = concern?.takeIf { it.first == label }?.second
+
+    private fun risk(
+        step: List<String>,
+        v: ScreenView?,
+    ): String? = AskFirst.risk(step, v, task)?.also { label -> concern = Concern.of(label, v)?.let { label to it } }
+
     fun reset() {
         synchronized(lately) { lately.clear() }
         view = null
         picture = null
         told.clear()
+        concern = null
     }
 
     suspend fun run(
@@ -106,6 +117,7 @@ internal class Hands(
             if (step.isEmpty()) return error("step ${i + 1} is empty or its quotes don't close")
             val where = if (steps.size > 1) "step ${i + 1} of ${steps.size} (${step.joinToString(" ")}): " else ""
             var v = look(step)
+            step = nudged(step, v)
             var kept = keep(step, v)
             if (!already(step)) {
                 val until = now() + if (i > 0) LATER_MS else 0
@@ -113,7 +125,7 @@ internal class Hands(
                 var moved = false
                 var quick: Boolean
                 while (true) {
-                    AskFirst.risk(step, v, task)?.let { risk ->
+                    risk(step, v)?.let { risk ->
                         habits?.askedFirst()
                         ask(risk, confirmed)?.let { no -> return Outcome(seen(no.apply { if (i > 0) put("done_before_it", i) }), asks = risk.takeIf { no.has(NEEDS_YES) }, left = steps.drop(i)) }
                     }
@@ -156,8 +168,8 @@ internal class Hands(
         while (true) {
             val v = if (first && (!later || blind(words, shown))) shown else read()
             first = false
-            val step = if (later || moved) sameThing(words, shown, v) ?: return LOOK_FIRST else words
-            AskFirst.risk(step, v, task)?.let { risk ->
+            val step = nudged(if (later || moved) sameThing(words, shown, v) ?: return LOOK_FIRST else words, v)
+            risk(step, v)?.let { risk ->
                 habits?.askedFirst()
                 if (risk != yesTo && !covers(risk)) return Spot.ASKS + risk
             }
@@ -206,6 +218,49 @@ internal class Hands(
     }
 
     suspend fun onScreen(): ScreenView? = recent() ?: read()
+
+    fun untouchedSince(at: Long): Boolean = (control()?.quietFor() ?: 0) > now() - at
+
+    suspend fun comes(
+        text: String,
+        before: ScreenView?,
+    ): Boolean {
+        val want = text.trim()
+        if (want.length < 2 || (before != null && says(before, want))) return false
+        val until = now() + COMES_MS
+        while (true) {
+            if (read()?.let { says(it, want) } == true) return true
+            if (now() >= until) return false
+            sleep(REPLAY_STEP_MS)
+        }
+    }
+
+    private fun says(
+        v: ScreenView,
+        text: String,
+    ): Boolean {
+        val whole = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(text)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+        return v.app.label.equals(text, ignoreCase = true) || v.nodes.any { n -> !n.edit && n.said.any { it.equals(text, ignoreCase = true) || (text.length >= SURE && whole.containsMatchIn(it)) } }
+    }
+
+    private fun nudged(
+        step: List<String>,
+        v: ScreenView?,
+    ): List<String> {
+        if (v == null || step.size != 3 || step[0] !in setOf("tap", "hold") || !step.drop(1).all { AskFirst.POINT.matches(it) } || Listing.bare(v)) return step
+        val x = AskFirst.place(step[1], v.width)
+        val y = AskFirst.place(step[2], v.height)
+        val whole = v.width.toLong() * v.height
+        val small = v.nodes.filter { size(it) < whole / 2 }
+        if (small.any { x in it.bounds[0]..it.bounds[2] && y in it.bounds[1]..it.bounds[3] && (it.click || it.edit || it.checked != null || it.range != null || it.said.isNotEmpty()) }) return step
+
+        fun off(n: ScreenNode) = hypot(maxOf(n.bounds[0] - x, x - n.bounds[2], 0).toFloat(), maxOf(n.bounds[1] - y, y - n.bounds[3], 0).toFloat())
+        val near = small.filter { (it.click || it.edit || it.checked != null) && !it.disabled && off(it) <= minOf(v.width, v.height) * NEAR_MISS }.sortedWith(compareBy(::off, ::size))
+        val b = near.firstOrNull()?.bounds ?: return step
+        val other = near.firstOrNull { it.bounds[0] > b[0] || it.bounds[1] > b[1] || it.bounds[2] < b[2] || it.bounds[3] < b[3] }
+        if (other != null && off(other) < off(near[0]) * CLEARLY) return step
+        return listOf(step[0], Spot.percent((b[0] + b[2]) / 2f / v.width), Spot.percent((b[1] + b[3]) / 2f / v.height))
+    }
 
     fun about(v: ScreenView?): List<String> = v?.app?.pkg?.let(notesOf).orEmpty()
 
@@ -663,6 +718,10 @@ internal class Hands(
         private const val DOT_PART = 18
         private const val NOT_THERE = "the next button isn't on the screen"
         private const val SIGHT_EDGE = 640
+        private const val COMES_MS = 2_500L
+        private const val SURE = 4
+        private const val NEAR_MISS = 0.05f
+        private const val CLEARLY = 1.6f
         private const val REPLAY_FIRST_MS = 2_000L
         private const val REPLAY_WAIT_MS = 4_000L
         private const val REPLAY_STEP_MS = 120L

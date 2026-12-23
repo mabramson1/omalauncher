@@ -25,6 +25,7 @@ internal object AskFirst {
         val rest = step.drop(1)
         return when (step.firstOrNull()) {
             "tap", "hold" -> pressed(rest, view)
+            "swipe", "drag" -> slid(rest, view)
             "enter" -> composer(view)
             "key" -> if (rest.firstOrNull().equals("enter", ignoreCase = true)) composer(view) else null
             "do" -> rest.firstNotNullOfOrNull { inner -> splitStep(inner)?.let { risk(it, view, task) } }
@@ -74,6 +75,16 @@ internal object AskFirst {
         return hits.firstOrNull(::risky)?.let(::nameOf)
     }
 
+    private fun slid(
+        rest: List<String>,
+        view: ScreenView?,
+    ): String? {
+        if (view == null || rest.size < 4 || !POINT.matches(rest[0]) || !POINT.matches(rest[1])) return null
+        val x = place(rest[0], view.width)
+        val y = place(rest[1], view.height)
+        return view.nodes.filter { x in it.bounds[0]..it.bounds[2] && y in it.bounds[1]..it.bounds[3] && area(it) < view.width.toLong() * view.height / BIG && it.said.any(SLIDES::containsMatchIn) }.minByOrNull(::area)?.let(::nameOf)
+    }
+
     private fun composer(view: ScreenView?): String? {
         val field = view?.nodes?.firstOrNull { it.edit && it.focused } ?: return null
         val about = (field.said + field.res.replace(NAME_BREAK, " ")).joinToString(" ")
@@ -100,6 +111,7 @@ internal object AskFirst {
 
     val POINT = Regex("^\\d+(\\.\\d+)?%?$")
     private const val BUTTON_WORDS = 4
+    private const val BIG = 4
     private const val ROW_WORDS = 6
     private val SPACE = Regex("\\s+")
     private val NAME_BREAK = Regex("[_\\-./:]+|(?<=[a-z])(?=[A-Z])")
@@ -108,6 +120,7 @@ internal object AskFirst {
             "subscribe|unsubscribe|submit|place order|place your order|order now|book|reserve|call|video call|voice call|dial|block|report|factory reset|reset|sign out|log out|deactivate|install|accept|agree"
     private val RISKY = Regex("\\b($VERBS|order)\\b", RegexOption.IGNORE_CASE)
     private val STARTS_RISKY = Regex("^\\W*($VERBS)\\b", RegexOption.IGNORE_CASE)
+    private val SLIDES = Regex("\\b(?:slide|swipe|drag)\\b.*\\b(?:$VERBS|order|request|start|end|power off|turn off|unlock)\\b", RegexOption.IGNORE_CASE)
     private val HARMLESS =
         Regex(
             "\\b((?:proceed|continue|go) to (?:checkout|check out|payment)|checkout|check out|(?:view|review|edit|track|start|change|reopen) (?:your |my |an? )?order|add to order|remove (?:from|filter|item)|accept (?:all )?cookies|accept all|order (history|details|status|summary)|sort order|your orders?|call (log|history|settings)|missed call|recent calls?|post office|remove ads|" +

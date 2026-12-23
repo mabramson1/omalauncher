@@ -8,6 +8,7 @@ import dev.omalauncher.linux.ScreenAnswer
 import dev.omalauncher.linux.ScreenCommands
 import dev.omalauncher.linux.ScreenConsent
 import dev.omalauncher.linux.ScreenControl
+import dev.omalauncher.linux.ScreenNode
 import dev.omalauncher.skydive.HandsTest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -626,6 +627,64 @@ class SkydiveSessionTest {
         assertTrue(handed.isEmpty())
         assertEquals(listOf("show me my newest photos"), told.map { it.asked })
         assertEquals(listOf("tap Photos"), told[0].did)
+    }
+
+    @Test fun whatWasPlannedDuringTheLastPauseIsUsedAtOnce() {
+        thinksMs = 700
+        thinks = { listOf("tap Photos", "EXPECT \"Your photos\" Your photos are open.") }
+        phone.after = { nodes = listOf(ScreenNode("TextView", "Your photos", "", "", listOf(0, 0, 900, 100))) }
+        sky.foresee("show me my newest photos")
+        wait("the plan") { asked.size == 1 }
+        pass(900)
+        assertTrue(phone.done.isEmpty())
+        assertEquals(Skydive.State.Off, sky.state)
+        val began = System.currentTimeMillis()
+        assertTrue(sky.quickly("Show me my newest photos."))
+        wait("it says so", 2_000) { spoke == listOf("Your photos are open.") }
+        assertTrue("${System.currentTimeMillis() - began} ms", System.currentTimeMillis() - began < 700)
+        assertEquals(listOf("tap 2"), phone.done)
+        assertEquals(1, asked.size)
+        assertTrue(story(), "planned while the user was still talking" in story())
+    }
+
+    @Test fun aPlanForHalfASentenceIsDropped() {
+        thinks = { o -> if ("album" in prompt(o)) listOf("tap Send") else listOf("DONE your photos") }
+        phone.nodes = listOf(ScreenNode("Button", "Photos", "", "", listOf(0, 0, 200, 200), click = true))
+        sky.foresee("show me the album photos")
+        wait("the plan") { asked.size == 1 }
+        sky.quickly("open the pictures I took today")
+        wait("it says so", 2_000) { spoke.isNotEmpty() }
+        assertEquals(listOf("your photos"), spoke)
+        assertEquals(2, asked.size)
+        assertTrue(phone.done.isEmpty())
+    }
+
+    @Test fun nothingIsPlannedForWhatIsntForThePhoneOrJustACommand() {
+        for (said in listOf("go back", "stop", "photos", "what's the capital of France", "turn the volume up")) sky.foresee(said)
+        pass(400)
+        assertTrue(asked.map(::prompt).toString(), asked.isEmpty())
+    }
+
+    @Test fun itAsksAboutTheMessageItselfAndWhoGetsIt() {
+        phone.nodes = listOf(
+            ScreenNode("TextView", "Dana", "", "", listOf(100, 60, 400, 120)),
+            ScreenNode("EditText", "Running late, call you soon", "", "", listOf(0, 1800, 800, 1900), edit = true, focused = true, label = "Message"),
+            ScreenNode("Button", "Send", "", "", listOf(800, 1800, 1000, 1900), click = true),
+        )
+        phone.after = { nodes = listOf(ScreenNode("TextView", "Running late, call you soon", "", "", listOf(100, 900, 900, 960))) }
+        thinks = { listOf("tap Send", "EXPECT \"Running late, call you soon\" Sent.") }
+        sky.quickly("tell Dana I'm running late")
+        wait("the question", 2_000) { spoke.lastOrNull() == "Send “Running late, call you soon” to Dana?" }
+        assertEquals("Send “Running late, call you soon” to Dana", sky.reviewAbout)
+        assertFalse(story(), "Running late" in story())
+        assertTrue(phone.done.isEmpty())
+        pass(1_300)
+        hear("yes")
+        wait("said", 2_500) { spoke.last() == "Sent." }
+        assertEquals(listOf("tap 2"), phone.done)
+        val approvals = Skydive::class.java.getDeclaredField("approvals").apply { isAccessible = true }.get(sky) as dev.omalauncher.skydive.Approvals
+        assertTrue(approvals.covers("Send"))
+        assertFalse(approvals.covers("Call"))
     }
 
     @Test fun quickModeAsksOnceOutLoudAndASpokenYesSendsIt() {

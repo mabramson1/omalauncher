@@ -174,6 +174,54 @@ class HandsTest {
         vararg args: Pair<String, Any>,
     ) = runBlocking { hands.run(name, JSONObject().also { for ((k, v) in args) it.put(k, v) }) }.json
 
+    @Test fun aTapThatLandsJustBesideAButtonIsMovedOntoIt() {
+        val phone = Phone()
+        val hands = handsOn(phone)
+        phone.nodes = listOf(button("Play", 400, 1000), button("Stop", 800, 1000), ScreenNode("TextView", "A song", "", "", listOf(0, 0, 900, 100)))
+
+        fun tap(
+            x: String,
+            y: String,
+        ) = phone.done.clear().let { runBlocking { hands.step(listOf("tap", x, y), phone.read(), later = false) } }.let { phone.done.single() }
+        assertEquals("tap 450 1049", tap("38%", "52%"))
+        assertEquals("a gap that belongs to no one", "tap 200 1039", tap("20%", "52%"))
+        assertEquals("words of their own", "tap 889 40", tap("89%", "2%"))
+        phone.nodes = listOf(button("Left", 400, 1000), button("Right", 530, 1000))
+        assertEquals("as near to the one as to the other", "tap 514 1039", tap("51.5%", "52%"))
+    }
+
+    @Test fun aNearMissOnSendStillAsks() {
+        val phone = Phone()
+        val hands = handsOn(phone)
+        phone.nodes = listOf(button("Send", 400, 1000), ScreenNode("EditText", "Running late", "", "", listOf(0, 1800, 800, 1900), edit = true, label = "Message"), ScreenNode("TextView", "Dana", "", "", listOf(100, 60, 400, 120)))
+        val why = runBlocking { hands.step(listOf("tap", "38%", "52%"), phone.read(), later = false) }
+        assertEquals(Spot.ASKS + "Send", why)
+        assertEquals("Running late", hands.concern("Send")?.text)
+        assertEquals("Dana", hands.concern("Send")?.to)
+        assertTrue(phone.done.isEmpty())
+    }
+
+    @Test fun aSliderThatPaysAsksToo() {
+        val phone = Phone()
+        phone.nodes = listOf(ScreenNode("SeekBar", "Slide to pay", "", "", listOf(100, 1500, 900, 1600)))
+        val why = runBlocking { handsOn(phone).step(listOf("drag", "15%", "77%", "85%", "77%"), phone.read(), later = false) }
+        assertEquals(Spot.ASKS + "Slide to pay", why)
+        phone.nodes = listOf(ScreenNode("SeekBar", "Brightness", "", "", listOf(100, 1500, 900, 1600)))
+        assertNull(runBlocking { handsOn(phone).step(listOf("drag", "15%", "77%", "85%", "77%"), phone.read(), later = false) })
+        assertEquals(listOf("swipe"), phone.done)
+    }
+
+    private fun button(
+        name: String,
+        x: Int,
+        y: Int,
+    ) = ScreenNode("Button", name, "", "", listOf(x, y, x + 100, y + 100), click = true)
+
+    private fun handsOn(phone: Phone): Hands {
+        val commands = ScreenCommands(true, { phone }, ScreenConsent { ScreenAnswer.Yes }, save = { _, _ -> null }, swift = true, sleep = {})
+        return Hands({ commands }, { phone }, { _, _ -> null }, sleep = {})
+    }
+
     @Test fun everyStepAnswersWithTheScreenAfterItAndWaitsOnlyBriefly() {
         val answer = run("tap", "target" to "Photos")
         assertEquals("done", answer.getString("result"))

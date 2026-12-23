@@ -18,7 +18,7 @@ internal object Spot {
         val points =
             when (step.firstOrNull()) {
                 "tap", "hold" -> if (step.size == 3) 2 else 0
-                "swipe" -> if (step.size >= 5) 4 else 0
+                "swipe", "drag" -> if (step.size >= 5) 4 else 0
                 else -> 0
             }
         val at = step.drop(1).take(points)
@@ -27,7 +27,7 @@ internal object Spot {
     }
 
     fun shown(step: List<String>): List<String> =
-        if (step.firstOrNull() !in setOf("tap", "hold", "swipe")) step else step.map { w -> if (PERCENT.matches(w)) (w.dropLast(1).toFloat() * 10).roundToInt().toString() else w }
+        if (step.firstOrNull() !in setOf("tap", "hold", "swipe", "drag")) step else step.map { w -> if (PERCENT.matches(w)) (w.dropLast(1).toFloat() * 10).roundToInt().toString() else w }
 
     private const val THOUSAND = 1000f
     private val BARE = Regex("\\d+(\\.\\d+)?")

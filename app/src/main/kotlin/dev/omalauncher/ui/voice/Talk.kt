@@ -34,7 +34,7 @@ internal fun rememberTalk(
         session.listenFirst()
         // Android's recognizers' own end of speech cuts in at a breath.
         val byItself = session.sendAfter.takeIf { it > 0 }
-        speech.start(hold = true, quietStop = byItself ?: QUIET_STOP_MS, waitStop = if (byItself == null) QUIET_STOP_MS else TAP_WAIT_MS) { heard -> if (heard.isNotBlank()) ask(heard) else session.heardNothing() }
+        speech.start(hold = true, quietStop = byItself ?: QUIET_STOP_MS, waitStop = if (byItself == null) QUIET_STOP_MS else TAP_WAIT_MS, paused = session::pausedAt) { heard -> if (heard.isNotBlank()) ask(heard) else session.heardNothing() }
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) listen() }
@@ -66,7 +66,7 @@ internal fun rememberHandsFree(
             session.log.note(if (lead == null) "listening: your turn" else if (lead.called) "listening: called" else "listening: talked over")
             session.listenFirst()
             val mustBeCalled = lead?.called == true && speech.keepsLead
-            speech.start(hold = true, quietStop = session.quietHandsFree, waitStop = waitStop, lead = lead, clean = { if (mustBeCalled) SpokenStop.afterTheCall(it, lead?.names.orEmpty()).orEmpty() else SpokenStop.unnamed(it) }) { heard -> if (heard.isNotBlank()) ask(heard) else session.heardNothing() }
+            speech.start(hold = true, quietStop = session.quietHandsFree, waitStop = waitStop, lead = lead, clean = { if (mustBeCalled) SpokenStop.afterTheCall(it, lead?.names.orEmpty()).orEmpty() else SpokenStop.unnamed(it) }, paused = session::pausedAt) { heard -> if (heard.isNotBlank()) ask(heard) else session.heardNothing() }
         } else {
             lead?.drop()
         }

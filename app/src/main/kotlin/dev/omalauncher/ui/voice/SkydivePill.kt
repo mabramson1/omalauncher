@@ -124,7 +124,7 @@ fun SkydivePill(
             }
         }
         skydive.review?.let { label ->
-            BasicText(stringResource(R.string.skydive_review, label), style = Mono.copy(fontSize = TextSize.Small))
+            BasicText(skydive.reviewAbout?.let { stringResource(R.string.skydive_quick_ask, it) } ?: stringResource(R.string.skydive_review, label), style = Mono.copy(fontSize = TextSize.Small))
             Row {
                 BracketAction(stringResource(R.string.skydive_go_ahead), Palette.accent) { skydive.answerReview(true) }
                 BracketAction(stringResource(R.string.skydive_cancel), Palette.muted) { skydive.answerReview(false) }

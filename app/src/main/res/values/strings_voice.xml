@@ -525,4 +525,11 @@
     <string name="skydive_test_fix_no_ears">The phone can\'t hear you by itself yet: get the download below. Quick mode and spoken yes, no and stop need it.</string>
     <string name="skydive_test_fix_silence">It heard nothing. Check that nothing else is using the microphone, then try again.</string>
     <string name="skydive_test_fix_misheard">It heard “%1$s” instead.</string>
+    <string name="skydive_quick_ask">%1$s?</string>
+    <string name="skydive_about_text_to">%1$s “%2$s” to %3$s</string>
+    <string name="skydive_about_text">%1$s “%2$s”</string>
+    <string name="skydive_about_to">%1$s to %2$s</string>
+    <string name="skydive_about_call">%1$s %2$s</string>
+    <string name="skydive_about_total">%1$s, %2$s in total</string>
+    <string name="skydive_about_asks">%2$s Shall I press %1$s</string>
 </resources>

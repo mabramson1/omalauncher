@@ -1,5 +1,6 @@
 package dev.omalauncher.skydive
 
+import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenAnswer
 import dev.omalauncher.linux.ScreenCommands
 import dev.omalauncher.linux.ScreenConsent
@@ -26,6 +27,8 @@ class ErrandTest {
     private var stopped = 0
     private var glimpse = IntArray(4)
     private var playing = false
+    private var look: Pixels? = null
+    private var peeks: () -> Pixels? = { look }
 
     private val errand =
         Errand(
@@ -42,8 +45,9 @@ class ErrandTest {
                 }
             },
             allowed = { questions += it; yes },
-            picture = { Errand.Shot(ByteArray(1), glimpse) },
+            picture = { numbers -> Errand.Shot(ByteArray(1), glimpse, look, numbered = numbers != null) },
             game = { playing },
+            peek = { peeks() },
             inTurn = { it() },
             log =
                 object : Errand.Log {
@@ -65,6 +69,127 @@ class ErrandTest {
         goal: String = "do it",
         maybe: Boolean = false,
     ) = runBlocking { errand.run(goal, "", maybe) }
+
+    private fun words(said: String) = ScreenNode("TextView", said, "", "", listOf(0, 400, 900, 500))
+
+    @Test fun whatItExpectedToSeeSavesTheLastLook() {
+        phone.nodes = listOf(button("Save"))
+        phone.after = { nodes = listOf(button("Alarms"), words("Alarm set for 7:00")) }
+        answers += listOf("tap Save", "EXPECT \"alarm set\" Your alarm is set.")
+        val end = go()
+        assertEquals(Errand.How.Done, end.how)
+        assertEquals("Your alarm is set.", end.said)
+        assertEquals(1, asked.size)
+    }
+
+    @Test fun whatDoesntShowUpIsLookedAtAgain() {
+        phone.nodes = listOf(button("Save"))
+        answers += listOf("tap Save", "EXPECT \"Alarm set\" Your alarm is set.")
+        answers += listOf("DONE it wants a time first")
+        assertEquals("it wants a time first", go().said)
+        assertEquals(2, asked.size)
+    }
+
+    @Test fun whatWasThereAlreadyOrOnlyInAFieldProvesNothing() {
+        phone.nodes = listOf(button("Save"), words("Alarm set"))
+        answers += listOf("tap Save", "EXPECT \"Alarm set\" Done.")
+        answers += listOf("DONE looked")
+        assertEquals("looked", go().said)
+
+        phone.nodes = listOf(button("Next"))
+        phone.after = { nodes = listOf(ScreenNode("EditText", "Running late", "", "", listOf(0, 0, 900, 100), edit = true)) }
+        answers += listOf("tap Next", "EXPECT \"Running late\" Sent.")
+        answers += listOf("DONE looked again")
+        assertEquals("looked again", go().said)
+    }
+
+    @Test fun anExpectationAloneIsNoAnswer() {
+        phone.nodes = listOf(button("Save"))
+        answers += listOf("EXPECT \"Chat\" Done.")
+        answers += listOf("DONE looked")
+        assertEquals("looked", go().said)
+    }
+
+    private val sight = SightTest()
+
+    private fun shows(
+        x: Float,
+        y: Float = 0.85f,
+        word: String = "PLAY",
+    ) = sight.screen(listOf(Triple(word, x, y)))
+
+    @Test fun aTapFollowsWhatMovedWhileItWasThinking() {
+        phone.nodes = emptyList()
+        look = shows(0.5f)
+        peeks = { shows(0.53f) }
+        answers += listOf("tap 500 850")
+        answers += listOf("DONE")
+        go()
+        val (x, y) = phone.done.single().removePrefix("tap ").split(' ').map(String::toInt)
+        assertTrue("$x", x in 520..540)
+        assertTrue("$y", y in 1680..1720)
+    }
+
+    @Test fun aTapOnAPictureThatIsGoneIsSkippedAndItLooksAgain() {
+        phone.nodes = emptyList()
+        look = shows(0.5f)
+        peeks = { shows(0.5f, 0.2f, "SHOP") }
+        answers += listOf("tap 500 850", "tap 100 100")
+        answers += listOf("tap 500 200")
+        answers += listOf("DONE")
+        go()
+        assertEquals(listOf("tap 500 400"), phone.done)
+        assertEquals(3, asked.size)
+        assertFalse("nothing on the screen changed" in asked[1].text)
+    }
+
+    @Test fun aScreenThatOnlyShimmersIsTappedTheSecondTime() {
+        phone.nodes = emptyList()
+        look = shows(0.5f)
+        peeks = { shows(0.5f, 0.2f, "SHOP") }
+        repeat(3) { answers += listOf("tap 500 850") }
+        answers += listOf("DONE")
+        phone.after = { glimpse = IntArray(4) { done.size * 60 } }
+        go()
+        assertEquals(2, phone.done.size)
+        assertEquals(4, asked.size)
+    }
+
+    private fun planned(goal: String = "do it") = runBlocking { errand.foresee(goal, "") }
+
+    @Test fun aPlanMadeWhileTheUserTalkedIsUsedWithoutAskingAgain() {
+        phone.nodes = listOf(button("Photos"))
+        phone.after = { nodes = listOf(words("Your photos")) }
+        answers += listOf("tap Photos", "EXPECT \"Your photos\" Here they are.")
+        val plan = planned()
+        assertTrue(phone.done.isEmpty())
+        val end = runBlocking { errand.run("do it", "", maybe = true) { plan } }
+        assertEquals("Here they are.", end.said)
+        assertEquals(1, asked.size)
+    }
+
+    @Test fun aPlanForAnotherScreenIsThrownAway() {
+        phone.nodes = listOf(button("Photos"))
+        answers += listOf("tap Photos")
+        val plan = planned()
+        phone.nodes = listOf(button("Delete"))
+        clock += 5_000
+        answers += listOf("DONE looked")
+        assertEquals("looked", runBlocking { errand.run("do it", "") { plan } }.said)
+        assertTrue(phone.done.isEmpty())
+        assertEquals(2, asked.size)
+        assertEquals(2, stopped)
+    }
+
+    @Test fun aPlanThatNeverArrivedIsMadeAgain() {
+        phone.nodes = listOf(button("Photos"))
+        answers += listOf("!")
+        val plan = planned()
+        answers += listOf("tap Photos")
+        answers += listOf("DONE there")
+        assertEquals("there", runBlocking { errand.run("do it", "", maybe = true) { plan } }.said)
+        assertEquals(listOf("tap 0"), phone.done)
+    }
 
     @Test fun severalStepsGoWithOneAnswerAndItLooksBeforeSayingDone() {
         phone.nodes = listOf(button("Search"))
@@ -182,6 +307,7 @@ class ErrandTest {
         assertTrue(asked[0].picture != null)
         assertEquals(FastModel.Level.Quick, asked[0].level)
         assertTrue("Close" in asked[0].text)
+        assertTrue("numbers are the ones in brackets" in asked[0].text)
     }
 
     @Test fun aTapThatChangedNothingIsSaidSo() {
@@ -224,6 +350,14 @@ class ErrandTest {
         assertEquals(step("tap", "51.2%", "87.0%"), Errand.read("tap 512, 870"))
         assertEquals(step("swipe", "50.0%", "80.0%", "50.0%", "20.0%"), Errand.read("swipe 500 800 500 200"))
         assertNull(Errand.read("tap 540 1900"))
+        assertEquals(step("drag", "10.0%", "50.0%", "90.0%", "50.0%"), Errand.read("drag 100 500 900 500"))
+        assertEquals(step("drag", "10.0%", "50.0%", "90.0%", "50.0%", "hold"), Errand.read("drag 100 500 900 500 hold"))
+        assertEquals("drag 100 500 900 500 hold", Errand.shown(listOf("drag", "10.0%", "50.0%", "90.0%", "50.0%", "hold")))
+        assertNull(Errand.read("drag 100 500 900 500 slowly"))
+        assertNull(Errand.read("drag 100 500"))
+        assertEquals(Line.Expect("Alarm set", "Your alarm is set."), Errand.read("EXPECT \"Alarm set\" Your alarm is set."))
+        assertEquals(Line.Expect("Sent", ""), Errand.read("EXPECT “Sent”"))
+        assertNull(Errand.read("EXPECT something good"))
         assertEquals("tap 512 870", Errand.shown(listOf("tap", "51.2%", "87.0%")))
         assertEquals(step("tap", "text", "Don't allow"), Errand.read("tap Don't allow"))
         assertEquals(step("type", "I'm on my way"), Errand.read("type \"I'm on my way\""))

@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import dev.omalauncher.skydive.Comeback
+import dev.omalauncher.skydive.Concern
 import dev.omalauncher.skydive.Early
 import dev.omalauncher.skydive.Errand
 import dev.omalauncher.skydive.FastModel
@@ -144,6 +145,9 @@ class Skydive(
     val lines = mutableStateListOf<Pair<Boolean, String>>()
 
     var review by mutableStateOf<String?>(null)
+        private set
+
+    var reviewAbout by mutableStateOf<String?>(null)
         private set
 
     private var reviewed: CompletableDeferred<Boolean?>? = null
@@ -354,6 +358,22 @@ class Skydive(
 
     private var sent: Sent? = null
 
+    private class Ahead(
+        val goal: String,
+        val alone: Boolean,
+        val errand: Errand,
+        val plan: Deferred<Errand.Plan?>,
+    ) {
+        fun drop() {
+            plan.cancel()
+            plan.invokeOnCompletion { runCatching { plan.getCompleted()?.drop() } }
+        }
+    }
+
+    private var ahead: Ahead? = null
+
+    private var aheads = 0
+
     private class Left(
         val asked: String,
         val did: List<String>,
@@ -374,6 +394,7 @@ class Skydive(
             },
             hurry = { sent != null || calls.isNotEmpty() || keeping != null || audio.playing },
             began = ::ready,
+            paused = ::foresee,
         ) { text, at -> instant(text, at) }
 
     private var last: Instant? = null
@@ -384,6 +405,7 @@ class Skydive(
 
     private fun ready() {
         if (state == State.Off) return
+        aheads = 0
         if (sent == null) live.launch { sendFrame(wait = false) }
         if (!acting.tryLock()) return
         live.launch {
@@ -689,6 +711,7 @@ class Skydive(
         last = null
         showNumbers(false)
         habits?.let { h -> scope.launch(Dispatchers.Default) { h.end() } }
+        lookAhead(null)
         calls.clear()
         reviewed?.complete(null)
         review = null
@@ -1174,49 +1197,102 @@ class Skydive(
     }
 
     @MainThread
+    private fun lookAhead(next: Ahead?) {
+        ahead?.drop()
+        ahead = next
+    }
+
+    @MainThread
+    fun foresee(heard: String) {
+        val off = state == State.Off
+        if (off && (aloud == null || key() == null || overLimit() || control() == null)) return
+        if (!off && ((!alone && !setUp) || paused || sent != null || running != null || calls.isNotEmpty() || review != null || appAsk != null || waiting != null || asking != null || audio.playing || aloud?.speaking == true)) return
+        val said = SpokenStop.unnamed(SpokenStop.withoutLiveCall(heard)).trim()
+        if (ahead?.let { Ears.sameWords(it.goal, said) } == true) return
+        lookAhead(null)
+        if (off) aheads = 0
+        if (said.split(' ').size < FEWEST_WORDS || aheads >= MOST_AHEAD || SpokenStop.callsLive(heard) || stops(heard)) return
+        if (Instant.read(said) != null || quickOf(said) != null || Route.onlyAsks(said) || (oma() && Route.toOma(said) != null)) return
+        aheads++
+        val errand = errand(off || alone)
+        val lately = lately(if (off) emptyList() else lines, said)
+        val plan =
+            scope.async(Dispatchers.Default) {
+                if (routes?.match(said, front()) != null) return@async null
+                try {
+                    errand.foresee(said, lately)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "couldn't plan ahead", e)
+                    null
+                }
+            }
+        val mine = Ahead(said, off || alone, errand, plan)
+        lookAhead(mine)
+        scope.launch {
+            delay(AHEAD_MS)
+            if (ahead === mine) lookAhead(null)
+        }
+    }
+
+    private fun lately(
+        talk: List<Pair<Boolean, String>>,
+        said: String? = null,
+    ) = (talk + listOfNotNull(said?.let { true to it })).takeLast(LATELY).joinToString("\n") { (user, text) -> (if (user) "user: " else "assistant: ") + text.trim() }
+
+    private fun errand(alone: Boolean) =
+        Errand(
+            hands,
+            think = { fast.start(scope, it) },
+            allowed = ::askAloud,
+            picture = ::shot,
+            inTurn = { step -> acting.withLock { withContext(Dispatchers.Default) { step() } } },
+            log =
+                object : Errand.Log {
+                    override fun decided(
+                        ms: Long,
+                        by: String,
+                    ) = log.decided(ms, by)
+
+                    override fun did(step: String) {
+                        log.did(untyped(step))
+                        lastActive = SystemClock.uptimeMillis()
+                        lastActed = lastActive
+                        live.launch { if (sent != null && state != State.Off) state = State.Acting }
+                    }
+
+                    override fun note(text: String) = log.add("fast hands: ${untyped(text)}")
+                },
+            game = { v -> v != null && isGame(v.app.pkg) },
+            alone = alone,
+            peek = { control()?.takeUnless { it.locked() }?.look(ERRAND_EDGE, again = false) },
+        )
+
+    @MainThread
     private fun send(
         goal: String,
         byEars: Boolean,
         before: List<String> = emptyList(),
     ) {
-        val errand =
-            Errand(
-                hands,
-                think = { fast.start(scope, it) },
-                allowed = ::askAloud,
-                picture = ::shot,
-                inTurn = { step -> acting.withLock { withContext(Dispatchers.Default) { step() } } },
-                log =
-                    object : Errand.Log {
-                        override fun decided(
-                            ms: Long,
-                            by: String,
-                        ) = log.decided(ms, by)
-
-                        override fun did(step: String) {
-                            log.did(untyped(step))
-                            lastActive = SystemClock.uptimeMillis()
-                            lastActed = lastActive
-                            live.launch { if (sent != null && state != State.Off) state = State.Acting }
-                        }
-
-                        override fun note(text: String) = log.add("fast hands: ${untyped(text)}")
-                    },
-                game = { v -> v != null && isGame(v.app.pkg) },
-                alone = alone,
-            )
+        val foreseen = ahead?.takeIf { byEars && before.isEmpty() && it.alone == alone && Ears.sameWords(it.goal, goal) }
+        if (foreseen != null) ahead = null else lookAhead(null)
+        val errand = foreseen?.errand ?: errand(alone)
         val s = Sent(goal, byEars, told = !byEars, errand)
         sent = s
         if (!byEars) state = State.Acting
         log.add("fast hands ${if (byEars) "listening to" else "sent for"}: $goal")
-        val lately = lines.takeLast(LATELY).joinToString("\n") { (user, text) -> (if (user) "user: " else "assistant: ") + text.trim() }
+        val lately = lately(lines)
         s.job =
             live.launch {
                 val began = SystemClock.uptimeMillis()
                 val end =
                     try {
-                        errand.run(goal, lately, maybe = byEars && before.isEmpty(), before)
+                        errand.run(goal, lately, maybe = byEars && before.isEmpty(), before) {
+                            foreseen?.plan?.await().also { if (foreseen != null) log.add(if (it == null) "nothing planned ahead" else "planned while the user was still talking") }
+                        }
                     } catch (c: CancellationException) {
+                        foreseen?.drop()
                         throw c
                     } catch (x: Exception) {
                         Log.w(TAG, "the fast hands failed", x)
@@ -1230,7 +1306,7 @@ class Skydive(
             }
     }
 
-    private suspend fun shot(): Errand.Shot? =
+    private suspend fun shot(numbers: ScreenView?): Errand.Shot? =
         withContext(Dispatchers.Default) {
             val c = control()?.takeUnless { it.locked() } ?: return@withContext null
             var picture = c.look(ERRAND_EDGE) ?: return@withContext null
@@ -1245,7 +1321,7 @@ class Skydive(
                 glimpse = then
                 if (moved < LOOK_CHANGED_PERCENT) break
             }
-            Errand.Shot(Painter.jpeg(picture, null, ERRAND_QUALITY), glimpse)
+            Errand.Shot(Painter.jpeg(picture, numbers, ERRAND_QUALITY), glimpse, picture, numbered = numbers != null)
         }
 
     @MainThread
@@ -1283,7 +1359,10 @@ class Skydive(
     }
 
     @MainThread
-    private fun aloneSays(text: String) {
+    private fun aloneSays(
+        text: String,
+        logged: String = text,
+    ) {
         val said = text.trim().ifEmpty { return }
         turn.clear()
         turn.append(said)
@@ -1294,7 +1373,7 @@ class Skydive(
         spoken = said
         lastActive = SystemClock.uptimeMillis()
         spokenUntil = lastActive
-        log.add("says: $said")
+        log.add("says: ${logged.trim()}")
         aloud?.say(said)
     }
 
@@ -1384,20 +1463,31 @@ class Skydive(
 
     private suspend fun askAloud(label: String): Boolean? {
         if (approvals.covers(label)) return true
-        if (alone) withContext(Dispatchers.Main) { aloneSays(context.getString(R.string.skydive_quick_press, label)) }
+        val about = hands.concern(label)?.let(::told)
+        if (alone) withContext(Dispatchers.Main) { context.getString(R.string.skydive_quick_press, label).let { plain -> aloneSays(about?.let { context.getString(R.string.skydive_quick_ask, it) } ?: plain, plain) } }
         withContext(Dispatchers.Main) {
             question = Question(label, SystemClock.uptimeMillis())
             approvals.asks(label)
             audio.flush()
-            socket?.send(LiveProtocol.text("(Ask the user out loud now, in one short sentence, whether to \"$label\". Call no tool: their answer goes straight to the phone.)"))
+            socket?.send(LiveProtocol.text("(Ask the user out loud now, in one short sentence, whether to ${about ?: "\"$label\""}. Call no tool: their answer goes straight to the phone.)"))
         }
-        val yes = askOnScreen(label)
+        val yes = askOnScreen(label, about)
         withContext(Dispatchers.Main) {
             question = null
             settled(label, yes)
         }
         return yes
     }
+
+    private fun told(c: Concern): String =
+        when {
+            c.text != null && c.to != null -> context.getString(R.string.skydive_about_text_to, c.verb, c.text, c.to)
+            c.text != null -> context.getString(R.string.skydive_about_text, c.verb, c.text)
+            c.total != null -> context.getString(R.string.skydive_about_total, c.verb, c.total)
+            c.asks != null -> context.getString(R.string.skydive_about_asks, c.verb, c.asks)
+            c.verb == "Call" -> context.getString(R.string.skydive_about_call, c.verb, c.to)
+            else -> context.getString(R.string.skydive_about_to, c.verb, c.to)
+        }
 
     @MainThread
     private fun settled(
@@ -2032,7 +2122,7 @@ class Skydive(
             } ?: return null
         val (q, again) = asked
         if (!confirmed) {
-            return JSONObject().put(Hands.NEEDS_YES, "Nothing was done yet. " + (if (again) "You already asked the user" else "Ask the user out loud, in a few words,") + " whether to \"$label\". Once they say yes, the phone does it at once by itself; don't ask again.")
+            return JSONObject().put(Hands.NEEDS_YES, "Nothing was done yet. " + (if (again) "You already asked the user" else "Ask the user out loud, in a few words,") + " whether to ${hands.concern(label)?.let(::told) ?: "\"$label\""}. Once they say yes, the phone does it at once by itself; don't ask again.")
         }
         if (again) {
             val until = SystemClock.uptimeMillis() + ANSWER_WAIT_MS
@@ -2043,7 +2133,7 @@ class Skydive(
             when {
                 approvals.covers(label) || AskFirst.saidYes(said) -> true
                 said.isNotBlank() && AskFirst.saidNo(said) -> false
-                else -> askOnScreen(label)
+                else -> askOnScreen(label, hands.concern(label)?.let(::told))
             }
         withContext(Dispatchers.Main) {
             question = null
@@ -2056,11 +2146,15 @@ class Skydive(
         }
     }
 
-    private suspend fun askOnScreen(label: String): Boolean? {
+    private suspend fun askOnScreen(
+        label: String,
+        about: String?,
+    ): Boolean? {
         val answer = CompletableDeferred<Boolean?>()
         withContext(Dispatchers.Main) {
             question?.answer?.clear()
             reviewed = answer
+            reviewAbout = about
             review = label
         }
         try {
@@ -2140,6 +2234,8 @@ class Skydive(
         }
 
         private const val LATELY = 6
+        private const val AHEAD_MS = 5_000L
+        private const val MOST_AHEAD = 3
         private const val ERRAND_EDGE = 1568
         private const val ERRAND_QUALITY = 80
         private const val STILL_LOOKS = 2

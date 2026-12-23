@@ -22,6 +22,7 @@ internal class Ears(
     private val certain: (text: String, paused: Boolean) -> Boolean = { _, _ -> false },
     private val hurry: () -> Boolean = { false },
     private val began: () -> Unit = {},
+    private val paused: (text: String) -> Unit = {},
     private val heard: (text: String, saidAt: Long) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
@@ -112,14 +113,17 @@ internal class Ears(
                     val pausing = dip.add(window)
                     if (speaking) spokenFor++ else spokenFor = 0
                     if (!pausing.quiet) guess = null
-                    val listens = speaking && acted == null && !tooLong && spokenFor in GUESS_FROM..GUESS_TO
-                    if (listens && (pausing.just || (spokenFor % HURRY_EVERY == 0 && hurry()))) {
+                    val listens = speaking && acted == null && !tooLong && spokenFor >= GUESS_FROM
+                    val short = spokenFor <= GUESS_TO
+                    if (listens && (pausing.just || (short && spokenFor % HURRY_EVERY == 0 && hurry()))) {
                         val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
                         if (pausing.quiet) guess = text
-                        if (text.isNotBlank() && certain(text, pausing.quiet)) {
+                        if (short && text.isNotBlank() && certain(text, pausing.quiet)) {
                             acted = text
                             val at = SystemClock.uptimeMillis() - DIP_MS
                             main.post { if (thread === me) heard(text, at) }
+                        } else if (pausing.quiet && text.isNotBlank()) {
+                            main.post { if (thread === me) paused(text) }
                         }
                     }
                     if (!speaking && length > KEEP) {
