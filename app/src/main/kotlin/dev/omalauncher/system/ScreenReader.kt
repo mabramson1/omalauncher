@@ -6,8 +6,10 @@ import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.annotation.MainThread
 import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.linux.ScreenNode
 import dev.omalauncher.linux.ScreenRange
@@ -22,6 +24,25 @@ internal class ScreenReader(
     private val windows get() = runCatching { service.windows }.getOrNull().orEmpty()
 
     fun showsApp(): Boolean = windows.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+
+    private var overlays = emptySet<Int>()
+
+    private var apps = emptySet<Int>()
+
+    @MainThread
+    fun inAnOverlay(event: AccessibilityEvent): Boolean {
+        val id = event.windowId
+        val before = overlays
+        val mine = event.packageName?.toString() == service.packageName
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || (mine && id !in overlays && id !in apps)) sortWindows()
+        return id in before || id in overlays || (mine && id !in apps)
+    }
+
+    private fun sortWindows() {
+        val now = windows
+        overlays = now.filter { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }.map { it.id }.toSet()
+        apps = now.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.map { it.id }.toSet()
+    }
 
     private fun place(): Rect? = appWindow()?.first?.let { window -> Rect().also { window.getBoundsInScreen(it) } }
 

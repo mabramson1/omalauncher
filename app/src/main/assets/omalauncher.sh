@@ -107,6 +107,10 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
        omalauncher screen swipe <x1> <y1> <x2> <y2> [ms]
                                   a finger from one point to the other, points
                                   in pixels or percentages (300 ms unless given)
+       omalauncher screen drag <x1> <y1> <x2> <y2> [hold]
+                                  takes what's at the first point to the second
+                                  and stops there before it lifts; hold presses
+                                  until it comes loose first, as an app icon needs
        omalauncher screen zoom in|out [<x> <y>]
                                   two fingers around a point, or the middle of
                                   the screen
@@ -159,7 +163,7 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   pulls down the notifications or the quick
                                   settings; back closes them
                                   acting in an app (tap, hold, scroll, swipe,
-                                  zoom, set, type, fill, key) asks the user once for each
+                                  drag, zoom, set, type, fill, key) asks the user once for each
                                   app; all of screen needs the launcher from
                                   GitHub or F-Droid, with "screen lock and
                                   agents" on in its settings (permissions).

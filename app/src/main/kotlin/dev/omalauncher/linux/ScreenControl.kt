@@ -236,6 +236,13 @@ interface ScreenControl {
         ms: Long,
     ): Boolean
 
+    suspend fun drag(
+        from: Pair<Int, Int>,
+        to: Pair<Int, Int>,
+        pressMs: Long,
+        ms: Long,
+    ): Boolean = swipe(from, to, ms)
+
     fun type(text: String): Boolean
 
     fun fill(text: String): Boolean

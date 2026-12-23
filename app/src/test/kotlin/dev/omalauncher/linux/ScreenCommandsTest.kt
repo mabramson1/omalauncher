@@ -121,6 +121,13 @@ class ScreenCommandsTest {
             ms: Long,
         ) = true.also { done += "swipe $from $to $ms" }
 
+        override suspend fun drag(
+            from: Pair<Int, Int>,
+            to: Pair<Int, Int>,
+            pressMs: Long,
+            ms: Long,
+        ) = true.also { done += "drag $from $to $pressMs" }
+
         override suspend fun hold(id: Int) = true.also { done += "hold $id" }
 
         override suspend fun hold(
@@ -362,6 +369,14 @@ class ScreenCommandsTest {
         assertTrue(run("scroll", "down", "0", "1").startsWith("usage:"))
         assertTrue(run("scroll", "down", "1").startsWith("error: node 1 doesn't scroll"))
         assertTrue(screen.done.isEmpty())
+    }
+
+    @Test fun aDragCarriesSomethingAndHoldsItFirstWhenAsked() {
+        assertEquals("ok", run("drag", "10%", "50%", "90%", "50%"))
+        assertEquals("ok", run("drag", "100", "200", "300", "400", "hold"))
+        assertEquals(listOf("drag 100", "drag 700"), screen.done.map { it.substringBefore(" (") + " " + it.substringAfterLast(' ') })
+        assertTrue(run("drag", "1", "2", "3", "4", "5").startsWith("usage: screen drag"))
+        assertTrue(run("drag", "1", "2", "hold").startsWith("usage: screen drag"))
     }
 
     @Test fun swipeTakesTwoPointsAndATime() {

@@ -16,6 +16,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
 import android.view.KeyEvent
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
@@ -74,10 +75,13 @@ internal class ScreenAccess(
 
     val reader = ScreenReader(service)
 
-    @Volatile private var changedAt = 0L
+    private val stirring = Stirring()
 
-    fun changed() {
-        changedAt = SystemClock.uptimeMillis()
+    @MainThread
+    fun changed(event: AccessibilityEvent?) {
+        if (event != null && reader.inAnOverlay(event)) return
+        val by = event?.takeIf { it.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED }?.let { Stirring.Source(it.windowId, it.className?.toString().orEmpty(), it.contentChangeTypes) }
+        stirring.changed(SystemClock.uptimeMillis(), by)
     }
 
     @Volatile private var frontAt = 0L
@@ -161,6 +165,36 @@ internal class ScreenAccess(
         to: Pair<Int, Int>,
         ms: Long,
     ): Boolean = gesture(line(from.first.toFloat(), from.second.toFloat(), to.first.toFloat(), to.second.toFloat()), ms)
+
+    override suspend fun drag(
+        from: Pair<Int, Int>,
+        to: Pair<Int, Int>,
+        pressMs: Long,
+        ms: Long,
+    ): Boolean {
+        val way = line(from.first.toFloat(), from.second.toFloat(), to.first.toFloat(), to.second.toFloat())
+        return untouched() && clear { through(listOf(way)) { carry(from, way, to, pressMs, ms) } }
+    }
+
+    private suspend fun carry(
+        from: Pair<Int, Int>,
+        way: Path,
+        to: Pair<Int, Int>,
+        pressMs: Long,
+        ms: Long,
+    ): Boolean =
+        withContext(Dispatchers.Main) {
+            if (ours.asking()) return@withContext false
+            val down = finger.down(SystemClock.uptimeMillis())
+            try {
+                val press = GestureDescription.StrokeDescription(point(from.first, from.second), 0, pressMs, true)
+                if (!stroke(listOf(press), pressMs)) return@withContext false
+                val move = press.continueStroke(way, 0, ms, true)
+                stroke(listOf(move), ms) && stroke(listOf(move.continueStroke(point(to.first, to.second), 0, REST_MS, false)), REST_MS)
+            } finally {
+                down.until = SystemClock.uptimeMillis() + LIFTED_MS
+            }
+        }
 
     override suspend fun scroll(
         id: Int?,
@@ -347,15 +381,17 @@ internal class ScreenAccess(
 
     override suspend fun settle() {
         val start = SystemClock.uptimeMillis()
+        stirring.acted(start)
         delay(SETTLE_FIRST_MS)
-        while (SystemClock.uptimeMillis() - changedAt < SETTLE_QUIET_MS && SystemClock.uptimeMillis() - start < SETTLE_MAX_MS) delay(SETTLE_STEP_MS)
+        while (SystemClock.uptimeMillis() - stirring.at < SETTLE_QUIET_MS && SystemClock.uptimeMillis() - start < SETTLE_MAX_MS) delay(SETTLE_STEP_MS)
         reader.still()
     }
 
     override suspend fun settleSoon() {
         val start = SystemClock.uptimeMillis()
-        while (changedAt < start - JUST_MS && SystemClock.uptimeMillis() - start < SOON_FIRST_MS) delay(SOON_STEP_MS)
-        while (SystemClock.uptimeMillis() - changedAt < SOON_QUIET_MS && SystemClock.uptimeMillis() - start < SOON_MAX_MS) delay(SOON_STEP_MS)
+        stirring.acted(start)
+        while (stirring.newsAt < start - JUST_MS && SystemClock.uptimeMillis() - start < SOON_FIRST_MS) delay(SOON_STEP_MS)
+        while (SystemClock.uptimeMillis() - stirring.newsAt < SOON_QUIET_MS && SystemClock.uptimeMillis() - start < SOON_MAX_MS) delay(SOON_STEP_MS)
     }
 
     private val finger = OwnFinger()
@@ -416,7 +452,7 @@ internal class ScreenAccess(
         }
     }
 
-    override fun quietFor(): Long = SystemClock.uptimeMillis() - changedAt
+    override fun quietFor(): Long = SystemClock.uptimeMillis() - stirring.at
 
     @RequiresApi(Build.VERSION_CODES.R)
     private suspend fun capture(): Bitmap? =
@@ -498,23 +534,30 @@ internal class ScreenAccess(
             if (ours.asking()) return@withContext false
             val down = finger.down(SystemClock.uptimeMillis())
             try {
-                answered(within = ms + CALLBACK_MS) { done ->
-                    val sent =
-                        service.dispatchGesture(
-                            GestureDescription.Builder().apply { for (path in paths) addStroke(GestureDescription.StrokeDescription(path, 0, ms)) }.build(),
-                            object : AccessibilityService.GestureResultCallback() {
-                                override fun onCompleted(gestureDescription: GestureDescription?) = done.resume(true)
-
-                                override fun onCancelled(gestureDescription: GestureDescription?) = done.resume(false)
-                            },
-                            null,
-                        )
-                    if (!sent) done.resume(false)
-                } == true
+                stroke(paths.map { GestureDescription.StrokeDescription(it, 0, ms) }, ms)
             } finally {
                 down.until = SystemClock.uptimeMillis() + LIFTED_MS
             }
         }
+
+    @MainThread
+    private suspend fun stroke(
+        strokes: List<GestureDescription.StrokeDescription>,
+        ms: Long,
+    ): Boolean =
+        answered(within = ms + CALLBACK_MS) { done ->
+            val sent =
+                service.dispatchGesture(
+                    GestureDescription.Builder().apply { strokes.forEach(::addStroke) }.build(),
+                    object : AccessibilityService.GestureResultCallback() {
+                        override fun onCompleted(gestureDescription: GestureDescription?) = done.resume(true)
+
+                        override fun onCancelled(gestureDescription: GestureDescription?) = done.resume(false)
+                    },
+                    null,
+                )
+            if (!sent) done.resume(false)
+        } == true
 
     private suspend fun <T> answered(
         within: Long,
@@ -555,6 +598,7 @@ internal class ScreenAccess(
         const val GLANCE_QUALITY = 80
         const val SHOT_QUALITY = 85
         const val HOLD_MS = 700L
+        const val REST_MS = 160L
         const val SCROLL_MS = 400L
         const val FLICK = 0.25f
         const val SIDEWAYS = 2f

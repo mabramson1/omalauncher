@@ -166,6 +166,7 @@ class ScreenCommands(
             "hold" -> press(c, rest, "hold", { c.hold(it) }) { x, y -> c.hold(x, y) }
             "scroll" -> scroll(c, rest)
             "swipe" -> swipe(c, rest)
+            "drag" -> drag(c, rest)
             "type" -> text(c, rest, "type") { c.type(it) }
             "fill" -> text(c, rest, "fill") { c.fill(it) }
             "key" -> key(c, rest)
@@ -565,6 +566,17 @@ class ScreenCommands(
         return act(c, { c.appAt(n[0], n[1]) }, "nothing at ${n[0]},${n[1]}", sameScreen = true) { c.swipe(n[0] to n[1], n[2] to n[3], ms) }
     }
 
+    private suspend fun drag(
+        c: ScreenControl,
+        rest: List<String>,
+    ): Answer {
+        val held = rest.lastOrNull() == HOLD
+        if (rest.size != if (held) 5 else 4) return Answer.Usage(DRAG_USAGE)
+        val from = point(c, rest[0], rest[1]) ?: return Answer.Usage(DRAG_USAGE)
+        val to = point(c, rest[2], rest[3]) ?: return Answer.Usage(DRAG_USAGE)
+        return act(c, { c.appAt(from.first, from.second) }, "nothing at ${from.first},${from.second}", sameScreen = true) { c.drag(from, to, if (held) DRAG_HOLD_MS else DRAG_PRESS_MS, DRAG_MS) }
+    }
+
     private suspend fun text(
         c: ScreenControl,
         rest: List<String>,
@@ -641,7 +653,7 @@ class ScreenCommands(
 
     companion object {
         private val PLACES = ScreenPlace.entries.map { it.word }
-        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget", "note", "notes", "unnote", "undo")
+        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "drag", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget", "note", "notes", "unnote", "undo")
         private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget", "note", "notes", "unnote", "undo")
         private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget", "note", "notes", "unnote", "undo")
         private const val DO_USAGE = "screen do '<step>' '<step>'…: screen commands without the word screen, each in quotes, such as do 'tap Search' 'type \"pizza near me\"' 'key enter'; runs them in order, stops at the first that doesn't work, and lists the screen after the last, or takes a picture where it lists nothing or the last step is shot"
@@ -678,6 +690,11 @@ class ScreenCommands(
         private const val SET_USAGE = "screen set <id|text> <value>: moves a slider, to a value in its range"
         private const val ZOOM_USAGE = "screen zoom in|out [<x> <y>]: two fingers around a point in pixels, or the middle of the screen"
         private const val SWIPE_USAGE = "screen swipe <x1> <y1> <x2> <y2> [ms]: a finger from one point to the other, in pixels or as percentages of the screen (50% 80% 50% 20%)"
+        private const val HOLD = "hold"
+        private const val DRAG_USAGE = "screen drag <x1> <y1> <x2> <y2> [hold]: a finger that takes what's at one point to the other and stops there before it lifts, in pixels or as percentages of the screen; hold presses first until it comes loose, such as an app icon"
+        private const val DRAG_PRESS_MS = 100L
+        private const val DRAG_HOLD_MS = 700L
+        private const val DRAG_MS = 600L
         private const val UNLISTED =
             "the window in front lists nothing, like a game, so look at a picture of it (screen shot) and tap where it shows the button, " +
                 "as percentages of the picture's width and height (tap 50% 85%); an intro or a \"tap to start\" screen goes on with tap 50% 50%"

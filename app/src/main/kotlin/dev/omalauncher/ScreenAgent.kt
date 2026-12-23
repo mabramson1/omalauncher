@@ -306,7 +306,7 @@ class ScreenAgent : AccessibilityService() {
         awake && overApp && VoiceActivity.front == null && voice.homeBubble && voice.phase != VoiceSession.Phase.Off
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        access.changed()
+        access.changed(event)
         val type = event?.eventType ?: return
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.packageName?.toString() != front) {
