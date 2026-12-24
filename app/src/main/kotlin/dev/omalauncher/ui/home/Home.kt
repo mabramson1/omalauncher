@@ -731,7 +731,7 @@ private fun HomeTile(
                 spec = item.spec,
                 instance = engine.instance(item.spec),
                 cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(cellKey)?.let { it.w to it.h })?.let { (w, h) -> if (turned) h to w else w to h },
-                focused = highlighted || (typing && !item.isFace),
+                focused = if (typing && item.isFace) selected else highlighted || typing,
                 keyboard = if (typing && item.isFace) terminals.cut else 0f,
                 modifier =
                     if (typing && item.isFace) {
