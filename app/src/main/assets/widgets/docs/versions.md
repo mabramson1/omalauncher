@@ -57,3 +57,4 @@ higher than the file needs only shuts out older launchers: a store widget at the
 - **35**: a panel's `bar`, how the prompt bar under it looks
 - **35**: `launcher("notifications")` and `launcher("quick-settings")`, which open Android's panels
 - **36**: `picture`, `largeIcon` and `messages` on the items of `android.notifications`: the images the shade draws, for `Image { src: i.picture }`, and a conversation's messages
+- **36**: `android.wifi`: whether the Wi-Fi radio is on and connected, and the network's signal in 0 to 4 bars and in dBm

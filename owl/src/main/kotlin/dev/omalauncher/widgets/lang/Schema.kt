@@ -148,7 +148,8 @@ internal val SINCE =
         listOf("android.acceleration", "android.environment", "android.compass", "android.steps", "steps", "android.motion.spin").associateWith { 33 } +
         mapOf("pixelIcons" to 34) +
         mapOf(PANEL_BAR to 35) +
-        listOf("android.orb", "orb", "launcher(\"notifications\")", "launcher(\"quick-settings\")").associateWith { 35 }
+        listOf("android.orb", "orb", "launcher(\"notifications\")", "launcher(\"quick-settings\")").associateWith { 35 } +
+        mapOf("android.wifi" to 36)
 
 const val STORE_APP = "launcher:store"
 
@@ -281,7 +282,7 @@ val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "s
 
 val ORB_SWITCHES = listOf("here", "screen", "caption", "followUp", "brief", "flash", "doubleStop", "wakeWord", "fast", "awake", "wait", "notes", "keepGoing", "shake", "warm", "checkIn", "autoModel", "history", "undo", "autoNotes", "game", "solver", "liveReply", "video", "watch", "share", "fastPath", "quick", "learn", "handoff", "conversation", "bargeIn", "skydive")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps", "orb")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps", "orb", "wifi")
 
 internal class Words(
     val words: Set<String>,
