@@ -30,6 +30,8 @@ panel "app drawer" {
       settings: "setelan"; turnOn: "aktifkan"; pause: "jeda"; installing: "menginstal…"; installLinux: "instal linux"
       open: "buka"; ask: "tanya"; askInstallLinux: "tanya agen · instal linux"; askInstallAgent: "tanya agen · instal satu"
       askAgent: (bin, text) => "tanya ${bin}: ${text}"
+      webSearch: (q) => "cari di web: ${q}"
+      openSite: (q) => "buka situs: ${q}"
       call: "telepon"
     }
     es {
@@ -39,6 +41,8 @@ panel "app drawer" {
       settings: "configuración"; turnOn: "activar"; pause: "pausar"; installing: "instalando…"; installLinux: "instalar linux"
       open: "abrir"; ask: "preguntar"; askInstallLinux: "preguntar a un agente · instalar linux"; askInstallAgent: "preguntar a un agente · instalar uno"
       askAgent: (bin, text) => "preguntar a ${bin}: ${text}"
+      webSearch: (q) => "buscar en la web: ${q}"
+      openSite: (q) => "abrir sitio: ${q}"
       call: "llamar"
     }
     pt {
@@ -48,6 +52,8 @@ panel "app drawer" {
       settings: "configurações"; turnOn: "ativar"; pause: "pausar"; installing: "instalando…"; installLinux: "instalar linux"
       open: "abrir"; ask: "perguntar"; askInstallLinux: "perguntar a um agente · instalar linux"; askInstallAgent: "perguntar a um agente · instalar um"
       askAgent: (bin, text) => "perguntar ao ${bin}: ${text}"
+      webSearch: (q) => "pesquisar na web: ${q}"
+      openSite: (q) => "abrir site: ${q}"
       call: "ligar"
     }
     de {
@@ -57,6 +63,8 @@ panel "app drawer" {
       settings: "einstellungen"; turnOn: "aktivieren"; pause: "pausieren"; installing: "wird installiert…"; installLinux: "linux installieren"
       open: "öffnen"; ask: "fragen"; askInstallLinux: "einen agenten fragen · linux installieren"; askInstallAgent: "einen agenten fragen · einen installieren"
       askAgent: (bin, text) => "${bin} fragen: ${text}"
+      webSearch: (q) => "im web suchen: ${q}"
+      openSite: (q) => "seite öffnen: ${q}"
       call: "anrufen"
     }
     zh {
@@ -66,6 +74,8 @@ panel "app drawer" {
       settings: "设置"; turnOn: "开启"; pause: "暂停"; installing: "正在安装…"; installLinux: "安装 linux"
       open: "打开"; ask: "提问"; askInstallLinux: "问智能体 · 安装 linux"; askInstallAgent: "问智能体 · 先装一个"
       askAgent: (bin, text) => "问 ${bin}：${text}"
+      webSearch: (q) => "在网上搜索：${q}"
+      openSite: (q) => "打开网站：${q}"
       call: "拨打"
     }
     zht {
@@ -75,6 +85,8 @@ panel "app drawer" {
       settings: "設定"; turnOn: "開啟"; pause: "暫停"; installing: "正在安裝…"; installLinux: "安裝 linux"
       open: "開啟"; ask: "提問"; askInstallLinux: "問 AI 代理 · 安裝 linux"; askInstallAgent: "問 AI 代理 · 先裝一個"
       askAgent: (bin, text) => "問 ${bin}：${text}"
+      webSearch: (q) => "搜尋網路：${q}"
+      openSite: (q) => "開啟 ${q}"
       call: "撥打"
     }
     ru {
@@ -84,6 +96,8 @@ panel "app drawer" {
       settings: "настройки"; turnOn: "включить"; pause: "приостановить"; installing: "установка…"; installLinux: "установить linux"
       open: "открыть"; ask: "спросить"; askInstallLinux: "спросить агента · установить linux"; askInstallAgent: "спросить агента · установить агента"
       askAgent: (bin, text) => "спросить ${bin}: ${text}"
+      webSearch: (q) => "искать в интернете: ${q}"
+      openSite: (q) => "открыть сайт: ${q}"
       call: "позвонить"
     }
     ja {
@@ -93,6 +107,8 @@ panel "app drawer" {
       settings: "設定"; turnOn: "オンにする"; pause: "一時停止"; installing: "インストール中…"; installLinux: "linux をインストール"
       open: "開く"; ask: "聞く"; askInstallLinux: "エージェントに聞く · linux をインストール"; askInstallAgent: "エージェントに聞く · まずインストール"
       askAgent: (bin, text) => "${bin} に聞く：${text}"
+      webSearch: (q) => "ウェブで検索：${q}"
+      openSite: (q) => "サイトを開く：${q}"
       call: "発信"
     }
     uk {
@@ -102,6 +118,8 @@ panel "app drawer" {
       settings: "налаштування"; turnOn: "увімкнути"; pause: "призупинити"; installing: "встановлення…"; installLinux: "встановити linux"
       open: "відкрити"; ask: "запитати"; askInstallLinux: "запитати агента · встановити linux"; askInstallAgent: "запитати агента · встановити агента"
       askAgent: (bin, text) => "запитати ${bin}: ${text}"
+      webSearch: (q) => "шукати в інтернеті: ${q}"
+      openSite: (q) => "відкрити сайт: ${q}"
       call: "подзвонити"
     }
     fr {
@@ -111,6 +129,8 @@ panel "app drawer" {
       settings: "paramètres"; turnOn: "activer"; pause: "mettre en pause"; installing: "installation…"; installLinux: "installer linux"
       open: "ouvrir"; ask: "demander"; askInstallLinux: "demander à un agent · installer linux"; askInstallAgent: "demander à un agent · en installer un"
       askAgent: (bin, text) => "demander à ${bin} : ${text}"
+      webSearch: (q) => "chercher sur le web : ${q}"
+      openSite: (q) => "ouvrir le site : ${q}"
       call: "appeler"
     }
     tr {
@@ -121,6 +141,8 @@ panel "app drawer" {
       open: "aç"; ask: "sor"; askInstallLinux: "bir ajana sor · linux’u yükle"; askInstallAgent: "bir ajana sor · önce ajan yükle"
       // Not "${bin}’a sor": the suffix follows the name's vowels.
       askAgent: (bin, text) => "${bin} ile sor: ${text}"
+      webSearch: (q) => "web'de ara: ${q}"
+      openSite: (q) => "siteyi aç: ${q}"
       call: "ara"
     }
     it {
@@ -130,6 +152,8 @@ panel "app drawer" {
       settings: "impostazioni"; turnOn: "attiva"; pause: "metti in pausa"; installing: "installazione…"; installLinux: "installa linux"
       open: "apri"; ask: "chiedi"; askInstallLinux: "chiedi a un agente · installa linux"; askInstallAgent: "chiedi a un agente · installane uno"
       askAgent: (bin, text) => "chiedi a ${bin}: ${text}"
+      webSearch: (q) => "cerca sul web: ${q}"
+      openSite: (q) => "apri sito: ${q}"
       call: "chiama"
     }
     vi {
@@ -139,6 +163,8 @@ panel "app drawer" {
       settings: "cài đặt"; turnOn: "bật"; pause: "tạm dừng"; installing: "đang cài đặt…"; installLinux: "cài đặt linux"
       open: "mở"; ask: "hỏi"; askInstallLinux: "hỏi tác nhân · cài đặt linux"; askInstallAgent: "hỏi tác nhân · cài một tác nhân"
       askAgent: (bin, text) => "hỏi ${bin}: ${text}"
+      webSearch: (q) => "tìm trên web: ${q}"
+      openSite: (q) => "mở trang web: ${q}"
       call: "gọi"
     }
     ar {
@@ -148,6 +174,8 @@ panel "app drawer" {
       settings: "الإعدادات"; turnOn: "تفعيل"; pause: "إيقاف مؤقت"; installing: "جارٍ التثبيت…"; installLinux: "تثبيت linux"
       open: "فتح"; ask: "اسأل"; askInstallLinux: "اسأل وكيلا · ثبّت linux"; askInstallAgent: "اسأل وكيلا · ثبّت واحدا"
       askAgent: (bin, text) => "اسأل ${bin}: ${text}"
+      webSearch: (q) => "ابحث في الويب: ${q}"
+      openSite: (q) => "فتح الموقع: ${q}"
       call: "اتصال"
     }
     fa {
@@ -157,6 +185,8 @@ panel "app drawer" {
       settings: "تنظیمات"; turnOn: "روشن کردن"; pause: "مکث"; installing: "در حال نصب…"; installLinux: "نصب linux"
       open: "باز کردن"; ask: "پرسیدن"; askInstallLinux: "از عامل بپرسید · نصب linux"; askInstallAgent: "از عامل بپرسید · نصب یک عامل"
       askAgent: (bin, text) => "از ${bin} بپرسید: ${text}"
+      webSearch: (q) => "جستجو در وب: ${q}"
+      openSite: (q) => "باز کردن سایت: ${q}"
       call: "تماس"
     }
     ko {
@@ -166,6 +196,8 @@ panel "app drawer" {
       settings: "설정"; turnOn: "사용"; pause: "일시중지"; installing: "설치 중…"; installLinux: "linux 설치"
       open: "열기"; ask: "묻기"; askInstallLinux: "에이전트에게 묻기 · linux 설치"; askInstallAgent: "에이전트에게 묻기 · 에이전트 설치"
       askAgent: (bin, text) => "${bin}에게 묻기: ${text}"
+      webSearch: (q) => "웹 검색: ${q}"
+      openSite: (q) => "${q} 열기"
       call: "전화"
     }
     pl {
@@ -175,6 +207,8 @@ panel "app drawer" {
       settings: "ustawienia"; turnOn: "włącz"; pause: "wstrzymaj"; installing: "instalowanie…"; installLinux: "zainstaluj linux"
       open: "otwórz"; ask: "zapytaj"; askInstallLinux: "zapytaj agenta · zainstaluj linux"; askInstallAgent: "zapytaj agenta · zainstaluj go"
       askAgent: (bin, text) => "zapytaj ${bin}: ${text}"
+      webSearch: (q) => "szukaj w internecie: ${q}"
+      openSite: (q) => "otwórz ${q}"
       call: "zadzwoń"
     }
     th {
@@ -184,6 +218,8 @@ panel "app drawer" {
       settings: "การตั้งค่า"; turnOn: "เปิด"; pause: "หยุดชั่วคราว"; installing: "กำลังติดตั้ง…"; installLinux: "ติดตั้ง linux"
       open: "เปิด"; ask: "ถาม"; askInstallLinux: "ถามเอเจนต์ · ติดตั้ง linux"; askInstallAgent: "ถามเอเจนต์ · ติดตั้งเอเจนต์ก่อน"
       askAgent: (bin, text) => "ถาม ${bin}: ${text}"
+      webSearch: (q) => "ค้นหาเว็บ: ${q}"
+      openSite: (q) => "เปิด ${q}"
       call: "โทร"
     }
     cs {
@@ -193,6 +229,8 @@ panel "app drawer" {
       settings: "nastavení"; turnOn: "zapnout"; pause: "pozastavit"; installing: "instaluje se…"; installLinux: "nainstalovat linux"
       open: "otevřít"; ask: "zeptat se"; askInstallLinux: "zeptat se agenta · nainstalovat linux"; askInstallAgent: "zeptat se agenta · nainstalovat ho"
       askAgent: (bin, text) => "zeptat se ${bin}: ${text}"
+      webSearch: (q) => "hledat na webu: ${q}"
+      openSite: (q) => "otevřít ${q}"
       call: "volat"
     }
     hu {
@@ -202,6 +240,8 @@ panel "app drawer" {
       settings: "beállítások"; turnOn: "bekapcsolás"; pause: "szüneteltetés"; installing: "telepítés…"; installLinux: "a linux telepítése"
       open: "megnyitás"; ask: "kérdezés"; askInstallLinux: "ügynök kérdezése · a linux telepítése"; askInstallAgent: "ügynök kérdezése · telepítsen egyet"
       askAgent: (bin, text) => "${bin} kérdezése: ${text}"
+      webSearch: (q) => "keresés a weben: ${q}"
+      openSite: (q) => "${q} megnyitása"
       call: "hívás"
     }
     ro {
@@ -211,6 +251,8 @@ panel "app drawer" {
       settings: "setări"; turnOn: "activează"; pause: "întrerupe"; installing: "se instalează…"; installLinux: "instalează linux"
       open: "deschide"; ask: "întreabă"; askInstallLinux: "întreabă un agent · instalează linux"; askInstallAgent: "întreabă un agent · instalează unul"
       askAgent: (bin, text) => "întreabă ${bin}: ${text}"
+      webSearch: (q) => "caută pe web: ${q}"
+      openSite: (q) => "deschide ${q}"
       call: "apelează"
     }
     nl {
@@ -220,6 +262,8 @@ panel "app drawer" {
       settings: "instellingen"; turnOn: "aanzetten"; pause: "onderbreken"; installing: "installeren…"; installLinux: "linux installeren"
       open: "openen"; ask: "vragen"; askInstallLinux: "vraag een agent · installeer linux"; askInstallAgent: "vraag een agent · installeer er een"
       askAgent: (bin, text) => "vraag ${bin}: ${text}"
+      webSearch: (q) => "zoek op internet: ${q}"
+      openSite: (q) => "open ${q}"
       call: "bellen"
     }
   }
