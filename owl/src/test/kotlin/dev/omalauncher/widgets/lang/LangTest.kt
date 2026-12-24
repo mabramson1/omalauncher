@@ -1650,6 +1650,14 @@ class LangTest {
         assertTrue(compileError(src.replace("owl: 33", "owl: 32")).contains("android.acceleration needs owl 33"))
     }
 
+    @Test fun webSearchSendsTheQuery() {
+        val p = Compiler.compile("widget {\n meta { owl: 36 }\n onTap: webSearch(\"weather tomorrow\")\n Text { text: 1 }\n}")
+        val host = TestHost(p)
+        p.onTap!!.run(Env.root(host), emptyList())
+        assertEquals(listOf("webSearch weather tomorrow"), host.actions)
+        assertTrue(compileError("widget {\n meta { owl: 35 }\n onTap: webSearch(\"weather\")\n Text { text: 1 } }").contains("needs owl 36"))
+    }
+
     @Test fun androidWifi() {
         val src = "widget {\n meta { owl: 36 }\n source w = android.wifi\n Text { text: w.connected ? \"\${w.signal} bars\" : \"off\" } }"
         val p = Compiler.compile(src)

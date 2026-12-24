@@ -2,7 +2,7 @@
 
 Part of the widget docs: README.md, one folder up, comes first, and paths here are from the widgets folder.
 
-`meta { owl: N }` is the language version a file needs; this launcher has 33, and without `meta` it's 1. Declare
+`meta { owl: N }` is the language version a file needs; this launcher has 36, and without `meta` it's 1. Declare
 the highest level of what the file uses: using something from a later level than the file declares is an error,
 and a launcher older than the level says "update the launcher" instead of failing on what it doesn't know. Declaring
 higher than the file needs only shuts out older launchers: a store widget at the lowest level that works reaches the most phones.
@@ -58,3 +58,4 @@ higher than the file needs only shuts out older launchers: a store widget at the
 - **35**: `launcher("notifications")` and `launcher("quick-settings")`, which open Android's panels
 - **36**: `picture`, `largeIcon` and `messages` on the items of `android.notifications`: the images the shade draws, for `Image { src: i.picture }`, and a conversation's messages
 - **36**: `android.wifi`: whether the Wi-Fi radio is on and connected, and the network's signal in 0 to 4 bars and in dBm
+- **36**: `webSearch(query)`, Android's own web search in the app the phone searches with

@@ -2,7 +2,9 @@ panel "app drawer" {
   // The app drawer: swiping up on home opens it, above the prompt bar. It's a panel like any other, so it's yours to
   // change: ask your agent to edit it, or pick another panel in settings › gestures. .stock-drawer.owl next to it is
   // this file as the launcher ships it, kept up to date: compare the two to see what changed in a newer launcher.
-  meta { description: "The launcher's app drawer, written in owl: your apps by kind, search as you type in the prompt bar across apps, contacts and calendar, and each app's long-press menu"; version: "1.11"; license: "MIT"; category: "system"; owl: 34 }
+  meta { description: "The launcher's app drawer, written in owl: your apps by kind, search as you type in the prompt bar across apps, contacts and calendar, the web when no app matches, and each app's long-press menu"; version: "1.12"; license: "MIT"; category: "system"; owl: 36 }
+  // A magnifier, the search-the-web row's icon; currentColor takes the tint.
+  asset search = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMCAyYTggOCAwIDEgMCA0LjkgMTQuMzJsNC4zOSA0LjM5YTEgMSAwIDAgMCAxLjQyLTEuNDJsLTQuMzktNC4zOUE4IDggMCAwIDAgMTAgMnptMCAyYTYgNiAwIDEgMSAwIDEyIDYgNiAwIDAgMSAwLTEyeiIvPjwvc3ZnPg=="
   // The launcher's gear, as its settings buttons draw it; currentColor takes the accent.
   asset gear = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNMTkuMTQsMTIuOTRjMC4wNCwtMC4zIDAuMDYsLTAuNjEgMC4wNiwtMC45NGMwLC0wLjMyIC0wLjAyLC0wLjY0IC0wLjA3LC0wLjk0bDIuMDMsLTEuNThjMC4xOCwtMC4xNCAwLjIzLC0wLjQxIDAuMTIsLTAuNjFsLTEuOTIsLTMuMzJjLTAuMTIsLTAuMjIgLTAuMzcsLTAuMjkgLTAuNTksLTAuMjJsLTIuMzksMC45NmMtMC41LC0wLjM4IC0xLjAzLC0wLjcgLTEuNjIsLTAuOTRMMTQuNCwyLjgxYy0wLjA0LC0wLjI0IC0wLjI0LC0wLjQxIC0wLjQ4LC0wLjQxaC0zLjg0Yy0wLjI0LDAgLTAuNDMsMC4xNyAtMC40NywwLjQxTDkuMjUsNS4zNUM4LjY2LDUuNTkgOC4xMiw1LjkyIDcuNjMsNi4yOUw1LjI0LDUuMzNjLTAuMjIsLTAuMDggLTAuNDcsMCAtMC41OSwwLjIyTDIuNzQsOC44N0MyLjYyLDkuMDggMi42Niw5LjM0IDIuODYsOS40OGwyLjAzLDEuNThDNC44NCwxMS4zNiA0LjgsMTEuNjkgNC44LDEyczAuMDIsMC42NCAwLjA3LDAuOTRsLTIuMDMsMS41OGMtMC4xOCwwLjE0IC0wLjIzLDAuNDEgLTAuMTIsMC42MWwxLjkyLDMuMzJjMC4xMiwwLjIyIDAuMzcsMC4yOSAwLjU5LDAuMjJsMi4zOSwtMC45NmMwLjUsMC4zOCAxLjAzLDAuNyAxLjYyLDAuOTRsMC4zNiwyLjU0YzAuMDUsMC4yNCAwLjI0LDAuNDEgMC40OCwwLjQxaDMuODRjMC4yNCwwIDAuNDQsLTAuMTcgMC40NywtMC40MWwwLjM2LC0yLjU0YzAuNTksLTAuMjQgMS4xMywtMC41NiAxLjYyLC0wLjk0bDIuMzksMC45NmMwLjIyLDAuMDggMC40NywwIDAuNTksLTAuMjJsMS45MiwtMy4zMmMwLjEyLC0wLjIyIDAuMDcsLTAuNDcgLTAuMTIsLTAuNjFMMTkuMTQsMTIuOTR6TTEyLDE1LjZjLTEuOTgsMCAtMy42LC0xLjYyIC0zLjYsLTMuNnMxLjYyLC0zLjYgMy42LC0zLjZzMy42LDEuNjIgMy42LDMuNlMxMy45OCwxNS42IDEyLDE1LjZ6Ii8+PC9zdmc+"
   // A shopping bag with a sparkle cut out of it, the app store tile's icon; currentColor takes the tint.
@@ -17,6 +19,8 @@ panel "app drawer" {
       settings: "settings"; turnOn: "turn on"; pause: "pause"; installing: "installing…"; installLinux: "install linux"
       open: "open"; ask: "ask"; askInstallLinux: "ask an agent · install linux"; askInstallAgent: "ask an agent · install one"
       askAgent: (bin, text) => "ask ${bin}: ${text}"
+      webSearch: (q) => "search the web: ${q}"
+      openSite: (q) => "open ${q}"
       call: "call"
     }
     id {
@@ -262,10 +266,13 @@ panel "app drawer" {
   let events = searching && cal.granted ? take(rank(cal.events.map(e => merge(e, {name: e.title})), typed), 3) : []
   // Enter opens the best match when it names an app well, as the bar does; anything else, a prompt of more lines among it, goes to the agent.
   let opens = len(hits) > 0 && strongMatch(hits[0], typed)
-  // What Enter acts on: a result by its place in hits, or -1 for the ask row.
+  // What's typed names a site (a domain, an IP address or localhost, with its port and path if it has them), to open as it is.
+  let isSite = !opens && match(lower(typed), "^(?:https?://)?(?:(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]*[\\p{L}\\p{N}])?\\.)+(?:[\\p{L}]{2,}|xn--[\\p{L}\\p{N}-]+)|(?:\\d{1,3}\\.){3}\\d{1,3}|localhost)(?::\\d+)?(?:[/?#]\\S*)?$") != null
+  let siteUrl = isSite ? (startsWith(lower(typed), "http://") || startsWith(lower(typed), "https://") ? typed : "https://" + typed) : ""
+  // What Enter acts on: a result by its place in hits, or -1 for the site the text names or the ask row.
   let chosen = pick ?? (opens ? 0 : -1)
   let agent = ag.default
-  // With a keyboard: Up and Tab move the pick away from the bar, Down and Shift+Tab back; the ask row sits lowest.
+  // With a keyboard: Up and Tab move the pick away from the bar, Down and Shift+Tab back; the site or ask row sits lowest.
   onKey: {
     if searching {
       pick = clamp(chosen + (value == "up" || value == "tab" ? 1 : -1), -1, len(hits) - 1)
@@ -278,12 +285,16 @@ panel "app drawer" {
   // How much the drawer covers home: near-opaque, as home's widgets showing through make the icons hard to read.
   opacity: 0.97
   // keyboard: false (with owl: 15 in meta) leaves the keyboard down as the drawer opens, until the bar is tapped.
-  enter: searching ? (chosen >= 0 ? "▸ " + str.open : "⏎ " + str.ask) : ""
+  enter: searching ? (chosen >= 0 || isSite ? "▸ " + str.open : "⏎ " + str.ask) : ""
   // An empty bar's Enter does nothing, as on home.
   onSubmit: {
     if searching {
       if chosen >= 0 {
         open(hits[chosen].key)
+      } else if isSite {
+        let u = siteUrl
+        close()
+        url(u)
       } else if !linux {
         launcher("linux")
       } else {
@@ -522,13 +533,44 @@ panel "app drawer" {
         }
       }
     }
+    // When what's typed names no app: search the web, or open the site it names. The agent keeps the line below.
+    Row {
+      visible: searching && !opens
+      fill: width
+      gap: 8
+      padding: [12, 10]
+      radius: 16 * corners
+      onTap: {
+        let q = typed
+        close()
+        webSearch(q)
+      }
+      Image { src: search; size: 16; tint: accent }
+      Text { text: str.webSearch(typed); color: foreground; maxLines: 1; weight: 1 }
+    }
+    Row {
+      visible: isSite
+      fill: width
+      gap: 8
+      padding: [12, 10]
+      radius: 16 * corners
+      border: chosen == -1 ? 2 : 0
+      borderColor: accent
+      onTap: {
+        let u = siteUrl
+        close()
+        url(u)
+      }
+      Text { text: "↗"; color: chosen == -1 ? accent : muted }
+      Text { text: str.openSite(typed); color: chosen == -1 ? foreground : muted; maxLines: 1; weight: 1 }
+    }
     // The one line above the bar that sends what's typed to the agent; outlined when that's what Enter does.
     Row {
       visible: searching
       fill: width
       gap: 4
       padding: [12, 10]
-      border: chosen == -1 ? 2 : 0
+      border: chosen == -1 && !isSite ? 2 : 0
       borderColor: accent
       radius: 16 * corners
       onTap: {
@@ -540,10 +582,10 @@ panel "app drawer" {
           ask(typed)
         }
       }
-      if pixelIcons { Image { src: "pixel:enter"; size: 18; tint: chosen == -1 ? accent : muted } } else { Text { text: "⏎"; color: chosen == -1 ? accent : muted } }
+      if pixelIcons { Image { src: "pixel:enter"; size: 18; tint: chosen == -1 && !isSite ? accent : muted } } else { Text { text: "⏎"; color: chosen == -1 && !isSite ? accent : muted } }
       Text {
         text: !linux ? str.askInstallLinux : agent == null ? str.askInstallAgent : str.askAgent(agent.bin, typed)
-        color: chosen == -1 ? foreground : muted
+        color: chosen == -1 && !isSite ? foreground : muted
         maxLines: 1
         weight: 1
       }

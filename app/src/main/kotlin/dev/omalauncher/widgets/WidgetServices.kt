@@ -58,6 +58,7 @@ import dev.omalauncher.net.LocalNetwork
 import dev.omalauncher.net.openHttp
 import dev.omalauncher.net.pin
 import dev.omalauncher.system.openUrl
+import dev.omalauncher.system.webSearch
 import dev.omalauncher.system.readUpTo
 import dev.omalauncher.widgets.lang.STORE_APP
 import dev.omalauncher.widgets.lang.sha256Hex
@@ -719,6 +720,7 @@ class WidgetServices(
         when (name) {
             "terminal" -> runtime.terminal("$arg; exec bash", args.getOrNull(1)?.toString() ?: arg.substringBefore(' '))
             "app" -> runtime.launchApp(arg)
+            "webSearch" -> if (!context.webSearch(arg)) Toast.makeText(context, context.getString(R.string.widgets_no_search), Toast.LENGTH_SHORT).show()
             "url" -> if (!context.openUrl(arg)) Toast.makeText(context, context.getString(R.string.widgets_no_app_opens, arg), Toast.LENGTH_SHORT).show()
             "launcher" -> launcherAction?.invoke(arg)
             "media" -> media.control(arg, args.getOrNull(1))

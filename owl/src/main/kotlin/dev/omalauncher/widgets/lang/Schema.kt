@@ -149,7 +149,7 @@ internal val SINCE =
         mapOf("pixelIcons" to 34) +
         mapOf(PANEL_BAR to 35) +
         listOf("android.orb", "orb", "launcher(\"notifications\")", "launcher(\"quick-settings\")").associateWith { 35 } +
-        mapOf("android.wifi" to 36)
+        listOf("android.wifi", "webSearch").associateWith { 36 }
 
 const val STORE_APP = "launcher:store"
 
