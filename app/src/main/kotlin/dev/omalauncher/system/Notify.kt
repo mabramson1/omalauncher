@@ -15,12 +15,14 @@ fun Context.postNotification(
     title: String,
     text: String?,
     tap: PendingIntent? = null,
+    openIntent: Intent = Intent(this, MainActivity::class.java),
 ): Boolean {
     val nm = getSystemService(NotificationManager::class.java)
     if (!nm.areNotificationsEnabled()) return false
     nm.createNotificationChannel(NotificationChannel(channel, channelName, NotificationManager.IMPORTANCE_DEFAULT))
     if (nm.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE) return false
-    val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    val id = NotificationIds.next()
+    val open = PendingIntent.getActivity(this, id, openIntent, PendingIntent.FLAG_IMMUTABLE)
     val n =
         Notification
             .Builder(this, channel)
@@ -31,7 +33,7 @@ fun Context.postNotification(
             .setContentIntent(tap ?: open)
             .setAutoCancel(true)
             .build()
-    nm.notify(channel, NotificationIds.next(), n)
+    nm.notify(channel, id, n)
     return true
 }
 
@@ -48,4 +50,5 @@ private object NotificationIds {
 fun Context.postLinuxNotification(
     title: String,
     text: String?,
-) = postNotification("linux", getString(R.string.linux_notify_channel), title, text)
+    openIntent: Intent = Intent(this, MainActivity::class.java),
+) = postNotification("linux", getString(R.string.linux_notify_channel), title, text, openIntent = openIntent)

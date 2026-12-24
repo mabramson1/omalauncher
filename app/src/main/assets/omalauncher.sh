@@ -40,9 +40,9 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
        omalauncher steps          {today, since}: the steps walked today, counted
                                   from since, in Unix seconds (midnight, or when
                                   the launcher started counting that day)
-       omalauncher notify <title> [text]
+       omalauncher notify [--app <file>] <title> [text]
                                   a notification on the phone (tapped, it opens
-                                  the home screen); prints nothing
+                                  the home screen, or that owl app); prints nothing
        omalauncher share <file>...
                                   Android's share sheet for the files, for the
                                   user to pick an app; prints nothing
@@ -239,10 +239,10 @@ case $1 in
   -h | --help | help) usage help ;;
   --version) set -- version ;;
 esac
-# No command has options yet: one given is refused, so adding some later breaks no script.
 cmd=$1
 shift
 words=()
+notify_app=
 while [ $# -gt 0 ]; do
   case $1 in
     --)
@@ -251,6 +251,29 @@ while [ $# -gt 0 ]; do
       break
       ;;
     -h | --help) usage help ;;
+    --app)
+      if [ "$cmd" != notify ]; then
+        echo "omalauncher: $cmd has no option $1 (put -- before a word that starts with -)" >&2
+        exit 2
+      fi
+      if [ $# -lt 2 ] || [ -z "$2" ]; then
+        echo "omalauncher: notify: --app needs a file name" >&2
+        exit 2
+      fi
+      notify_app=$2
+      shift
+      ;;
+    --app=*)
+      if [ "$cmd" != notify ]; then
+        echo "omalauncher: $cmd has no option $1 (put -- before a word that starts with -)" >&2
+        exit 2
+      fi
+      notify_app=${1#*=}
+      if [ -z "$notify_app" ]; then
+        echo "omalauncher: notify: --app needs a file name" >&2
+        exit 2
+      fi
+      ;;
     -?*)
       echo "omalauncher: $cmd has no option $1 (put -- before a word that starts with -)" >&2
       exit 2
@@ -267,7 +290,14 @@ case $1 in
   sms) [ $# -le 2 ] || { [ $# -ge 4 ] && [ "$2" = send ]; } || usage ;;
   calls) [ $# -le 2 ] || usage ;;
   airpods) [ $# -le 3 ] || usage ;;
-  notify) [ $# -ge 2 ] && [ $# -le 3 ] && [ -n "$2" ] || usage ;;
+  notify)
+    [ $# -ge 2 ] && [ $# -le 3 ] && [ -n "$2" ] || usage
+    if [ -n "$notify_app" ]; then
+      set -- notify --app "$notify_app" "${@:2}"
+    elif [ "$2" = --app ] || [ "$2" = -- ]; then
+      set -- notify -- "${@:2}"
+    fi
+    ;;
   share)
     [ $# -ge 2 ] || usage
     args=(share)
