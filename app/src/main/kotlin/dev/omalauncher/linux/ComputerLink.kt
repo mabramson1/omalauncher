@@ -717,8 +717,14 @@ class ComputerLink(
     private var process: Process? = null
     private var supervisor: Thread? = null
 
+    private val wantedLock = Object()
+
     @Volatile
     private var wanted = false
+        set(value) {
+            field = value
+            synchronized(wantedLock) { wantedLock.notifyAll() }
+        }
 
     @MainThread
     private fun update() {
@@ -742,10 +748,7 @@ class ComputerLink(
     private fun supervise() {
         var backoff = 1000L
         while (true) {
-            if (!wanted) {
-                Thread.sleep(500)
-                continue
-            }
+            synchronized(wantedLock) { while (!wanted) wantedLock.wait() }
             val started = System.currentTimeMillis()
             val code =
                 runCatching {

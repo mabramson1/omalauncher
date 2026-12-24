@@ -8,6 +8,7 @@ import android.os.StrictMode
 import dev.omalauncher.backup.Backup
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.system.StartedActivities
+import dev.omalauncher.system.PowerSaver
 import dev.omalauncher.widgets.lang.MeshKernels
 import dev.omalauncher.widgets.render.NativeMeshKernel
 
@@ -22,6 +23,7 @@ class App : Application() {
             StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectDiskReads().detectDiskWrites().detectCustomSlowCalls().penaltyLog().build())
         }
         MeshKernels.kernel = NativeMeshKernel
+        PowerSaver.start(this)
     }
 
     override fun attachBaseContext(base: Context) {
