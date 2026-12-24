@@ -124,7 +124,7 @@ internal fun tileRow(
 ) = with(density) { (cellH - gap).toDp() } - TilePad * 2
 
 @Composable
-internal fun BoxWithConstraintsScope.showsLabel() = showsLabel(maxHeight, LocalTileRow.current)
+internal fun BoxWithConstraintsScope.showsLabel() = LauncherStyle.appNames && showsLabel(maxHeight, LocalTileRow.current)
 
 internal fun showsLabel(
     height: Dp,

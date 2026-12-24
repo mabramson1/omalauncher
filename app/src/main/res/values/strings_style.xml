@@ -252,4 +252,5 @@
     <string name="gestures_split_shade">notifications left · quick settings right</string>
     <string name="gestures_notifications">notifications</string>
     <string name="gestures_quick_settings">quick settings</string>
+    <string name="style_app_names">app names</string>
 </resources>
