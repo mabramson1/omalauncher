@@ -73,7 +73,7 @@ internal class WidgetImages(
         if (src.startsWith("icon:")) return services.launcherIcon(src.removePrefix("icon:"))?.let { WidgetImage.Raster(it) }
         if (src.startsWith("mask:")) return services.launcherMask(src.removePrefix("mask:"))?.let { WidgetImage.Raster(it) }
         if (src.startsWith("pixel:")) return services.pixelIcon(src.removePrefix("pixel:"))?.let { WidgetImage.Pixels(it) }
-        if (src.startsWith("media:") || src.startsWith("notification:")) {
+        if (src.startsWith("media:") || src.startsWith(NotificationPictures.PREFIX)) {
             val art = services.androidImage(src) ?: return null
             arts[src]?.takeIf { it.first === art }?.let { return it.second }
             return WidgetImage.Raster(art.asImageBitmap()).also { arts[src] = art to it }
