@@ -73,10 +73,10 @@ internal class WidgetImages(
         if (src.startsWith("icon:")) return services.launcherIcon(src.removePrefix("icon:"))?.let { WidgetImage.Raster(it) }
         if (src.startsWith("mask:")) return services.launcherMask(src.removePrefix("mask:"))?.let { WidgetImage.Raster(it) }
         if (src.startsWith("pixel:")) return services.pixelIcon(src.removePrefix("pixel:"))?.let { WidgetImage.Pixels(it) }
-        if (src.startsWith("media:")) {
+        if (src.startsWith("media:") || src.startsWith("notification:")) {
             val art = services.androidImage(src) ?: return null
-            mediaArt?.takeIf { it.first === art }?.let { return it.second }
-            return WidgetImage.Raster(art.asImageBitmap()).also { mediaArt = art to it }
+            arts[src]?.takeIf { it.first === art }?.let { return it.second }
+            return WidgetImage.Raster(art.asImageBitmap()).also { arts[src] = art to it }
         }
         used[src] = android.os.SystemClock.uptimeMillis()
         if (src !in requests) {
@@ -125,7 +125,10 @@ internal class WidgetImages(
     }
 
     /** Main thread only. */
-    private var mediaArt: Pair<Bitmap, WidgetImage.Raster>? = null
+    private val arts =
+        object : LinkedHashMap<String, Pair<Bitmap, WidgetImage.Raster>>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: Map.Entry<String, Pair<Bitmap, WidgetImage.Raster>>) = size > MAX_ARTS
+        }
 
     private var checked = 0L
 
@@ -210,6 +213,8 @@ internal class WidgetImages(
         private const val STREAM_RECHECK_MS = 1_000L
 
         private const val MAX_IMAGES = 64
+
+        private const val MAX_ARTS = 24
 
         private const val ANIMATED_LEVEL = 31
 

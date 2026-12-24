@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Build
 import android.os.UserHandle
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import dev.omalauncher.widgets.lang.textOrNull
 
 class Notifications(
@@ -35,6 +37,16 @@ class Notifications(
     private val worker = Dispatchers.Default.limitedParallelism(1)
 
     private val labels = AppLabels(context)
+
+    private val bitmaps = ConcurrentHashMap<String, Bitmap>()
+
+    private val pictures = HashMap<String, Pair<List<Any?>, String>>()
+
+    private val seen = HashSet<String>()
+
+    private var pictureSerial = 0
+
+    fun art(src: String): Bitmap? = bitmaps[src]
 
     private fun shown(): List<StatusBarNotification> {
         val listener = MediaListener.connected ?: return emptyList()
@@ -56,6 +68,7 @@ class Notifications(
     fun value(): Value {
         val available = media.granted && MediaListener.connected != null
         val shown = if (available) shown() else emptyList()
+        seen.clear()
         val items =
             shown.take(MAX_ITEMS).map { sbn ->
                 val kind = profile(sbn.user)
@@ -68,12 +81,17 @@ class Notifications(
                         "icon" to Str("app:" + sbn.packageName + (kind?.let { "@$it" } ?: "")),
                         "title" to Str(title(sbn).orEmpty()),
                         "text" to Str(text(sbn).orEmpty()),
+                        "picture" to (picture(sbn.key, "picture", bitmap(sbn, Notification.EXTRA_PICTURE))?.let(::Str) ?: Null),
+                        "largeIcon" to (picture(sbn.key, "large", largeIcon(sbn))?.let(::Str) ?: Null),
+                        "messages" to Lst(said(sbn).takeLast(MAX_MESSAGES).map(::message)),
                         "time" to Num(Math.floor(sbn.postTime / 1000.0)),
                         "clearable" to bool(sbn.isClearable),
                         "actions" to Lst(actions(sbn).map(::action)),
                     ),
                 )
             }
+        pictures.keys.retainAll(seen)
+        bitmaps.keys.retainAll(pictures.values.mapTo(HashSet()) { it.second })
         return Obj(mapOf("available" to bool(available), "count" to Num(shown.size.toDouble()), "items" to Lst(items)))
     }
 
@@ -90,7 +108,7 @@ class Notifications(
     fun messages(): List<Incoming> =
         shown().mapNotNull { sbn ->
             if (sbn.packageName == context.packageName) return@mapNotNull null
-            val said = if (Build.VERSION.SDK_INT >= 30) runCatching { Notification.MessagingStyle.Message.getMessagesFromBundleArray(sbn.notification.extras.getParcelableArray(Notification.EXTRA_MESSAGES)) }.getOrNull().orEmpty() else emptyList()
+            val said = said(sbn)
             if (said.isEmpty() && sbn.notification.category != Notification.CATEGORY_MESSAGE) return@mapNotNull null
             val last = said.lastOrNull()
             val sender = last?.senderPerson
@@ -100,12 +118,52 @@ class Notifications(
             Incoming(sbn.key, labels[sbn.packageName], from, group(sbn), text, last?.timestamp?.takeIf { it > 0 } ?: sbn.postTime, actions(sbn).any(::replies))
         }
 
+    private fun said(sbn: StatusBarNotification): List<Notification.MessagingStyle.Message> =
+        if (Build.VERSION.SDK_INT < 30) emptyList() else runCatching { Notification.MessagingStyle.Message.getMessagesFromBundleArray(sbn.notification.extras.getParcelableArray(Notification.EXTRA_MESSAGES)) }.getOrNull().orEmpty()
+
+    private fun message(m: Notification.MessagingStyle.Message) =
+        Obj(mapOf("sender" to Str(m.senderPerson?.name?.toString().orEmpty()), "text" to Str(m.text?.toString().orEmpty()), "time" to Num(Math.floor(m.timestamp / 1000.0))))
+
     private fun me(sbn: StatusBarNotification): Person? = runCatching { sbn.notification.extras.getParcelable<Person>(Notification.EXTRA_MESSAGING_PERSON) }.getOrNull()
 
     private fun Person.isSame(other: Person?) = other != null && name?.toString() == other.name?.toString() && key == other.key
 
     private fun group(sbn: StatusBarNotification): String? =
         (extra(sbn, Notification.EXTRA_CONVERSATION_TITLE) ?: title(sbn))?.takeIf { runCatching { sbn.notification.extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) }.getOrDefault(false) }
+
+    private fun largeIcon(sbn: StatusBarNotification): Bitmap? = bitmap(sbn, Notification.EXTRA_LARGE_ICON) ?: bitmap(sbn, Notification.EXTRA_LARGE_ICON_BIG)
+
+    private fun bitmap(
+        sbn: StatusBarNotification,
+        name: String,
+    ): Bitmap? =
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 33) {
+                sbn.notification.extras.getParcelable(name, Bitmap::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                sbn.notification.extras.getParcelable<Bitmap>(name)
+            }
+        }.getOrNull()
+
+    private fun picture(
+        key: String,
+        kind: String,
+        bitmap: Bitmap?,
+    ): String? {
+        val field = "$key\u0000$kind"
+        seen += field
+        if (bitmap == null) {
+            pictures.remove(field)
+            return null
+        }
+        val id = listOf<Any?>(bitmap.width, bitmap.height, bitmap.byteCount, bitmap.generationId)
+        pictures[field]?.let { (was, src) -> if (was == id) return src }
+        val src = "notification:${++pictureSerial}"
+        pictures[field] = id to src
+        bitmaps[src] = bitmap
+        return src
+    }
 
     private fun actions(sbn: StatusBarNotification): List<Notification.Action> = sbn.notification.actions.orEmpty().toList()
 
@@ -187,5 +245,6 @@ class Notifications(
 
     companion object {
         private const val MAX_ITEMS = 50
+        private const val MAX_MESSAGES = 25
     }
 }
