@@ -128,7 +128,7 @@ class KeyboardBridge(
         for (cp in text.codePoints().toArray()) {
             val mapped = if (cp <= 0xffff) KeyNames.forChar(cp.toChar()) else null
             if (mapped == null) {
-                if (!Character.isISOControl(cp)) target?.typeCodePoint(cp) ?: wm.server.postInput { typeCodePoint(cp) }
+                if (!Character.isISOControl(cp)) target?.typeCodePoint(cp) ?: wm.server.postInput { insert(cp) }
                 continue
             }
             val (code, shift) = mapped
@@ -255,7 +255,13 @@ class KeyboardBridge(
     }
 
     fun composing(text: CharSequence) {
-        target?.composing(text)
+        val t = target
+        if (t != null) {
+            t.composing(text)
+            return
+        }
+        if (wm.focused == null) return
+        wm.server.postInput { preedit(text.toString()) }
     }
 }
 

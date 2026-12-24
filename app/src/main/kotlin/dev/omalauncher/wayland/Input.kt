@@ -95,6 +95,20 @@ class Input(
         return textInputsOf(surface.client).firstNotNullOfOrNull { it.cursor }
     }
 
+    private fun textInput(): TextInput? {
+        val focus = keyboardFocus ?: return null
+        return textInputsOf(focus.client).firstOrNull { it.active }
+    }
+
+    fun preedit(text: String) {
+        textInput()?.preedit(text.ifEmpty { null })
+    }
+
+    fun insert(codePoint: Int) {
+        val input = textInput()
+        if (input != null) input.commit(String(Character.toChars(codePoint))) else typeCodePoint(codePoint)
+    }
+
     private fun pointersOf(client: Client) = client.all(PointerResource::class.java)
 
     fun setKeyboardFocus(surface: Surface?) {
@@ -123,6 +137,7 @@ class Input(
         code: Int,
         pressed: Boolean,
     ) {
+        if (pressed) textInput()?.preedit(null)
         if (pressed && !pressedKeys.add(code)) return
         if (!pressed && !pressedKeys.remove(code)) return
         val focus = keyboardFocus ?: return
