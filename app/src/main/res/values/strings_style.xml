@@ -253,4 +253,6 @@
     <string name="gestures_notifications">notifications</string>
     <string name="gestures_quick_settings">quick settings</string>
     <string name="style_app_names">app names</string>
+    <!-- The page home opens on; the options are page numbers. -->
+    <string name="style_home_page">opens on page</string>
 </resources>
