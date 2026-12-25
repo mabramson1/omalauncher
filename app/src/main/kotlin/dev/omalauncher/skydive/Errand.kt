@@ -115,6 +115,7 @@ internal class Errand(
         var same: Pair<Int, List<String>>? = null
         var before: IntArray? = null
         var pointed = false
+        var paid = false
         var turn = -1
         val aim = Aim()
         while (true) {
@@ -126,7 +127,8 @@ internal class Errand(
             if (turn >= mostTurns(s) || now() - began > mostTime(s)) break
             if (s.dark) return End(How.Stuck, "the screen can't be read")
             val unmoved = before?.let { a -> s.shot?.glimpse?.let { Frames.same(a, it) } } == true
-            if (pointed && unmoved) history += MISSED
+            if (pointed && unmoved) history += if (paid) PAID else MISSED
+            paid = false
             before = s.shot?.glimpse
             val first = maybe && turn == 0
             val plan = foretold ?: ask(goal, lately, history, s, first, careful)
@@ -165,8 +167,8 @@ internal class Errand(
                             }
                             val label = line.label?.takeUnless { s.playing }
                             var why = if (hidden && !s.playing && label == null && hands.unnamed(words, v)) UNNAMED else inTurn { hands.step(words, v, later = steps > 0, label = label) }
-                            if (why?.startsWith(Spot.ASKS) == true) {
-                                val risk = why.removePrefix(Spot.ASKS)
+                            val risk = why?.takeIf { it.startsWith(Spot.ASKS) }?.removePrefix(Spot.ASKS)
+                            if (risk != null) {
                                 val asks = now()
                                 val yes = allowed(risk).also { began += now() - asks } ?: return End(How.Asks, "whether to \"$risk\"; they haven't answered yet.", risk)
                                 if (!yes) return End(How.Declined, "the user said no to \"$risk\"; don't do it")
@@ -177,6 +179,10 @@ internal class Errand(
                                 did += shown
                                 history += shown
                                 log.did(shown)
+                                if (risk != null && Approvals.kindOf(risk) == Approvals.Kind.Pay) {
+                                    paid = true
+                                    if (!hands.wentThrough(risk)) history += PAID
+                                }
                             } else {
                                 if (why != Hands.LOOK_FIRST) {
                                     history += "$shown (didn't work: $why)"
@@ -283,6 +289,8 @@ internal class Errand(
         private const val HIDDEN_TURNS = 80
         private const val MAX_GAME_MS = 15 * 60_000L
         private const val MISSED = "(nothing on the screen changed after that: it missed; look again where the thing really is)"
+        private const val PAID =
+            "(the user allowed that and it was pressed once; the screen just hasn't changed yet. Never press it a second time: wait for what comes, and if nothing does, say STUCK and that it isn't clear whether it went through)"
         private val POINTED = Regex("(?:tap|hold|swipe|drag) \\d+ \\d+.*")
         private val PLACED = setOf("tap", "hold", "swipe", "drag")
         private const val SAME_PLACE = 0.04f

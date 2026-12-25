@@ -251,6 +251,20 @@ internal class Hands(
         }
     }
 
+    suspend fun wentThrough(label: String): Boolean {
+        val until = now() + THROUGH_MS
+        while (true) {
+            val v = read()
+            if (v == null || Listing.bare(v)) {
+                sleep(UNSEEN_MS)
+                return true
+            }
+            if (v.nodes.none { n -> n.click && !n.disabled && n.said.any { it.contains(label, ignoreCase = true) } }) return true
+            if (now() >= until) return false
+            sleep(REPLAY_STEP_MS)
+        }
+    }
+
     private fun says(
         v: ScreenView,
         text: String,
@@ -735,6 +749,8 @@ internal class Hands(
         private const val NOT_THERE = "the next button isn't on the screen"
         private const val SIGHT_EDGE = 640
         private const val COMES_MS = 2_500L
+        private const val THROUGH_MS = 8_000L
+        private const val UNSEEN_MS = 3_000L
         private const val SURE = 4
         private const val NEAR_MISS = 0.05f
         private const val CLEARLY = 1.6f

@@ -405,6 +405,29 @@ class ErrandTest {
         assertTrue("second screen" in asked[0].instruction)
     }
 
+    @Test fun aSlowCheckoutIsWaitedForInsteadOfPaidTwice() {
+        yes = true
+        phone.nodes = listOf(button("Place order"), words("Total $4.50"))
+        answers += listOf("tap Place order")
+        answers += listOf("DONE ordered")
+        phone.onRead = { if (questions.isNotEmpty() && clock > 5_000) nodes = listOf(button("Track"), words("Order placed")) }
+        assertEquals("ordered", go().said)
+        assertEquals(1, phone.done.size)
+        assertTrue("Order placed" in asked[1].text)
+        assertTrue("second time" !in asked[1].text)
+    }
+
+    @Test fun aPaymentThatShowsNothingIsntPressedAgain() {
+        yes = true
+        phone.nodes = listOf(button("Place order"), words("Total $4.50"))
+        answers += listOf("tap Place order")
+        answers += listOf("STUCK it isn't clear whether it went through")
+        answers += listOf("STUCK it isn't clear whether it went through")
+        assertEquals(Errand.How.Stuck, go().how)
+        assertEquals(1, phone.done.size)
+        assertTrue("Never press it a second time" in asked[1].text)
+    }
+
     @Test fun whatItDidReadsLikeWords() {
         assertEquals("tap Place order", plainly("tap 500 900 \"Place order\""))
         assertEquals("tap 500 900", plainly("tap 500 900"))
