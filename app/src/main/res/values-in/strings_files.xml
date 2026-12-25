@@ -86,4 +86,8 @@
     <string name="files_sort_kind">jenis</string>
     <string name="files_sort_modified">tanggal diubah</string>
     <string name="files_sort_size">ukuran</string>
+    <string name="editor_changed">%1$s telah berubah</string>
+    <string name="editor_changed_message">Ada program lain yang mengubah file ini setelah kamu membukanya. Menimpanya menghapus perubahan itu, memuat ulang membuang perubahanmu.</string>
+    <string name="editor_overwrite">timpa</string>
+    <string name="editor_reload">muat ulang</string>
 </resources>

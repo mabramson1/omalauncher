@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.files
 
+import dev.omalauncher.widgets.lang.sha256Hex
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
@@ -52,7 +53,7 @@ class EditorTextTest {
     }
 
     @Test fun missingFileIsEmpty() {
-        assertEquals(EditorFile.Text("", crlf = false), readEditorFile(tmp.root.resolve("new.txt")))
+        assertEquals(EditorFile.Text("", crlf = false, version = sha256Hex(ByteArray(0))), readEditorFile(tmp.root.resolve("new.txt")))
     }
 
     @Test fun crlfComesBackOnSave() {

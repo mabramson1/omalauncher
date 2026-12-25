@@ -74,8 +74,8 @@ each is fixed in its own repository.
   home screen, the bar and its app list, folders and tiles; `settings/` the
   settings pages and first-run setup; `files/` Files and the editor;
   `store/` the widget store and sharing; `voice/` the Voice screen
-- `voice/`: what Voice runs on: its session with an agent, the agents' links,
-  speech to text (the phone's recognizer or Parakeet) and text to speech
+- `voice/`: what Voice runs on: its session with an agent, what it saves
+  (`VoiceStore`), the agents' links, speech to text (the phone's recognizer or Parakeet) and text to speech
 - `apps/`: the phone's Android apps, their shortcuts, usage and icon packs,
   and `AppHit`, one entry of the launcher's app list (Android, Linux, OWL,
   shortcut or the store) with how it opens and its menu's actions
@@ -403,7 +403,7 @@ the other build can't ship, like Play's closed-source update library.
 
 ## The phone's assistant
 
-Both apps can be Android's digital assistant app: `AssistActivity` (core)
+Omalauncher can be Android's digital assistant app: `AssistActivity`
 answers `ACTION_ASSIST`, which the power button or a swipe from a bottom corner
 sends, with the voice orb over the current app (`ui/voice/AssistScreen.kt`).
 

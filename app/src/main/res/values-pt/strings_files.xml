@@ -90,4 +90,8 @@
     <string name="files_sort_kind">tipo</string>
     <string name="files_sort_modified">data de modificação</string>
     <string name="files_sort_size">tamanho</string>
+    <string name="editor_changed">%1$s mudou</string>
+    <string name="editor_changed_message">Outro programa mudou este arquivo depois que você o abriu. Sobrescrever apaga essas alterações; recarregar descarta as suas.</string>
+    <string name="editor_overwrite">sobrescrever</string>
+    <string name="editor_reload">recarregar</string>
 </resources>

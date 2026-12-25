@@ -150,7 +150,7 @@ internal fun StackChooser(
     }
 }
 
-private fun stackLabel(
+internal fun stackLabel(
     runtime: Runtime,
     item: HomeItem,
     pm: PackageManager,

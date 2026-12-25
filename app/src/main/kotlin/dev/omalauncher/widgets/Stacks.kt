@@ -125,6 +125,16 @@ class Stacks(
         }
     }
 
+    fun putBack(
+        before: List<StackEntry>,
+        key: String,
+    ) {
+        val merged = putBack(before, entries.toList(), setOf(key)) { it.key }
+        entries.clear()
+        entries += merged
+        save()
+    }
+
     private fun handOver(
         e: StackEntry,
         heir: String?,

@@ -878,6 +878,70 @@ widget "today" {
         "Last Quarter": "viimeinen neljännes", "Waning Crescent": "vähenevä sirppi"
       }, phase, lower(phase)) + " · valaistu ${lit} %"
     }
+    nb {
+      title: "vær"; loading: "vær…"; offline: "vær uten nett"; city: "sted · tomt = auto"; here: "bruk posisjonen min"; source: "kilde"
+      feels: "føles som"; humidity: "luftfuktighet"; rainToday: "regn i dag"; uv: "uv-indeks"; pressure: "lufttrykk"
+      visibility: "sikt"; next24: "neste 24 timer"; now: "nå"; days: "3 dager"; today: "i dag"
+      sunrise: "soloppgang"; sunset: "solnedgang"; moon: "måne"; kmh: "km/t"; yr: "åpne yr.no ↗"
+      monthYear: "LLLL yyyy"
+      sky: (code, desc) => get({
+        "113": "klart", "116": "delvis skyet", "119": "skyet", "122": "overskyet", "143": "dis",
+        "176": "regn noen steder", "179": "snø noen steder", "182": "sludd noen steder", "185": "underkjølt yr noen steder",
+        "200": "torden noen steder", "227": "snøfokk", "230": "snøstorm", "248": "tåke", "260": "underkjølt tåke",
+        "263": "lett yr noen steder", "266": "lett yr", "281": "underkjølt yr", "284": "kraftig underkjølt yr",
+        "293": "lett regn noen steder", "296": "lett regn", "299": "moderat regn til tider", "302": "moderat regn",
+        "305": "kraftig regn til tider", "308": "kraftig regn", "311": "lett underkjølt regn", "314": "kraftig underkjølt regn",
+        "317": "lett sludd", "320": "kraftig sludd", "323": "lett snø noen steder", "326": "lett snø",
+        "329": "moderat snø noen steder", "332": "moderat snø", "335": "kraftig snø noen steder", "338": "kraftig snø",
+        "350": "iskorn", "353": "lette regnbyger", "356": "kraftige regnbyger", "359": "styrtregn",
+        "362": "lette sluddbyger", "365": "kraftige sluddbyger", "368": "lette snøbyger",
+        "371": "kraftige snøbyger", "374": "lette byger av iskorn", "377": "kraftige byger av iskorn",
+        "386": "lett regn og torden", "389": "kraftig regn og torden", "392": "lett snø og torden",
+        "395": "kraftig snø og torden"
+      }, code, lower(trim(desc)))
+      wind: dir => "vind " + get({
+        "E": "Ø", "ENE": "ØNØ", "NE": "NØ", "NNE": "NNØ", "ESE": "ØSØ", "SE": "SØ", "SSE": "SSØ",
+        "SSW": "SSV", "SW": "SV", "WSW": "VSV", "W": "V", "WNW": "VNV", "NW": "NV", "NNW": "NNV"
+      }, dir, dir)
+      uvLevel: uv => uv >= 8 ? "svært høy" : uv >= 6 ? "høy" : uv >= 3 ? "moderat" : "lav"
+      phase: (phase, lit) => get({
+        "New Moon": "nymåne", "Waxing Crescent": "voksende månesigd", "First Quarter": "første kvarter",
+        "Waxing Gibbous": "voksende måne", "Full Moon": "fullmåne", "Waning Gibbous": "minkende måne",
+        "Last Quarter": "siste kvarter", "Waning Crescent": "minkende månesigd"
+      }, phase, lower(phase)) + " · ${lit} % belyst"
+    }
+    sk {
+      title: "počasie"; loading: "počasie…"; offline: "počasie offline"; city: "mesto · prázdne = auto"; here: "použiť moju polohu"; source: "zdroj"
+      feels: "pocitovo"; humidity: "vlhkosť"; rainToday: "zrážky dnes"; uv: "uv index"; pressure: "tlak"
+      visibility: "viditeľnosť"; next24: "ďalších 24 hodín"; now: "teraz"; days: "3 dni"; today: "dnes"
+      sunrise: "východ slnka"; sunset: "západ slnka"; moon: "mesiac"; kmh: "km/h"; yr: "otvoriť yr.no ↗"
+      monthYear: "LLLL yyyy"
+      sky: (code, desc) => get({
+        "113": "jasno", "116": "polojasno", "119": "oblačno", "122": "zamračené", "143": "opar",
+        "176": "miestami dážď", "179": "miestami sneh", "182": "miestami dážď so snehom", "185": "miestami mrznúce mrholenie",
+        "200": "miestami búrky", "227": "zvírený sneh", "230": "snehová víchrica", "248": "hmla", "260": "mrznúca hmla",
+        "263": "miestami slabé mrholenie", "266": "slabé mrholenie", "281": "mrznúce mrholenie", "284": "silné mrznúce mrholenie",
+        "293": "miestami slabý dážď", "296": "slabý dážď", "299": "chvíľami mierny dážď", "302": "mierny dážď",
+        "305": "chvíľami silný dážď", "308": "silný dážď", "311": "slabý mrznúci dážď", "314": "silný mrznúci dážď",
+        "317": "slabý dážď so snehom", "320": "silný dážď so snehom", "323": "miestami slabé sneženie", "326": "slabé sneženie",
+        "329": "miestami mierne sneženie", "332": "mierne sneženie", "335": "miestami silné sneženie", "338": "silné sneženie",
+        "350": "zmrznutý dážď", "353": "slabé prehánky", "356": "silné prehánky", "359": "prívalový dážď",
+        "362": "slabé prehánky dažďa so snehom", "365": "silné prehánky dažďa so snehom", "368": "slabé snehové prehánky",
+        "371": "silné snehové prehánky", "374": "slabé prehánky zmrznutého dažďa", "377": "silné prehánky zmrznutého dažďa",
+        "386": "slabý dážď s búrkou", "389": "silný dážď s búrkou", "392": "slabé sneženie s búrkou",
+        "395": "silné sneženie s búrkou"
+      }, code, lower(trim(desc)))
+      wind: dir => "vietor " + get({
+        "N": "S", "NNE": "SSV", "NE": "SV", "ENE": "VSV", "E": "V", "ESE": "VJV", "SE": "JV", "SSE": "JJV",
+        "S": "J", "SSW": "JJZ", "SW": "JZ", "WSW": "ZJZ", "W": "Z", "WNW": "ZSZ", "NW": "SZ", "NNW": "SSZ"
+      }, dir, dir)
+      uvLevel: uv => uv >= 8 ? "veľmi vysoký" : uv >= 6 ? "vysoký" : uv >= 3 ? "stredný" : "nízky"
+      phase: (phase, lit) => get({
+        "New Moon": "nov", "Waxing Crescent": "dorastajúci kosáčik", "First Quarter": "prvá štvrť",
+        "Waxing Gibbous": "dorastajúci mesiac", "Full Moon": "spln", "Waning Gibbous": "ubúdajúci mesiac",
+        "Last Quarter": "posledná štvrť", "Waning Crescent": "ubúdajúci kosáčik"
+      }, phase, lower(phase)) + " · osvetlené ${lit} %"
+    }
   }
 
   source now = clock every 1m
