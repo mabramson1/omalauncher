@@ -185,6 +185,19 @@ class AppWidgets(
         save()
     }
 
+    fun setAside(key: String): AppWidgetItem? {
+        val item = items.firstOrNull { it.key == key } ?: return null
+        items.remove(item)
+        save()
+        return item
+    }
+
+    fun putBack(item: AppWidgetItem) {
+        if (items.any { it.id == item.id }) return
+        items += item
+        save()
+    }
+
     fun remove(key: String) {
         val gone = items.filter { it.key == key }
         if (gone.isEmpty()) return

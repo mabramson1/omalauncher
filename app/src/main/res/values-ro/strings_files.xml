@@ -87,4 +87,8 @@
     <string name="files_sort_kind">tip</string>
     <string name="files_sort_modified">data modificării</string>
     <string name="files_sort_size">dimensiune</string>
+    <string name="editor_changed">%1$s s-a schimbat</string>
+    <string name="editor_changed_message">Altceva a modificat fișierul după ce l-ai deschis. Dacă îl suprascrii, se pierd acele modificări; dacă îl reîncarci, se pierd ale tale.</string>
+    <string name="editor_overwrite">suprascrie</string>
+    <string name="editor_reload">reîncarcă</string>
 </resources>

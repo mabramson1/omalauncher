@@ -78,8 +78,8 @@ class VoiceSession(
     enum class Phase { Off, Starting, Idle, Thinking, Working, Approval }
 
     /**
-     * A line of the conversation: [who] is "you", "agent", "note", "image" (one the agent read: [text] is a file in
-     * [dir], a bar, then its guest path) or "you-image" (one the user attached: [text] is its file, a bar, its guest path).
+     * A line of the conversation: [who] is "you", "agent", "note", "image" (one the agent read) or "you-image" (one the
+     * user attached). An image's [text] is its file, a bar, then its guest path.
      */
     data class Entry(
         val who: String,
@@ -216,7 +216,7 @@ class VoiceSession(
 
     fun detach(a: Attachment) {
         attached.remove(a)
-        if (a is Attachment.Picture) files.execute { a.file.delete() }
+        if (a is Attachment.Picture) store.afterWrites { a.file.delete() }
     }
 
     var reply by mutableStateOf("")
@@ -308,13 +308,11 @@ class VoiceSession(
     /** A write to a full pipe blocks. */
     private val writer = Executors.newSingleThreadExecutor { Thread(it, "voice-write").apply { isDaemon = true } }
 
-    private val files = Executors.newSingleThreadExecutor { Thread(it, "voice-files").apply { isDaemon = true } }
-
-    val dir get() = File(context.filesDir, "voice")
+    private val store = VoiceStore(File(context.filesDir, "voice"))
 
     val feed = VideoFeed()
 
-    val history by lazy { TaskHistory(File(dir, "history.json")) }
+    val history by lazy { TaskHistory(File(store.dir, "history.json")) }
 
     private var running: Pair<String, Long>? = null
 
@@ -330,44 +328,44 @@ class VoiceSession(
     private fun trace(
         way: Char,
         line: String,
-    ) = files.execute {
+    ) = store.afterWrites {
         runCatching {
             val log = File(proot.home, ".cache/omalauncher/voice-agent.log").apply { parentFile?.mkdirs() }
             if (log.length() > 1_000_000) log.writeText(log.readText().takeLast(500_000))
             log.appendText("${System.currentTimeMillis() % 100_000_000} $way ${line.take(4000)}\n")
         }
     }
-    private val settingsFile get() = File(dir, "settings.json")
 
     /**
      * Compose: the first to ask for the session can be the drawer's snapshotFlow, whose snapshot is read-only, and a
      * write there throws: the states below start with these settings instead of being written in init.
      */
-    private val saved = readJson(settingsFile)
+    private val saved = store.settings()
 
-    // Saved in three letters ("deu") before Speaker named the engine's languages in two.
-    var language by mutableStateOf(saved?.optString("language")?.ifEmpty { null }?.let(AppLanguage::short))
+    private val more = store.saved()
+
+    var language by mutableStateOf(saved.language)
         private set
 
-    var voice by mutableStateOf(saved?.optString("voice")?.ifEmpty { null })
+    var voice by mutableStateOf(saved.voice)
         private set
 
-    var rate by mutableFloatStateOf(savedRate(saved))
+    var rate by mutableFloatStateOf(savedRate(more))
         private set
 
-    var sendAfter by mutableLongStateOf(savedSendAfter(saved))
+    var sendAfter by mutableLongStateOf(savedSendAfter(more))
         private set
 
     val quietHandsFree: Long get() = sendAfter.takeIf { it != 0L && it != DEFAULT_SEND_AFTER } ?: HANDS_FREE_QUIET_MS
 
-    var homeBubble by mutableStateOf(saved?.optBoolean("homeBubble", true) ?: true)
+    var homeBubble by mutableStateOf(saved.homeBubble)
         private set
 
-    private val orbs = Orb.entries.associateWith { mutableStateOf(saved?.optBoolean(it.key, it.default) ?: it.default) }
+    private val orbs = Orb.entries.associateWith { mutableStateOf(more?.optBoolean(it.key, it.default) ?: it.default) }
 
     fun orb(o: Orb): Boolean = orbs.getValue(o).value
 
-    internal var wakePhrase by mutableStateOf(WakeWordModel.phrase(saved?.optString("wakePhrase"), saved?.optString("wakeWords")))
+    internal var wakePhrase by mutableStateOf(WakeWordModel.phrase(more?.optString("wakePhrase"), more?.optString("wakeWords")))
         private set
 
     internal fun useWakePhrase(p: WakeWordModel.Phrase) {
@@ -380,10 +378,10 @@ class VoiceSession(
         SpokenStop.answersTo(wakePhrase.said.takeIf { wakePhrase.own })
     }
 
-    var readsMessages by mutableStateOf(saved?.optBoolean("readsMessages") == true)
+    var readsMessages by mutableStateOf(more?.optBoolean("readsMessages") == true)
         private set
 
-    var readsFrom by mutableStateOf(saved?.optJSONArray("readsFrom")?.let { a -> (0 until a.length()).map(a::optString).toSet() } ?: emptySet<String>())
+    var readsFrom by mutableStateOf(more?.optJSONArray("readsFrom")?.let { a -> (0 until a.length()).map(a::optString).toSet() } ?: emptySet<String>())
         private set
 
     fun useReadsMessages(on: Boolean) {
@@ -396,7 +394,7 @@ class VoiceSession(
         saveSettings()
     }
 
-    var headphones by mutableStateOf(saved?.optJSONObject("headphones")?.let { o -> o.keys().asSequence().associateWith { o.optBoolean(it) } } ?: emptyMap<String, Boolean>())
+    var headphones by mutableStateOf(more?.optJSONObject("headphones")?.let { o -> o.keys().asSequence().associateWith { o.optBoolean(it) } } ?: emptyMap<String, Boolean>())
         private set
 
     fun useHeadphones(
@@ -409,7 +407,7 @@ class VoiceSession(
 
     var apart by mutableStateOf(false)
 
-    internal var whileLocked by mutableStateOf(saved?.optBoolean("whileLocked") == true)
+    internal var whileLocked by mutableStateOf(more?.optBoolean("whileLocked") == true)
         private set
 
     internal fun useWhileLocked(on: Boolean) {
@@ -417,7 +415,7 @@ class VoiceSession(
         saveSettings()
     }
 
-    internal var onlyMe by mutableStateOf(saved?.optBoolean("onlyMe") == true)
+    internal var onlyMe by mutableStateOf(more?.optBoolean("onlyMe") == true)
         private set
 
     internal fun useOnlyMe(on: Boolean) {
@@ -429,7 +427,7 @@ class VoiceSession(
 
     internal var woken by mutableStateOf<Lead?>(null)
 
-    var geminiVoice by mutableStateOf(saved?.optString("geminiVoice")?.takeIf { it in GeminiVoice.VOICES } ?: GeminiVoice.VOICES.first())
+    var geminiVoice by mutableStateOf(more?.optString("geminiVoice")?.takeIf { it in GeminiVoice.VOICES } ?: GeminiVoice.VOICES.first())
         private set
 
     fun useGeminiVoice(name: String) {
@@ -438,7 +436,7 @@ class VoiceSession(
         saveSettings()
     }
 
-    var geminiReads by mutableStateOf(saved?.optBoolean("geminiReads") == true)
+    var geminiReads by mutableStateOf(more?.optBoolean("geminiReads") == true)
         private set
 
     fun useGeminiReads(on: Boolean) {
@@ -594,7 +592,7 @@ class VoiceSession(
         return yes || no
     }
 
-    private val declined by lazy { runCatching { JSONArray(File(dir, "offers.json").readText()).let { a -> (0 until a.length()).map(a::optString) } }.getOrDefault(emptyList()).toMutableList() }
+    private val declined by lazy { store.declined().toMutableList() }
 
     private fun offerToKeep() {
         val t = tasks ?: return
@@ -607,7 +605,7 @@ class VoiceSession(
             str(R.string.voice_offer_keep, run.asked.trim().trimEnd('.', '!', '?'), times),
             no = {
                 declined += run.asked
-                writeFile(File(dir, "offers.json"), JSONArray(declined.takeLast(MOST_DECLINED)).toString())
+                store.saveDeclined(declined.takeLast(MOST_DECLINED))
             },
         ) {
             if (!t.keep(name, run.trail)) return@offer
@@ -796,14 +794,6 @@ class VoiceSession(
         return agent != null
     }
 
-    private fun transcriptFile(bin: String) = File(dir, "transcript-$bin.json")
-
-    private fun sessionFile(bin: String) = File(dir, "session-$bin.json")
-
-    private fun previousTranscriptFile(bin: String) = File(dir, "previous-transcript-$bin.json")
-
-    private fun previousSessionFile(bin: String) = File(dir, "previous-session-$bin.json")
-
     fun opened() {
         screens++
         seen()
@@ -821,10 +811,10 @@ class VoiceSession(
             }
         }
         if (agent == null) {
-            val settings = readJson(settingsFile)
-            approveAll = settings?.optBoolean("approveAll") == true
-            typing = settings?.optBoolean("typing") == true
-            val pick = wanted?.takeIf { it in voiceAgents } ?: voiceAgents.firstOrNull { it.bin == settings?.optString("agent") } ?: voiceAgents.firstOrNull { it.bin == agents.default?.bin } ?: voiceAgents.firstOrNull()
+            val settings = store.settings()
+            approveAll = settings.approveAll
+            typing = settings.typing
+            val pick = wanted?.takeIf { it in voiceAgents } ?: voiceAgents.firstOrNull { it.bin == settings.agent } ?: voiceAgents.firstOrNull { it.bin == agents.default?.bin } ?: voiceAgents.firstOrNull()
             wanted = null
             pick?.let { load(it, anyAge = anew) }
         }
@@ -1218,10 +1208,8 @@ class VoiceSession(
     fun resume() {
         val a = agent ?: return
         if (busy || !canResume) return
-        runCatching { files.submit {}.get() }
-        val last = readJson(previousSessionFile(a.bin))?.optString("id")?.ifEmpty { null }
-        val lines = readLines(previousTranscriptFile(a.bin))
-        if (last == null) {
+        val previous = store.previous(a.bin)
+        if (previous == null) {
             canResume = false
             return
         }
@@ -1232,15 +1220,12 @@ class VoiceSession(
         if (keep != null) {
             keepPrevious(a, keep, transcript.toList())
         } else {
-            files.execute {
-                previousSessionFile(a.bin).delete()
-                previousTranscriptFile(a.bin).delete()
-            }
+            store.dropPrevious(a.bin)
             canResume = false
         }
         transcript.clear()
-        transcript += lines
-        session = last
+        transcript += previous.transcript
+        session = previous.id
         notice = null
         saveTranscript()
         saveSession()
@@ -1258,7 +1243,7 @@ class VoiceSession(
         transcript.clear()
         aboutNoted = false
         saveTranscript()
-        files.execute { sessionFile(a.bin).delete() }
+        store.dropSession(a.bin)
         session = null
         notice = null
     }
@@ -1268,8 +1253,7 @@ class VoiceSession(
         id: String,
         lines: List<Entry>,
     ) {
-        writeLines(previousTranscriptFile(a.bin), lines)
-        writeFile(previousSessionFile(a.bin), json("id" to id, "at" to System.currentTimeMillis()).toString())
+        store.savePrevious(a.bin, VoiceStore.Previous(id, lines))
         canResume = true
     }
 
@@ -1282,13 +1266,13 @@ class VoiceSession(
         always.clear()
         notice = null
         transcript.clear()
-        canResume = previousSessionFile(to.bin).isFile
-        val last = readJson(sessionFile(to.bin))
-        val fresh = last != null && (anyAge || System.currentTimeMillis() - last.optLong("at") < RESUME_MS)
-        session = if (fresh) last.optString("id").ifEmpty { null } else null
+        canResume = store.hasPrevious(to.bin)
+        val last = store.session(to.bin)
+        val fresh = last != null && (anyAge || System.currentTimeMillis() - last.at < RESUME_MS)
+        session = if (fresh) last.id else null
         if (fresh) {
-            transcript += readLines(transcriptFile(to.bin))
-            if (last.optBoolean("busy")) transcript += Entry("note", str(R.string.voice_note_task_stopped))
+            transcript += store.transcript(to.bin)
+            if (last.busy) transcript += Entry("note", str(R.string.voice_note_task_stopped))
         }
     }
 
@@ -1372,7 +1356,7 @@ class VoiceSession(
         speaker.stop()
         dropWork()
         phase = Phase.Off
-        files.execute { killTree(p) }
+        store.afterWrites { killTree(p) }
     }
 
     private fun dropWork() {
@@ -1401,7 +1385,7 @@ class VoiceSession(
         val wasBusy = busy
         dropWork()
         if (session != null && Regex("no conversation|not found|invalid session").containsMatchIn(said)) {
-            agent?.let { sessionFile(it.bin).delete() }
+            agent?.let { store.dropSession(it.bin) }
             session = null
             transcript += Entry("note", str(R.string.voice_note_cant_continue))
             saveTranscript()
@@ -1648,10 +1632,7 @@ class VoiceSession(
     private fun keepImage(guestPath: String) {
         val source = proot.guestFile(guestPath)?.takeIf { it.isFile } ?: return
         endReply()
-        val images = File(dir, "images").apply { mkdirs() }
-        images.listFiles()?.sortedBy { it.name }?.dropLast(29)?.forEach { it.delete() }
-        val copy = File(images, "${System.nanoTime()}.${source.extension.lowercase()}")
-        runCatching { source.copyTo(copy) }.onFailure { return }
+        val copy = store.keepImage(source) ?: return
         transcript.lastOrNull()?.takeIf { it.who == "image" && it.text.substringAfterLast('|') == guestPath }?.let {
             File(it.text.substringBefore('|')).delete()
             transcript.removeAt(transcript.lastIndex)
@@ -1696,42 +1677,34 @@ class VoiceSession(
 
     private fun saveTranscript() {
         val a = agent ?: return
-        writeLines(transcriptFile(a.bin), transcript)
+        store.saveTranscript(a.bin, transcript)
     }
 
     private fun saveSession(busy: Boolean = this.busy) {
         val a = agent ?: return
         val id = session ?: return
-        writeFile(sessionFile(a.bin), json("id" to id, "at" to System.currentTimeMillis(), "busy" to busy).toString())
+        store.saveSession(a.bin, id, busy)
     }
 
     private fun saveSettings() =
-        writeFile(
-            settingsFile,
-            json("agent" to agent?.bin, "approveAll" to approveAll, "asksFirst" to !approveAll, "typing" to typing, "language" to language, "voice" to voice, "rate" to rate.toDouble(), "speed" to rate.toDouble(), "sendAfter" to sendAfter, "sendWhenQuiet" to sendAfter, "homeBubble" to homeBubble, "geminiVoice" to geminiVoice, "geminiReads" to geminiReads, "onlyMe" to onlyMe, *orbs.map { (o, v) -> o.key to v.value }.toTypedArray(), "wakePhrase" to wakePhrase.name, "wakeWords" to wakePhrase.said, "whileLocked" to whileLocked, "readsMessages" to readsMessages, "readsFrom" to JSONArray(readsFrom.toList()), "headphones" to JSONObject(headphones)).toString(),
+        store.save(
+            VoiceStore.Settings(agent?.bin, approveAll, typing, language, voice, rate, sendAfter, homeBubble),
+            orbs.map { (o, on) -> o.key to on.value }.toMap() +
+                mapOf(
+                    "asksFirst" to !approveAll,
+                    "speed" to rate.toDouble(),
+                    "sendWhenQuiet" to sendAfter,
+                    "geminiVoice" to geminiVoice,
+                    "geminiReads" to geminiReads,
+                    "onlyMe" to onlyMe,
+                    "wakePhrase" to wakePhrase.name,
+                    "wakeWords" to wakePhrase.said,
+                    "whileLocked" to whileLocked,
+                    "readsMessages" to readsMessages,
+                    "readsFrom" to JSONArray(readsFrom.toList()),
+                    "headphones" to JSONObject(headphones),
+                ),
         )
-
-    private fun writeFile(
-        file: File,
-        text: String,
-    ) = files.execute {
-        runCatching {
-            file.parentFile?.mkdirs()
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText(text)
-            tmp.renameTo(file)
-        }
-    }
-
-    private fun readJson(file: File) = runCatching { JSONObject(file.readText()) }.getOrNull()
-
-    private fun writeLines(
-        file: File,
-        lines: List<Entry>,
-    ) = writeFile(file, JSONArray(lines.takeLast(200).map { json("who" to it.who, "text" to it.text) }).toString())
-
-    private fun readLines(file: File) =
-        runCatching { JSONArray(file.readText()).objects().map { Entry(it.optString("who"), it.optString("text")) } }.getOrNull().orEmpty()
 
     companion object {
         private const val TAG = "voice"

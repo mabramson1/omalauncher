@@ -108,7 +108,7 @@ class WidgetEngine(
     private val checks = WidgetChecks(dir, scope)
     private val previews = WidgetPreviews(context, runtime, this, checks)
     private val dependencies = WidgetDependencies(proot, runtime, this, services, checks, scope)
-    private val stateFiles = WidgetStateFiles(stateDir, pickedDir, scope)
+    private val stateFiles = WidgetStateFiles(stateDir, pickedDir, File(context.cacheDir, "widget-removed"), scope)
 
     var launcherAction by services::launcherAction
 
@@ -485,14 +485,89 @@ class WidgetEngine(
         dependencies.installWhenLoaded(fileName)
     }
 
-    fun removeWidget(spec: WidgetSpec) {
-        val trash = File(dir, ".removed").apply { mkdirs() }
-        spec.file.renameTo(File(trash, spec.file.name))
+    class Removed(
+        val item: HomeItem,
+        val page: Int,
+        internal val shortcuts: Shortcuts.Kept,
+        internal val places: WidgetLayout.Places,
+        internal val stack: StackEntry?,
+        internal val stacks: List<StackEntry>,
+        internal val appWidget: AppWidgetItem?,
+    )
+
+    var removed by mutableStateOf<Removed?>(null)
+        private set
+
+    private var returning: String? = null
+
+    @MainThread
+    fun removeFromHome(
+        item: HomeItem,
+        page: Int = item.page,
+    ) {
+        if (item is StackItem) return removeFromHome(item.top, page)
+        forgetRemoved()
+        val kept = shortcuts.keep(item.key)
+        val stack = stacks.of(item.key)
+        val stacked = stacks.entries.toList()
+        val places = layout.places(kept.keys + stack?.let { it.members + it.key }.orEmpty())
+        var appWidget: AppWidgetItem? = null
+        when (item) {
+            is WidgetItem -> removeWidget(item.spec, keepState = true)
+            is Shortcut, is Folder -> shortcuts.remove(item.key)
+            is AppWidgetItem -> appWidget = appWidgets.setAside(item.key)
+            is StackItem -> {}
+        }
+        stacks.leave(item.key)
+        layout.remove(item.key)
+        removed = Removed(item, page, kept, places, stack, stacked, appWidget)
+    }
+
+    @MainThread
+    fun undoRemoval() {
+        val back = removed ?: return
+        removed = null
+        val item = back.item
+        val others = itemsOn(back.page).filter { it.key !in back.places.keys }
+        val placed = back.stack?.key ?: item.key
+        if (item is WidgetItem) {
+            val file = item.spec.file
+            if (!file.exists() && !trashed(file).renameTo(file)) return stateFiles.dropAside()
+            stateFiles.takeBack(file.name)
+            returning = file.name
+        } else if (back.appWidget != null) {
+            appWidgets.putBack(back.appWidget)
+        } else {
+            shortcuts.putBack(back.shortcuts)
+        }
+        back.stack?.let { stacks.putBack(back.stacks, it.key) }
+        layout.putBack(back.places)
+        val cell = layout.cell(placed)
+        if (cell != null && others.any { layout.cell(it.key)?.overlaps(cell) == true }) layout.clearCell(placed)
+        if (item is WidgetItem) changes.trySend(false)
+    }
+
+    @MainThread
+    fun forgetRemoved() {
+        val gone = removed ?: return
+        removed = null
+        gone.appWidget?.let { appWidgets.discard(it.id) }
+        stateFiles.dropAside()
+    }
+
+    private fun trashed(file: File) = File(File(dir, ".removed").apply { mkdirs() }, file.name)
+
+    fun removeWidget(
+        spec: WidgetSpec,
+        keepState: Boolean = false,
+    ) {
+        spec.file.renameTo(trashed(spec.file))
         instances.remove(spec.file.name)?.let(stateFiles::stop)
         if (spec.kind == OwlKind.App) dropAppTasks(setOf(spec.file.name))
         if (openScreen == spec.file.name) openScreen = null
         shortcuts.removeOwl(spec)
         specs.remove(spec)
+        if (keepState) stateFiles.setAside(spec.file.name)
         forget(spec.file.name)
     }
 
@@ -588,6 +663,7 @@ class WidgetEngine(
     private var inboxObserver: FileObserver? = null
 
     fun start() {
+        stateFiles.dropAside()
         scope.launch {
             withContext(Dispatchers.IO) {
                 dir.mkdirs()
@@ -702,6 +778,10 @@ class WidgetEngine(
         val changed = parsed.filter { old[it.file.name] !== it }.map { it.file.name }
         specs.clear()
         specs += parsed.sortedWith(compareBy({ it.page }, { it.order }, { it.file.name }))
+        if (specs.any { it.file.name == returning }) {
+            returning = null
+            layout.save()
+        }
         val previous = HashMap(instances)
         instances.clear()
         for (spec in parsed) {
@@ -756,7 +836,7 @@ class WidgetEngine(
         }
         if (!complete) return
         if (!allLoaded) {
-            runtime.drawOwlIcons(parsed.filter { it.kind == OwlKind.App })
+            runtime.looks.drawOwlIcons(parsed.filter { it.kind == OwlKind.App })
             allLoaded = true
             home.loaded()
         }

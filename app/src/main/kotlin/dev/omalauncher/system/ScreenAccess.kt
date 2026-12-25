@@ -252,18 +252,23 @@ internal class ScreenAccess(
     ): Boolean {
         val r = n.bounds()
         if (r.isEmpty) return false
-        val near = 1 - FLICK
-        val x = r.exactCenterX()
+        val high = r.centerX() to (r.top + r.height() * PULL).toInt()
+        val low = r.centerX() to (r.bottom - r.height() * PULL).toInt()
+        val left = r.left + r.width() * FLICK
+        val right = r.right - r.width() * FLICK
         val y = r.exactCenterY()
-        val path =
-            when (way) {
-                ScrollWay.Down -> line(x, r.top + r.height() * near, x, r.top + r.height() * FLICK)
-                ScrollWay.Up -> line(x, r.top + r.height() * FLICK, x, r.top + r.height() * near)
-                ScrollWay.Right -> line(r.left + r.width() * near, y, r.left + r.width() * FLICK, y)
-                ScrollWay.Left -> line(r.left + r.width() * FLICK, y, r.left + r.width() * near, y)
-            }
-        return gesture(path, SCROLL_MS)
+        return when (way) {
+            ScrollWay.Down -> pull(low, high)
+            ScrollWay.Up -> pull(high, low)
+            ScrollWay.Right -> gesture(line(right, y, left, y), SCROLL_MS)
+            ScrollWay.Left -> gesture(line(left, y, right, y), SCROLL_MS)
+        }
     }
+
+    private suspend fun pull(
+        from: Pair<Int, Int>,
+        to: Pair<Int, Int>,
+    ): Boolean = drag(from, to, TAP_MS, SCROLL_MS)
 
     override fun type(text: String): Boolean {
         if (commit(text, overAll = false)) return true
@@ -601,6 +606,7 @@ internal class ScreenAccess(
         const val REST_MS = 160L
         const val SCROLL_MS = 400L
         const val FLICK = 0.25f
+        const val PULL = 0.2f
         const val SIDEWAYS = 2f
         const val ZOOM_NEAR_DP = 30f
         const val ZOOM_FAR = 0.35f
