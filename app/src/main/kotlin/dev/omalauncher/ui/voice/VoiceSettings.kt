@@ -144,7 +144,7 @@ internal fun VoiceSettings(
             if (skydive != null && ScreenAgent.declared(context)) {
                 Section(stringResource(R.string.voice_section_skydive), open = true) {
                     OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
-                    if (session.orb(Orb.Skydive)) SkydiveSetting(skydive)
+                    if (session.orb(Orb.Skydive)) SkydiveSetting(skydive, host.background)
                 }
             }
             Section(stringResource(R.string.voice_section_speech)) {

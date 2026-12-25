@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import dev.omalauncher.skydive.InBackground
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.BuildConfig
 import dev.omalauncher.R
@@ -662,6 +663,7 @@ class VoiceSession(
     private fun goesLive(said: String): Boolean {
         if (busy || typing || !orb(Orb.Skydive) || approvals.isNotEmpty() || !onlyGlanced(attached, looked) || !canSkydive()) return false
         val apps = liveApps() ?: return false
+        if (InBackground.read(said) != null) return true
         if (wantsSkydive(said) || tasks?.knows?.invoke(said) == true) return false
         if (System.currentTimeMillis() - lastEvent < FOLLOWS_MS && Route.followsUp(said)) return false
         return Route.onScreen(said, apps)

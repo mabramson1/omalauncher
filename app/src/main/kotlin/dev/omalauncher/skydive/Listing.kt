@@ -7,6 +7,7 @@ internal object Listing {
     fun bare(v: ScreenView?): Boolean = v == null || (v.nodes.none { acts(it) && named(it) } && v.nodes.count(::named) <= FEW)
 
     fun patchy(v: ScreenView): Boolean {
+        if (v.unread) return true
         val acting = v.nodes.filter(::acts)
         val nameless = acting.count { !named(it) }
         return nameless >= MANY && nameless * 2 > acting.size

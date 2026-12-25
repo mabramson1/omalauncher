@@ -1,6 +1,7 @@
 package dev.omalauncher.ui.voice
 
 import android.content.Intent
+import android.os.Build
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import dev.omalauncher.R
 import dev.omalauncher.Skydive
+import dev.omalauncher.hidden.Background
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BracketAction
@@ -37,7 +39,10 @@ import dev.omalauncher.voice.ParakeetModel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SkydiveSetting(skydive: Skydive) {
+internal fun SkydiveSetting(
+    skydive: Skydive,
+    background: Background?,
+) {
     val context = LocalContext.current
     val typed = rememberTextFieldState()
     Column {
@@ -73,10 +78,17 @@ internal fun SkydiveSetting(skydive: Skydive) {
             BracketAction(stringResource(R.string.skydive_test), Palette.accent, Modifier.offset(x = (-8).dp)) { testing = skydive.state == Skydive.State.Off }
             if (testing) SkydiveTest(skydive) { testing = false }
         }
+        if (background != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            BasicText(stringResource(R.string.background_row), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            BracketAction(stringResource(if (background.door.paired) R.string.background_open else R.string.background_set_up), Palette.accent, Modifier.offset(x = (-8).dp)) {
+                background.show()
+                if (!background.door.paired) background.setUp()
+            }
+        }
         KeenEars()
         val used = skydive.usage
         BasicText(
-            if (used.listenedMs == 0L && used.frames == 0L) {
+            if (used.listenedMs == 0L && used.frames == 0L && used.dollars == 0.0) {
                 stringResource(R.string.skydive_usage_none)
             } else {
                 stringResource(R.string.skydive_usage, used.dollars, used.listenedMs / 60_000)

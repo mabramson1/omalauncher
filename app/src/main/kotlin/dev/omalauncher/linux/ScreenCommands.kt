@@ -28,6 +28,7 @@ class ScreenCommands(
     private val useUndo: () -> Boolean = { true },
     private val held: () -> Boolean = { false },
     private val swift: Boolean = false,
+    private val patient: Boolean = false,
 ) {
     private val games = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -636,6 +637,7 @@ class ScreenCommands(
             ScreenAnswer.Unanswered -> return PhoneAnswer.Denied("the user was asked whether you may use ${app.label} and didn't answer in time; the next try asks again")
             ScreenAnswer.NotAsked -> return PhoneAnswer.Denied(OFF)
         }
+        if (patient) deadline = now() + BUDGET_MS
         if (c.locked()) return PhoneAnswer.Error(LOCKED)
         if (late) return PhoneAnswer.Error(LATE)
         if (compare && c.read() != before || target()?.pkg != app.pkg) return PhoneAnswer.Error(MOVED)

@@ -1,0 +1,61 @@
+package dev.omalauncher.hidden
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.RemoteInput
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import dev.omalauncher.App
+import dev.omalauncher.BackgroundActivity
+import dev.omalauncher.R
+
+class HiddenCode : BroadcastReceiver() {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
+        val typed = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(CODE)?.toString() ?: return
+        (context.applicationContext as? App)?.runtime?.background?.entered(typed)
+    }
+
+    internal companion object {
+        private const val CODE = "code"
+        private const val CHANNEL = "background-pairing"
+        private const val ID = 6300
+
+        private fun manager(context: Context) =
+            context.getSystemService(NotificationManager::class.java).also {
+                it.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.background_pairing_channel), NotificationManager.IMPORTANCE_HIGH))
+            }
+
+        private fun builder(
+            context: Context,
+            text: Int,
+        ) = Notification
+            .Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.background_title))
+            .setContentText(context.getString(text))
+            .setStyle(Notification.BigTextStyle().bigText(context.getString(text)))
+
+        fun ask(
+            context: Context,
+            wrong: Boolean,
+        ) {
+            val back = PendingIntent.getBroadcast(context, ID, Intent(context, HiddenCode::class.java), PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val input = RemoteInput.Builder(CODE).setLabel(context.getString(R.string.background_code_hint)).build()
+            val enter = Notification.Action.Builder(null, context.getString(R.string.background_code_enter), back).addRemoteInput(input).build()
+            manager(context).notify(ID, builder(context, if (wrong) R.string.background_code_again else R.string.background_code_ask).addAction(enter).setOngoing(true).build())
+        }
+
+        fun done(context: Context) {
+            val page = PendingIntent.getActivity(context, ID, Intent(context, BackgroundActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            manager(context).notify(ID + 1, builder(context, R.string.background_code_done).setContentIntent(page).setAutoCancel(true).build())
+        }
+
+        fun away(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(ID)
+    }
+}

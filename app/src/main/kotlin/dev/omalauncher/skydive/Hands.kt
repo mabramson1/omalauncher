@@ -161,6 +161,7 @@ internal class Hands(
         shown: ScreenView?,
         later: Boolean,
         yesTo: String? = null,
+        label: String? = null,
     ): String? {
         val until = now() + if (later) LATER_MS else SOON_MS
         var first = true
@@ -169,7 +170,7 @@ internal class Hands(
             val v = if (first && (!later || blind(words, shown))) shown else read()
             first = false
             val step = nudged(if (later || moved) sameThing(words, shown, v) ?: return LOOK_FIRST else words, v)
-            risk(step, v)?.let { risk ->
+            (risk(step, v) ?: named(label, v))?.let { risk ->
                 habits?.askedFirst()
                 if (risk != yesTo && !covers(risk)) return Spot.ASKS + risk
             }
@@ -188,6 +189,21 @@ internal class Hands(
             if (now() >= until || !mayCome(step, answer)) return answer.text.substringAfter(": ").take(MAX_ERROR)
             sleep(REPLAY_STEP_MS)
         }
+    }
+
+    private fun named(
+        label: String?,
+        v: ScreenView?,
+    ): String? = label?.takeIf(AskFirst::risky)?.also { concern = Concern.of(it, v)?.let { about -> label to about } }
+
+    fun unnamed(
+        step: List<String>,
+        v: ScreenView?,
+    ): Boolean {
+        if (step.size != 3 || step[0] != "tap" && step[0] != "hold" || !step.drop(1).all { AskFirst.POINT.matches(it) }) return false
+        val x = AskFirst.place(step[1], v?.width ?: return true)
+        val y = AskFirst.place(step[2], v.height)
+        return v.nodes.none { it.click && it.said.isNotEmpty() && x in it.bounds[0]..it.bounds[2] && y in it.bounds[1]..it.bounds[3] }
     }
 
     suspend fun goOn(

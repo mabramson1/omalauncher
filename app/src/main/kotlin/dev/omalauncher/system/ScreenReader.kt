@@ -5,6 +5,7 @@ import android.graphics.Point
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.os.Build
+import android.os.SystemClock
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -18,10 +19,27 @@ import kotlinx.coroutines.delay
 
 internal class ScreenReader(
     private val service: AccessibilityService,
+    private val elsewhere: Elsewhere? = null,
 ) {
     private val ids = NodeIds<AccessibilityNodeInfo>(MAX_KNOWN)
 
-    private val windows get() = runCatching { service.windows }.getOrNull().orEmpty()
+    private val windows get() = runCatching { if (elsewhere != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) service.windowsOnAllDisplays[elsewhere.id] else service.windows }.getOrNull().orEmpty()
+
+    private var sortedAt = 0L
+
+    @MainThread
+    fun owns(event: AccessibilityEvent): Boolean {
+        val id = event.windowId
+        val now = SystemClock.uptimeMillis()
+        if (id !in apps && id !in overlays && id !in others && now - sortedAt > SORT_MS) {
+            sortedAt = now
+            sortWindows()
+            if (id !in apps && id !in overlays) others = (others + id).toList().takeLast(MAX_OTHERS).toSet()
+        }
+        return id in apps || id in overlays
+    }
+
+    private var others = emptySet<Int>()
 
     fun showsApp(): Boolean = windows.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
 
@@ -52,7 +70,7 @@ internal class ScreenReader(
     }
 
     @Suppress("DEPRECATION")
-    fun display(): Point = Point().also { service.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealSize(it) }
+    fun display(): Point = elsewhere?.let { Point(it.width, it.height) } ?: Point().also { service.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealSize(it) }
 
     suspend fun still() {
         var at = place()
@@ -74,12 +92,15 @@ internal class ScreenReader(
 
     fun app(node: AccessibilityNodeInfo?): ScreenApp? {
         val pkg = node?.packageName?.toString() ?: return null
+        return app(pkg) { node.window?.title?.toString()?.takeIf { it.isNotBlank() } }
+    }
+
+    fun app(
+        pkg: String,
+        title: () -> String? = { null },
+    ): ScreenApp {
         val pm = service.packageManager
-        val label =
-            runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
-                ?: node.window?.title?.toString()?.takeIf { it.isNotBlank() }
-                ?: pkg
-        return ScreenApp(pkg, label)
+        return ScreenApp(pkg, runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull() ?: title() ?: pkg)
     }
 
     @Volatile private var blank: String? = null
@@ -99,12 +120,28 @@ internal class ScreenReader(
         still()
         val (_, root) = appWindow() ?: return null
         val nodes = ArrayList<Listed>()
-        val all = collect(root, nodes)
+        val pages = ArrayList<AccessibilityNodeInfo>()
+        var all = collect(root, nodes, pages)
+        if (pages.isNotEmpty()) {
+            pages.forEach { it.refresh() }
+            if (pages.none { it.childCount > 0 }) forget()
+            nodes.clear()
+            pages.clear()
+            all = collect(appWindow()?.second ?: root, nodes, pages)
+            pagesUnread = pages.isNotEmpty()
+        }
         val numbers = nodes.map { ids.id(it.info, it.node.looks(it.row)) }
         ids.trim()
         val keyboard = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         val display = display()
-        return ScreenView(app(root) ?: ScreenApp("", ""), display.x, display.y, keyboard, nodes.map { it.node }, cut = !all, ids = numbers)
+        return ScreenView(app(root) ?: ScreenApp("", ""), display.x, display.y, keyboard, nodes.map { it.node }, cut = !all, ids = numbers, unread = pages.isNotEmpty())
+    }
+
+    @Volatile var pagesUnread = false
+        private set
+
+    private fun forget() {
+        if (elsewhere != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) service.clearCache()
     }
 
     private class Listed(
@@ -129,6 +166,7 @@ internal class ScreenReader(
     private fun collect(
         root: AccessibilityNodeInfo,
         out: MutableList<Listed>,
+        unread: MutableList<AccessibilityNodeInfo>,
     ): Boolean {
         var seen = 0
         var all = true
@@ -143,6 +181,7 @@ internal class ScreenReader(
                 all = false
                 return
             }
+            if (n.childCount == 0 && n.isVisibleToUser && n.className?.toString() == WEB_VIEW) unread += n
             val node = if (n.isVisibleToUser) describe(n) else null
             if (node != null) out += Listed(n, node.copy(parent = parent), row)
             val above = if (node != null) out.lastIndex else parent
@@ -240,7 +279,7 @@ internal class ScreenReader(
     }
 
     fun input(): AccessibilityNodeInfo? =
-        service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable && it.window?.type != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
+        if (elsewhere != null) windows.firstNotNullOfOrNull { w -> w.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable } } else service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable && it.window?.type != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
 
     suspend fun inputApp(): ScreenApp? {
         var tries = 0
@@ -282,8 +321,12 @@ internal class ScreenReader(
         const val STILL_TRIES = 20
         const val STILL_MS = 50L
         const val FOCUS_AGAIN_MS = 150L
+        const val SORT_MS = 100L
+        const val MAX_OTHERS = 40
     }
 }
+
+internal const val WEB_VIEW = "android.webkit.WebView"
 
 internal fun AccessibilityNodeInfo.bounds() = Rect().also(::getBoundsInScreen)
 

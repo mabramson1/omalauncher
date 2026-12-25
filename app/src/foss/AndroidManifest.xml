@@ -27,6 +27,11 @@
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The background screen: granted over wireless debugging once the user paired, to turn it on again after a restart. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature
         android:name="android.hardware.telephony"
         android:required="false" />
@@ -73,6 +78,28 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Omalauncher.Dialog"
             android:windowSoftInputMode="stateVisible|adjustResize" />
+        <service
+            android:name="dev.omalauncher.hidden.BackgroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Does a task the user asked for in apps on a hidden screen while they use the phone" />
+        </service>
+        <receiver
+            android:name="dev.omalauncher.hidden.HiddenCode"
+            android:exported="false" />
+        <receiver
+            android:name="dev.omalauncher.hidden.BackgroundAnswer"
+            android:exported="false" />
+        <activity
+            android:name="dev.omalauncher.BackgroundActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:exported="false"
+            android:label="@string/background_title"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.background"
+            android:theme="@style/Theme.Omalauncher" />
         <!-- Play allows an accessibility service only with a declaration, so only this build has the screen agent and double-tap lock. -->
         <service
             android:name="dev.omalauncher.ScreenAgent"

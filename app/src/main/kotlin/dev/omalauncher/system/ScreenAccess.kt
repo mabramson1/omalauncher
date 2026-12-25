@@ -46,6 +46,7 @@ import kotlin.coroutines.resume
 internal class ScreenAccess(
     private val service: AccessibilityService,
     private val ours: Ours,
+    private val elsewhere: Elsewhere? = null,
 ) : ScreenControl {
     interface Ours {
         suspend fun aside()
@@ -73,7 +74,7 @@ internal class ScreenAccess(
         suspend fun flash(area: Rect)
     }
 
-    val reader = ScreenReader(service)
+    val reader = ScreenReader(service, elsewhere)
 
     private val stirring = Stirring()
 
@@ -95,7 +96,7 @@ internal class ScreenAccess(
     override fun front(): ScreenApp? = reader.appWindow()?.let { reader.app(it.second) }
 
     override fun locked(): Boolean =
-        service.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true ||
+        if (elsewhere != null) !elsewhere.alive else service.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true ||
             service.getSystemService(PowerManager::class.java)?.isInteractive == false
 
     override suspend fun aside() = ours.aside()
@@ -116,7 +117,7 @@ internal class ScreenAccess(
         y: Int,
     ): ScreenApp? = reader.appAt(x, y)
 
-    override suspend fun inputApp(): ScreenApp? = reader.inputApp()
+    override suspend fun inputApp(): ScreenApp? = reader.inputApp() ?: elsewhere?.let { front() }
 
     override fun scrollApp(id: Int?): ScreenApp? = reader.app(reader.scrollable(id) ?: if (id == null) reader.appWindow()?.second else reader.node(id))
 
@@ -172,6 +173,12 @@ internal class ScreenAccess(
         pressMs: Long,
         ms: Long,
     ): Boolean {
+        if (elsewhere != null && asleep()) {
+            val (x1, y1) = from.first.toFloat() to from.second.toFloat()
+            val (x2, y2) = to.first.toFloat() to to.second.toFloat()
+            val there = (pressMs + ms).toFloat()
+            return withContext(Dispatchers.IO) { elsewhere.touch(listOf(listOf(x1, y1, 0f, x1, y1, pressMs.toFloat(), x2, y2, there, x2, y2, there + REST_MS))) }
+        }
         val way = line(from.first.toFloat(), from.second.toFloat(), to.first.toFloat(), to.second.toFloat())
         return untouched() && clear { through(listOf(way)) { carry(from, way, to, pressMs, ms) } }
     }
@@ -272,11 +279,11 @@ internal class ScreenAccess(
 
     override fun type(text: String): Boolean {
         if (commit(text, overAll = false)) return true
-        val n = reader.input() ?: return false
+        val n = reader.input() ?: return elsewhere?.write(text) == true
         val before = if (n.isShowingHintText) "" else n.text?.toString().orEmpty()
         if (n.isPassword && before.isNotEmpty()) return false
         val (whole, cursor) = insert(before, n.textSelectionStart, n.textSelectionEnd, text)
-        if (!setText(n, whole)) return false
+        if (!setText(n, whole)) return elsewhere?.write(text) == true
         val at =
             Bundle().apply {
                 putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, cursor)
@@ -287,15 +294,18 @@ internal class ScreenAccess(
     }
 
     override fun fill(text: String): Boolean {
-        val n = reader.input() ?: return false
-        return n.onWebPage() && commit(text, overAll = true) || setText(n, text)
+        val n = reader.input() ?: return writeOver(text)
+        return n.onWebPage() && commit(text, overAll = true) || setText(n, text) || writeOver(text)
     }
+
+    private fun writeOver(text: String): Boolean =
+        elsewhere != null && elsewhere.press(KeyEvent.KEYCODE_A, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON) && elsewhere.press(KeyEvent.KEYCODE_DEL) && (text.isEmpty() || elsewhere.write(text))
 
     private fun commit(
         text: String,
         overAll: Boolean,
     ): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || elsewhere != null) return false
         val connection = service.inputMethod?.currentInputConnection ?: return false
         if (overAll) connection.performContextMenuAction(android.R.id.selectAll)
         connection.commitText(text, 1, null)
@@ -313,8 +323,9 @@ internal class ScreenAccess(
     override fun key(key: ScreenKey): Boolean? {
         if (key == ScreenKey.Enter) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-            return reader.input()?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id) == true
+            return reader.input()?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id) == true || elsewhere?.press(KeyEvent.KEYCODE_ENTER) == true
         }
+        if (elsewhere != null) return KEYS[key]?.let { elsewhere.press(it) }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
         val connection = service.inputMethod?.currentInputConnection ?: return false
         EDITS[key]?.let {
@@ -344,6 +355,7 @@ internal class ScreenAccess(
                 if (apps.size > 1) return "several apps match $target: ${apps.take(MAX_LISTED).joinToString(", ") { "${it.name} (${it.id})" }}; open one by what's in the brackets"
                 val app = apps.first()
                 app.linux?.let { linux ->
+                    if (elsewhere != null) return "${linux.name} is a Linux app; those open only on the user's own screen"
                     withContext(Dispatchers.Main) { ours.launch(linux) }
                     return null
                 }
@@ -352,6 +364,12 @@ internal class ScreenAccess(
             }
         return try {
             val opens = intent.component?.packageName ?: intent.resolveActivity(service.packageManager)?.packageName
+            if (elsewhere != null) {
+                val app = opens?.takeIf { it != CHOOSER }
+                elsewhere.start(intent, app)?.let { return it }
+                if (app != null) arrival(app)
+                return null
+            }
             service.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             if (opens != null && opens != CHOOSER) arrival(opens)
             null
@@ -374,7 +392,7 @@ internal class ScreenAccess(
     }
 
     override fun go(place: ScreenPlace) =
-        service.performGlobalAction(
+        if (elsewhere != null) place == ScreenPlace.Back && elsewhere.press(KeyEvent.KEYCODE_BACK) else service.performGlobalAction(
             when (place) {
                 ScreenPlace.Back -> AccessibilityService.GLOBAL_ACTION_BACK
                 ScreenPlace.Home -> AccessibilityService.GLOBAL_ACTION_HOME
@@ -428,7 +446,7 @@ internal class ScreenAccess(
         quality: Int,
     ): ByteArray? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val bitmap = capture() ?: delay(SHOT_AGAIN_MS).let { capture() } ?: return null
+        val bitmap = capture(edge) ?: delay(SHOT_AGAIN_MS).let { capture(edge) } ?: return null
         return withContext(Dispatchers.Default) {
             val scale = edge.toFloat() / maxOf(bitmap.width, bitmap.height)
             val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
@@ -444,7 +462,7 @@ internal class ScreenAccess(
         again: Boolean,
     ): Pixels? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val bitmap = capture() ?: (if (again) delay(SHOT_AGAIN_MS).let { capture() } else null) ?: return null
+        val bitmap = capture(edge) ?: (if (again) delay(SHOT_AGAIN_MS).let { capture(edge) } else null) ?: return null
         return withContext(Dispatchers.Default) {
             val scale = edge.toFloat() / maxOf(bitmap.width, bitmap.height)
             val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
@@ -460,8 +478,8 @@ internal class ScreenAccess(
     override fun quietFor(): Long = SystemClock.uptimeMillis() - stirring.at
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private suspend fun capture(): Bitmap? =
-        withContext(Dispatchers.Main) {
+    private suspend fun capture(edge: Int = Int.MAX_VALUE): Bitmap? =
+        if (elsewhere != null) withContext(Dispatchers.IO) { runCatching { elsewhere.picture(edge) }.getOrNull() } else withContext(Dispatchers.Main) {
             answered(within = CALLBACK_MS) { done ->
                 service.takeScreenshot(
                     Display.DEFAULT_DISPLAY,
@@ -529,7 +547,22 @@ internal class ScreenAccess(
     private suspend fun gesture(
         paths: List<Path>,
         ms: Long,
-    ): Boolean = untouched() && clear { through(paths) { send(paths, ms) } }
+    ): Boolean =
+        if (elsewhere != null && asleep()) {
+            withContext(Dispatchers.IO) { elsewhere.touch(paths.map { finger(it, ms) }) }
+        } else {
+            untouched() && clear { through(paths) { send(paths, ms) } }
+        }
+
+    fun asleep() = service.getSystemService(PowerManager::class.java)?.isInteractive == false
+
+    private fun finger(
+        path: Path,
+        ms: Long,
+    ): List<Float> {
+        val at = path.approximate(PRECISE)
+        return listOf(at[1], at[2], 0f, at[at.size - 2], at[at.size - 1], ms.toFloat())
+    }
 
     private suspend fun send(
         paths: List<Path>,
@@ -553,7 +586,7 @@ internal class ScreenAccess(
         answered(within = ms + CALLBACK_MS) { done ->
             val sent =
                 service.dispatchGesture(
-                    GestureDescription.Builder().apply { strokes.forEach(::addStroke) }.build(),
+                    GestureDescription.Builder().apply { strokes.forEach(::addStroke) }.apply { if (elsewhere != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) setDisplayId(elsewhere.id) }.build(),
                     object : AccessibilityService.GestureResultCallback() {
                         override fun onCompleted(gestureDescription: GestureDescription?) = done.resume(true)
 
@@ -596,7 +629,6 @@ internal class ScreenAccess(
         const val CHOOSER = "android"
         const val ARRIVE_MAX_MS = 6_000L
         const val WITHHELD_MS = 1_000L
-        const val WEB_VIEW = "android.webkit.WebView"
         const val TAP_MS = 50L
         const val POINT_DP = 48
         const val GLANCE_EDGE = 1280
@@ -607,6 +639,7 @@ internal class ScreenAccess(
         const val SCROLL_MS = 400L
         const val FLICK = 0.25f
         const val PULL = 0.2f
+        const val PRECISE = 0.5f
         const val SIDEWAYS = 2f
         const val ZOOM_NEAR_DP = 30f
         const val ZOOM_FAR = 0.35f

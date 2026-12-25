@@ -141,6 +141,8 @@ import dev.omalauncher.graphics.pixelTile
 import dev.omalauncher.backup.Backup
 import dev.omalauncher.theme.LauncherStyle
 import android.os.SystemClock
+import android.os.Build
+import dev.omalauncher.hidden.Background
 import androidx.compose.runtime.mutableLongStateOf
 import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.voice.Lead
@@ -163,7 +165,7 @@ class Runtime(
     val launcherFont = LauncherFont(proot, style, context.resources).also { it.restore() }
     val gestures = Gestures(context, style)
     val linuxApps = LinuxAppCatalog(context, proot)
-    val androidApps = AndroidAppCatalog(context)
+    val androidApps = AndroidAppCatalog(context).also { it.comesOver = ::comesFromBehind }
     val usage = AppUsage(context)
     val themes = ThemeStore(context, proot, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
     private val audio = AudioBridge(proot)
@@ -270,8 +272,33 @@ class Runtime(
                 ::passToOma,
                 aloud = skydiveAloud,
                 done = { voice.learnsWhatWasDone(it) },
+                behind = { background },
             ) { quickPhone.does(it) }
         }
+
+    private val backgroundHolder: Lazy<Background?> =
+        lazy {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !ScreenAgent.declared(context)) return@lazy null
+            Background(
+                context,
+                scope,
+                { skydive },
+                screenApps,
+                { control, consent ->
+                    ScreenCommands(true, control, consent, save = { _, _ -> null }, tasks = screenTasks, swift = true, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, useGame = { voice.orb(Orb.Game) }, patient = true)
+                },
+                { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() },
+                screenTasks::steps,
+            )
+        }
+
+    val background: Background? by backgroundHolder
+
+    private fun comesFromBehind(pkg: String): Boolean {
+        val hidden = backgroundHolder.takeIf { it.isInitialized() }?.value?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && it.holds(pkg) } ?: return false
+        hidden.takeOver()
+        return true
+    }
 
     val bell by lazy { Bell(context) }
 
@@ -369,6 +396,7 @@ class Runtime(
         bell.hush()
         stopScreen()
         if (skydiveHolder.isInitialized()) skydive.stop()
+        if (backgroundHolder.isInitialized() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) background?.stop()
         if (voiceSession.isInitialized()) voice.stop()
         for (tag in listOf(WAIT_LIVE, TASK_LIVE, VOICE_LIVE)) liveUpdates.clear(tag)
     }

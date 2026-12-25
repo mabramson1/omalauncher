@@ -75,10 +75,17 @@ class ScreenApps(
                 }
             if (reply == Reply.No) return@withLock ScreenAnswer.No
             if (reply == Reply.None) return@withLock ScreenAnswer.Unanswered
-            grants.allow(app.pkg, forever = reply == Reply.Always)
-            if (reply == Reply.Always) prefs.edit { putStringSet(ALWAYS, grants.always.toSet()) }
+            allow(app, forever = reply == Reply.Always)
             ScreenAnswer.Yes
         }
+
+    fun allow(
+        app: ScreenApp,
+        forever: Boolean,
+    ) {
+        grants.allow(app.pkg, forever)
+        if (forever) prefs.edit { putStringSet(ALWAYS, grants.always.toSet()) }
+    }
 
     fun forget() {
         grants.forget()

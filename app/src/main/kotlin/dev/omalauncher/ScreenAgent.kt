@@ -27,6 +27,8 @@ import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.linux.ScreenControl
 import dev.omalauncher.system.ScreenAccess
 import dev.omalauncher.system.ScreenApps
+import dev.omalauncher.system.Elsewhere
+import dev.omalauncher.system.NobodyThere
 import dev.omalauncher.system.registerNotExported
 import dev.omalauncher.ui.Overlay
 import dev.omalauncher.ui.voice.AnswerCard
@@ -311,7 +313,10 @@ class ScreenAgent : AccessibilityService() {
     private fun bubbleWanted(host: Runtime): Boolean =
         awake && overApp && !host.voiceInFront && host.voice.homeBubble && host.voice.phase != VoiceSession.Phase.Off
 
+    private var away: ScreenAccess? = null
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        away?.let { if (event != null && it.reader.owns(event)) return it.changed(event) }
         access.changed(event)
         val type = event?.eventType ?: return
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
@@ -426,6 +431,17 @@ class ScreenAgent : AccessibilityService() {
         @MainThread
         fun tick() {
             connected?.bubble?.tick()
+        }
+
+        @MainThread
+        internal fun elsewhere(place: Elsewhere): ScreenAccess? {
+            val agent = connected ?: return null
+            return ScreenAccess(agent, NobodyThere, place).also { agent.away = it }
+        }
+
+        @MainThread
+        internal fun leaveElsewhere() {
+            connected?.away = null
         }
 
         @MainThread

@@ -319,7 +319,7 @@ class AndroidAppCatalog(
         component: ComponentName,
         user: UserHandle,
     ) {
-        if (resume(user)) return
+        if (resume(user) || (user == Process.myUserHandle() && comesOver(component.packageName))) return
         val options = openAnimation.options(LauncherStyle.appAnimation)
         runCatching {
             if (user == Process.myUserHandle()) {
@@ -336,6 +336,8 @@ class AndroidAppCatalog(
             }
         }.onFailure { Log.w(TAG, "cannot open $component in $user", it) }
     }
+
+    var comesOver: (String) -> Boolean = { false }
 
     fun open(shortcut: AndroidShortcut) = open(shortcut.ref, shortcut.user)
 

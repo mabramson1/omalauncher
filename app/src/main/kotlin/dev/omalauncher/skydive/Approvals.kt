@@ -109,7 +109,8 @@ internal class Approvals(
         val said = " ${words.lowercase().replace(MARKS, " ")} "
         val app = label.lowercase().replace(MARKS, " ").trim()
         val first = app.substringBefore(' ')
-        return app.length >= SHORT && " $app " in said || first.length > SHORT && first !in MAKERS && " $first " in said
+        if (app.length < SHORT) return app.isNotEmpty() && BEFORE_APP.any { " $it $app " in said }
+        return " $app " in said || first.length > SHORT && first !in MAKERS && " $first " in said
     }
 
     companion object {
@@ -119,6 +120,7 @@ internal class Approvals(
         private const val KEPT = 600
         private const val SHORT = 3
         private val MARKS = Regex("[^\\p{L}\\p{N}]+")
+        private val BEFORE_APP = listOf("on", "in", "open", "to", "from", "using", "with")
         private val MAKERS = setOf("google", "samsung", "microsoft", "android", "galaxy", "the")
         private val NO_MORE = Regex("(?:stop|quit|don'?t|don’t|do not|no need to|without) (?:keep )?ask(?:ing)?\\b|(?:don'?t|don’t|do not) (?:have|need) to ask", RegexOption.IGNORE_CASE)
         private val OTHER = Regex("\\b(?:confirm|accept|agree|install|update|block|report|sign out|log out|unsubscribe|submit|deactivate)\\b", RegexOption.IGNORE_CASE)

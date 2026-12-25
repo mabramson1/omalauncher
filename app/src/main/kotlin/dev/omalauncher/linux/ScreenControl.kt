@@ -50,6 +50,7 @@ data class ScreenView(
     val nodes: List<ScreenNode>,
     val cut: Boolean = false,
     val ids: List<Int> = nodes.indices.toList(),
+    val unread: Boolean = false,
 ) {
     private fun repeatsItsRow(node: ScreenNode): Boolean {
         if (!node.plain) return false
@@ -83,6 +84,7 @@ data class ScreenView(
             if (keyboard) append(", keyboard open")
             for ((_, line) in told) append('\n').append(line)
             if (cut) append("\n(there's more than fits here)")
+            if (unread) append("\n(the web page on it isn't listed)")
         }
     }
 

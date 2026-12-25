@@ -183,6 +183,32 @@ class SkydiveSessionTest {
             override fun inTalk(on: Boolean) = Unit
         }
 
+    private class Asked(
+        val goal: String,
+        val did: List<String>,
+        val bring: Boolean,
+    )
+
+    private val behind = ArrayList<Asked>()
+    @Volatile private var behindStopped = 0
+
+    private val hidden =
+        object : Skydive.Behind {
+            override fun begin(
+                goal: String,
+                lately: String,
+                did: List<String>,
+                bring: Boolean,
+            ) = behind.add(Asked(goal, did, bring))
+
+            override fun stop(): Boolean {
+                behindStopped++
+                return true
+            }
+
+            override fun show() = Unit
+        }
+
     private fun hear(text: String) = Skydive::class.java.getDeclaredMethod("instant", String::class.java, Long::class.javaPrimitiveType, Boolean::class.javaPrimitiveType).apply { isAccessible = true }.invoke(sky, text, android.os.SystemClock.uptimeMillis(), true)
 
     private fun prompt(o: JSONObject) = o.getJSONArray("input").getJSONObject(0).getString("text")
@@ -198,7 +224,7 @@ class SkydiveSessionTest {
                         sky.askFor(app.label, { reply.complete(it) }) { if (reply.await()) ScreenAnswer.Yes else ScreenAnswer.No }
                     }
                 }, save = { _, _ -> null }, swift = true, sleep = {})
-        Skydive(app, scope, { commands }, oma = { agent }, handOver = { handed += it }, aloud = mouth, done = { told += it }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" }, web = { URI("http://127.0.0.1:${model.address.port}/").toURL().openConnection() as HttpURLConnection })
+        Skydive(app, scope, { commands }, oma = { agent }, handOver = { handed += it }, aloud = mouth, done = { told += it }, behind = { hidden }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" }, web = { URI("http://127.0.0.1:${model.address.port}/").toURL().openConnection() as HttpURLConnection })
     }
 
     private fun wait(what: String, ms: Int = 20_000, until: () -> Boolean) {
@@ -978,5 +1004,55 @@ class SkydiveSessionTest {
 
     private companion object {
         const val SEEDS = 12
+    }
+
+    @Test fun whatsForTheBackgroundLeavesTheScreenAlone() {
+        sky.start()
+        val t = up()
+        hear("find the cheapest flight to Miami in the background")
+        wait("it went to the background") { behind.isNotEmpty() }
+        assertEquals("find the cheapest flight to Miami", behind[0].goal)
+        assertFalse(behind[0].bring)
+        pass(400)
+        assertTrue(asked.isEmpty())
+        assertTrue(phone.done.isEmpty())
+        t.call("a", "do_it", JSONObject().put("goal", "find the cheapest flight to Miami").put("background", true))
+        wait("an answer") { t.answers().isNotEmpty() }
+        assertEquals(1, behind.size)
+        hear("stop the background task")
+        assertEquals(1, behindStopped)
+        assertEquals(Skydive.State.Listening, sky.state)
+    }
+
+    @Test fun geminiCanSendSomethingToTheBackground() {
+        sky.start()
+        val t = up()
+        t.call("a", "do_it", JSONObject().put("goal", "check the order in Amazon").put("background", true))
+        wait("an answer") { t.answers().isNotEmpty() }
+        assertEquals("check the order in Amazon", behind.single().goal)
+        assertTrue("hidden background screen" in t.answers()[0].toString())
+        assertTrue(asked.isEmpty())
+        assertTrue("background" in t.got[0].toString())
+    }
+
+    @Test fun whatIsGoingOnMovesToTheBackground() {
+        thinksMs = 1_500
+        thinks = { listOf("tap Photos", "tap Photos") }
+        sky.start()
+        val t = up()
+        t.call("a", "do_it", JSONObject().put("goal", "clean up my photos"))
+        wait("the hands are on it") { asked.isNotEmpty() }
+        hear("do this in the background")
+        wait("it moved") { behind.isNotEmpty() }
+        assertEquals("clean up my photos", behind[0].goal)
+        assertTrue(behind[0].bring)
+    }
+
+    @Test fun quickModeSaysItsOnIt() {
+        assertTrue(sky.quickly("check my Amazon order in the background"))
+        wait("it went to the background") { behind.isNotEmpty() }
+        assertEquals("check my Amazon order", behind[0].goal)
+        assertTrue(spoke.toString(), spoke.any { "background" in it })
+        assertTrue(asked.isEmpty())
     }
 }

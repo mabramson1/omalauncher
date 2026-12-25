@@ -47,10 +47,11 @@ class HandsTest {
 
         var onRead: Phone.() -> Unit = {}
         var ids: List<Int>? = null
+        var unread = false
 
         override suspend fun read(): ScreenView {
             onRead()
-            return ScreenView(app, 1000, 2000, keyboard = false, nodes = nodes, ids = ids ?: nodes.indices.toList())
+            return ScreenView(app, 1000, 2000, keyboard = false, nodes = nodes, ids = ids ?: nodes.indices.toList(), unread = unread)
         }
 
         override fun hidden(): String? = null

@@ -41,7 +41,13 @@ import dev.omalauncher.skydive.Instant
 import dev.omalauncher.skydive.Mark
 import dev.omalauncher.skydive.Painter
 import dev.omalauncher.skydive.Routes
+import dev.omalauncher.skydive.InBackground
+import dev.omalauncher.skydive.SHOT_EDGE
 import dev.omalauncher.skydive.SkydiveLog
+import dev.omalauncher.skydive.lettersOf
+import dev.omalauncher.skydive.stillShot
+import dev.omalauncher.skydive.told
+import dev.omalauncher.skydive.untyped
 import dev.omalauncher.skydive.Valve
 import dev.omalauncher.voice.Ears
 import dev.omalauncher.voice.Lead
@@ -93,9 +99,26 @@ class Skydive(
     private val web: ((String) -> HttpURLConnection)? = null,
     private val aloud: Aloud? = null,
     private val done: (HandOver) -> Unit = {},
+    private val behind: () -> Behind? = { null },
     private val quick: suspend (Quick) -> Quick.Done? = { null },
 ) {
     enum class Answers { Oma, Auto, Skydive }
+
+    interface Behind {
+        @MainThread
+        fun begin(
+            goal: String,
+            lately: String,
+            did: List<String> = emptyList(),
+            bring: Boolean = false,
+        ): Boolean
+
+        @MainThread
+        fun stop(): Boolean
+
+        @MainThread
+        fun show()
+    }
 
     interface Aloud {
         val speaking: Boolean
@@ -253,6 +276,23 @@ class Skydive(
     }
 
     private fun overLimit() = limit > 0 && usage.dollars >= limit
+
+    internal val canSpend: Boolean get() = !overLimit()
+
+    internal fun keyForErrands(): String? = key()
+
+    @MainThread
+    internal fun spentElsewhere(micros: Long) {
+        if (micros == 0L) return
+        val now = readUsage()
+        prefs.edit().putLong("cost-${now.month}", now.micros + micros).apply()
+        usage = readUsage()
+    }
+
+    @MainThread
+    internal fun hears(news: String) {
+        if (state != State.Off && !alone) live.launch { nudge(news) }
+    }
 
     var spentNow by mutableStateOf(0.0)
         private set
@@ -747,6 +787,9 @@ class Skydive(
     }
 
     @MainThread
+    internal fun addToLog(text: String) = keepLog(text)
+
+    @MainThread
     private fun keepLog(text: String) {
         val head = "=== ${java.time.LocalDateTime.now().withNano(0)}, ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}"
         scope.launch {
@@ -914,7 +957,7 @@ class Skydive(
                         if (socket === ws) socket = null
                         return@launch ws.cancel()
                     }
-                    ws.send(LiveProtocol.setup(way.model, instruction, way.handle, speech, language, way.plainSetup, oma()))
+                    ws.send(LiveProtocol.setup(way.model, instruction, way.handle, speech, language, way.plainSetup, oma(), behind() != null))
                     ws.listen(onText = { received(here, it) }, onBinary = { received(here, it.toString(Charsets.UTF_8)) })
                 } catch (e: CancellationException) {
                     throw e
@@ -971,7 +1014,7 @@ class Skydive(
     private fun instruction(): String {
         val tasks = taskNames()
         val saved = if (tasks.isEmpty()) "" else " Saved tasks run in seconds as one step of the steps tool, \"run <name>\": ${tasks.joinToString(", ")}."
-        return INSTRUCTION + saved + if (oma()) OMA else ""
+        return INSTRUCTION + saved + (if (behind() != null) BEHIND else "") + if (oma()) OMA else ""
     }
 
     private fun received(
@@ -1178,6 +1221,12 @@ class Skydive(
         if (args.optBoolean("stop")) return answer("result", if (was != null) "they stopped; done so far: ${was.ifEmpty { "nothing" }}" else "they weren't doing anything")
         val goal = args.optString("goal").trim()
         if (goal.isEmpty()) return answer("error", "goal is empty")
+        if (args.optBoolean("background")) {
+            behind()?.let { b ->
+                val fresh = sendBehind(b, goal, before, bring = was != null)
+                return answer("result", if (fresh) "It's on its way on the hidden background screen; the user can go on using the phone. Say so in a few words. A message comes when it's done or needs them." else "The phone is already on it in the background.")
+            }
+        }
         habits?.called(withContext(Dispatchers.Default) { front() }, early = ears.ready)
         send(goal, byEars = false, before)
         return answer("result", "The fast hands are on it. Say a few words at most, and leave the screen to them; you get a message when it's done.")
@@ -1211,6 +1260,7 @@ class Skydive(
         if (ahead?.let { Ears.sameWords(it.goal, said) } == true) return
         lookAhead(null)
         if (off) aheads = 0
+        if (InBackground.read(said) != null && behind() != null) return
         if (said.split(' ').size < FEWEST_WORDS || aheads >= MOST_AHEAD || SpokenStop.callsLive(heard) || stops(heard)) return
         if (Instant.read(said) != null || quickOf(said) != null || Route.onlyAsks(said) || (oma() && Route.toOma(said) != null)) return
         aheads++
@@ -1266,7 +1316,7 @@ class Skydive(
                 },
             game = { v -> v != null && isGame(v.app.pkg) },
             alone = alone,
-            peek = { control()?.takeUnless { it.locked() }?.look(ERRAND_EDGE, again = false) },
+            peek = { control()?.takeUnless { it.locked() }?.look(SHOT_EDGE, again = false) },
         )
 
     @MainThread
@@ -1306,23 +1356,7 @@ class Skydive(
             }
     }
 
-    private suspend fun shot(numbers: ScreenView?): Errand.Shot? =
-        withContext(Dispatchers.Default) {
-            val c = control()?.takeUnless { it.locked() } ?: return@withContext null
-            var picture = c.look(ERRAND_EDGE) ?: return@withContext null
-            var glimpse = Frames.glimpse(picture)
-            for (again in 1..STILL_LOOKS) {
-                if (SystemClock.uptimeMillis() - lastActed > MOVES_MS) break
-                delay(STILL_LOOK_MS)
-                val next = c.look(ERRAND_EDGE) ?: break
-                val then = Frames.glimpse(next)
-                val moved = Frames.changed(glimpse, then)
-                picture = next
-                glimpse = then
-                if (moved < LOOK_CHANGED_PERCENT) break
-            }
-            Errand.Shot(Painter.jpeg(picture, numbers, ERRAND_QUALITY), glimpse, picture, numbered = numbers != null)
-        }
+    private suspend fun shot(numbers: ScreenView?): Errand.Shot? = control()?.takeUnless { it.locked() }?.stillShot(numbers) { lastActed }
 
     @MainThread
     private suspend fun ended(
@@ -1463,7 +1497,7 @@ class Skydive(
 
     private suspend fun askAloud(label: String): Boolean? {
         if (approvals.covers(label)) return true
-        val about = hands.concern(label)?.let(::told)
+        val about = hands.concern(label)?.let(context::told)
         if (alone) withContext(Dispatchers.Main) { context.getString(R.string.skydive_quick_press, label).let { plain -> aloneSays(about?.let { context.getString(R.string.skydive_quick_ask, it) } ?: plain, plain) } }
         withContext(Dispatchers.Main) {
             question = Question(label, SystemClock.uptimeMillis())
@@ -1478,16 +1512,6 @@ class Skydive(
         }
         return yes
     }
-
-    private fun told(c: Concern): String =
-        when {
-            c.text != null && c.to != null -> context.getString(R.string.skydive_about_text_to, c.verb, c.text, c.to)
-            c.text != null -> context.getString(R.string.skydive_about_text, c.verb, c.text)
-            c.total != null -> context.getString(R.string.skydive_about_total, c.verb, c.total)
-            c.asks != null -> context.getString(R.string.skydive_about_asks, c.verb, c.asks)
-            c.verb == "Call" -> context.getString(R.string.skydive_about_call, c.verb, c.to)
-            else -> context.getString(R.string.skydive_about_to, c.verb, c.to)
-        }
 
     @MainThread
     private fun settled(
@@ -1614,15 +1638,11 @@ class Skydive(
 
     private fun shown(e: LiveEvent.Call): String {
         val args = JSONObject(e.args.toString())
-        if (args.has("text") && e.name == "type_text") args.put("text", hidden(args.optString("text")))
+        if (args.has("text") && e.name == "type_text") args.put("text", lettersOf(args.optString("text")))
         args.optJSONArray("steps")?.let { steps -> for (i in 0 until steps.length()) steps.put(i, untyped(steps.optString(i))) }
         if (args.has("command")) args.put("command", untyped(args.optString("command")))
         return e.name + " " + args
     }
-
-    private fun untyped(step: String): String = if (step.startsWith("type ") || step.startsWith("fill ") || " 'type " in step || " 'fill " in step) step.substringBefore(' ') + " " + hidden(step) else step
-
-    private fun hidden(text: String) = "(${text.length} letters)"
 
     @MainThread
     private fun guess(piece: String) {
@@ -1679,6 +1699,8 @@ class Skydive(
         }
         toldToStopAt = Long.MIN_VALUE
         if (called) return attend(saidAt)
+        val back = InBackground.read(said)
+        if (back != null && behind()?.let { inBackground(it, back, saidAt) } == true) return
         if (oma()) Route.toOma(said)?.let { return passOn(it) }
         if (alone) {
             if (aloneTakes(said, saidAt)) return
@@ -1729,6 +1751,53 @@ class Skydive(
                 headStart(said, mine)
             }
         }
+    }
+
+    @MainThread
+    private fun inBackground(
+        behind: Behind,
+        asked: InBackground,
+        saidAt: Long,
+    ): Boolean {
+        when (asked) {
+            InBackground.Stop -> {
+                behind.stop()
+                log.quick("background stopped", SystemClock.uptimeMillis() - saidAt)
+                if (alone) aloneSays(context.getString(R.string.background_stopped)) else already("the phone stopped the background task")
+            }
+            InBackground.Show -> {
+                behind.show()
+                log.quick("background shown", SystemClock.uptimeMillis() - saidAt)
+                already("the phone shows its background screen now")
+            }
+            is InBackground.Work -> {
+                val current = sent
+                val goal = asked.goal.ifEmpty { current?.goal ?: lines.lastOrNull { (user, text) -> user && InBackground.read(text) == null && text.trim().split(' ').size >= FEWEST_WORDS }?.second.orEmpty().trim() }
+                if (goal.isEmpty()) {
+                    if (!alone) return false
+                    aloneSays(context.getString(R.string.background_what))
+                    return true
+                }
+                val moves = asked.goal.isEmpty() && current != null
+                val did = if (moves) current.errand.did.toList() else emptyList()
+                if (moves) recall()
+                sendBehind(behind, goal, did, moves)
+                log.quick("to the background: $goal", SystemClock.uptimeMillis() - saidAt)
+                if (alone) aloneSays(context.getString(R.string.background_on_it)) else already("the phone started \"$goal\" by itself on its hidden background screen and tells the user when it's done")
+            }
+        }
+        return true
+    }
+
+    @MainThread
+    private fun sendBehind(
+        behind: Behind,
+        goal: String,
+        did: List<String> = emptyList(),
+        bring: Boolean = false,
+    ): Boolean {
+        approvals.requested(goal, fresh = false)
+        return behind.begin(goal, lately(lines), did, bring)
     }
 
     private fun stops(said: String) = SpokenStop.matches(said) || SpokenStop.sounds(said)
@@ -1810,6 +1879,8 @@ class Skydive(
         said: String,
         phrase: Int,
     ) {
+        val back = InBackground.read(said)
+        if (back != null && phrase == phrases && state != State.Off && behind()?.let { inBackground(it, back, SystemClock.uptimeMillis()) } == true) return
         if (alone) {
             if (phrase == phrases && sent == null && running == null && state != State.Off && said.trim().split(' ').size >= FEWEST_ALONE) send(said.trim(), byEars = true)
             return
@@ -2067,7 +2138,7 @@ class Skydive(
         return true
     }
 
-    private fun isGame(pkg: String): Boolean =
+    internal fun isGame(pkg: String): Boolean =
         games.getOrPut(pkg) { GAME_NAME.containsMatchIn(pkg) || runCatching { context.packageManager.getApplicationInfo(pkg, 0).category == ApplicationInfo.CATEGORY_GAME }.getOrDefault(false) }
 
     private suspend fun sendFrame(wait: Boolean = true) = looking.withLock { lookAndSend(wait) }
@@ -2122,7 +2193,7 @@ class Skydive(
             } ?: return null
         val (q, again) = asked
         if (!confirmed) {
-            return JSONObject().put(Hands.NEEDS_YES, "Nothing was done yet. " + (if (again) "You already asked the user" else "Ask the user out loud, in a few words,") + " whether to ${hands.concern(label)?.let(::told) ?: "\"$label\""}. Once they say yes, the phone does it at once by itself; don't ask again.")
+            return JSONObject().put(Hands.NEEDS_YES, "Nothing was done yet. " + (if (again) "You already asked the user" else "Ask the user out loud, in a few words,") + " whether to ${hands.concern(label)?.let(context::told) ?: "\"$label\""}. Once they say yes, the phone does it at once by itself; don't ask again.")
         }
         if (again) {
             val until = SystemClock.uptimeMillis() + ANSWER_WAIT_MS
@@ -2133,7 +2204,7 @@ class Skydive(
             when {
                 approvals.covers(label) || AskFirst.saidYes(said) -> true
                 said.isNotBlank() && AskFirst.saidNo(said) -> false
-                else -> askOnScreen(label, hands.concern(label)?.let(::told))
+                else -> askOnScreen(label, hands.concern(label)?.let(context::told))
             }
         withContext(Dispatchers.Main) {
             question = null
@@ -2236,11 +2307,6 @@ class Skydive(
         private const val LATELY = 6
         private const val AHEAD_MS = 5_000L
         private const val MOST_AHEAD = 3
-        private const val ERRAND_EDGE = 1568
-        private const val ERRAND_QUALITY = 80
-        private const val STILL_LOOKS = 2
-        private const val STILL_LOOK_MS = 350L
-        private const val MOVES_MS = 1_500L
         private const val QUESTION_MS = 2 * 60_000L
         private const val ANSWER_WAIT_MS = 1_200L
         private const val ANSWER_REST_MS = 400L
@@ -2289,6 +2355,7 @@ class Skydive(
         private const val ANSWERS_BY_MS = 2_000L
         private const val CALLED = "(The user just called you by your name. If they asked for something, do it; if not, say \"yes?\" and listen.)"
         private const val OMA = " Oma is also the name of the user's own AI agent on this phone. When what they say starts with that name, they mean you; when they say \"ask Oma\" or \"switch to Oma\", they mean that agent: call ask_oma."
+        private const val BEHIND = " What they want done in the background, or while they use the phone for something else, goes to do_it with background true: it works on a hidden screen you don't see, so don't look for it in the video."
         private const val HELLO = "(The user just turned you on. Say hi in a few words and ask what to do.)"
         private const val INSTRUCTION =
             "You are Skydive, a voice agent living on the user's Android phone; the user may also call you Oma. You see the phone's screen as live video, a new frame when it changed, and you talk with the user while things get done on it. " +

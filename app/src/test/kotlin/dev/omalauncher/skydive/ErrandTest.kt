@@ -30,7 +30,10 @@ class ErrandTest {
     private var look: Pixels? = null
     private var peeks: () -> Pixels? = { look }
 
-    private val errand =
+    private var onHidden = false
+    private var answering = 0L
+
+    private val errand by lazy {
         Errand(
             hands,
             think = { request ->
@@ -44,7 +47,7 @@ class ErrandTest {
                     }
                 }
             },
-            allowed = { questions += it; yes },
+            allowed = { questions += it; clock += answering; yes },
             picture = { numbers -> Errand.Shot(ByteArray(1), glimpse, look, numbered = numbers != null) },
             game = { playing },
             peek = { peeks() },
@@ -61,7 +64,9 @@ class ErrandTest {
                     override fun note(text: String) = Unit
                 },
             now = { clock },
+            hidden = onHidden,
         )
+    }
 
     private fun button(name: String) = ScreenNode("Button", name, "", "", listOf(0, 0, 200, 200), click = true)
 
@@ -376,5 +381,72 @@ class ErrandTest {
         assertEquals("android.settings.WIFI_SETTINGS", settingsPage("settings:Wi-Fi"))
         assertEquals("android.settings.SETTINGS", settingsPage("settings:something else"))
         assertNull(settingsPage("Settings"))
+    }
+
+    @Test fun aButtonOnlyThePictureShowsIsAskedAboutByItsWords() {
+        phone.nodes = emptyList()
+        yes = false
+        answers += listOf("tap 500 900 \"Place order\"")
+        assertEquals(Errand.How.Declined, go().how)
+        assertEquals(listOf("Place order"), questions)
+        assertTrue(phone.done.isEmpty())
+    }
+
+    @Test fun onTheHiddenScreenItSaysWhatItTapsInAPicture() {
+        onHidden = true
+        phone.nodes = emptyList()
+        answers += listOf("tap 500 900")
+        answers += listOf("tap 500 900 \"Search\"")
+        answers += listOf("DONE found it")
+        assertEquals("found it", go().said)
+        assertEquals(1, phone.done.size)
+        assertTrue("write the words" in asked[1].text)
+        assertTrue("tap 500 900 \"Search\"" in asked[2].text)
+        assertTrue("second screen" in asked[0].instruction)
+    }
+
+    @Test fun whatItDidReadsLikeWords() {
+        assertEquals("tap Place order", plainly("tap 500 900 \"Place order\""))
+        assertEquals("tap 500 900", plainly("tap 500 900"))
+        assertEquals("open X", plainly("open X"))
+    }
+
+    @Test fun aGameNeedsNoWordsAndIsntAskedAbout() {
+        onHidden = true
+        playing = true
+        phone.nodes = emptyList()
+        answers += listOf("tap 500 900", "tap 300 900 \"Buy\"")
+        answers += listOf("DONE won")
+        assertEquals(Errand.How.Done, go("win").how)
+        assertEquals(2, phone.done.size)
+        assertTrue(questions.isEmpty())
+    }
+
+    @Test fun waitingForTheUserTakesNoTimeFromTheTask() {
+        onHidden = true
+        yes = true
+        answering = 60 * 60_000L
+        phone.nodes = listOf(button("Send"), button("Next"))
+        answers += listOf("tap Send")
+        answers += listOf("DONE sent")
+        assertEquals("sent", go().said)
+    }
+
+    @Test fun aPageThatIsntListedComesWithAPicture() {
+        phone.nodes = listOf(button("Home"), button("Tabs"), button("More"), button("Reload"))
+        answers += listOf("DONE looked")
+        go()
+        assertNull(asked[0].picture)
+        phone.unread = true
+        answers += listOf("DONE looked")
+        go()
+        assertTrue(asked[1].picture != null)
+        assertTrue("web page on it isn't listed" in asked[1].text)
+    }
+
+    @Test fun thePlaceMayComeWithItsWords() {
+        assertEquals(Line.Step(listOf("tap", "51.2%", "87.0%"), "Place order"), Errand.read("tap 512 870 \"Place order\""))
+        assertEquals(Line.Step(listOf("hold", "51.2%", "87.0%"), "A photo"), Errand.read("hold 512, 870 “A photo”"))
+        assertEquals(Line.Step(listOf("tap", "51.2%", "87.0%")), Errand.read("tap 512 870 \"\""))
     }
 }

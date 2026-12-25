@@ -96,6 +96,7 @@ object LiveProtocol {
         language: String? = null,
         plain: Boolean = false,
         oma: Boolean = false,
+        background: Boolean = false,
     ): String {
         val generation = JSONObject().put("responseModalities", JSONArray().put("AUDIO"))
         if (voice != null || language != null) {
@@ -109,7 +110,7 @@ object LiveProtocol {
                 .put("model", "models/$model")
                 .put("generationConfig", generation)
                 .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", instruction))))
-                .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(plain, oma))))
+                .put("tools", JSONArray().put(JSONObject().put("functionDeclarations", tools(plain, oma, background))))
                 .put("inputAudioTranscription", JSONObject())
                 .put("outputAudioTranscription", JSONObject())
                 .put("contextWindowCompression", if (plain) JSONObject().put("slidingWindow", JSONObject()) else JSONObject().put("triggerTokens", MOST_CONTEXT).put("slidingWindow", JSONObject().put("targetTokens", KEPT_CONTEXT)))
@@ -201,6 +202,7 @@ object LiveProtocol {
     private fun tools(
         plain: Boolean,
         oma: Boolean,
+        background: Boolean,
     ): JSONArray {
         fun text(about: String) = JSONObject().put("type", "STRING").put("description", about)
 
@@ -233,7 +235,8 @@ object LiveProtocol {
             fn(
                 DO_IT,
                 "Have the phone's fast hands do anything that takes more than one tap, in any app or game: they look at the screen and act several times quicker than you can, while you and the user go on talking. You get a message when it's done, stuck, or needs an answer. They ask the user by themselves before anything is sent, paid or deleted.",
-                mapOf("goal" to text("Everything to do, in one or two sentences, with every name, text and choice it needs, such as: in Maps, find the closest open pharmacy and start walking directions"), "stop" to flag("True to stop what they're doing; no goal is needed then")),
+                mapOf("goal" to text("Everything to do, in one or two sentences, with every name, text and choice it needs, such as: in Maps, find the closest open pharmacy and start walking directions"), "stop" to flag("True to stop what they're doing; no goal is needed then")) +
+                    if (background) mapOf("background" to flag("True when the user wants it done in the background, or while they use the phone for something else: it's then done on a hidden screen, not on theirs. Never true unless they say so")) else emptyMap(),
             ),
         )
         if (oma) {
