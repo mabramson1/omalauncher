@@ -1,7 +1,7 @@
 # Translations
 
 How the launcher's text should read in each language. Read this before adding or
-changing anything in `app/src/main/res/values-*/`. `TranslationsTest` checks what
+changing anything in `app/src/main/res/values-*/` or `core/src/main/res/values-*/`, or Omaracle's own texts in its repository. `TranslationsTest` checks what
 a test can: missing strings, placeholders, plural forms, German case and the
 wrong form of address. Whether a sentence reads well is up to you.
 
@@ -16,7 +16,7 @@ wrong form of address. Whether a sentence reads well is up to you.
   names and acronyms (GPU, SMS) and what the language always capitalizes.
 - Linux is written as in the English string, `linux` or `Linux`. Korean always
   capitalizes it.
-- Keep as they are: names (Omalauncher, Omarchy, Arch, Claude Code, GitHub),
+- Keep as they are: names (Omalauncher, Omaracle, Omarchy, Arch, Claude Code, GitHub),
   commands, paths, file names and `owl`.
 - Keep every placeholder (`%1$s`). They may move. A plural form that stands for
   exactly one number may leave the number out. A form that also covers other
@@ -34,9 +34,12 @@ wrong form of address. Whether a sentence reads well is up to you.
 | ar | Arabic | neutral: verbal nouns for actions, masculine singular where a command is needed |
 | b+zh+Hant | Traditional Chinese | 你, Taiwanese terms |
 | cs | Czech | formal: vy, lower case |
+| da | Danish | informal: du |
 | de | German | informal: du, all lower case wherever the English is |
+| el | Greek | informal: εσύ, nouns for actions on labels; "widget" and "launcher" stay as they are |
 | es | Spanish | informal: tú, words understood in Spain and Latin America |
 | fa | Persian | polite: شما |
+| fi | Finnish | informal: sinä, mostly through verb endings; Voice is "Puhe", the launcher "käynnistin" |
 | fr | French | informal: tu |
 | hu | Hungarian | informal: te |
 | in | Indonesian | informal: kamu |
@@ -48,6 +51,7 @@ wrong form of address. Whether a sentence reads well is up to you.
 | pt | Brazilian Portuguese | você |
 | ro | Romanian | informal: tu |
 | ru | Russian | formal: вы, lower case |
+| sv | Swedish | informal: du |
 | th | Thai | neutral and polite, คุณ where needed, no ครับ/ค่ะ |
 | tr | Turkish | informal: sen |
 | uk | Ukrainian | formal: ви, lower case |

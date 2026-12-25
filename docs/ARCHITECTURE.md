@@ -22,9 +22,29 @@ never touches it: `files/omarchy` is `~/.local/share/omarchy` and
 
 ## Source layout
 
-Paths are under `app/src/main/kotlin/dev/omalauncher/` unless they start with
-a module folder; the OWL language is under
-`owl/src/main/kotlin/dev/omalauncher/widgets/`.
+Paths are under `app/src/main/kotlin/dev/omalauncher/` or
+`core/src/main/kotlin/dev/omalauncher/` unless they start with a module folder;
+the OWL language is under `owl/src/main/kotlin/dev/omalauncher/widgets/`.
+
+Omaracle (`dev.omaracle`) is the app with only the voice agent, without the launcher. It's in
+[omaracle-android](https://github.com/SimonSchubert/omaracle-android), which has this repository as a
+submodule at a pinned commit. `core/` is what both need: Linux without
+windows, the coding agents, Voice, the screen agent, the built-in terminal, and
+the UI, theme and storage code under them, with their strings, assets and C. It
+isn't a Gradle module: both apps compile the folder as their own
+source, which the build plugin both apply sets up (`build-logic/`, `SharedAppPlugin.kt`, with their
+SDK versions, signing, shared dependencies and the checks of the fetched native libraries), so packages, `R`, `BuildConfig` and
+`internal` work as if it were in either. That's why Omaracle's namespace is
+`dev.omalauncher` too; its own code is in the package `dev.omaracle`. Code in `core/` uses nothing from
+`app/`; what differs between the apps comes in through `VoiceHost`,
+`HasVoiceHost`, `CorePackages`, `VoiceSetup` and `GuestCommand` (the command in
+Linux: `omalauncher` or `omaracle`, whose texts `ownWords` makes from the
+launcher's). A string in Omaracle's own `res` replaces the shared one of the same
+name. Its C is built by
+`core/src/main/cpp/shared.cmake`, which the app's `CMakeLists.txt` includes. The libraries the `scripts/fetch-*.sh`
+scripts build are in `core/` too, gitignored. Its
+tests are in `app/src/test`, where `Sources` finds a file in either folder; the checks both apps run on
+their own texts are in `core/src/test`.
 
 - the package root: the `Application`, `Runtime` (the one object that holds
   the launcher's services and wires them together), and the activities and
@@ -44,9 +64,9 @@ a module folder; the OWL language is under
   on (`HostNative`) and are skipped without a compiler
 - `app/src/main/cpp/pixels.c`: frost's blur and icon masks (`graphics/PixelsNative`), with the Kotlin
   kept as the fallback (`PixelsNativeTest`)
-- `app/src/main/cpp/procstat.c`: `ProcShim`'s count of CPU time, with the
+- `core/src/main/cpp/procstat.c`: `ProcShim`'s count of CPU time, with the
   Kotlin kept as the fallback (`ProcStatNativeTest`)
-- `app/src/main/cpp/pty.c` and `vt.c`: the built-in terminal's pseudo-terminal and its screen,
+- `core/src/main/cpp/pty.c` and `vt.c`: the built-in terminal's pseudo-terminal and its screen,
   libghostty-vt (`scripts/fetch-ghostty-vt.sh`); without that library `noterminal.c` stands in and
   there is no built-in terminal
 - `app/src/main/cpp/aap.c`: the classic L2CAP socket `android.airpods` talks AAP on
@@ -154,11 +174,11 @@ a device with a release build before changing one.
   comes from Skia's pool of textures. Each draw of a `path` op keeps its own
   `Path`, built again only when its points change, so one that stays put keeps
   its cached mask.
-- **The store's list** (`StoreList`, `ui/store/StoreScreen.kt`) takes what's
+- **The store's list** (`StoreList`, `ui/store/StoreList.kt`) takes what's
   installed and what has updates from `derivedStateOf`. Asking
   `installedVersion` for each entry while composing checks files on disk with
   every key typed in the search.
-- **The store's grid** (`StoreFilter`, `ui/store/StoreScreen.kt`) prefetches
+- **The store's grid** (`StoreFilter`, `ui/store/StoreList.kt`) prefetches
   with `LazyGridPrefetchStrategy()`, not Compose's default cache window. The
   cache window composes the cards around the visible ones again inside the
   measure pass after each change to the filter: after a scroll, typing in the
@@ -294,7 +314,8 @@ build flavor asks Google Play when settings opens (`LauncherUpdates.kt` in
 F-Droid) has a twin of that class without Play's closed-source library: it
 asks GitHub's releases API instead (at most hourly) and "update" opens the
 release page. Installs made by an F-Droid client never ask; F-Droid updates
-them.
+them. Omaracle asks the same way (`net/GitHubRelease.kt` in `core/`), about
+the releases of its own repository.
 
 Pinned versions: `ThemeStore.OMARCHY_REF` (the Omarchy commit) with
 `ThemeStore.BACKGROUNDS_REF` (the omarchy-themes-backgrounds commit, where the
@@ -361,7 +382,7 @@ microphone itself, Silero VAD splits phrases and each is decoded whole, with
 the unfinished phrase decoded again for the live text. `ParakeetModel.kt`
 downloads its 670 MB (resumable, SHA-256 checked) into `noBackupFilesDir`.
 sherpa-onnx isn't on Maven: `scripts/fetch-sherpa.sh` builds its AAR from
-source into the gitignored `app/libs`, linked against onnxruntime's Android
+source into the gitignored `core/libs`, linked against onnxruntime's Android
 release. The model loads on a tap with the microphone
 already open, and stays loaded while Voice is in sight.
 
@@ -393,6 +414,26 @@ updater (see Updates), both builds run the same code:
 
 A flavor-specific class (`app/src/foss` and `app/src/play`) is only for code
 the other build can't ship, like Play's closed-source update library.
+
+## The phone's assistant
+
+Both apps can be Android's digital assistant app: `AssistActivity` (core)
+answers `ACTION_ASSIST`, which the power button or a swipe from a bottom corner
+sends, with the voice orb over the current app (`ui/voice/AssistScreen.kt`).
+
+- It's an activity, not a `VoiceInteractionService`: Android requires one of
+  those to bring a speech recognizer of its own.
+- `VoiceHost.startForAssist` starts what Voice needs, or opens the screen that
+  says what's missing.
+- An agent's screen command closes it first (`VoiceHost.voiceAside`).
+- In Omalauncher+ the launcher's own `AskScreenActivity` answers the gesture
+  instead: it opens Voice with what's on the screen. Skydive, the wake word and
+  reading messages reach the launcher through `VoiceHost.extras`, which is null
+  in an app without them.
+- Android grants its assistant READ_SMS, SEND_SMS and READ_CALL_LOG if the app
+  declares them, as the foss launcher does, and takes them back with the role.
+  `AssistantGrants` keeps them from widgets until the user turns them on in the
+  permissions screen, as Android shows no dialog for what it gave already.
 
 ## The screen agent
 
@@ -426,9 +467,11 @@ commands only where it is (`BuildLimits.SCREEN`).
   orb over other apps. It is an accessibility overlay (`ui/Overlay.kt`);
   those windows sit above the status bar, so Voice itself stays an activity
   started over the app. A screen command first sends Voice to the back, so
-  the agent sees the app. When the user types rather than talks, the answer
-  (or an approval the agent waits for) then shows on a card over the app,
-  `VoiceSession.unseen`, until they close it or go back to Voice.
+  the agent sees the app. An approval or question the agent waits for then
+  shows on a card over the app. When the user types rather than talks, so
+  does the answer, `VoiceSession.unseen`, until they close it or go back to
+  Voice. Omaracle doesn't ask before commands unless the user turns
+  "allow all" off (`VoiceSetup.allowsAll`); the launcher does.
 
 ## Where to change what
 
@@ -469,11 +512,11 @@ they cover, in `owl/src/test` or `app/src/test`.
   `version` in its `meta { }` and keep its `strings { }` sets in every app language.
 - **An `omalauncher` command** (the guest's way to the phone): the script
   `assets/omalauncher.sh` (its usage text and the argument check in its last
-  `case`), the answer in `linux/PhoneBridge.kt` (the `when (args[0])` and
-  `COMMANDS`, which `omalauncher version` lists), the paragraph about it in
-  the guest's AGENTS.md (`WidgetEngine.kt`) and the README.
+  `case`), the answer in `linux/PhoneCommands.kt`, or in
+  `linux/LauncherCommands.kt` when it needs widgets or linked devices (`all`
+  is what `omalauncher version` lists), the paragraph about it in the guest's AGENTS.md (`widgets/AgentGuide.kt`) and the README.
   `OmalauncherScriptTest.commandsAgree` fails until the script, its usage and
-  `PhoneBridge` list the same commands. Errors go back as `usage:`,
+  those two files list the same commands. Errors go back as `usage:`,
   `denied:` or `error:` answers, which the script turns into exit codes 2, 3
   and 1; keep those meanings, since scripts depend on them. Commands never
   ask for permissions.

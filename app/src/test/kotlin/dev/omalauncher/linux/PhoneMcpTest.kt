@@ -17,26 +17,26 @@ class PhoneMcpTest {
     private val mcp =
         PhoneMcp(
             "1.20.0.4",
-            read = { source -> if (source == "battery") PhoneBridge.Answer.Ok(Obj(mapOf("level" to Str("80")))) else PhoneBridge.Answer.Usage("android: one of ...") },
+            read = { source -> if (source == "battery") PhoneAnswer.Ok(Obj(mapOf("level" to Str("80")))) else PhoneAnswer.Usage("android: one of ...") },
             act = { words ->
                 asked += words
-                PhoneBridge.Answer.Ok(null)
+                PhoneAnswer.Ok(null)
             },
             texts = { words ->
                 asked += listOf("texts") + words
-                PhoneBridge.Answer.Ok(null)
+                PhoneAnswer.Ok(null)
             },
             calls = { count ->
                 asked += listOfNotNull("calls", count)
-                PhoneBridge.Answer.Ok(null)
+                PhoneAnswer.Ok(null)
             },
             screen = { words ->
                 asked += listOf("screen") + words
                 when {
-                    words.isEmpty() && game -> PhoneBridge.Answer.Error("Game lists nothing in the window in front; `omalauncher screen shot` shows it")
-                    words.isEmpty() -> PhoneBridge.Answer.OkJson("{\"app\":\"Chat\"}")
-                    words.first() == "shot" -> PhoneBridge.Answer.Ok(Obj(mapOf("path" to Str("/tmp/s.jpg"))), ScreenShot(byteArrayOf(1, 2, 3), 1080, 2400, "image/jpeg"))
-                    else -> PhoneBridge.Answer.Ok(null)
+                    words.isEmpty() && game -> PhoneAnswer.Error("Game lists nothing in the window in front; `omalauncher screen shot` shows it")
+                    words.isEmpty() -> PhoneAnswer.OkJson("{\"app\":\"Chat\"}")
+                    words.first() == "shot" -> PhoneAnswer.Ok(Obj(mapOf("path" to Str("/tmp/s.jpg"))), ScreenShot(byteArrayOf(1, 2, 3), 1080, 2400, "image/jpeg"))
+                    else -> PhoneAnswer.Ok(null)
                 }
             },
         )

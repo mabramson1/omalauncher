@@ -28,7 +28,7 @@ shift || true
 RAW="$HERE/../store/screenshots/raw"
 L10N="$HERE/../store/screenshots/l10n"
 RES="$HERE/../app/src/main/res"
-LANGS=(${LANGS:-en id es pt de zh ru ja uk tr it fr pl cs hu ro nl vi ko th zh-TW ar fa})
+LANGS=(${LANGS:-en id es pt de zh ru ja uk tr it fr pl cs hu ro nl sv el da fi vi ko th zh-TW ar fa})
 SHIMS=files/arch/root/.local/share/mise/shims
 PKG=dev.omalauncher
 BACKUP=cache/store-backup.tar
@@ -155,7 +155,7 @@ put() {
 str() {
   local dir=values
   case $L in en) ;; id) dir=values-in ;; zh-TW) dir=values-b+zh+Hant ;; *) dir=values-$L ;; esac
-  grep -h "name=\"$1\"" "$RES/$dir"/strings_*.xml | head -1 | sed -E 's/.*">(.*)<\/string>.*/\1/; s/\\(.)/\1/g'
+  grep -h "name=\"$1\"" "$RES/$dir"/strings_*.xml "$HERE/../core/src/main/res/$dir"/strings_*.xml | head -1 | sed -E 's/.*">(.*)<\/string>.*/\1/; s/\\(.)/\1/g'
 }
 
 language() {

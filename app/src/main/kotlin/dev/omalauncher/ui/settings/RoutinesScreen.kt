@@ -1,6 +1,8 @@
 package dev.omalauncher.ui.settings
 
+import android.Manifest
 import dev.omalauncher.ScreenAgent
+import dev.omalauncher.system.declares
 import androidx.compose.ui.platform.LocalContext
 import android.provider.Settings
 import android.content.Intent
@@ -212,6 +214,7 @@ private fun AssistantCard() {
         BasicText(stringResource(R.string.routines_assistant_title), style = Mono.copy(fontSize = TextSize.Item))
         Note(stringResource(if (held) R.string.routines_assistant_on else R.string.routines_assistant_off))
         if (!seesScreen && ScreenAgent.declared(context)) Note(stringResource(R.string.routines_assistant_needs_screen))
+        if (context.declares(Manifest.permission.READ_SMS)) Note(stringResource(R.string.voice_assistant_texts))
         FlowRow(Modifier.offset(x = (-8).dp)) {
             BracketAction(stringResource(if (held) R.string.routines_assistant_change else R.string.routines_assistant_set), if (held) Palette.muted else Palette.accent) {
                 val voiceInput = Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

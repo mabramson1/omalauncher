@@ -266,6 +266,50 @@ panel "app drawer" {
       openSite: (q) => "open ${q}"
       call: "bellen"
     }
+    sv {
+      personal: "privat"; work: "jobb"; apps: "appar"; linux: "linux"; shortcuts: "genvägar"; android: "android"
+      workApps: "jobbappar"; workPaused: "jobbappar pausade"; linuxApps: "linux-appar"; appStore: "appbutik"
+      pin: "lägg till på startskärmen"; info: "appinfo"; uninstall: "avinstallera"; remove: "ta bort"; edit: "redigera"; voice: "redigera med rösten"; share: "dela"
+      settings: "inställningar"; turnOn: "slå på"; pause: "pausa"; installing: "installerar…"; installLinux: "installera linux"
+      open: "öppna"; ask: "fråga"; askInstallLinux: "fråga en agent · installera linux"; askInstallAgent: "fråga en agent · installera en"
+      askAgent: (bin, text) => "fråga ${bin}: ${text}"
+      webSearch: (q) => "sök på webben: ${q}"
+      openSite: (q) => "öppna ${q}"
+      call: "ring"
+    }
+    el {
+      personal: "προσωπικές"; work: "εργασία"; apps: "εφαρμογές"; linux: "linux"; shortcuts: "συντομεύσεις"; android: "android"
+      workApps: "εφαρμογές εργασίας"; workPaused: "εφαρμογές εργασίας σε παύση"; linuxApps: "εφαρμογές linux"; appStore: "κατάστημα εφαρμογών"
+      pin: "προσθήκη στην αρχική"; info: "πληροφορίες εφαρμογής"; uninstall: "απεγκατάσταση"; remove: "κατάργηση"; edit: "επεξεργασία"; voice: "επεξεργασία με φωνή"; share: "κοινοποίηση"
+      settings: "ρυθμίσεις"; turnOn: "ενεργοποίηση"; pause: "παύση"; installing: "εγκατάσταση…"; installLinux: "εγκατάσταση linux"
+      open: "άνοιγμα"; ask: "ερώτηση"; askInstallLinux: "ρώτα έναν πράκτορα · εγκατάσταση linux"; askInstallAgent: "ρώτα έναν πράκτορα · εγκατάστησε έναν"
+      askAgent: (bin, text) => "ρώτα ${bin}: ${text}"
+      webSearch: (q) => "αναζήτηση στον ιστό: ${q}"
+      openSite: (q) => "άνοιγμα ${q}"
+      call: "κλήση"
+    }
+    da {
+      personal: "personligt"; work: "arbejde"; apps: "apps"; linux: "linux"; shortcuts: "genveje"; android: "android"
+      workApps: "arbejdsapps"; workPaused: "arbejdsapps på pause"; linuxApps: "linux-apps"; appStore: "appbutik"
+      pin: "føj til startskærmen"; info: "appinfo"; uninstall: "afinstaller"; remove: "fjern"; edit: "rediger"; voice: "rediger med stemmen"; share: "del"
+      settings: "indstillinger"; turnOn: "slå til"; pause: "sæt på pause"; installing: "installerer…"; installLinux: "installer linux"
+      open: "åbn"; ask: "spørg"; askInstallLinux: "spørg en agent · installer linux"; askInstallAgent: "spørg en agent · installer en"
+      askAgent: (bin, text) => "spørg ${bin}: ${text}"
+      webSearch: (q) => "søg på nettet: ${q}"
+      openSite: (q) => "åbn ${q}"
+      call: "ring op"
+    }
+    fi {
+      personal: "omat"; work: "työ"; apps: "sovellukset"; linux: "linux"; shortcuts: "pikakuvakkeet"; android: "android"
+      workApps: "työsovellukset"; workPaused: "työsovellukset keskeytetty"; linuxApps: "linux-sovellukset"; appStore: "sovelluskauppa"
+      pin: "lisää aloitusnäytölle"; info: "sovelluksen tiedot"; uninstall: "poista asennus"; remove: "poista"; edit: "muokkaa"; voice: "muokkaa puhumalla"; share: "jaa"
+      settings: "asetukset"; turnOn: "laita päälle"; pause: "keskeytä"; installing: "asennetaan…"; installLinux: "asenna linux"
+      open: "avaa"; ask: "kysy"; askInstallLinux: "kysy agentilta · asenna linux"; askInstallAgent: "kysy agentilta · asenna agentti"
+      askAgent: (bin, text) => "kysy agentilta ${bin}: ${text}"
+      webSearch: (q) => "hae verkosta: ${q}"
+      openSite: (q) => "avaa ${q}"
+      call: "soita"
+    }
   }
   source d = android.drawer
   source ag = android.agents

@@ -15,7 +15,7 @@ object HostNative {
     ) {
         val key = (sources.toList() + extra).joinToString(",")
         if (key in loaded) return
-        val files = sources.map { File("src/main/cpp/$it") }
+        val files = sources.map { Sources.file("cpp/$it") }
         files.forEach { assumeTrue("run from the app module: $it", it.isFile) }
         val include = File(System.getProperty("java.home"), "include")
         val platform = include.listFiles { f -> f.isDirectory && File(f, "jni_md.h").isFile }?.firstOrNull()
@@ -38,7 +38,7 @@ object HostNative {
     }
 
     fun ghosttyVt(): List<String> {
-        val vt = File("src/main/cpp/ghostty-vt")
+        val vt = File("../core/src/main/cpp/ghostty-vt")
         val lib = File(vt, "host/libghostty-vt.a")
         assumeTrue("no $lib: run scripts/fetch-ghostty-vt.sh", lib.isFile)
         return listOf("-I${File(vt, "include").path}", "-DGHOSTTY_STATIC", lib.path)

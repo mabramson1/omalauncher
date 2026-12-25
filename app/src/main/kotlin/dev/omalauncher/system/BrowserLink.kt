@@ -14,7 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import dev.omalauncher.linux.ComputerLink
-import dev.omalauncher.linux.PhoneBridge
+import dev.omalauncher.linux.PhoneAnswer
 import dev.omalauncher.widgets.lang.Json
 import dev.omalauncher.widgets.lang.Null
 import dev.omalauncher.widgets.lang.Obj
@@ -285,7 +285,7 @@ internal class BrowserLink(
         return json(200, Json.write(v)!!)
     }
 
-    private fun answer(a: PhoneBridge.Answer): Response {
+    private fun answer(a: PhoneAnswer): Response {
         val head = a.text.substringBefore('\n').substringBefore(':')
         return when (head) {
             "ok" -> json(200, "{}")

@@ -177,7 +177,7 @@
             </intent-filter>
         </service>
         <activity
-            android:name=".AssistActivity"
+            android:name=".AskScreenActivity"
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/assist_label"

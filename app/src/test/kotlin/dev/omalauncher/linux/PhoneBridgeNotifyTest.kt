@@ -36,7 +36,7 @@ class PhoneBridgeNotifyTest {
     @Test fun missingAppReturnsError() {
         for (raw in listOf("missing.owl", "missing")) {
             val res = parseNotify(listOf("--app", raw, "Title"), apps::contains)
-            assertTrue(raw, res is NotifyTarget.Fail && res.answer is PhoneBridge.Answer.Error)
+            assertTrue(raw, res is NotifyTarget.Fail && res.answer is PhoneAnswer.Error)
             assertEquals("error: no such owl app: missing.owl", (res as NotifyTarget.Fail).answer.text)
         }
     }
@@ -62,7 +62,7 @@ class PhoneBridgeNotifyTest {
             )
         for (args in bad) {
             val res = parseNotify(args, apps::contains)
-            assertTrue(args.toString(), res is NotifyTarget.Fail && res.answer is PhoneBridge.Answer.Usage)
+            assertTrue(args.toString(), res is NotifyTarget.Fail && res.answer is PhoneAnswer.Usage)
         }
     }
 }

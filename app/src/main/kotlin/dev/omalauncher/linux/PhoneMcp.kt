@@ -12,11 +12,11 @@ import java.util.Base64
 
 internal class PhoneMcp(
     private val version: String,
-    private val read: suspend (String) -> PhoneBridge.Answer,
-    private val act: suspend (List<String>) -> PhoneBridge.Answer,
-    private val texts: suspend (List<String>) -> PhoneBridge.Answer,
-    private val calls: suspend (String?) -> PhoneBridge.Answer,
-    private val screen: suspend (List<String>) -> PhoneBridge.Answer = { PhoneBridge.Answer.Error(ScreenCommands.NOT_HERE) },
+    private val read: suspend (String) -> PhoneAnswer,
+    private val act: suspend (List<String>) -> PhoneAnswer,
+    private val texts: suspend (List<String>) -> PhoneAnswer,
+    private val calls: suspend (String?) -> PhoneAnswer,
+    private val screen: suspend (List<String>) -> PhoneAnswer = { PhoneAnswer.Error(ScreenCommands.NOT_HERE) },
 ) {
     suspend fun handle(line: String): Value? {
         val request = runCatching { Json.parse(line) as? Obj }.getOrNull() ?: return error(Null, PARSE_ERROR, "not JSON-RPC")
@@ -61,10 +61,10 @@ internal class PhoneMcp(
                 "phone_screen" -> screen(emptyList()).let { if (it.text.contains(ScreenCommands.UNLISTED_MARK)) screen(listOf("shot")) else it }
                 "phone_screen_act" -> screen(listOf(text("action").orEmpty()) + ((a["args"] as? Lst)?.items.orEmpty().map(::word)))
                 "phone_task" -> screen(listOf("run", text("name").orEmpty()))
-                else -> PhoneBridge.Answer.Usage("no tool $name")
+                else -> PhoneAnswer.Usage("no tool $name")
             }
         return if (answer.text.startsWith("ok")) {
-            content(answer.text.removePrefix("ok").removePrefix("\n").ifEmpty { "done" }, false, (answer as? PhoneBridge.Answer.Ok)?.picture)
+            content(answer.text.removePrefix("ok").removePrefix("\n").ifEmpty { "done" }, false, (answer as? PhoneAnswer.Ok)?.picture)
         } else {
             content(answer.text.substringAfter(": "), true)
         }
