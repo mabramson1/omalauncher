@@ -179,16 +179,22 @@
         <activity
             android:name=".AskScreenActivity"
             android:excludeFromRecents="true"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/assist_label"
             android:noHistory="true"
             android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay">
+            android:theme="@android:style/Theme.NoDisplay" />
+        <!-- Android keeps the assistant app's activity by name, and an update that renames it can lose the gesture. -->
+        <activity-alias
+            android:name=".AssistActivity"
+            android:exported="true"
+            android:label="@string/assist_label"
+            android:targetActivity=".AskScreenActivity">
             <intent-filter>
                 <action android:name="android.intent.action.ASSIST" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-        </activity>
+        </activity-alias>
         <receiver
             android:name=".system.BackgroundAgentReply"
             android:exported="false" />
