@@ -6,3 +6,5 @@
 -keepclassmembers,allowobfuscation,allowshrinking class kotlinx.coroutines.flow.FlowKt__LimitKt {
     *** emitAbort$FlowKt__LimitKt(...);
 }
+# app_process starts it by name.
+-keep class dev.omalauncher.hidden.ShellScreen { public static void main(java.lang.String[]); }

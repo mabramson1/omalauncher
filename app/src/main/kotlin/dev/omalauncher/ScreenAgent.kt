@@ -391,6 +391,8 @@ class ScreenAgent : AccessibilityService() {
 
         val control: ScreenControl? get() = connected?.access
 
+        internal val service: AccessibilityService? get() = connected
+
         fun declared(context: Context): Boolean =
             declaredHere ?: runCatching { context.packageManager.getServiceInfo(ComponentName(context, ScreenAgent::class.java), 0) }.isSuccess.also { declaredHere = it }
 

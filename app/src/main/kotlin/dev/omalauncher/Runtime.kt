@@ -1,5 +1,6 @@
 package dev.omalauncher
 
+import dev.omalauncher.hidden.HiddenTest
 import dev.omalauncher.linux.launcherBinds
 import dev.omalauncher.ui.WaylandKeys
 import androidx.annotation.MainThread
@@ -149,6 +150,7 @@ import dev.omalauncher.graphics.PixelIcons
 import dev.omalauncher.graphics.pixelTile
 import dev.omalauncher.backup.Backup
 import dev.omalauncher.theme.LauncherStyle
+import android.os.Build
 import android.os.SystemClock
 import androidx.compose.runtime.mutableLongStateOf
 import dev.omalauncher.linux.ScreenApp
@@ -328,6 +330,8 @@ class Runtime(
     }
 
     val screenTasks by lazy { ScreenTasks(File(context.filesDir, "screen-tasks")) }
+
+    internal val hiddenTest: HiddenTest? by lazy { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && ScreenAgent.declared(context)) HiddenTest(context, scope) else null }
 
     val screenNotes by lazy { ScreenNotes(File(context.filesDir, "screen-notes")) }
 

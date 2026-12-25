@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import android.os.Build
+import dev.omalauncher.HiddenTestActivity
+import dev.omalauncher.InstantActivity
 import dev.omalauncher.R
 import dev.omalauncher.Skydive
 import dev.omalauncher.theme.LauncherStyle
@@ -72,6 +75,9 @@ internal fun SkydiveSetting(skydive: Skydive) {
             var testing by remember { mutableStateOf(false) }
             BracketAction(stringResource(R.string.skydive_test), Palette.accent, Modifier.offset(x = (-8).dp)) { testing = skydive.state == Skydive.State.Off }
             if (testing) SkydiveTest(skydive) { testing = false }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            BracketAction(stringResource(R.string.hidden_open), Palette.accent, Modifier.offset(x = (-8).dp)) { InstantActivity.startInstantly(context, Intent(context, HiddenTestActivity::class.java)) }
         }
         KeenEars()
         val used = skydive.usage

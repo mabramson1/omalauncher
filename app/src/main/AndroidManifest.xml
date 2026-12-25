@@ -210,6 +210,17 @@
         <receiver
             android:name=".VoiceLiveAction"
             android:exported="false" />
+        <receiver
+            android:name=".hidden.HiddenCode"
+            android:exported="false" />
+        <activity
+            android:name=".HiddenTestActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:exported="false"
+            android:label="@string/hidden_title"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.hidden"
+            android:theme="@style/Theme.Omalauncher" />
         <activity
             android:name=".ShareActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"

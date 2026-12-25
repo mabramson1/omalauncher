@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hidden_title">Background screen test</string>
+    <string name="hidden_open">test background screen</string>
+    <string name="hidden_about">Opens Chrome and X on a hidden screen, reads them, scrolls, taps and types there, while you keep using this one.</string>
+    <string name="hidden_harmless">In Chrome it opens example.com, taps its link and searches for “hello from omalauncher”. In X it scrolls and taps the search tab. It never posts, likes or sends anything.</string>
+    <string name="hidden_needs_access">Turn on screen lock and agents in settings › permissions first.</string>
+    <string name="hidden_start">start</string>
+    <string name="hidden_pair_why">Android lets an app make a hidden screen only over wireless debugging. You pair once:</string>
+    <string name="hidden_pair_developer">0. In About phone › Software information, tap Build number seven times, then come back here.</string>
+    <string name="hidden_pair_wifi">1. Be on Wi-Fi.</string>
+    <string name="hidden_pair_wireless">2. Open developer options, find Wireless debugging, turn it on, then tap its name to open it.</string>
+    <string name="hidden_pair_network">If Android asks about this network, tick “Always allow on this network” and allow it.</string>
+    <string name="hidden_pair_code">3. Tap “Pair device with pairing code”. Remember the six digits, leave them open, pull down the notification from Omalauncher+ and type them there.</string>
+    <string name="hidden_open_about">open about phone</string>
+    <string name="hidden_open_developer">open developer options</string>
+    <string name="hidden_pairing">Pairing…</string>
+    <string name="hidden_wrong_code">That code didn\'t match. Type the one Settings shows; if it\'s gone, tap “Pair device with pairing code” again.</string>
+    <string name="hidden_code_ask">Type the pairing code that Settings shows.</string>
+    <string name="hidden_code_again">That didn\'t work. Type the code that Settings shows now.</string>
+    <string name="hidden_code_hint">6 digits</string>
+    <string name="hidden_code_enter">Enter code</string>
+    <string name="hidden_code_done">Paired. The test goes on by itself.</string>
+    <string name="hidden_running">Running. Go to your home screen and use your phone as you like. At the end X comes to your screen, as if you took over, and a notification says it\'s done.</string>
+    <string name="hidden_live">the hidden screen, live</string>
+    <string name="hidden_finished_good">Everything worked. Tap to see it.</string>
+    <string name="hidden_finished_some">Done, but not everything worked. Tap to see it and share the log.</string>
+    <string name="hidden_part_let_in">wireless debugging lets us in</string>
+    <string name="hidden_part_screen">a hidden screen opens</string>
+    <string name="hidden_part_chrome_opens">Chrome opens there</string>
+    <string name="hidden_part_chrome_reads">Chrome: reads the page</string>
+    <string name="hidden_part_chrome_taps">Chrome: taps a link</string>
+    <string name="hidden_part_chrome_types">Chrome: types and searches</string>
+    <string name="hidden_part_x_opens">X opens there</string>
+    <string name="hidden_part_x_reads">X: reads the posts</string>
+    <string name="hidden_part_x_scrolls">X: scrolls</string>
+    <string name="hidden_part_x_taps">X: opens the search tab</string>
+    <string name="hidden_part_yours">your screen was left alone</string>
+    <string name="hidden_part_take_over">an app moves to your screen when you take over</string>
+</resources>
