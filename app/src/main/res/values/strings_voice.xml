@@ -485,7 +485,7 @@
     <string name="bell_cancel">Cancel</string>
     <string name="skydive_ears">one download makes it quick and sure to listen: the phone itself then hears “stop”, “hi oma” and short commands. without it, they’re often missed, and quick mode stays off.</string>
     <string name="skydive_handed_over">Gemini dropped out, so Oma takes it from here.</string>
-    <string name="skydive_answers">“hi oma” gets</string>
+    <string name="skydive_answers">“hi oma” and the power button get</string>
     <string name="skydive_answers_auto">auto</string>
     <string name="skydive_answers_oma">Oma</string>
     <string name="skydive_answers_auto_hint">oma listens. what’s to be done on the phone, it does by itself in quick mode: no live gemini talk, so it’s faster and costs little. questions, writing, files and reminders stay with oma. “hey skydive” opens the live talk.</string>

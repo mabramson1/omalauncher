@@ -16,8 +16,8 @@ import dev.omalauncher.ui.voice.AssistScreen
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
 
-class AssistActivity : InstantActivity() {
-    private val host get() = (application as App).runtime
+open class AssistActivity : InstantActivity() {
+    protected val host get() = (application as App).runtime
 
     private var opens by mutableIntStateOf(0)
 

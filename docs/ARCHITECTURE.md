@@ -412,8 +412,11 @@ sends, with the voice orb over the current app (`ui/voice/AssistScreen.kt`).
 - `Runtime.startForAssist` starts what Voice needs, or opens the screen that
   says what's missing.
 - An agent's screen command closes it first (`Runtime.voiceAside`).
-- In Omalauncher+ the launcher's own `AskScreenActivity` answers the gesture
-  instead: it opens Voice with what's on the screen.
+- In Omalauncher+ `AskScreenActivity` answers the gesture first. It shows
+  nothing itself, so it can read the screen the popup would cover, and then
+  opens the popup (`AskOverActivity`). If "hi oma" gets Skydive, it starts
+  Skydive instead. Its alias keeps the name `.AssistActivity`, under which
+  phones know the assistant they chose.
 - Android grants its assistant READ_SMS, SEND_SMS and READ_CALL_LOG if the app
   declares them, as the foss launcher does, and takes them back with the role.
   `AssistantGrants` keeps them from widgets until the user turns them on in the

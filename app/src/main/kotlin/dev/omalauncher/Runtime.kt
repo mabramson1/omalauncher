@@ -135,6 +135,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -295,12 +296,12 @@ class Runtime(
 
     private fun quickSkydive(said: String): Boolean {
         if (!ScreenAgent.declared(context) || !skydive.hearsItself || !skydive.quickly(said)) return false
-        VoiceActivity.front?.backInstantly()
+        voiceAside()
         return true
     }
 
     private fun soonSkydive(said: String) {
-        if (VoiceActivity.front == null && ScreenAgent.declared(context) && skydive.hearsItself) skydive.foresee(said)
+        if (!voiceInFront && ScreenAgent.declared(context) && skydive.hearsItself) skydive.foresee(said)
     }
 
     private fun goLive(
@@ -308,7 +309,7 @@ class Runtime(
         lead: Lead?,
     ): Boolean {
         if (!ScreenAgent.declared(context) || !skydive.begin(first, lead)) return false
-        VoiceActivity.front?.backInstantly()
+        voiceAside()
         return true
     }
 
@@ -342,11 +343,12 @@ class Runtime(
         for (tag in listOf(WAIT_LIVE, TASK_LIVE)) liveUpdates.clear(tag)
     }
 
+    private val skydiveFirst get() = voice.orb(Orb.Skydive) && skydive.hasKey && skydive.answers == Skydive.Answers.Skydive && !voice.busy && voice.approvals.isEmpty()
+
     @MainThread
     internal fun woken(lead: Lead) {
         if (skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off) return lead.drop()
-        val live = lead.live || (skydive.answers == Skydive.Answers.Skydive && !voice.busy && voice.approvals.isEmpty())
-        if (live && voice.orb(Orb.Skydive) && skydive.hasKey) {
+        if (skydiveFirst || (lead.live && voice.orb(Orb.Skydive) && skydive.hasKey)) {
             if (voice.busy) voice.stop()
             if (goLive(null, lead)) return
         }
@@ -402,18 +404,27 @@ class Runtime(
         }
     }
 
+    @MainThread
+    internal fun assist() {
+        val live = skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off
+        when (AskScreenActivity.Answer.to(live, ScreenAgent.control?.locked(), skydiveFirst)) {
+            AskScreenActivity.Answer.AlreadyListening -> Unit
+            AskScreenActivity.Answer.Skydive -> if (!goLive(null, null)) askAboutScreen(LEAVE_MS)
+            AskScreenActivity.Answer.OrbAfterLooking -> askAboutScreen(LEAVE_MS)
+            AskScreenActivity.Answer.OrbAtOnce -> askAboutScreen()
+        }
+    }
+
     fun askAboutScreen(afterMs: Long = 0) {
         scope.launch {
             if (afterMs > 0) delay(afterMs)
-            val c = ScreenAgent.control?.takeUnless { it.locked() }
-            val view = c?.read()?.takeIf { it.app.pkg != context.packageName && it.nodes.isNotEmpty() }
-            val about =
-                view?.let {
-                    val shot = c.shot()?.let { picture -> withContext(Dispatchers.IO) { File(context.cacheDir, "asked-screen.png").also { f -> f.writeBytes(picture.bytes) } } }
-                    shot?.let { f -> voice.attachPicture(Uri.fromFile(f), "image/png") }
-                    VoiceSession.About(context.getString(R.string.voice_note_screen, it.app.label), screenPrompt(it.app.label, it.json(), shot != null))
-                }
-            voiceAbout(about)
+            val look = look()
+            if (Speech.available(context)) {
+                runCatching { InstantActivity.startInstantly(context, AskOverActivity.asking(context, look)) }.onFailure { Log.w(TAG, "can't open the orb", it) }
+            } else {
+                look?.picture?.let { voice.attachPicture(it, "image/jpeg") }
+                voiceAbout(look?.about)
+            }
         }
     }
 
@@ -423,18 +434,21 @@ class Runtime(
         val now = SystemClock.uptimeMillis()
         if (now - lookedAt < LOOK_AGAIN_MS) return
         lookedAt = now
-        scope.launch {
-            val c = ScreenAgent.control?.takeUnless { it.locked() } ?: return@launch
+        scope.launch { look()?.let(voice::lookAt) }
+    }
+
+    private suspend fun look(): VoiceSession.Look? =
+        coroutineScope {
+            val c = ScreenAgent.control?.takeUnless { it.locked() } ?: return@coroutineScope null
             val glance = async { c.glance() }
             val view = c.read()?.takeIf { it.app.pkg != context.packageName && it.nodes.isNotEmpty() }
             if (view == null) {
                 glance.cancel()
-                return@launch
+                return@coroutineScope null
             }
             val shot = glance.await()?.let { jpeg -> withContext(Dispatchers.IO) { File(context.cacheDir, "orb-screen.jpg").also { f -> f.writeBytes(jpeg) } } }
-            voice.lookAt(VoiceSession.About(context.getString(R.string.voice_note_screen, view.app.label), screenPrompt(view.app.label, view.json(), shot != null)), shot?.let(Uri::fromFile))
+            VoiceSession.Look(VoiceSession.About(context.getString(R.string.voice_note_screen, view.app.label), screenPrompt(view.app.label, view.json(), shot != null)), shot?.let(Uri::fromFile))
         }
-    }
 
     private fun voiceAbout(about: VoiceSession.About?) {
         runCatching { context.startActivity(VoiceActivity.asking(context, about)) }.onFailure { Log.w(TAG, "can't open voice", it) }
@@ -1281,6 +1295,7 @@ class Runtime(
         private const val STOP_REQUEST = 6101
         private const val WAIT_LIVE = "wait"
         private const val WOKEN_MS = 6_000L
+        private const val LEAVE_MS = 350L
         private const val STOP_LASTS_MS = 15_000L
         private const val ROUTINE_SHELL_SECONDS = 120
         private const val MCP_SETUP_SECONDS = 120

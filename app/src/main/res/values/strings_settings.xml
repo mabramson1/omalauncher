@@ -152,11 +152,11 @@
     <string name="permissions_screen_agent_uses">an accessibility service · double tap locks the screen · agents in linux read the screen and take screenshots, and tap and type in apps you allow · the voice bubble shows over other apps</string>
     <string name="screen_agent_description">Lets Omalauncher lock the screen when you double tap home or a widget asks. Lets the coding agents in Omalauncher\'s Linux read what\'s on the screen and take screenshots, and tap and type in an app once you allow it, and shows Omalauncher\'s voice bubble over other apps during a conversation. Turning it off forgets the apps you allowed.</string>
     <string name="routines_assistant_title">default assistant</string>
-    <string name="routines_assistant_on">Omalauncher+ is your assistant: in any app, long-press home or power and ask your agent about what\'s on the screen. The \"ask about screen\" tile in quick settings does the same.</string>
-    <string name="routines_assistant_off">Make Omalauncher+ the digital assistant app, and long-pressing home or power asks your agent about the screen you\'re on.</string>
+    <string name="routines_assistant_on">Omalauncher+ is your assistant: in any app, hold the power button or long-press home. The orb pops up over the app, already listening, and knows what\'s on the screen. The \"ask about screen\" tile in quick settings does the same.</string>
+    <string name="routines_assistant_off">Make Omalauncher+ the digital assistant app, and holding the power button or long-pressing home brings up the orb over any app, already listening.</string>
     <string name="routines_assistant_set">set as assistant</string>
     <string name="routines_assistant_change">change</string>
-    <string name="routines_assistant_needs_screen">It sees the screen once screen access is on (settings › permissions › screen lock and agents); until then it just opens voice.</string>
+    <string name="routines_assistant_needs_screen">It sees the screen once screen access is on (settings › permissions › screen lock and agents); until then it just listens.</string>
     <string name="routines_tasks_title">saved screen tasks</string>
     <string name="routines_tasks_none">None yet. After the agent does something on the phone for you, say \"save that as coffee\": it then runs from a routine, a tile or a gesture in seconds, without the agent.</string>
     <string name="routines_tasks_steps">%1$s · %2$d steps</string>

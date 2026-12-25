@@ -195,6 +195,15 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity-alias>
+        <activity
+            android:name=".AskOverActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/assist_label"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.assist"
+            android:theme="@style/Theme.Omalauncher.Dialog" />
         <receiver
             android:name=".system.BackgroundAgentReply"
             android:exported="false" />

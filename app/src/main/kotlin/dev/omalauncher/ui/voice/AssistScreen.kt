@@ -121,7 +121,8 @@ private fun AssistCard(
     val hearing = speech.text.takeIf { speech.listening && it.isNotBlank() }
     val said = session.transcript.drop(earlier)
     val text = hearing ?: session.reply.ifBlank { null } ?: answerTo(said) ?: said.lastOrNull { it.who == "you" }?.text
-    if (text == null && trouble == null) return
+    val about = session.askingAbout
+    if (text == null && trouble == null && about == null) return
     val shape = LauncherStyle.shape(12.dp)
     val scroll = rememberScrollState()
     LaunchedEffect(session.reply) { if (session.reply.isNotBlank()) scroll.scrollTo(scroll.maxValue) }
@@ -136,6 +137,7 @@ private fun AssistCard(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (about != null) BasicText(about, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         if (text != null) {
             Box(Modifier.heightIn(max = 280.dp).verticalScroll(scroll)) {
                 BasicText(text, style = Mono.copy(color = if (hearing != null) Palette.muted else Palette.foreground, fontSize = TextSize.Body))

@@ -104,6 +104,11 @@ class VoiceSession(
         val prompt: String,
     )
 
+    data class Look(
+        val about: About,
+        val picture: Uri?,
+    )
+
     sealed interface Attachment {
         data class Picture(
             val file: File,
@@ -264,7 +269,9 @@ class VoiceSession(
 
     private var anew = false
 
-    private var about: About? = null
+    private var about by mutableStateOf<About?>(null)
+
+    val askingAbout get() = about?.note
 
     private var aboutNoted = false
 
@@ -760,17 +767,23 @@ class VoiceSession(
 
     private var looked: Attachment.Picture? = null
 
-    fun lookAt(
-        a: About,
-        picture: Uri?,
-    ) {
-        looked?.takeIf { it in attached }?.let(::detach)
-        looked = null
+    fun lookAt(look: Look) {
         val old = about
         if (old != null && aboutNoted && transcript.lastOrNull() == Entry("note", old.note)) transcript.removeAt(transcript.lastIndex)
-        about = a
+        about = look.about
         aboutNoted = false
         noteAbout()
+        glimpse(look.picture)
+    }
+
+    fun openedAnew(look: Look) {
+        openedAnew(look.about)
+        glimpse(look.picture)
+    }
+
+    private fun glimpse(picture: Uri?) {
+        looked?.takeIf { it in attached }?.let(::detach)
+        looked = null
         picture?.let { attachPicture(it, if (it.path.orEmpty().endsWith(".jpg")) "image/jpeg" else "image/png") { p -> looked = p } }
     }
 
