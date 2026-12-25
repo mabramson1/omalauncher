@@ -299,7 +299,7 @@ internal class HiddenTest(
     ) {
         val open = "am start -W --display ${eyes.on} -a android.intent.action.VIEW -d https://example.com/ -p $CHROME"
         if (!part(Part.ChromeOpens) { opened(link, eyes, CHROME, open) }) return skip(Part.ChromeReads, Part.ChromeTaps, Part.ChromeTypes, why = "it didn't open there")
-        val read = part(Part.ChromeReads) { until(PAGE_MS, "the page's words didn't come") { eyes.texts(CHROME).takeIf { t -> t.any { "Example Domain" in it } }?.let { "${it.size} texts" } } }
+        val read = part(Part.ChromeReads) { pageRead(eyes) }
         if (read) {
             part(Part.ChromeTaps) {
                 val before = eyes.texts(CHROME)
@@ -327,6 +327,26 @@ internal class HiddenTest(
                 }
             delay(SETTLE_MS)
             how
+        }
+    }
+
+    private suspend fun pageRead(eyes: HiddenEyes): String {
+        val from = SystemClock.elapsedRealtime()
+        var how = "as is"
+        var saw = ""
+        return until(PAGE_MS, "the page's words didn't come") {
+            val waited = SystemClock.elapsedRealtime() - from
+            if (waited > FORGET_MS) {
+                how = "after forgetting what was read before"
+                eyes.forget()
+            } else if (waited > AGAIN_MS) {
+                how = "after asking the page again"
+                eyes.askPagesAgain(CHROME)
+            }
+            val sees = eyes.outline(CHROME)
+            if (sees != saw) log("$waited ms, $how: $sees")
+            saw = sees
+            eyes.texts(CHROME).takeIf { t -> t.any { "Example Domain" in it } }?.let { "${it.size} texts, $how" }
         }
     }
 
@@ -462,6 +482,8 @@ internal class HiddenTest(
         const val STEP_MS = 200L
         const val OPEN_MS = 10_000L
         const val PAGE_MS = 20_000L
+        const val AGAIN_MS = 6_000L
+        const val FORGET_MS = 12_000L
         const val FIELD_MS = 6_000L
         const val ENTER_MS = 4_000L
         const val SETTLE_MS = 2_500L

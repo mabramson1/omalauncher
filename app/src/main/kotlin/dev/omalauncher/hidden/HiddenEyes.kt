@@ -38,6 +38,18 @@ internal class HiddenEyes(
 
     fun texts(pkg: String): Set<String> = nodes(pkg).filter { it.isVisibleToUser }.mapNotNull(::label).toSet()
 
+    private fun pages(pkg: String) = nodes(pkg).filter { it.className?.toString() == WEB_VIEW }
+
+    fun askPagesAgain(pkg: String) = pages(pkg).forEach { it.refresh() }
+
+    fun forget() = service.clearCache()
+
+    fun outline(pkg: String): String {
+        val all = nodes(pkg)
+        val pages = all.filter { it.className?.toString() == WEB_VIEW }.joinToString { "${it.childCount} children, ${if (it.isVisibleToUser) "visible" else "not visible"}, ${Rect().also(it::getBoundsInScreen).toShortString()}" }
+        return "${apps(on).size} windows, ${all.size} nodes, ${all.count { it.isVisibleToUser }} visible, web pages: ${pages.ifEmpty { "none" }}"
+    }
+
     fun label(n: AccessibilityNodeInfo): String? = (n.text ?: n.contentDescription)?.toString()?.trim()?.ifEmpty { null }
 
     suspend fun tap(n: AccessibilityNodeInfo): Boolean {
@@ -78,6 +90,7 @@ internal class HiddenEyes(
 
     private companion object {
         const val MOST = 1500
+        const val WEB_VIEW = "android.webkit.WebView"
         const val TAP_MS = 60L
         const val SWIPE_MS = 300L
     }
