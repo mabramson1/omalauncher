@@ -295,7 +295,8 @@ class Runtime(
     val background: Background? by backgroundHolder
 
     private fun comesFromBehind(pkg: String): Boolean {
-        val hidden = backgroundHolder.takeIf { it.isInitialized() }?.value?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && it.holds(pkg) } ?: return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        val hidden = backgroundHolder.takeIf { it.isInitialized() }?.value?.takeIf { it.holds(pkg) } ?: return false
         hidden.takeOver()
         return true
     }

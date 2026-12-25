@@ -8,6 +8,7 @@ import android.app.RemoteInput
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import dev.omalauncher.App
 import dev.omalauncher.BackgroundActivity
 import dev.omalauncher.R
@@ -17,6 +18,7 @@ class HiddenCode : BroadcastReceiver() {
         context: Context,
         intent: Intent,
     ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val typed = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(CODE)?.toString() ?: return
         (context.applicationContext as? App)?.runtime?.background?.entered(typed)
     }

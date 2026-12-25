@@ -4,6 +4,7 @@ import android.app.RemoteInput
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import dev.omalauncher.App
 import dev.omalauncher.ScreenAgent
 
@@ -12,6 +13,7 @@ class BackgroundAnswer : BroadcastReceiver() {
         context: Context,
         intent: Intent,
     ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val background = (context.applicationContext as? App)?.runtime?.background ?: return
         when (intent.action) {
             YES -> background.answer(Background.YES)
