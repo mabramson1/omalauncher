@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.omalauncher.R
 import dev.omalauncher.voice.MessageTalk
-import dev.omalauncher.voice.MessagesAloud
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
@@ -36,10 +35,10 @@ class ReadAloud(
     private val headphones: Headphones,
     private val notifications: () -> Notifications,
     private val elsewhere: () -> Boolean,
-) : MessagesAloud {
-    override val senders = mutableStateListOf<String>()
+) {
+    val senders = mutableStateListOf<String>()
 
-    override var tried by mutableStateOf<String?>(null)
+    var tried by mutableStateOf<String?>(null)
         private set
 
     private var watching: Job? = null
@@ -54,7 +53,7 @@ class ReadAloud(
 
     private val speech by lazy { Speech(context.applicationContext) { speaker.locale } }
 
-    override fun sync() {
+    fun sync() {
         val on = voice().readsMessages
         if (on == (watching != null)) return
         watching?.cancel()
@@ -108,7 +107,7 @@ class ReadAloud(
         }
     }
 
-    override fun tryIt() {
+    fun tryIt() {
         if (talking?.isActive == true) return
         tried = null
         val problem =

@@ -1,6 +1,5 @@
 package dev.omalauncher.voice
 
-import dev.omalauncher.LAUNCHER_VOICE
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,7 +11,7 @@ class AgentLinkTest {
     private val write: (String) -> Unit = { written += JSONObject(it) }
 
     @Test fun claudeStreamsATurn() {
-        val link = ClaudeLink(write, LAUNCHER_VOICE)
+        val link = ClaudeLink(write)
         link.open(null)
         assertEquals("initialize", written.single().getJSONObject("request").getString("subtype"))
         link.prompt("hi")
@@ -41,7 +40,7 @@ class AgentLinkTest {
     }
 
     @Test fun claudeAsksAndIsAnswered() {
-        val link = ClaudeLink(write, LAUNCHER_VOICE)
+        val link = ClaudeLink(write)
         val ask =
             link.read(
                 """{"type":"control_request","request_id":"r1","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"cd w && rm -rf build","description":"Clean"}}}""",
@@ -59,7 +58,7 @@ class AgentLinkTest {
     }
 
     @Test fun claudeFailedTurn() {
-        val link = ClaudeLink(write, LAUNCHER_VOICE)
+        val link = ClaudeLink(write)
         assertEquals(
             listOf(LinkEvent.Done(error = "Not logged in · Please run /login")),
             link.read("""{"type":"result","subtype":"success","is_error":true,"result":"Not logged in · Please run /login"}"""),
@@ -67,7 +66,7 @@ class AgentLinkTest {
     }
 
     @Test fun acpOpensPromptsAndAsks() {
-        val link = AcpLink(write, LAUNCHER_VOICE, "grok agent stdio")
+        val link = AcpLink(write, "grok agent stdio")
         link.open(null)
         assertEquals("initialize", written.last().getString("method"))
         link.prompt("build it")
@@ -107,7 +106,7 @@ class AgentLinkTest {
     }
 
     private fun grokAtWork(): AcpLink {
-        val link = VOICE_LINKS.getValue("grok")(write, LAUNCHER_VOICE) as AcpLink
+        val link = VOICE_LINKS.getValue("grok")(write) as AcpLink
         link.open(null)
         link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         link.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"g1"}}""")
@@ -161,7 +160,7 @@ class AgentLinkTest {
             name: String,
             kind: String,
             input: String,
-        ) = AcpLink(write, LAUNCHER_VOICE, "grok agent stdio")
+        ) = AcpLink(write, "grok agent stdio")
             .read("""{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"g1","update":{"sessionUpdate":"tool_call","toolCallId":"c1","title":"$name","rawInput":$input,"_meta":{"x.ai/tool":{"version":1,"name":"$name","kind":"$kind"}}}}}""")
             .last()
         assertEquals(LinkEvent.Step(Act(Act.Verb.Run, "List widgets")), step("run_terminal_command", "execute", """{"command":"ls w","description":"List widgets"}"""))
@@ -176,20 +175,20 @@ class AgentLinkTest {
     @Test fun thinkingIsWork() {
         assertEquals(
             listOf(LinkEvent.Thinking),
-            AcpLink(write, LAUNCHER_VOICE, "grok agent stdio").read(
+            AcpLink(write, "grok agent stdio").read(
                 """{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"g1","update":{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"Hmm"}}}}""",
             ),
         )
         assertEquals(
             listOf(LinkEvent.Thinking),
-            ClaudeLink(write, LAUNCHER_VOICE).read(
+            ClaudeLink(write).read(
                 """{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"Hmm"}},"parent_tool_use_id":null}""",
             ),
         )
     }
 
     @Test fun fastRepliesPickAQuickerModelAndLessThinkingWhereAnAcpAgentOffersThem() {
-        val link = AcpLink(write, LAUNCHER_VOICE, "agy acp").apply { fast = true }
+        val link = AcpLink(write, "agy acp").apply { fast = true }
         link.open(null)
         link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         val options =
@@ -200,14 +199,14 @@ class AgentLinkTest {
         assertEquals(listOf("effort=low", "model=gemini-3.5-flash"), sets)
 
         written.clear()
-        val older = AcpLink(write, LAUNCHER_VOICE, "grok agent stdio").apply { fast = true }
+        val older = AcpLink(write, "grok agent stdio").apply { fast = true }
         older.open(null)
         older.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         older.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"g1","models":{"currentModelId":"grok-4","availableModels":[{"modelId":"grok-4","name":"Grok 4"},{"modelId":"grok-4-fast","name":"Grok 4 Fast"}]}}}""")
         assertEquals("grok-4-fast", written.single { it.optString("method") == "session/set_model" }.getJSONObject("params").getString("modelId"))
 
         written.clear()
-        val slow = AcpLink(write, LAUNCHER_VOICE, "agy acp")
+        val slow = AcpLink(write, "agy acp")
         slow.open(null)
         slow.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         slow.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":${options.replace("\"currentValue\":\"gemini-3.5-pro\"", "\"currentValue\":\"gemini-3.5-flash\"").replace("\"currentValue\":\"high\"", "\"currentValue\":\"low\"")}}}""")
@@ -215,7 +214,7 @@ class AgentLinkTest {
         assertEquals("turning fast replies off puts back what they changed", listOf("model=gemini-3.5-pro", "effort=high"), back)
 
         written.clear()
-        val untouched = AcpLink(write, LAUNCHER_VOICE, "agy acp")
+        val untouched = AcpLink(write, "agy acp")
         untouched.open(null)
         untouched.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         untouched.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":$options}}""")
@@ -223,7 +222,7 @@ class AgentLinkTest {
     }
 
     @Test fun acpAsksAboutAnEditNamedInItsDiff() {
-        val link = AcpLink(write, LAUNCHER_VOICE, "hermes-acp")
+        val link = AcpLink(write, "hermes-acp")
         // Hermes 0.23.1: no locations, the path in rawInput.arguments and in the diff, and a title of its own.
         val ask =
             link.read(
@@ -233,7 +232,7 @@ class AgentLinkTest {
     }
 
     @Test fun acpAsksTheUserAQuestion() {
-        val link = AcpLink(write, LAUNCHER_VOICE, "hermes-acp")
+        val link = AcpLink(write, "hermes-acp")
         link.open(null)
         // Forms are offered: without them Hermes asks as a permission request with its choices as "allow" options.
         assertTrue(written.last().getJSONObject("params").getJSONObject("clientCapabilities").getJSONObject("elicitation").has("form"))
@@ -266,7 +265,7 @@ class AgentLinkTest {
     }
 
     @Test fun acpDropsCopilotsFileNotice() {
-        val link = AcpLink(write, LAUNCHER_VOICE, "copilot --acp")
+        val link = AcpLink(write, "copilot --acp")
         fun chunk(text: String) = link.read(JSONObject().put("jsonrpc", "2.0").put("method", "session/update").put("params", JSONObject().put("update", JSONObject().put("sessionUpdate", "agent_message_chunk").put("content", JSONObject().put("type", "text").put("text", text)))).toString())
         assertTrue(chunk("Info: /root/work/voicetest.txt").isEmpty())
         assertEquals(listOf(LinkEvent.Text("Info: the file is ready.")), chunk("Info: the file is ready."))
@@ -274,7 +273,7 @@ class AgentLinkTest {
     }
 
     @Test fun acpResumesOrStartsOver() {
-        val link = AcpLink(write, LAUNCHER_VOICE, "grok agent stdio")
+        val link = AcpLink(write, "grok agent stdio")
         link.open("old")
         link.read("""{"jsonrpc":"2.0","id":1,"result":{}}""")
         assertEquals("session/load", written.last().getString("method"))
@@ -286,7 +285,7 @@ class AgentLinkTest {
     }
 
     @Test fun codexStreamsATurnAndAsks() {
-        val link = CodexLink(write, LAUNCHER_VOICE)
+        val link = CodexLink(write)
         link.open(null)
         assertEquals("initialize", written.last().getString("method"))
         assertFalse(written.last().has("jsonrpc"))
@@ -295,7 +294,7 @@ class AgentLinkTest {
         val start = written.last()
         assertEquals("thread/start", start.getString("method"))
         assertEquals("untrusted", start.getJSONObject("params").getString("approvalPolicy"))
-        assertEquals(LAUNCHER_VOICE.prompt, start.getJSONObject("params").getString("developerInstructions"))
+        assertEquals(VOICE_PROMPT, start.getJSONObject("params").getString("developerInstructions"))
         link.prompt("hi")
         assertEquals("thread/start", written.last().getString("method"))
         assertEquals(listOf(LinkEvent.Session("t1"), LinkEvent.Ready), link.read("""{"id":2,"result":{"thread":{"id":"t1"}}}"""))
@@ -344,7 +343,7 @@ class AgentLinkTest {
     }
 
     @Test fun codexStoppedBeforeItsTurnBeganIsStoppedOnceItDoes() {
-        val link = CodexLink(write, LAUNCHER_VOICE)
+        val link = CodexLink(write)
         link.open(null)
         link.read("""{"id":${written.last { it.optString("method") == "initialize" }.getInt("id")},"result":{}}""")
         link.read("""{"id":${written.last { it.optString("method") == "thread/start" }.getInt("id")},"result":{"thread":{"id":"t1"}}}""")
@@ -362,7 +361,7 @@ class AgentLinkTest {
     }
 
     @Test fun codexFailsResumesAndRetries() {
-        val link = CodexLink(write, LAUNCHER_VOICE)
+        val link = CodexLink(write)
         link.open("old")
         link.read("""{"id":1,"result":{}}""")
         assertEquals("thread/resume", written.last().getString("method"))
@@ -387,7 +386,7 @@ class AgentLinkTest {
     }
 
     @Test fun ompsErrorDetailsAndCommandTitle() {
-        val link = AcpLink(write, LAUNCHER_VOICE, "omp acp")
+        val link = AcpLink(write, "omp acp")
         link.open(null)
         link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         link.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}""")
@@ -406,7 +405,7 @@ class AgentLinkTest {
     }
 
     @Test fun piStreamsATurnOneAtATime() {
-        val link = PiLink(write, LAUNCHER_VOICE)
+        val link = PiLink(write)
         assertEquals(listOf(LinkEvent.Ready), link.open(null))
         link.prompt("list files")
         link.prompt("and then?")
@@ -449,7 +448,7 @@ class AgentLinkTest {
     }
 
     @Test fun piFailsAndResumes() {
-        val link = PiLink(write, LAUNCHER_VOICE)
+        val link = PiLink(write)
         link.open(null)
         link.prompt("hi")
         assertEquals(
@@ -463,7 +462,7 @@ class AgentLinkTest {
         assertEquals(listOf(LinkEvent.Done(error = "404: model not found")), link.read("""{"type":"agent_settled","aborted":false}"""))
 
         written.clear()
-        val resumed = PiLink(write, LAUNCHER_VOICE)
+        val resumed = PiLink(write)
         assertTrue(resumed.open("/s/old.jsonl").isEmpty())
         assertEquals("/s/old.jsonl", written.single().getString("sessionPath"))
         assertTrue(resumed.read("""{"id":"v1","type":"response","command":"switch_session","success":true,"data":{"cancelled":false}}""").isEmpty())
@@ -471,7 +470,7 @@ class AgentLinkTest {
             listOf(LinkEvent.ResumeFailed, LinkEvent.Ready),
             resumed.read("""{"id":"v2","type":"response","command":"get_state","success":true,"data":{"messageCount":0}}"""),
         )
-        val failed = PiLink(write, LAUNCHER_VOICE)
+        val failed = PiLink(write)
         failed.open("/nope/x.jsonl")
         assertEquals(
             listOf(LinkEvent.ResumeFailed, LinkEvent.Ready),
@@ -489,12 +488,12 @@ class AgentLinkTest {
 
     @Test fun aLineThatIsntJsonIsDroppedBeforeTheLinkSeesIt() {
         assertEquals(null, AgentLink.parse("Loading model..."))
-        assertTrue(ClaudeLink(write, LAUNCHER_VOICE).read("Loading model...").isEmpty())
+        assertTrue(ClaudeLink(write).read("Loading model...").isEmpty())
     }
 
     @Test fun picturesGoWithTheMessageWhereTheAgentTakesThem() {
         val shot = LinkImage("image/jpeg", "AAAA", "/root/.cache/v.jpg")
-        val claude = ClaudeLink(write, LAUNCHER_VOICE)
+        val claude = ClaudeLink(write)
         assertTrue(claude.sees)
         claude.prompt("what is this?", listOf(shot))
         val content = written.last().getJSONObject("message").getJSONArray("content")
@@ -504,7 +503,7 @@ class AgentLinkTest {
         claude.prompt("plain")
         assertEquals("plain", written.last().getJSONObject("message").getString("content"))
 
-        val codex = CodexLink(write, LAUNCHER_VOICE)
+        val codex = CodexLink(write)
         codex.open(null)
         codex.read("""{"id":1,"result":{"userAgent":"codex"}}""")
         codex.prompt("look", listOf(shot))
@@ -513,7 +512,7 @@ class AgentLinkTest {
         assertEquals("localImage", input.getJSONObject(1).getString("type"))
         assertEquals("/root/.cache/v.jpg", input.getJSONObject(1).getString("path"))
 
-        val acp = AcpLink(write, LAUNCHER_VOICE, "agy acp")
+        val acp = AcpLink(write, "agy acp")
         acp.open(null)
         acp.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentCapabilities":{"promptCapabilities":{"image":true}}}}""")
         assertTrue(acp.sees)
@@ -523,7 +522,7 @@ class AgentLinkTest {
         assertEquals("image", prompt.getJSONObject(0).getString("type"))
         assertEquals("image/jpeg", prompt.getJSONObject(0).getString("mimeType"))
 
-        val blind = AcpLink(write, LAUNCHER_VOICE, "grok agent stdio")
+        val blind = AcpLink(write, "grok agent stdio")
         blind.open(null)
         blind.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         assertFalse(blind.sees)

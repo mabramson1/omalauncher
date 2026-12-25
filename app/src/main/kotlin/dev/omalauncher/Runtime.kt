@@ -1,7 +1,6 @@
 package dev.omalauncher
 
 import dev.omalauncher.linux.launcherBinds
-import dev.omalauncher.linux.LAUNCHER_COMMAND
 import dev.omalauncher.ui.WaylandKeys
 import androidx.annotation.MainThread
 import android.app.ActivityManager
@@ -29,12 +28,9 @@ import dev.omalauncher.apps.AndroidAppCatalog
 import dev.omalauncher.apps.AppUsage
 import dev.omalauncher.apps.androidAppKey
 import dev.omalauncher.apps.androidShortcutKey
-import dev.omalauncher.linux.LAUNCHER_PACKAGES
 import dev.omalauncher.linux.LauncherCommands
 import dev.omalauncher.linux.PhoneCommands
-import dev.omalauncher.voice.VoiceHost
 import dev.omalauncher.voice.Quick
-import dev.omalauncher.voice.VoiceExtras
 import dev.omalauncher.linux.AndroidCommands
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.ScreenStep
@@ -163,8 +159,7 @@ import dev.omalauncher.linux.ScreenNotes
 class Runtime(
     private val context: Context,
     private val activities: StartedActivities,
-) : VoiceHost,
-    VoiceExtras {
+) {
     val proot = Proot(context, launcherBinds(context))
     val wm = WindowManager()
     val server = WaylandServer(proot.waylandSocket.path, wm).also { wm.server = it }
@@ -190,8 +185,8 @@ class Runtime(
             onOpenTerminal = { scope.launch { openOmaterminal() } },
             onEdit = ::edit,
         )
-    override val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
-    val pacman = Pacman(context, proot, LAUNCHER_PACKAGES)
+    val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
+    val pacman = Pacman(context, proot)
     val widgets = WidgetEngine(context, proot, this)
     val missingApps = MissingApps(LinuxAppList(context.filesDir), pacman) { widgets.missing.values.flatten() }
 
@@ -210,7 +205,7 @@ class Runtime(
     val backup by lazy { Backup(context, proot, pacman) }
 
     /** `omalauncher` in the guest; `phone` is its old name. */
-    override val screenApps by lazy { ScreenApps(context) }
+    val screenApps by lazy { ScreenApps(context) }
 
     private val screenCommands: ScreenCommands by lazy {
         ScreenCommands(ScreenAgent.declared(context), { ScreenAgent.control }, screenApps, save = { path, png ->
@@ -220,7 +215,7 @@ class Runtime(
         }, tasks = screenTasks, waitForUser = { voice.orb(Orb.Wait) }, waiting = ::showWaiting, used = { screenUsedAt = SystemClock.uptimeMillis() }, notes = screenNotes, useNotes = { voice.orb(Orb.Notes) }, doing = { step -> scope.launch { screenStep = step to System.currentTimeMillis() } }, useGame = { voice.orb(Orb.Game) }, useUndo = { voice.orb(Orb.Undo) }, held = { screenHeld || voice.woken != null || Speech.listeningAnywhere })
     }
 
-    override var screenUsedAt by mutableLongStateOf(0L)
+    var screenUsedAt by mutableLongStateOf(0L)
         private set
 
     private var screenStep by mutableStateOf<Pair<ScreenStep, Long>?>(null)
@@ -288,17 +283,15 @@ class Runtime(
 
     val bell by lazy { Bell(context) }
 
-    override val headphones: Headphones by lazy { Headphones(context) { voice.headphones } }
+    val headphones: Headphones by lazy { Headphones(context) { voice.headphones } }
 
-    override val messages: ReadAloud by lazy { ReadAloud(context, scope, { voice }, speaker, headphones, { widgets.services.notifications }) { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off } }
+    val readAloud: ReadAloud by lazy { ReadAloud(context, scope, { voice }, speaker, headphones, { widgets.services.notifications }) { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off } }
 
     internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar, { bell }) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
 
-    override val extras get() = this
+    val skydive: Skydive by skydiveHolder
 
-    override val skydive: Skydive by skydiveHolder
-
-    override fun startSkydive(first: String?): Boolean = goLive(first, null)
+    fun startSkydive(first: String? = null): Boolean = goLive(first, null)
 
     private fun quickSkydive(said: String): Boolean {
         if (!ScreenAgent.declared(context) || !skydive.hearsItself || !skydive.quickly(said)) return false
@@ -333,15 +326,13 @@ class Runtime(
         liveUpdates.show(WAIT_LIVE, context.getString(R.string.live_waiting, app.label), context.getString(R.string.live_waiting_text, app.label), chip = app.label, tap = tap, stop = stopAction())
     }
 
-    override val screenTasks by lazy { ScreenTasks(File(context.filesDir, "screen-tasks")) }
+    val screenTasks by lazy { ScreenTasks(File(context.filesDir, "screen-tasks")) }
 
     val screenNotes by lazy { ScreenNotes(File(context.filesDir, "screen-notes")) }
 
     @Volatile private var taskJob: Job? = null
 
-    override val alarmRings get() = bell.ringing != null
-
-    override val atWork get() = voice.busy || speaker.speaking || taskJob?.isActive == true || bell.ringing != null
+    internal val atWork get() = voice.busy || speaker.speaking || taskJob?.isActive == true || bell.ringing != null
 
     private fun stopScreen() {
         taskJob?.cancel()
@@ -352,7 +343,7 @@ class Runtime(
     }
 
     @MainThread
-    override fun woken(lead: Lead) {
+    internal fun woken(lead: Lead) {
         if (skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off) return lead.drop()
         val live = lead.live || (skydive.answers == Skydive.Answers.Skydive && !voice.busy && voice.approvals.isEmpty())
         if (live && voice.orb(Orb.Skydive) && skydive.hasKey) {
@@ -381,7 +372,7 @@ class Runtime(
         }
     }
 
-    override fun stopEverything() {
+    fun stopEverything() {
         bell.hush()
         stopScreen()
         if (skydiveHolder.isInitialized()) skydive.stop()
@@ -428,7 +419,7 @@ class Runtime(
 
     private var lookedAt = 0L
 
-    override fun lookForVoice() {
+    fun lookForVoice() {
         val now = SystemClock.uptimeMillis()
         if (now - lookedAt < LOOK_AGAIN_MS) return
         lookedAt = now
@@ -466,7 +457,7 @@ class Runtime(
         ) { screenCommands }
     }
 
-    private val phoneBridge by lazy { PhoneBridge(context, proot, phoneCommands.all + launcherCommands.all + androidCommands.all, LauncherCommands.UNLISTED, LAUNCHER_COMMAND, scope) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, phoneCommands.all + launcherCommands.all + androidCommands.all, LauncherCommands.UNLISTED, scope) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }, { style.style[Style.LINK_PHONE] }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
@@ -475,9 +466,9 @@ class Runtime(
 
     val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
 
-    override val speaker = Speaker(context) { Skydive.savedKey(context) }
+    val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, LAUNCHER_VOICE, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, { startSkydive(it) }, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { messages.sync() } } }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {
@@ -513,7 +504,7 @@ class Runtime(
             }
         }
     }
-    override val voice by voiceSession
+    val voice by voiceSession
 
     init {
         agents.release = { agent -> voiceSession.isInitialized() && voice.release(agent.bin) }
@@ -551,7 +542,7 @@ class Runtime(
                 widgets::guestManaged,
             ),
         )
-    override val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
+    val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
 
     private val scope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
@@ -1153,7 +1144,7 @@ class Runtime(
         if (shortcut.isStore) openAppStore()
     }
 
-    override fun launch(app: LinuxApp) {
+    fun launch(app: LinuxApp) {
         if (app.exec == FILES_COMMAND) return openFiles()
         if (app.exec == EDIT_COMMAND) return edit()
         if (app.exec == VOICE_COMMAND) return openVoice()
@@ -1206,24 +1197,15 @@ class Runtime(
         if (widgets.isApp(name)) InstantActivity.startInstantly(context, OwlAppActivity.intent(context, name))
     }
 
-    override suspend fun does(
-        q: Quick,
-        locked: Boolean,
-    ) = quickPhone.does(q, locked)
-
-    override fun voiceIntent() = VoiceActivity.back(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-    override fun openVoice() {
+    fun openVoice() {
         InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
     }
 
-    override val openableLinuxApps get() = linuxApps.apps
+    val voiceInFront get() = VoiceActivity.front != null || AssistActivity.front != null
 
-    override val voiceInFront get() = VoiceActivity.front != null || AssistActivity.front != null
+    fun voiceAside() = AssistActivity.aside() || VoiceActivity.front?.backInstantly() != null
 
-    override fun voiceAside() = AssistActivity.aside() || VoiceActivity.front?.backInstantly() != null
-
-    override fun startForAssist(): Boolean {
+    fun startForAssist(): Boolean {
         if (!bootstrap.wanted || linuxStopped) {
             openSettings(SettingsPage.Linux)
             return false
@@ -1232,11 +1214,11 @@ class Runtime(
         return true
     }
 
-    override fun pickAgents() = openSettings(SettingsPage.Agents)
+    fun pickAgents() = openSettings(SettingsPage.Agents)
 
-    override fun logIn(agent: Agent) = terminal(agent.command, agent.name, agent)
+    fun logIn(agent: Agent) = terminal(agent.command, agent.name, agent)
 
-    override fun backToVoice() {
+    fun backToVoice() {
         InstantActivity.startInstantly(context, VoiceActivity.back(context))
     }
 
