@@ -45,6 +45,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -110,7 +112,7 @@ class Background internal constructor(
 
     private val log = SkydiveLog(SystemClock::uptimeMillis)
     internal val door = HiddenDoor(context) { line -> scope.launch { log.add(line) } }
-    private val news = BackgroundNews(context, this)
+    private val news = BackgroundNews(context, this).also { it.clearUnfinished() }
     private val fast = FastModel({ skydive().keyForErrands() })
     private val approvals = Approvals(SystemClock::uptimeMillis)
     private val power = context.getSystemService(PowerManager::class.java)
@@ -197,10 +199,11 @@ class Background internal constructor(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    ensureActive()
                     if (e !is Off) Log.w(TAG, "the background task failed", e)
                     finish(Phase.Stuck, e.message ?: e.javaClass.simpleName)
                 } finally {
-                    awake.release()
+                    if (job == null || job === coroutineContext.job) awake.release()
                 }
             }
     }
@@ -290,10 +293,12 @@ class Background internal constructor(
         try {
             return withTimeoutOrNull(ASK_MS) { q.reply.await() }
         } finally {
-            if (question === q) question = null
-            phase = before
-            news.answered()
-            news.running()
+            if (question === q) {
+                question = null
+                phase = before
+                news.answered()
+                news.running()
+            }
         }
     }
 

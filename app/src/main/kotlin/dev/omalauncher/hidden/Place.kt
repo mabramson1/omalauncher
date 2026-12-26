@@ -45,6 +45,8 @@ internal class Place(
 
     override fun touch(fingers: List<List<Float>>): Boolean = helper.touch(fingers)
 
+    suspend fun awake(): Boolean = withContext(Dispatchers.IO) { helper.awake() }
+
     suspend fun top(): String? = withContext(Dispatchers.IO) { topApp(helper.run("am", "stack", "list"), id) }
 
     suspend fun move(
@@ -99,6 +101,7 @@ internal class OnHidden(
     override fun scrollApp(id: Int?): ScreenApp? = unlisted ?: access.scrollApp(id)
 
     private suspend fun look() {
+        place.awake()
         unlisted = if (access.asleep()) place.top()?.takeIf { it != access.front()?.pkg }?.let { access.reader.app(it) } else null
     }
 

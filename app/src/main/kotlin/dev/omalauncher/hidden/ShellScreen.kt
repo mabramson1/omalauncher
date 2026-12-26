@@ -57,6 +57,7 @@ internal object ShellScreen {
     const val TOUCH = "touch"
     const val RUN = "run"
     const val CLOSE = "close"
+    const val AWAKE = "awake"
 
     const val HELLO = "\u0001oma-hidden "
 
@@ -65,10 +66,14 @@ internal object ShellScreen {
         val reader: ImageReader,
     ) {
         val id: Int = display.display.displayId
+        val power = runCatching { HiddenPower(display.display, SHELL) }
         var last: Bitmap? = null
+
+        val stays: String
+            get() = power.fold({ if (it.canWake) "stays-on" else "stays-on-if-never-off" }, { "sleeps-${(it.cause ?: it).javaClass.simpleName}" })
     }
 
-    private var shown: Shown? = null
+    @Volatile private var shown: Shown? = null
 
     private lateinit var context: Context
 
@@ -142,17 +147,20 @@ internal object ShellScreen {
     private fun answer(
         command: String,
         words: List<String>,
-    ): ByteArray? =
-        when (command) {
+    ): ByteArray? {
+        if (command in SEEN) awake()
+        return when (command) {
             SCREEN -> {
                 close()
                 val (width, height, dpi) = words.map(String::toInt)
                 val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, IMAGES)
                 val (display, how) = onMain { made(reader, width, height, dpi) }
                 val s = Shown(display, reader).also { shown = it }
-                "${s.id} $how ${keyboardStaysAway(s.id)}".toByteArray()
+                keepOn(s)
+                "${s.id} $how ${keyboardStaysAway(s.id)} ${s.stays}".toByteArray()
             }
 
+            AWAKE -> done(awake())
             SHOT -> shot(words[0].toInt(), words[1].toInt())
             KEY -> done(press(words[0].toInt(), words.getOrNull(1)?.toInt() ?: 0))
             TEXT -> done(write(words[0]))
@@ -161,8 +169,21 @@ internal object ShellScreen {
             CLOSE -> done(true).also { close() }
             else -> throw IOException("no command $command")
         }
+    }
+
+    private fun awake(): Boolean = runCatching { shown?.power?.getOrNull()?.keepOn() }.getOrNull() == true
 
     private fun done(it: Boolean) = if (it) ByteArray(0) else null
+
+    private fun keepOn(s: Shown) {
+        val power = s.power.getOrNull() ?: return
+        thread(isDaemon = true) {
+            while (shown === s) {
+                runCatching { power.keepOn() }
+                SystemClock.sleep(BEAT_MS)
+            }
+        }
+    }
 
     private fun close() {
         val s = shown ?: return
@@ -364,6 +385,8 @@ internal object ShellScreen {
     private const val IME_HIDDEN = 2
     private const val KNOCK_MS = 20_000
     private const val RUN_MS = 10_000L
+    private const val BEAT_MS = 4_000L
+    private val SEEN = setOf(SHOT, KEY, TEXT, TOUCH)
     private const val MOVE_MS = 8L
     private const val NO_WAIT = 0
     private const val WAIT_FINISHED = 2

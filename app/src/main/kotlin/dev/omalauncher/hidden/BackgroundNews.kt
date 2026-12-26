@@ -119,6 +119,10 @@ internal class BackgroundNews(
         for (id in ID..ID + 2) nm.cancel(id)
     }
 
+    fun clearUnfinished() {
+        for (id in ID..ID + 1) nm.cancel(id)
+    }
+
     companion object {
         const val ID = 6310
         private const val CHANNEL = "background"

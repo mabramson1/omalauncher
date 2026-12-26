@@ -88,6 +88,9 @@ internal class HiddenHelper private constructor(
     fun run(vararg words: String): String = ask(ShellScreen.RUN, words.toList())?.decodeToString().orEmpty().trim()
 
     @WorkerThread
+    fun awake(): Boolean = ask(ShellScreen.AWAKE) != null
+
+    @WorkerThread
     fun closeScreen() {
         ask(ShellScreen.CLOSE)
     }
