@@ -12,10 +12,12 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.LocalDate
 
 class FastModelTest {
     private val sent = ArrayList<JSONObject>()
     private var clock = 1_000L
+    private var day = LocalDate.of(2026, 12, 25)
 
     private fun model(vararg answers: Pair<Int, String>): FastModel {
         val left = answers.toMutableList()
@@ -43,7 +45,7 @@ class FastModelTest {
 
                 override fun getErrorStream() = ByteArrayInputStream(body.toByteArray())
             }
-        }, { clock })
+        }, { clock }, today = { day })
     }
 
     private fun piece(text: String) = "event: step.delta\ndata: " + JSONObject().put("event_type", "step.delta").put("delta", JSONObject().put("type", "text").put("text", text)) + "\n\n"
@@ -117,6 +119,25 @@ class FastModelTest {
         clock += 60_000
         m.all()
         assertEquals(listOf("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"), sent.map { it.getString("model") })
+    }
+
+    @Test fun oncePricesAreTheSameTheNewerModelLooksFirst() {
+        val before = LocalDate.of(2026, 12, 31)
+        val after = LocalDate.of(2027, 1, 1)
+        assertEquals("gemini-3.8-flash", FastModel.levels(before).getValue(FastModel.Level.Sharp).first().name)
+        assertEquals("gemini-helium", FastModel.levels(after).getValue(FastModel.Level.Sharp).first().name)
+        assertEquals(FastModel.levels(before).getValue(FastModel.Level.Quick).map { it.name }, FastModel.levels(after).getValue(FastModel.Level.Quick).map { it.name })
+    }
+
+    @Test fun aLauncherThatRunsThroughNewYearSwitchesByItself() {
+        val m = model(200 to piece("home"), 200 to piece("home"), 200 to piece("home"))
+        val hard = FastModel.Request("be quick", "goal", level = FastModel.Level.Sharp)
+        day = LocalDate.of(2026, 12, 31)
+        m.all(hard)
+        day = LocalDate.of(2027, 1, 1)
+        m.all(hard)
+        m.all(hard)
+        assertEquals(listOf("gemini-3.8-flash", "gemini-helium", "gemini-helium"), sent.map { it.getString("model") })
     }
 
     private fun slow(

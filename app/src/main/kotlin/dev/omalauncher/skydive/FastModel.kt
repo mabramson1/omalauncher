@@ -23,6 +23,7 @@ internal class FastModel(
     private val open: (String) -> HttpURLConnection = { openHttp(it, CONNECT_MS, READ_MS) },
     private val now: () -> Long = System::currentTimeMillis,
     private val hedgeMs: (Level) -> Long = { if (it == Level.Quick) QUICK_HEDGE_MS else SHARP_HEDGE_MS },
+    private val today: () -> LocalDate = LocalDate::now,
 ) {
     class Refused(
         val code: Int,
@@ -71,7 +72,9 @@ internal class FastModel(
         }
     }
 
-    private val levels = levels(LocalDate.now())
+    private val cheaper by lazy { levels(DEARER.minusDays(1)) }
+    private val dearer by lazy { levels(DEARER) }
+    private val levels: Map<Level, List<Model>> get() = if (today().isBefore(DEARER)) cheaper else dearer
 
     private val spent = AtomicLong()
 
@@ -306,10 +309,12 @@ internal class FastModel(
         private val DEARER = LocalDate.of(2027, 1, 1)
 
         internal fun levels(day: LocalDate): Map<Level, List<Model>> {
-            val twice = if (day.isBefore(DEARER)) 1 else 2
+            val cheap = day.isBefore(DEARER)
+            val flash = Model("gemini-3.8-flash", "low", SHARP_MOST, if (cheap) 0.75 else 1.50, if (cheap) 3.75 else 7.50)
+            val helium = Model("gemini-helium", "low", SHARP_MOST, 1.50, 7.50)
             return mapOf(
                 Level.Quick to listOf(Model("gemini-3.5-flash-lite", "minimal", QUICK_MOST, 0.30, 2.50), Model("gemini-3.1-flash-lite", "minimal", QUICK_MOST, 0.25, 1.50)),
-                Level.Sharp to listOf(Model("gemini-3.8-flash", "low", SHARP_MOST, 0.75 * twice, 3.75 * twice), Model("gemini-helium", "low", SHARP_MOST, 1.50, 7.50)),
+                Level.Sharp to if (cheap) listOf(flash, helium) else listOf(helium, flash),
             )
         }
 
