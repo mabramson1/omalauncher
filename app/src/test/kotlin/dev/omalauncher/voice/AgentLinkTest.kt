@@ -221,6 +221,54 @@ class AgentLinkTest {
         assertTrue(written.none { it.optString("method").startsWith("session/set_") })
     }
 
+    private fun changes() = written.filter { it.optString("method").startsWith("session/set_") }.map { it.getString("method").removePrefix("session/set_") + " " + it.getJSONObject("params").let { p -> p.optString("modelId").ifEmpty { p.getString("value") } } }
+
+    @Test fun antigravityIsPutOnHeliumAndBackOnItsOwnModelMidway() {
+        val link = AcpLink(write, "agy acp").apply { fast = true }
+        link.open(null)
+        link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
+        val offered = listOf("gemini-4-neon-high", "gemini-4-neon-low", "gemini-helium-high", "gemini-helium-low", "gemini-4-hydrogen-low").joinToString(",") { """{"value":"$it","name":"$it"}""" }
+        link.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":[{"id":"model","category":"model","type":"select","currentValue":"gemini-4-neon-high","options":[$offered]}]}}""")
+        assertEquals(listOf("config_option gemini-helium-low"), changes())
+        assertEquals("gemini-4-neon-high", link.model)
+        link.read("""{"jsonrpc":"2.0","id":${written.last().getInt("id")},"result":{}}""")
+        assertEquals("gemini-helium-low", link.model)
+        link.retune(false)
+        assertEquals("config_option gemini-4-neon-high", changes().last())
+        link.read("""{"jsonrpc":"2.0","id":${written.last().getInt("id")},"result":{}}""")
+        assertEquals("gemini-4-neon-high", link.model)
+    }
+
+    @Test fun anAgentWithAPlainModelListIsPutBackTheSameWay() {
+        val link = AcpLink(write, "agy --acp").apply { fast = true }
+        link.open(null)
+        link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
+        link.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","models":{"currentModelId":"gemini-4-neon-high","availableModels":[{"modelId":"gemini-4-neon-high"},{"modelId":"gemini-helium-low"}]}}}""")
+        link.retune(false)
+        assertEquals(listOf("model gemini-helium-low", "model gemini-4-neon-high"), changes())
+    }
+
+    @Test fun codexAnswersWithItsLightestModelUntilFastRepliesAreOff() {
+        val link = CodexLink(write).apply { fast = true }
+        link.open(null)
+        link.read("""{"id":1,"result":{}}""")
+        fun asked(method: String) = written.last { it.optString("method") == method }
+        link.read("""{"id":${asked("model/list").getInt("id")},"result":{"data":[{"model":"gpt-6.3-astra","displayName":"GPT-6.3-Astra"},{"model":"gpt-6.1-terra","displayName":"GPT-6.1 Terra"},{"model":"gpt-6-luna","displayName":"GPT-6-Luna"},{"model":"gpt-5.6-luna","displayName":"GPT-5.6-Luna"}]}}""")
+        link.read("""{"id":${asked("thread/start").getInt("id")},"result":{"thread":{"id":"fast1"},"model":"gpt-6.3-astra","reasoningEffort":"medium"}}""")
+        fun turn(text: String): String {
+            link.prompt(text)
+            val params = asked("turn/start").getJSONObject("params")
+            link.read("""{"id":${asked("turn/start").getInt("id")},"result":{"turn":{"id":"$text"}}}""")
+            link.read("""{"method":"turn/completed","params":{"threadId":"fast1","turn":{"id":"$text","status":"completed","error":null}}}""")
+            return params.optString("model") + " " + params.optString("effort")
+        }
+        assertEquals("gpt-6-luna low", turn("one"))
+        assertEquals("gpt-6-luna", link.model)
+        link.retune(false)
+        assertEquals("gpt-6.3-astra medium", turn("two"))
+        assertEquals("nothing left to put back", " ", turn("three"))
+    }
+
     @Test fun acpAsksAboutAnEditNamedInItsDiff() {
         val link = AcpLink(write, "hermes-acp")
         // Hermes 0.23.1: no locations, the path in rawInput.arguments and in the diff, and a title of its own.

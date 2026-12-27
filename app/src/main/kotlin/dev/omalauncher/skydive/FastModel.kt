@@ -14,7 +14,6 @@ import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
-import java.time.LocalDate
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicLong
 
@@ -23,7 +22,6 @@ internal class FastModel(
     private val open: (String) -> HttpURLConnection = { openHttp(it, CONNECT_MS, READ_MS) },
     private val now: () -> Long = System::currentTimeMillis,
     private val hedgeMs: (Level) -> Long = { if (it == Level.Quick) QUICK_HEDGE_MS else SHARP_HEDGE_MS },
-    private val today: () -> LocalDate = LocalDate::now,
 ) {
     class Refused(
         val code: Int,
@@ -72,9 +70,7 @@ internal class FastModel(
         }
     }
 
-    private val cheaper by lazy { levels(DEARER.minusDays(1)) }
-    private val dearer by lazy { levels(DEARER) }
-    private val levels: Map<Level, List<Model>> get() = if (today().isBefore(DEARER)) cheaper else dearer
+    private val levels = levels()
 
     private val spent = AtomicLong()
 
@@ -306,17 +302,12 @@ internal class FastModel(
         private const val BAD_KEY = "API key"
         private val BUSY = setOf(500, 502, 503, 504)
         private val UNKNOWN_MODEL = setOf(400, 403, 404)
-        private val DEARER = LocalDate.of(2027, 1, 1)
 
-        internal fun levels(day: LocalDate): Map<Level, List<Model>> {
-            val cheap = day.isBefore(DEARER)
-            val flash = Model("gemini-3.8-flash", "low", SHARP_MOST, if (cheap) 0.75 else 1.50, if (cheap) 3.75 else 7.50)
-            val helium = Model("gemini-helium", "low", SHARP_MOST, 1.50, 7.50)
-            return mapOf(
-                Level.Quick to listOf(Model("gemini-3.5-flash-lite", "minimal", QUICK_MOST, 0.30, 2.50), Model("gemini-3.1-flash-lite", "minimal", QUICK_MOST, 0.25, 1.50)),
-                Level.Sharp to if (cheap) listOf(flash, helium) else listOf(helium, flash),
+        internal fun levels(): Map<Level, List<Model>> =
+            mapOf(
+                Level.Quick to listOf(Model("gemini-helium", "minimal", QUICK_MOST, 1.50, 7.50), Model("gemini-3.5-flash-lite", "minimal", QUICK_MOST, 0.30, 2.50)),
+                Level.Sharp to listOf(Model("gemini-helium", "low", SHARP_MOST, 1.50, 7.50), Model("gemini-3.8-flash", "low", SHARP_MOST, 1.50, 7.50)),
             )
-        }
 
         internal fun body(
             model: Model,

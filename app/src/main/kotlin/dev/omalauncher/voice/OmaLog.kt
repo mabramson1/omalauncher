@@ -38,16 +38,16 @@ internal class OmaLog(
     }
 
     @Synchronized
-    fun sign() {
+    fun sign(model: String? = null) {
         if (askedAt == 0L || signed) return
         signed = true
         signs += now() - askedAt
-        note("the agent started")
+        note("the agent started" + model?.takeIf { it.isNotBlank() }?.let { ", on $it" }.orEmpty())
     }
 
     @Synchronized
-    fun wrote() {
-        sign()
+    fun wrote(model: String? = null) {
+        sign(model)
         if (askedAt == 0L || wrote) return
         wrote = true
         words += now() - askedAt

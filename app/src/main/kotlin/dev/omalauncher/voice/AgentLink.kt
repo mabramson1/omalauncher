@@ -80,6 +80,9 @@ abstract class AgentLink(
 ) {
     var fast = false
 
+    var model: String? = null
+        protected set
+
     open val sees: Boolean get() = false
 
     open fun retune(quick: Boolean) {

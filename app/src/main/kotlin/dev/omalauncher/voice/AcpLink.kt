@@ -9,8 +9,6 @@ private val LOW_EFFORT = setOf("minimal", "low")
 
 private val sped = ConcurrentHashMap<String, Pair<String, String>>()
 
-private val FAST_MODEL = Regex("\\b(flash|fast|lite|mini|haiku|turbo)\\b", RegexOption.IGNORE_CASE)
-
 /**
  * ACP, the Agent Client Protocol: JSON-RPC on stdio. session/update notifications carry the reply and tool calls,
  * session/request_permission asks before a tool, elicitation/create asks the user a question (Hermes's clarify
@@ -76,15 +74,29 @@ class AcpLink(
         fast = quick
         val id = session ?: return
         if (quick) return speedUp(offered)
+        val options = offered?.optJSONArray("configOptions")?.objects().orEmpty()
         for (key in sped.keys.filter { it.startsWith("$serve/") }) {
             val (_, before) = sped.remove(key) ?: continue
-            val option = key.removePrefix("$serve/")
-            if (option == "model") {
-                call("session/set_model", json("sessionId" to id, "modelId" to before)) { _, _ -> emptyList() }
-            } else {
-                call("session/set_config_option", json("sessionId" to id, "configId" to option, "value" to before)) { _, _ -> emptyList() }
-            }
+            val name = key.removePrefix("$serve/")
+            if (name == "model" && options.none { it.optString("id") == name }) setModel(id, before) else setOption(id, options.firstOrNull { it.optString("id") == name } ?: json("id" to name), before)
         }
+    }
+
+    private fun setOption(
+        session: String,
+        option: JSONObject,
+        value: String,
+    ) = call("session/set_config_option", json("sessionId" to session, "configId" to option.optString("id"), "value" to value)) { _, error ->
+        if (error == null && option.optString("category") == "model") model = value
+        emptyList()
+    }
+
+    private fun setModel(
+        session: String,
+        value: String,
+    ) = call("session/set_model", json("sessionId" to session, "modelId" to value)) { _, error ->
+        if (error == null) model = value
+        emptyList()
     }
 
     private fun speedUp(result: JSONObject?) {
@@ -92,36 +104,37 @@ class AcpLink(
         if (result == null) return
         offered = result
         val options = result.optJSONArray("configOptions")?.objects().orEmpty()
+        model = options.firstOrNull { it.optString("category") == "model" }?.optString("currentValue") ?: result.optJSONObject("models")?.optString("currentModelId")
         if (!fast) {
             for (o in options) {
                 val key = serve + "/" + o.optString("id")
                 val (quick, before) = sped.remove(key) ?: continue
-                if (o.optString("currentValue") == quick) call("session/set_config_option", json("sessionId" to id, "configId" to o.optString("id"), "value" to before)) { _, _ -> emptyList() }
+                if (o.optString("currentValue") == quick) setOption(id, o, before)
             }
             val models = result.optJSONObject("models") ?: return
             val (quick, before) = sped.remove("$serve/model") ?: return
-            if (models.optString("currentModelId") == quick) call("session/set_model", json("sessionId" to id, "modelId" to before)) { _, _ -> emptyList() }
+            if (models.optString("currentModelId") == quick) setModel(id, before)
             return
         }
         val chosen =
             listOfNotNull(
                 options.firstOrNull { it.optString("category") == "thought_level" }?.let { o -> o to choices(o).firstOrNull { it.optString("value").lowercase() in LOW_EFFORT } },
-                options.firstOrNull { it.optString("category") == "model" }?.let { o -> o to choices(o).firstOrNull { FAST_MODEL.containsMatchIn(it.optString("value") + " " + it.optString("name")) } },
+                options.firstOrNull { it.optString("category") == "model" }?.let { o -> o to FastModels.best(choices(o), "value", "name") },
             ).filter { it.second != null }
         for ((option, value) in chosen) {
             val quick = value!!.optString("value")
             val current = option.optString("currentValue")
             if (current == quick) continue
             sped[serve + "/" + option.optString("id")] = quick to current
-            call("session/set_config_option", json("sessionId" to id, "configId" to option.optString("id"), "value" to quick)) { _, _ -> emptyList() }
+            setOption(id, option, quick)
         }
         if (chosen.any { it.first.optString("category") == "model" }) return
         val models = result.optJSONObject("models") ?: return
-        val model = models.optJSONArray("availableModels")?.objects()?.firstOrNull { FAST_MODEL.containsMatchIn(it.optString("modelId") + " " + it.optString("name")) } ?: return
+        val best = FastModels.best(models.optJSONArray("availableModels")?.objects().orEmpty(), "modelId", "name") ?: return
         val current = models.optString("currentModelId")
-        if (current == model.optString("modelId")) return
-        sped["$serve/model"] = model.optString("modelId") to current
-        call("session/set_model", json("sessionId" to id, "modelId" to model.optString("modelId"))) { _, _ -> emptyList() }
+        if (current == best.optString("modelId")) return
+        sped["$serve/model"] = best.optString("modelId") to current
+        setModel(id, best.optString("modelId"))
     }
 
     private fun choices(option: JSONObject): List<JSONObject> =

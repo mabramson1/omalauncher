@@ -3,8 +3,16 @@ package dev.omalauncher.voice
 import dev.omalauncher.linux.Proot
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
 
 private const val FAST_EFFORT = "low"
+
+private class Usual(
+    val model: String,
+    val effort: String?,
+)
+
+private val hurried = ConcurrentHashMap<String, Usual>()
 
 /**
  * Codex's app-server protocol (`codex app-server`, what its editor extensions use): JSON-RPC on stdio, without
@@ -33,6 +41,7 @@ class CodexLink(
         call("initialize", json("clientInfo" to info)) { _, error ->
             if (error != null) return@call listOf(LinkEvent.Failed(error.optString("message")))
             notify("initialized")
+            if (fast) findQuick()
             if (resume != null) {
                 call("thread/resume", threadParams().put("threadId", resume)) { result, e ->
                     if (e == null && started(result) != null) return@call becomeReady()
@@ -55,7 +64,45 @@ class CodexLink(
         }
     }
 
-    private fun started(result: JSONObject?) = result?.optJSONObject("thread")?.optString("id")?.takeIf { it.isNotEmpty() }?.also { thread = it }
+    private var quick: String? = null
+    private var usual: Usual? = null
+
+    private fun findQuick() =
+        call("model/list", JSONObject()) { result, _ ->
+            quick = FastModels.best(result?.optJSONArray("data")?.objects().orEmpty().filterNot { it.optBoolean("hidden") }, "model", "displayName")?.optString("model")
+            emptyList()
+        }
+
+    override fun retune(quick: Boolean) {
+        super.retune(quick)
+        if (quick && this.quick == null) findQuick()
+    }
+
+    private fun started(result: JSONObject?): String? {
+        val id = result?.optJSONObject("thread")?.optString("id")?.takeIf { it.isNotEmpty() } ?: return null
+        thread = id
+        model = result.optString("model").takeIf { it.isNotEmpty() }
+        usual = hurried[id] ?: model?.let { Usual(it, result.optString("reasoningEffort").takeIf { e -> e.isNotEmpty() && !result.isNull("reasoningEffort") }) }
+        return id
+    }
+
+    private fun JSONObject.atPace(): JSONObject {
+        val id = thread ?: return this
+        val before = usual
+        if (fast) {
+            put("effort", FAST_EFFORT)
+            quick?.takeIf { before != null }?.let {
+                put("model", it)
+                hurried[id] = before!!
+                model = it
+            }
+        } else if (hurried.remove(id) != null && before != null) {
+            put("model", before.model)
+            before.effort?.let { put("effort", it) }
+            model = before.model
+        }
+        return this
+    }
 
     override val sees get() = true
 
@@ -69,8 +116,7 @@ class CodexLink(
         val input = JSONArray().put(json("type" to "text", "text" to text))
         for (i in images) input.put(json("type" to "localImage", "path" to i.path))
         val params = json("threadId" to thread, "input" to input)
-        if (fast) params.put("effort", FAST_EFFORT)
-        call("turn/start", params) { result, error ->
+        call("turn/start", params.atPace()) { result, error ->
             if (error != null) return@call ended(LinkEvent.Done(error = error.optString("message")))
             turn = result?.optJSONObject("turn")?.optString("id")
             if (stopping) interrupt()

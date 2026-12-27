@@ -1431,7 +1431,7 @@ class VoiceSession(
                 }
                 is LinkEvent.Text -> {
                     heardBack = true
-                    log.wrote()
+                    log.wrote(link?.model)
                     var d = e.text
                     if (afterTool && reply.isNotEmpty() && !reply.last().isWhitespace()) d = " " + d.trimStart()
                     afterTool = false
@@ -1442,11 +1442,11 @@ class VoiceSession(
                 }
                 LinkEvent.Thinking -> {
                     heardBack = true
-                    log.sign()
+                    log.sign(link?.model)
                 }
                 LinkEvent.Working -> {
                     heardBack = true
-                    log.sign()
+                    log.sign(link?.model)
                     handOver(final = true)
                     afterTool = true
                     if (phase != Phase.Approval) phase = Phase.Working

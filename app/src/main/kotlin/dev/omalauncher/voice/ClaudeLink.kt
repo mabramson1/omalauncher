@@ -137,7 +137,10 @@ class ClaudeLink(
         when (ev.optString("type")) {
             "system" ->
                 when (ev.optString("subtype")) {
-                    "init" -> out += LinkEvent.Ready
+                    "init" -> {
+                        model = ev.optString("model")
+                        out += LinkEvent.Ready
+                    }
                     "api_retry" -> out += LinkEvent.Retrying(ev.optString("error", "network"))
                 }
             "stream_event" -> {
