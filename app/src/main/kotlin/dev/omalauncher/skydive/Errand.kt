@@ -243,7 +243,7 @@ internal class Errand(
         careful: Boolean,
     ): Plan {
         val asked = now()
-        val level = if (s.blank || careful || s.playing) FastModel.Level.Sharp else FastModel.Level.Quick
+        val level = if (s.blank || careful || s.playing || hidden) FastModel.Level.Sharp else FastModel.Level.Quick
         val instruction = INSTRUCTION + (if (s.playing) PLAY else "") + (if (alone) ALONE else "") + (if (hidden) HIDDEN else "") + if (first) MAYBE else ""
         return Plan(s, think(FastModel.Request(instruction, prompt(goal, lately, history, s.view, hands.about(s.view), s.shot != null, s.blank, s.shot?.numbered == true), s.shot?.jpeg, level)), asked)
     }

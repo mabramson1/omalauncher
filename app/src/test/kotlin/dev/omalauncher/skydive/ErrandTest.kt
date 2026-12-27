@@ -272,6 +272,16 @@ class ErrandTest {
         assertEquals(4, asked.size)
     }
 
+    @Test fun behindTheUsersBackEveryStepIsThoughtThrough() {
+        onHidden = true
+        phone.nodes = listOf(button("Photos"))
+        answers += listOf("tap Photos")
+        answers += listOf("DONE")
+        go()
+        assertTrue(asked.isNotEmpty())
+        assertTrue(asked.all { it.level == FastModel.Level.Sharp })
+    }
+
     @Test fun theSameStepOnTheSameScreenOverAndOverEnds() {
         phone.nodes = listOf(button("Like"))
         repeat(12) { answers += listOf("tap Like") }

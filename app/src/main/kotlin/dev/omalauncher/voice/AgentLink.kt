@@ -75,6 +75,8 @@ internal fun LinkEvent.isProgress() =
         else -> false
     }
 
+internal const val BASE_EFFORT = "medium"
+
 abstract class AgentLink(
     protected val write: (String) -> Unit,
 ) {

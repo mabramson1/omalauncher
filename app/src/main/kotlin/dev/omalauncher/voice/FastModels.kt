@@ -6,7 +6,7 @@ internal object FastModels {
     private val FAMILIES =
         listOf("helium", "grok.*\\bfast", "composer", "haiku", "luna", "terra", "flash.?lite", "flash", "hydrogen", "(?:fast|lite|mini|turbo)")
             .map { Regex("\\b$it\\b", RegexOption.IGNORE_CASE) }
-    private val EFFORTS = listOf("minimal", "low", null, "medium", "high", "xhigh|extra high|max")
+    private val EFFORTS = listOf("medium", null, "high", "xhigh|extra high|max", "low", "minimal")
     private val THINKING = EFFORTS.map { words -> words?.let { Regex("\\b(?:$it)\\b", RegexOption.IGNORE_CASE) } }
     private val VERSION = Regex("\\d+(?:\\.\\d+)?")
 

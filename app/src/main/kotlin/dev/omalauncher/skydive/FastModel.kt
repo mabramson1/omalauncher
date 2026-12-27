@@ -292,12 +292,12 @@ internal class FastModel(
         private const val ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
         private const val CONNECT_MS = 4_000
         private const val READ_MS = 12_000
-        private const val SHARP_READ_MS = 25_000
+        private const val SHARP_READ_MS = 40_000
         private const val QUICK_HEDGE_MS = 2_500L
-        private const val SHARP_HEDGE_MS = 7_000L
+        private const val SHARP_HEDGE_MS = 10_000L
         private const val REST_MS = 20_000L
         private const val QUICK_MOST = 600
-        private const val SHARP_MOST = 3_000
+        private const val SHARP_MOST = 8_000
         private const val LIMITED = 429
         private const val BAD_KEY = "API key"
         private val BUSY = setOf(500, 502, 503, 504)
@@ -306,7 +306,7 @@ internal class FastModel(
         internal fun levels(): Map<Level, List<Model>> =
             mapOf(
                 Level.Quick to listOf(Model("gemini-helium", "minimal", QUICK_MOST, 1.50, 7.50), Model("gemini-3.5-flash-lite", "minimal", QUICK_MOST, 0.30, 2.50)),
-                Level.Sharp to listOf(Model("gemini-helium", "low", SHARP_MOST, 1.50, 7.50), Model("gemini-3.8-flash", "low", SHARP_MOST, 1.50, 7.50)),
+                Level.Sharp to listOf(Model("gemini-helium", "medium", SHARP_MOST, 1.50, 7.50), Model("gemini-3.8-flash", "medium", SHARP_MOST, 1.50, 7.50)),
             )
 
         internal fun body(

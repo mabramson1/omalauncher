@@ -5,8 +5,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
-private const val FAST_EFFORT = "low"
-
 private class Usual(
     val model: String,
     val effort: String?,
@@ -89,8 +87,8 @@ class CodexLink(
     private fun JSONObject.atPace(): JSONObject {
         val id = thread ?: return this
         val before = usual
+        put("effort", before?.effort?.takeUnless { fast } ?: BASE_EFFORT)
         if (fast) {
-            put("effort", FAST_EFFORT)
             quick?.takeIf { before != null }?.let {
                 put("model", it)
                 hurried[id] = before!!
@@ -98,7 +96,6 @@ class CodexLink(
             }
         } else if (hurried.remove(id) != null && before != null) {
             put("model", before.model)
-            before.effort?.let { put("effort", it) }
             model = before.model
         }
         return this

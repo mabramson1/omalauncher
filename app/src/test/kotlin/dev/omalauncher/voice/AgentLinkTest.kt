@@ -187,16 +187,16 @@ class AgentLinkTest {
         )
     }
 
-    @Test fun fastRepliesPickAQuickerModelAndLessThinkingWhereAnAcpAgentOffersThem() {
+    @Test fun fastRepliesPickAQuickerModelAndMediumThinkingWhereAnAcpAgentOffersThem() {
         val link = AcpLink(write, "agy acp").apply { fast = true }
         link.open(null)
         link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
         val options =
             """[{"id":"model","name":"Model","category":"model","type":"select","currentValue":"gemini-3.5-pro","options":[{"value":"gemini-3.5-pro","name":"Gemini 3.5 Pro"},{"value":"gemini-3.5-flash","name":"Gemini 3.5 Flash"}]},""" +
-                """{"id":"effort","name":"Thinking","category":"thought_level","type":"select","currentValue":"high","options":[{"value":"high","name":"High"},{"value":"low","name":"Low"}]}]"""
+                """{"id":"effort","name":"Thinking","category":"thought_level","type":"select","currentValue":"high","options":[{"value":"high","name":"High"},{"value":"low","name":"Low"},{"value":"medium","name":"Medium"}]}]"""
         link.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":$options}}""")
         val sets = written.filter { it.optString("method") == "session/set_config_option" }.map { it.getJSONObject("params").let { p -> p.getString("configId") + "=" + p.getString("value") } }
-        assertEquals(listOf("effort=low", "model=gemini-3.5-flash"), sets)
+        assertEquals(listOf("effort=medium", "model=gemini-3.5-flash"), sets)
 
         written.clear()
         val older = AcpLink(write, "grok agent stdio").apply { fast = true }
@@ -209,7 +209,7 @@ class AgentLinkTest {
         val slow = AcpLink(write, "agy acp")
         slow.open(null)
         slow.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
-        slow.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":${options.replace("\"currentValue\":\"gemini-3.5-pro\"", "\"currentValue\":\"gemini-3.5-flash\"").replace("\"currentValue\":\"high\"", "\"currentValue\":\"low\"")}}}""")
+        slow.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":${options.replace("\"currentValue\":\"gemini-3.5-pro\"", "\"currentValue\":\"gemini-3.5-flash\"").replace("\"currentValue\":\"high\"", "\"currentValue\":\"medium\"")}}}""")
         val back = written.filter { it.optString("method") == "session/set_config_option" }.map { it.getJSONObject("params").let { p -> p.getString("configId") + "=" + p.getString("value") } }
         assertEquals("turning fast replies off puts back what they changed", listOf("model=gemini-3.5-pro", "effort=high"), back)
 
@@ -227,12 +227,12 @@ class AgentLinkTest {
         val link = AcpLink(write, "agy acp").apply { fast = true }
         link.open(null)
         link.read("""{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}""")
-        val offered = listOf("gemini-4-neon-high", "gemini-4-neon-low", "gemini-helium-high", "gemini-helium-low", "gemini-4-hydrogen-low").joinToString(",") { """{"value":"$it","name":"$it"}""" }
+        val offered = listOf("gemini-4-neon-high", "gemini-4-neon-low", "gemini-helium-high", "gemini-helium-low", "gemini-helium-medium", "gemini-4-hydrogen-low").joinToString(",") { """{"value":"$it","name":"$it"}""" }
         link.read("""{"jsonrpc":"2.0","id":2,"result":{"sessionId":"a1","configOptions":[{"id":"model","category":"model","type":"select","currentValue":"gemini-4-neon-high","options":[$offered]}]}}""")
-        assertEquals(listOf("config_option gemini-helium-low"), changes())
+        assertEquals(listOf("config_option gemini-helium-medium"), changes())
         assertEquals("gemini-4-neon-high", link.model)
         link.read("""{"jsonrpc":"2.0","id":${written.last().getInt("id")},"result":{}}""")
-        assertEquals("gemini-helium-low", link.model)
+        assertEquals("gemini-helium-medium", link.model)
         link.retune(false)
         assertEquals("config_option gemini-4-neon-high", changes().last())
         link.read("""{"jsonrpc":"2.0","id":${written.last().getInt("id")},"result":{}}""")
@@ -254,7 +254,7 @@ class AgentLinkTest {
         link.read("""{"id":1,"result":{}}""")
         fun asked(method: String) = written.last { it.optString("method") == method }
         link.read("""{"id":${asked("model/list").getInt("id")},"result":{"data":[{"model":"gpt-6.3-astra","displayName":"GPT-6.3-Astra"},{"model":"gpt-6.1-terra","displayName":"GPT-6.1 Terra"},{"model":"gpt-6-luna","displayName":"GPT-6-Luna"},{"model":"gpt-5.6-luna","displayName":"GPT-5.6-Luna"}]}}""")
-        link.read("""{"id":${asked("thread/start").getInt("id")},"result":{"thread":{"id":"fast1"},"model":"gpt-6.3-astra","reasoningEffort":"medium"}}""")
+        link.read("""{"id":${asked("thread/start").getInt("id")},"result":{"thread":{"id":"fast1"},"model":"gpt-6.3-astra","reasoningEffort":"high"}}""")
         fun turn(text: String): String {
             link.prompt(text)
             val params = asked("turn/start").getJSONObject("params")
@@ -262,11 +262,21 @@ class AgentLinkTest {
             link.read("""{"method":"turn/completed","params":{"threadId":"fast1","turn":{"id":"$text","status":"completed","error":null}}}""")
             return params.optString("model") + " " + params.optString("effort")
         }
-        assertEquals("gpt-6-luna low", turn("one"))
+        assertEquals("gpt-6-luna medium", turn("one"))
         assertEquals("gpt-6-luna", link.model)
         link.retune(false)
-        assertEquals("gpt-6.3-astra medium", turn("two"))
-        assertEquals("nothing left to put back", " ", turn("three"))
+        assertEquals("gpt-6.3-astra high", turn("two"))
+        assertEquals("nothing left to put back", " high", turn("three"))
+    }
+
+    @Test fun codexThinksAtMediumWhereNothingIsSet() {
+        val link = CodexLink(write)
+        link.open(null)
+        link.read("""{"id":1,"result":{}}""")
+        link.read("""{"id":2,"result":{"thread":{"id":"plain1"},"model":"gpt-6.3-astra","reasoningEffort":null}}""")
+        link.prompt("hi")
+        assertEquals("medium", written.last().getJSONObject("params").getString("effort"))
+        assertFalse(written.last().getJSONObject("params").has("model"))
     }
 
     @Test fun acpAsksAboutAnEditNamedInItsDiff() {

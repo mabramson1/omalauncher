@@ -5,8 +5,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
-private val LOW_EFFORT = setOf("minimal", "low")
-
 private val sped = ConcurrentHashMap<String, Pair<String, String>>()
 
 /**
@@ -118,7 +116,7 @@ class AcpLink(
         }
         val chosen =
             listOfNotNull(
-                options.firstOrNull { it.optString("category") == "thought_level" }?.let { o -> o to choices(o).firstOrNull { it.optString("value").lowercase() in LOW_EFFORT } },
+                options.firstOrNull { it.optString("category") == "thought_level" }?.let { o -> o to choices(o).firstOrNull { it.optString("value").equals(BASE_EFFORT, ignoreCase = true) } },
                 options.firstOrNull { it.optString("category") == "model" }?.let { o -> o to FastModels.best(choices(o), "value", "name") },
             ).filter { it.second != null }
         for ((option, value) in chosen) {

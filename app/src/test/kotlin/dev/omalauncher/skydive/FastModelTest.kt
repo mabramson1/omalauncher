@@ -83,7 +83,7 @@ class FastModelTest {
         assertEquals("high", picture[0].getString("resolution"))
         for (later in 1..2) {
             assertFalse(picture[later].has("resolution"))
-            assertEquals("low", sent[later].getJSONObject("generation_config").getString("thinking_level"))
+            assertEquals("medium", sent[later].getJSONObject("generation_config").getString("thinking_level"))
             assertEquals("be quick", sent[later].getString("system_instruction"))
         }
     }
@@ -106,7 +106,7 @@ class FastModelTest {
     @Test fun thinkingHasRoomToFinishItsAnswer() {
         val m = model(200 to piece("home"))
         m.all(FastModel.Request("be quick", "goal", ByteArray(3), FastModel.Level.Sharp))
-        assertTrue(sent[0].getJSONObject("generation_config").getInt("max_output_tokens") >= 2_000)
+        assertTrue(sent[0].getJSONObject("generation_config").getInt("max_output_tokens") >= 8_000)
     }
 
     @Test fun aLimitedModelRestsAWhile() {
@@ -119,11 +119,11 @@ class FastModelTest {
         assertEquals(listOf("gemini-helium", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-helium"), sent.map { it.getString("model") })
     }
 
-    @Test fun heliumIsAskedFirstForEveryStep() {
+    @Test fun heliumIsAskedFirstAndOnlyAQuickStepSkipsTheThinking() {
         val m = model(200 to piece("home"), 200 to piece("home"))
         for (level in FastModel.Level.entries) m.all(FastModel.Request("be quick", "goal", level = level))
         assertEquals(listOf("gemini-helium", "gemini-helium"), sent.map { it.getString("model") })
-        assertEquals(listOf("minimal", "low"), sent.map { it.getJSONObject("generation_config").getString("thinking_level") })
+        assertEquals(listOf("minimal", "medium"), sent.map { it.getJSONObject("generation_config").getString("thinking_level") })
     }
 
     private fun slow(
