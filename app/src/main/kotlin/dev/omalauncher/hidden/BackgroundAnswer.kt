@@ -16,10 +16,10 @@ class BackgroundAnswer : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val background = (context.applicationContext as? App)?.runtime?.background ?: return
         when (intent.action) {
-            YES -> background.answer(Background.YES)
-            ALWAYS -> background.answer(Background.ALWAYS)
-            NO -> background.answer(Background.NO)
-            WORDS -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(WORDS)?.toString()?.let(background::answer)
+            YES -> background.answer(Background.YES, intent.identifier)
+            ALWAYS -> background.answer(Background.ALWAYS, intent.identifier)
+            NO -> background.answer(Background.NO, intent.identifier)
+            WORDS -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(WORDS)?.toString()?.let { background.answer(it, intent.identifier) }
             STOP -> background.stop()
             TAKE -> {
                 ScreenAgent.closeShade()

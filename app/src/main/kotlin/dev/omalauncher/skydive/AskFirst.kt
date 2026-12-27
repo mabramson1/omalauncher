@@ -26,8 +26,13 @@ internal object AskFirst {
         return when (step.firstOrNull()) {
             "tap", "hold" -> pressed(rest, view)
             "swipe", "drag" -> slid(rest, view)
-            "enter" -> composer(view)
-            "key" -> if (rest.firstOrNull().equals("enter", ignoreCase = true)) composer(view) else null
+            "enter" -> focused(view) ?: composer(view)
+            "key" ->
+                when (rest.firstOrNull()?.lowercase()) {
+                    "enter" -> focused(view) ?: composer(view)
+                    "space" -> focused(view)
+                    else -> null
+                }
             "do" -> rest.firstNotNullOfOrNull { inner -> splitStep(inner)?.let { risk(it, view, task) } }
             "run" -> rest.joinToString(" ").trim().let { name -> if (task(name).orEmpty().any { replayed(it) }) "run $name" else null }
             else -> null
@@ -41,7 +46,7 @@ internal object AskFirst {
                 when (step.firstOrNull()) {
                     "tap", "hold" -> step.drop(1).any(::risky)
                     "enter" -> !searches
-                    "key" -> step.getOrNull(1).equals("enter", ignoreCase = true) && !searches
+                    "key" -> step.getOrNull(1).equals("space", ignoreCase = true) || (step.getOrNull(1).equals("enter", ignoreCase = true) && !searches)
                     "do", "run" -> true
                     else -> false
                 }
@@ -52,7 +57,7 @@ internal object AskFirst {
         when (step.firstOrNull()) {
             "tap", "hold" -> step.drop(1).any(::risky)
             "enter" -> true
-            "key" -> step.getOrNull(1).equals("enter", ignoreCase = true)
+            "key" -> step.getOrNull(1)?.lowercase() in PRESSES
             else -> false
         }
 
@@ -85,6 +90,8 @@ internal object AskFirst {
         return view.nodes.filter { x in it.bounds[0]..it.bounds[2] && y in it.bounds[1]..it.bounds[3] && area(it) < view.width.toLong() * view.height / BIG && it.said.any(SLIDES::containsMatchIn) }.minByOrNull(::area)?.let(::nameOf)
     }
 
+    private fun focused(view: ScreenView?): String? = view?.nodes?.firstOrNull { it.focused && !it.edit && risky(it) }?.let(::nameOf)
+
     private fun composer(view: ScreenView?): String? {
         val field = view?.nodes?.firstOrNull { it.edit && it.focused } ?: return null
         val about = (field.said + field.res.replace(NAME_BREAK, " ")).joinToString(" ")
@@ -109,6 +116,7 @@ internal object AskFirst {
 
     fun saidNo(text: String): Boolean = !COMPLAINT.containsMatchIn(text) && !FINE.containsMatchIn(text) && (YesNo.NO.containsMatchIn(text) || STARTS_NO.containsMatchIn(text))
 
+    private val PRESSES = setOf("enter", "space")
     val POINT = Regex("^\\d+(\\.\\d+)?%?$")
     private const val BUTTON_WORDS = 4
     private const val BIG = 4

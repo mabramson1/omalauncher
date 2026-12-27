@@ -75,7 +75,7 @@ internal fun BackgroundScreen(
             Phase.Starting -> Note(stringResource(R.string.background_state_starting), Palette.accent)
             Phase.Working -> Note(stringResource(R.string.background_state_working), Palette.accent)
             Phase.Held -> Note(stringResource(R.string.background_state_held, background.heldFor), Palette.accent)
-            Phase.Asking -> background.question?.let { Asking(it, background::answer) }
+            Phase.Asking -> background.question?.let { q -> Asking(q) { background.answer(it, q.id) } }
             Phase.Done -> Note(background.said, Palette.green)
             Phase.Stuck -> Note(background.said, Palette.red)
         }

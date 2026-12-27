@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
+import java.util.UUID
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class Background internal constructor(
@@ -70,6 +71,7 @@ class Background internal constructor(
         val text: String,
         val asks: Asks,
     ) {
+        val id = UUID.randomUUID().toString()
         val reply = CompletableDeferred<String?>()
     }
 
@@ -303,8 +305,11 @@ class Background internal constructor(
     }
 
     @MainThread
-    fun answer(said: String) {
-        question?.reply?.complete(said)
+    fun answer(
+        said: String,
+        to: String?,
+    ) {
+        question?.takeIf { it.id == to }?.reply?.complete(said)
     }
 
     @MainThread

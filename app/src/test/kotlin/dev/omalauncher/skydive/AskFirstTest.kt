@@ -40,6 +40,17 @@ class AskFirstTest {
         assertEquals("btn delete", AskFirst.risk(listOf("tap", "12"), v))
     }
 
+    @Test fun aKeyThatPressesTheFocusedButtonIsAPressToo() {
+        val pay = view(node("Total $12"), node("Pay now", focused = true))
+        for (step in listOf(listOf("enter"), listOf("key", "enter"), listOf("key", "space"), listOf("key", "Space"), listOf("do", "key space"))) assertEquals(step.toString(), "Pay now", AskFirst.risk(step, pay))
+        for (step in listOf(listOf("key", "tab"), listOf("key", "down"))) assertNull(step.toString(), AskFirst.risk(step, pay))
+        val back = view(node("Back", focused = true), node("Pay now"))
+        for (step in listOf(listOf("enter"), listOf("key", "enter"), listOf("key", "space"))) assertNull(step.toString(), AskFirst.risk(step, back))
+        assertNull("a space in a message only types", AskFirst.risk(listOf("key", "space"), view(node("Message", edit = true, focused = true), node("Send"))))
+        assertEquals("run checkout", AskFirst.risk(listOf("run", "checkout"), back) { listOf(listOf("key", "tab"), listOf("key", "space")) })
+        assertFalse(AskFirst.mayRepeat(listOf(listOf("open", "Shop"), listOf("key", "space"))))
+    }
+
     @Test fun chainsSavedTasksAndEnterAreCheckedToo() {
         val chat = view(node("Message", res = "compose_text", edit = true, focused = true), node("Send"))
         assertEquals("Send", AskFirst.risk(listOf("do", "tap Message", "tap Send"), chat))

@@ -37,8 +37,9 @@ internal class BackgroundNews(
         label: Int,
         does: String,
         locked: Boolean = false,
+        to: String? = null,
     ): Notification.Action {
-        val intent = PendingIntent.getBroadcast(context, does.hashCode(), Intent(context, BackgroundAnswer::class.java).setAction(does), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val intent = PendingIntent.getBroadcast(context, does.hashCode(), Intent(context, BackgroundAnswer::class.java).setAction(does).setIdentifier(to), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Action.Builder(null, context.getString(label), intent).setAuthenticationRequired(locked).build()
     }
 
@@ -83,16 +84,16 @@ internal class BackgroundNews(
                 .setCategory(Notification.CATEGORY_REMINDER)
         when (q.asks) {
             Asks.YesNo -> {
-                b.addAction(button(R.string.background_yes, BackgroundAnswer.YES, locked = true))
-                b.addAction(button(R.string.background_no, BackgroundAnswer.NO))
+                b.addAction(button(R.string.background_yes, BackgroundAnswer.YES, locked = true, to = q.id))
+                b.addAction(button(R.string.background_no, BackgroundAnswer.NO, to = q.id))
             }
             Asks.App -> {
-                b.addAction(button(R.string.background_yes, BackgroundAnswer.YES, locked = true))
-                b.addAction(button(R.string.background_always, BackgroundAnswer.ALWAYS, locked = true))
-                b.addAction(button(R.string.background_no, BackgroundAnswer.NO))
+                b.addAction(button(R.string.background_yes, BackgroundAnswer.YES, locked = true, to = q.id))
+                b.addAction(button(R.string.background_always, BackgroundAnswer.ALWAYS, locked = true, to = q.id))
+                b.addAction(button(R.string.background_no, BackgroundAnswer.NO, to = q.id))
             }
             Asks.Words -> {
-                val back = PendingIntent.getBroadcast(context, ID, Intent(context, BackgroundAnswer::class.java).setAction(BackgroundAnswer.WORDS), PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                val back = PendingIntent.getBroadcast(context, ID, Intent(context, BackgroundAnswer::class.java).setAction(BackgroundAnswer.WORDS).setIdentifier(q.id), PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 val input = RemoteInput.Builder(BackgroundAnswer.WORDS).setLabel(context.getString(R.string.background_answer_hint)).build()
                 b.addAction(Notification.Action.Builder(null, context.getString(R.string.background_answer), back).addRemoteInput(input).build())
             }
