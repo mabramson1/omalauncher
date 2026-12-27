@@ -55,7 +55,7 @@ higher than the file needs only shuts out older launchers: a store widget at the
 - **34**: `pixelIcons`, whether the launcher draws its icons in pixels, and `Image { src: "pixel:gear" }`, its pixel icons
 - **35**: `android.orb`, the voice orb's switches and saved screen tasks, and `orb(...)`, which changes them
 - **35**: a panel's `bar`, how the prompt bar under it looks
-- **35**: `launcher("notifications")` and `launcher("quick-settings")`, which open Android's panels
+- **36**: `launcher("notifications")` and `launcher("quick-settings")`, which open Android's own and older launchers ignore
 - **36**: `picture`, `largeIcon` and `messages` on the items of `android.notifications`: the images the shade draws, for `Image { src: i.picture }`, and a conversation's messages
 - **36**: `android.wifi`: whether the Wi-Fi radio is on and connected, and the network's signal in 0 to 4 bars and in dBm
 - **36**: `webSearch(query)`, Android's own web search in the app the phone searches with

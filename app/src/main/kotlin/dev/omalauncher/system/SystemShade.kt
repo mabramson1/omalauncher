@@ -30,15 +30,5 @@ internal enum class SystemShade(
         const val SPLIT = "split-shade"
 
         fun forAction(action: String): SystemShade? = entries.firstOrNull { it.action == action }
-
-        fun forSwipe(
-            choice: String,
-            startedOnRight: Boolean,
-        ): SystemShade? = if (choice != SPLIT) forAction(choice) else if (startedOnRight) QuickSettings else Notifications
-
-        fun startsOnRight(
-            x: Float,
-            width: Int,
-        ): Boolean = width > 0 && x >= width / 2f
     }
 }

@@ -1,6 +1,7 @@
 package dev.omalauncher.ui.home
 
 import androidx.compose.ui.geometry.Offset
+import dev.omalauncher.system.SystemShade
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -17,6 +18,10 @@ class GestureActionTest {
                 GestureAction.Panel("my-panel.owl"),
                 GestureAction.App("com.android.chrome"),
                 GestureAction.App("com.android.chrome/com.google.android.apps.chrome.Main"),
+                GestureAction.Listed("a:com.android.settings/.Settings"),
+                GestureAction.Listed("l:org.gimp.GIMP"),
+                GestureAction.Shade(SystemShade.Notifications),
+                GestureAction.Shade(SystemShade.QuickSettings),
                 GestureAction.Command("btop"),
                 GestureAction.Prompt("summarize my day"),
             )
@@ -27,6 +32,8 @@ class GestureActionTest {
         for (c in listOf("", " ", "none", "app:", "run:  ", "ask:")) assertEquals(c, GestureAction.Nothing, GestureAction.parse(c))
         assertEquals(GestureAction.Prompt("what's next?"), GestureAction.parse(" ask: what's next? "))
     }
+
+    @Test fun aSplitShadeOnAnyOtherGestureIsTheNotifications() = assertEquals(GestureAction.Shade(SystemShade.Notifications), GestureAction.parse("split-shade"))
 
     @Test fun twoFingersTellASwipeFromAPinch() {
         val start = FingerSpread.of(listOf(Offset(300f, 1000f), Offset(500f, 1000f)))

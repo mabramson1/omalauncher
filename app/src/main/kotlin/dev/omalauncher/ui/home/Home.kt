@@ -439,7 +439,7 @@ fun HomeScreen(
             }
         val recognizer = rememberRecognizer()
         val doubleTapChoice = runtime.gestures.doubleTap
-        val doubleTap = remember(runtime, state, doubleTapChoice) { runtime.doubleTapAction(state) { state.show(SettingsPage.Gestures) } }
+        val doubleTap = remember(runtime, state, doubleTapChoice) { runtime.gestureAction(doubleTapChoice, state) }
         LeftToRight {
         HomeGrid(
             pager = pager,

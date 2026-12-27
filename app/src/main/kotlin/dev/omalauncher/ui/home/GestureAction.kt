@@ -3,6 +3,9 @@ package dev.omalauncher.ui.home
 import dev.omalauncher.linux.agentPrompt
 import android.content.ComponentName
 import dev.omalauncher.R
+import dev.omalauncher.apps.appOf
+import dev.omalauncher.apps.open
+import dev.omalauncher.system.SystemShade
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.PhiScrub
 import dev.omalauncher.linux.agentInvocation
@@ -10,7 +13,7 @@ import dev.omalauncher.theme.Style
 import dev.omalauncher.ScreenAgent
 import dev.omalauncher.SettingsPage
 
-sealed interface GestureAction {
+internal sealed interface GestureAction {
     data object Nothing : GestureAction
 
     data object Lock : GestureAction
@@ -27,6 +30,14 @@ sealed interface GestureAction {
 
     data class App(
         val app: String,
+    ) : GestureAction
+
+    data class Listed(
+        val key: String,
+    ) : GestureAction
+
+    data class Shade(
+        val shade: SystemShade,
     ) : GestureAction
 
     data class Command(
@@ -50,10 +61,12 @@ sealed interface GestureAction {
                 c == DRAWER -> Drawer
                 c == VOICE -> Voice
                 c == SETTINGS -> Settings
+                c == SystemShade.SPLIT -> Shade(SystemShade.Notifications)
+                LISTED.matches(c) -> Listed(c)
                 c.startsWith(APP) -> c.removePrefix(APP).trim().takeIf(String::isNotEmpty)?.let(::App) ?: Nothing
                 c.startsWith(RUN) -> c.removePrefix(RUN).trim().takeIf(String::isNotEmpty)?.let(::Command) ?: Nothing
                 c.startsWith(ASK) -> c.removePrefix(ASK).trim().takeIf(String::isNotEmpty)?.let(::Prompt) ?: Nothing
-                else -> Panel(c)
+                else -> SystemShade.forAction(c)?.let(::Shade) ?: Panel(c)
             }
         }
 
@@ -66,10 +79,13 @@ sealed interface GestureAction {
                 Settings -> SETTINGS
                 is Panel -> action.file
                 is App -> APP + action.app
+                is Listed -> action.key
+                is Shade -> action.shade.action
                 is Command -> RUN + action.command
                 is Prompt -> ASK + action.prompt
             }
 
+        private val LISTED = Regex("[aslo]:.+")
         const val DRAWER = "drawer"
         const val VOICE = "voice"
         const val SETTINGS = "settings"
@@ -93,7 +109,7 @@ internal fun Runtime.findApp(app: String) =
 internal fun Runtime.gestureAction(
     choice: String,
     state: LauncherState,
-    onLockOff: () -> Unit,
+    onLockOff: () -> Unit = { state.show(SettingsPage.Gestures) },
 ): (() -> Unit)? =
     when (val action = GestureAction.parse(choice)) {
         GestureAction.Nothing -> null
@@ -103,6 +119,8 @@ internal fun Runtime.gestureAction(
         GestureAction.Settings -> ({ state.show() })
         is GestureAction.Panel -> ({ panelOf(action.file)?.let(state::openPull) })
         is GestureAction.App -> ({ findApp(action.app)?.let(androidApps::open) ?: state.show(SettingsPage.Gestures) })
+        is GestureAction.Listed -> ({ appOf(this, action.key)?.open(this) ?: state.show(SettingsPage.Gestures) })
+        is GestureAction.Shade -> ({ openSystemShade(action.shade, state) })
         is GestureAction.Command -> ({ terminal("${action.command}; exec bash", gestures.context.getString(R.string.activity_terminal)) })
         is GestureAction.Prompt -> ({ askAgent(state, action.prompt) })
     }

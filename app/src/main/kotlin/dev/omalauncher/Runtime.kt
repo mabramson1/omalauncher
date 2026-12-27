@@ -101,6 +101,7 @@ import dev.omalauncher.ui.terminal.FontFilesCache
 import dev.omalauncher.ui.terminal.TerminalWindows
 import dev.omalauncher.ui.WindowManager
 import dev.omalauncher.ui.home.Gestures
+import dev.omalauncher.ui.home.findApp
 import dev.omalauncher.linux.agentPrompt
 import dev.omalauncher.ui.ShortcutLooks
 import dev.omalauncher.upgrade.Provisioner
@@ -138,6 +139,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
 import dev.omalauncher.graphics.PixelIcons
 import dev.omalauncher.graphics.pixelTile
+import dev.omalauncher.apps.appOf
 import dev.omalauncher.backup.Backup
 import dev.omalauncher.theme.LauncherStyle
 import android.os.SystemClock
@@ -163,7 +165,7 @@ class Runtime(
     val style = StyleStore(context)
     val terminalFont = TerminalFont(proot, style)
     val launcherFont = LauncherFont(proot, style, context.resources).also { it.restore() }
-    val gestures = Gestures(context, style)
+    val gestures = Gestures(context, style) { appOf(this, it)?.spoken ?: findApp(it)?.label }
     val linuxApps = LinuxAppCatalog(context, proot)
     val androidApps = AndroidAppCatalog(context).also { it.comesOver = ::comesFromBehind }
     val usage = AppUsage(context)
