@@ -55,7 +55,7 @@
         <service
             android:name="dev.omalauncher.SkydiveTile"
             android:exported="true"
-            android:icon="@drawable/voice"
+            android:icon="@drawable/ic_tile_voice"
             android:label="@string/skydive_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

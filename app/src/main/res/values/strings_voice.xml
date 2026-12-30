@@ -187,7 +187,7 @@
     <string name="voice_orb_double_stop">double-tap the orb to stop</string>
     <string name="voice_orb_flash">outline what agents tap</string>
     <string name="voice_low_energy">low energy mode</string>
-    <string name="voice_low_energy_hint">Nothing listens until you tap. The wake word, listening again after an answer, talking over a reply and answering messages read aloud all rest, and the agent starts only once you speak. Skydive stops after 30 quiet seconds. You can also say “low energy mode on”, or add its tile to quick settings.</string>
+    <string name="voice_low_energy_hint">nothing listens until you tap: no wake word, no listening again after an answer or a message read aloud, no talking over a reply. the agent starts only once you speak, and skydive ends after 30 quiet seconds. you can also say “low energy mode on”, or add its tile to quick settings.</string>
     <string name="voice_low_energy_chip">low energy</string>
     <string name="voice_low_energy_resting">resting: low energy mode is on. tap to talk.</string>
     <string name="voice_wake_word">wake word</string>

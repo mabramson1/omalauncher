@@ -169,7 +169,7 @@
         <service
             android:name=".LowEnergyTile"
             android:exported="true"
-            android:icon="@drawable/voice"
+            android:icon="@drawable/ic_tile_low_energy"
             android:label="@string/tile_low_energy"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <meta-data
@@ -182,7 +182,7 @@
         <service
             android:name=".ScreenTile"
             android:exported="true"
-            android:icon="@drawable/voice"
+            android:icon="@drawable/ic_tile_voice"
             android:label="@string/tile_screen"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
