@@ -1,5 +1,7 @@
 package dev.omalauncher
 
+import dev.omalauncher.apps.AppHit
+import dev.omalauncher.page.LivePage
 import dev.omalauncher.linux.launcherBinds
 import dev.omalauncher.ui.WaylandKeys
 import android.app.ActivityManager
@@ -298,8 +300,35 @@ class Runtime(
 
     val background: Background? by backgroundHolder
 
+    private var page by mutableStateOf<LivePage?>(null)
+
+    fun livePage(): LivePage? = page
+
+    @MainThread
+    fun makeLivePage(): LivePage? {
+        if (page == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) page = background?.let { LivePage(context, scope, it.door) { log -> skydive.addToLog(log) } }
+        return page
+    }
+
+    @MainThread
+    fun homeShown() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        (page ?: if (LivePage.wantedIn(context)) makeLivePage() else null)?.atHome()
+    }
+
+    @MainThread
+    fun homeGone() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) page?.hide()
+    }
+
+    internal fun openFaded(hit: AppHit.Android) {
+        usage.record(hit.key)
+        androidApps.openFaded(hit.app)
+    }
+
     private fun comesFromBehind(pkg: String): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        if (page?.givesUp(pkg) == true) return true
         val hidden = backgroundHolder.takeIf { it.isInitialized() }?.value?.takeIf { it.holds(pkg) } ?: return false
         hidden.takeOver()
         return true

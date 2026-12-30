@@ -1,5 +1,7 @@
 package dev.omalauncher.apps
 
+import android.os.Bundle
+import android.app.ActivityOptions
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -321,6 +323,8 @@ class AndroidAppCatalog(
     /** The system may ask for the work PIN before it turns work apps back on. */
     fun open(app: AndroidApp) = open(app.component, app.user)
 
+    fun openFaded(app: AndroidApp) = open(app.component, app.user, ActivityOptions.makeCustomAnimation(context, android.R.anim.fade_in, android.R.anim.fade_out).toBundle())
+
     fun open(
         component: ComponentName,
         profile: Long?,
@@ -336,9 +340,9 @@ class AndroidAppCatalog(
     private fun open(
         component: ComponentName,
         user: UserHandle,
+        options: Bundle? = openAnimation.options(LauncherStyle.appAnimation),
     ) {
         if (resume(user) || (user == Process.myUserHandle() && comesOver(component.packageName))) return
-        val options = openAnimation.options(LauncherStyle.appAnimation)
         runCatching {
             if (user == Process.myUserHandle()) {
                 // As Launcher3 does for its own profile; only an intent can ask for no open-an-app animation.

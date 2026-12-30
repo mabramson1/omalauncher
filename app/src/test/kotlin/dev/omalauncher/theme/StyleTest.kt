@@ -154,6 +154,15 @@ class StyleTest {
         assertEquals("none", split.style[Style.SWIPE_DOWN])
     }
 
+    @Test fun swipingRightBringsInTheGoogleAppUntilPicked() {
+        assertEquals("app:com.google.android.googlequicksearchbox", Style()[Style.SWIPE_RIGHT])
+        for (choice in listOf("none", "a:com.android.settings/.Settings", "voice", "controls.owl")) {
+            val decoded = StyleFile.decode(mapOf("gestures.swipe-right" to choice))
+            assertEquals(emptyList<String>(), decoded.problems)
+            assertEquals(choice, decoded.style[Style.SWIPE_RIGHT])
+        }
+    }
+
     @Test fun keyboardButtonShowsUnlessHidden() {
         assertTrue(Style()[Style.KEYBOARD_BUTTON])
         val decoded = StyleFile.decode(mapOf("window.keyboard-button" to false))

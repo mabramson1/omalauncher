@@ -66,10 +66,22 @@ internal class Place(
     }
 }
 
+private fun rootsOn(
+    tasks: String,
+    display: Int,
+) = tasks.split("RootTask id=").filter { "displayId=$display " in it.lineSequence().first() + " " }
+
 internal fun topApp(
     tasks: String,
     display: Int,
-): String? = tasks.split("RootTask id=").filter { "displayId=$display " in it.lineSequence().first() + " " }.firstNotNullOfOrNull { SHOWN.find(it)?.groupValues?.get(1) }
+): String? = rootsOn(tasks, display).firstNotNullOfOrNull { SHOWN.find(it)?.groupValues?.get(1) }
+
+internal fun tasksOn(
+    tasks: String,
+    display: Int,
+): List<Pair<Int, String>> = rootsOn(tasks, display).flatMap { root -> TASK.findAll(root).map { it.groupValues[1].toInt() to it.groupValues[2] } }
+
+private val TASK = Regex("""taskId=(\d+): ([^/\s]+)/""")
 
 private val SHOWN = Regex("""visible=true topActivity=ComponentInfo\{([^/}]+)/""")
 

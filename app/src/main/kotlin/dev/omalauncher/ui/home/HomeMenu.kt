@@ -143,6 +143,10 @@ fun HomeMenu(
             state.homeMenuOpen = false
             state.pickingAppWidget = true
         }
+        MenuItem(stringResource(R.string.home_swipe_page, runtime.sideApp()?.label ?: runtime.gestureLabel(runtime.gestures.swipeRight))) {
+            state.homeMenuOpen = false
+            state.pickingSideApp = true
+        }
         Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             ThemeStrip(
                 runtime.themes,

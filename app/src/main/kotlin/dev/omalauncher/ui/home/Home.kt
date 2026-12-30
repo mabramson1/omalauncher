@@ -151,7 +151,7 @@ fun HomeScreen(
             engine.pages,
             lastEmpty = engine.itemsOn(engine.pages.last()).isEmpty(),
             // Compose's pager: a page added before the one on screen would shift it under the finger.
-            emptyPageLeft = LauncherStyle.emptyPageLeft,
+            emptyPageLeft = LauncherStyle.emptyPageLeft && !runtime.swipesRight(),
             emptyPageRight = LauncherStyle.emptyPageRight || arrange.carry != null,
         )
     fun faceOn(page: Int?) = page?.let { engine.layout.owner(engine.itemsOn(it)) as? WidgetItem }?.takeIf { it.isFace }
@@ -398,6 +398,7 @@ fun HomeScreen(
             .fillMaxSize()
             .fingerGestures(runtime, state, enabled = !terminals.typing && state.editing == null && arrange.folder == null && !terminals.locked)
             .homeSwipe(runtime, state, enabled = !terminals.typing && state.editing == null && arrange.folder == null && !terminals.locked)
+            .sideSwipe(runtime, state, pager, enabled = !terminals.typing && state.editing == null && arrange.folder == null && !terminals.locked)
             .graphicsLayer {
                 val keys = if (extraKeys) terminals.extraKeysHeight.takeIf { it > 0f } ?: ExtraKeysHeight.toPx() else 0f
                 translationY =

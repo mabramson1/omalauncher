@@ -20,6 +20,11 @@ app's `key` from `android.drawer` (`"a:com.android.settings/.Settings"`), which 
 `swipe-down-right` give a swipe that starts on that half of the screen something of its own; both are `"same"`, what
 `swipe-down` does, by default.
 
+`swipe-right` is for swiping right on the first page. An app there comes in as a page of its own that follows the finger, by
+default `"app:com.google.android.googlequicksearchbox"`, the Google app with its Discover feed; it also takes everything
+`swipe-down` does. With it set, home leaves out the empty page on the left. Settings › gestures can run the app live
+inside that page.
+
 The store has a section of panels too (settings › gestures › more panels in the store): installing one asks which
 gesture opens it. A store panel is `market-panel-<author>-<name>.owl`; docs/sharing.md says how to submit one.
 An app drawer goes in the store with `category: "drawer"` in its `meta`.

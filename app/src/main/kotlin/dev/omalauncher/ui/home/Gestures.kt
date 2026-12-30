@@ -96,6 +96,10 @@ class Gestures(
         get() = LauncherStyle.style[Style.SWIPE_DOWN_RIGHT]
         set(choice) = style.update { it.with(Style.SWIPE_DOWN_RIGHT, choice) }
 
+    var swipeRight: String
+        get() = LauncherStyle.style[Style.SWIPE_RIGHT]
+        set(choice) = style.update { it.with(Style.SWIPE_RIGHT, choice) }
+
     var doubleTap: String
         get() = LauncherStyle.style[Style.DOUBLE_TAP]
         set(choice) = style.update { it.with(Style.DOUBLE_TAP, choice) }
@@ -148,6 +152,7 @@ class Gestures(
         if (swipeDown == panel) swipeDown = Style.SWIPE_DOWN.default
         if (swipeDownLeft == panel) swipeDownLeft = Style.SWIPE_DOWN_LEFT.default
         if (swipeDownRight == panel) swipeDownRight = Style.SWIPE_DOWN_RIGHT.default
+        if (swipeRight == panel) swipeRight = Style.SWIPE_RIGHT.default
         if (doubleTap == panel) doubleTap = Style.DOUBLE_TAP.default
         if (twoFingerUp == panel) twoFingerUp = Style.TWO_FINGER_UP.default
         if (twoFingerDown == panel) twoFingerDown = Style.TWO_FINGER_DOWN.default
@@ -250,7 +255,7 @@ internal fun Modifier.drawerSwipe(
     )
 }
 
-private val ActionDrag = 48.dp
+internal val ActionDrag = 48.dp
 
 private enum class HomeDrag { Undecided, Drawer, Pull, Action, Ignored }
 
@@ -475,6 +480,7 @@ fun GesturesScreen(
             Triple(R.string.gestures_swipe_down, gestures::swipeDown, listOf(nothing)),
             Triple(R.string.gestures_swipe_down_left, gestures::swipeDownLeft, listOf(same, nothing)),
             Triple(R.string.gestures_swipe_down_right, gestures::swipeDownRight, listOf(same, nothing)),
+            Triple(R.string.gestures_swipe_right, gestures::swipeRight, listOf(nothing)),
             Triple(R.string.gestures_double_tap, gestures::doubleTap, listOf(nothing)),
             Triple(R.string.gestures_two_finger_up, gestures::twoFingerUp, listOf(nothing)),
             Triple(R.string.gestures_two_finger_down, gestures::twoFingerDown, listOf(nothing)),
@@ -492,6 +498,7 @@ fun GesturesScreen(
                 )
             }
             EditPanel(runtime, current, onAgent, onShare)
+            if (label == R.string.gestures_swipe_right) LivePageSetting(runtime)
         }
         Spacer(Modifier.height(8.dp))
         BracketAction(stringResource(R.string.gestures_store), Palette.accent, Modifier.padding(start = 6.dp), onStore)

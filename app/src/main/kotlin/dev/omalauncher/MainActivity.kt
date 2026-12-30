@@ -143,6 +143,7 @@ class MainActivity : ComponentActivity() {
         runtime.routines.foreground = true
         runtime.routines.tick()
         runtime.wm.focus(null)
+        runtime.homeShown()
         WakeWordService.sync(this)
         runtime.keyboard.imagePicker = imagePicker
         asks.resumed(runtime)
@@ -174,7 +175,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (application !is App) return
         val nothingOpen =
-            state.drawer.value == 0f && state.pulled == null && !state.homeMenuOpen && state.shared == null &&
+            state.drawer.value == 0f && state.side.value == 0f && state.pulled == null && !state.homeMenuOpen && state.shared == null &&
                 state.sharing == null && !state.pickingAppWidget && runtime.widgets.openScreen == null && state.editing == null
         val homePressed = !away && intent.hasCategory(Intent.CATEGORY_HOME)
         if (homePressed && nothingOpen) state.onHomeAgain()
@@ -187,6 +188,7 @@ class MainActivity : ComponentActivity() {
         }
         state.close()
         if (!away) state.closePull()
+        if (!away) state.closeSide()
         state.closeScreens()
         runtime.widgets.openScreen = null
         state.editing = null
@@ -233,6 +235,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         away = true
         state.closeNow()
+        runtime.homeGone()
         runtime.usage.settle()
         runtime.widgets.homeStopped()
         runtime.screenStopped()

@@ -85,27 +85,42 @@ internal class HiddenDoor(
 
     private fun turn(on: Boolean): Boolean = runCatching { Settings.Global.putInt(resolver, WIRELESS, if (on) 1 else 0) }.getOrDefault(false)
 
+    var holds: () -> Boolean = { false }
+
     @MainThread
     suspend fun open(): HiddenHelper =
         opening.withLock {
             helper?.takeIf { it.alive }?.let { return it }
-            if (!paired) throw Shut(Need.Pairing)
-            if (!on(WIRELESS)) {
-                if (!onWiFi()) throw Shut(Need.WiFi)
-                if (!mayTurnOn || !turn(true)) throw Shut(Need.WirelessDebugging)
-                turnedOn = true
-                log("turned wireless debugging on")
-            }
-            finder.start()
-            try {
-                val at = withTimeoutOrNull(FIND_MS) { finder.debugging.first { it != null } } ?: throw Shut(if (on(WIRELESS)) Need.WirelessDebugging else Need.WiFi)
-                started(at)
-            } finally {
-                finder.stop()
-            }
+            linked { HiddenHelper.started(it, context.applicationInfo.sourceDir) }.also { helper = it }
         }
 
-    private suspend fun started(at: AdbFinder.Found): HiddenHelper {
+    @MainThread
+    suspend fun leave(
+        command: String,
+        hello: String,
+    ) = opening.withLock { linked { it.leave(command, hello) } }
+
+    private suspend fun <T> linked(use: (AdbLink) -> T): T {
+        if (!paired) throw Shut(Need.Pairing)
+        if (!on(WIRELESS)) {
+            if (!onWiFi()) throw Shut(Need.WiFi)
+            if (!mayTurnOn || !turn(true)) throw Shut(Need.WirelessDebugging)
+            turnedOn = true
+            log("turned wireless debugging on")
+        }
+        finder.start()
+        try {
+            val at = withTimeoutOrNull(FIND_MS) { finder.debugging.first { it != null } } ?: throw Shut(if (on(WIRELESS)) Need.WirelessDebugging else Need.WiFi)
+            return through(at, use)
+        } finally {
+            finder.stop()
+        }
+    }
+
+    private suspend fun <T> through(
+        at: AdbFinder.Found,
+        use: (AdbLink) -> T,
+    ): T {
         val from = SystemClock.elapsedRealtime()
         val link =
             try {
@@ -119,10 +134,9 @@ internal class HiddenDoor(
             withContext(Dispatchers.IO) {
                 link.use {
                     if (!mayTurnOn) it.run("pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}").trim().takeIf(String::isNotEmpty)?.let { no -> log("can't turn it on by itself later: ${no.take(200)}") }
-                    HiddenHelper.started(it, context.applicationInfo.sourceDir)
+                    use(it)
                 }
             }
-        helper = made
         known(true)
         log("connected in ${SystemClock.elapsedRealtime() - from} ms")
         if (turnedOn && on(USB)) {
@@ -230,9 +244,19 @@ internal class HiddenDoor(
             val h = helper
             helper = null
             withContext(Dispatchers.IO) { h?.close() }
+            if (turnedOn && (on(USB) || !holds())) turn(false)
+            turnedOn = false
+        }
+
+    @MainThread
+    suspend fun release() =
+        opening.withLock {
+            if (helper?.alive == true) return@withLock
             if (turnedOn) turn(false)
             turnedOn = false
         }
+
+    val staysWithoutWiFi get() = on(USB)
 
     private companion object {
         const val PAIRED = "paired"

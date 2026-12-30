@@ -148,6 +148,19 @@ internal class AdbLink private constructor(
     @WorkerThread
     fun run(command: String): String = open("exec:$command").use { it.input.readBytes().decodeToString() }
 
+    @WorkerThread
+    fun leave(
+        command: String,
+        hello: String,
+    ) {
+        val said = StringBuilder()
+        for (line in open("exec:$command").input.bufferedReader().lineSequence()) {
+            if (hello in line) return
+            said.appendLine(line)
+        }
+        throw IOException("the helper didn't start: ${said.takeLast(400)}")
+    }
+
     override fun close() {
         runCatching { socket.close() }
     }

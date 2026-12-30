@@ -38,14 +38,39 @@ class LauncherState {
 
     var pickingAppWidget by mutableStateOf(false)
 
+    val side = Animatable(0f)
+
+    private var sideFromOpen = false
+
+    fun startSide() {
+        sideFromOpen = side.targetValue > 0.5f
+    }
+
+    fun sideBy(fraction: Float) = scope.launch { side.snapTo((side.value + fraction).coerceIn(0f, 1f)) }
+
+    fun settleSide(velocity: Float) {
+        val fromOpen = sideFromOpen
+        moveSide { if (sideOpens(side.value, velocity, fromOpen)) 1f else 0f }
+    }
+
+    fun closeSide() = moveSide { 0f }
+
+    private fun moveSide(to: () -> Float) {
+        val compose = composeScope
+        (compose ?: CoroutineScope(Dispatchers.Main)).launch { if (compose != null) side.animateTo(to(), spring(stiffness = Spring.StiffnessMediumLow)) else side.snapTo(0f) }
+    }
+
+    var pickingSideApp by mutableStateOf(false)
+
     val homeCovered: Boolean
-        get() = drawer.value > 0.99f || shared != null || sharing != null || pickingAppWidget
+        get() = drawer.value > 0.99f || side.value > 0.99f || shared != null || sharing != null || pickingAppWidget
 
     fun closeScreens() {
         homeMenuOpen = false
         shared = null
         sharing = null
         pickingAppWidget = false
+        pickingSideApp = false
     }
 
     var editing by mutableStateOf<String?>(null)
@@ -106,6 +131,7 @@ class LauncherState {
     fun closeNow() =
         scope.launch {
             drawer.snapTo(0f)
+            side.snapTo(0f)
             if (pulled != null && pull.targetValue > 0.5f) {
                 pull.snapTo(1f)
             } else {

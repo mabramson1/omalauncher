@@ -45,6 +45,7 @@ import dev.omalauncher.R
 import dev.omalauncher.hidden.Background
 import dev.omalauncher.hidden.Background.Asks
 import dev.omalauncher.hidden.Background.Phase
+import dev.omalauncher.hidden.HiddenDoor
 import dev.omalauncher.hidden.HiddenDoor.Need
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
@@ -71,7 +72,7 @@ internal fun BackgroundScreen(
                 Note(stringResource(R.string.background_about))
                 if (!background.door.paired) Note(stringResource(R.string.background_not_paired), Palette.foreground)
             }
-            Phase.Setup -> SettingUp(background)
+            Phase.Setup -> SettingUp(background.door, background.need)
             Phase.Starting -> Note(stringResource(R.string.background_state_starting), Palette.accent)
             Phase.Working -> Note(stringResource(R.string.background_state_working), Palette.accent)
             Phase.Held -> Note(stringResource(R.string.background_state_held, background.heldFor), Palette.accent)
@@ -139,11 +140,13 @@ private fun Asking(
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun SettingUp(background: Background) {
+internal fun SettingUp(
+    door: HiddenDoor,
+    need: Need?,
+) {
     val context = LocalContext.current
-    val door = background.door
     if (door.entering) return Note(stringResource(R.string.background_pairing), Palette.accent)
-    when (background.need) {
+    when (need) {
         Need.WiFi -> Note(stringResource(R.string.background_need_wifi), Palette.foreground)
         Need.WirelessDebugging -> {
             Note(stringResource(R.string.background_need_debugging), Palette.foreground)
@@ -164,7 +167,7 @@ private fun SettingUp(background: Background) {
 }
 
 @Composable
-private fun Developer(context: Context) =
+internal fun Developer(context: Context) =
     BracketAction(stringResource(R.string.background_open_developer), Palette.accent, Modifier.offset(x = (-8).dp)) { open(context, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, "toggle_adb_wireless") }
 
 private fun open(

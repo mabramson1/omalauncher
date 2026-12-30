@@ -550,6 +550,12 @@
         </provider>
 
         <provider
+            android:name=".page.PageProvider"
+            android:authorities="${applicationId}.page"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
             android:exported="false"

@@ -8,3 +8,4 @@
 }
 # app_process starts it by name.
 -keep class dev.omalauncher.hidden.ShellScreen { public static void main(java.lang.String[]); }
+-keep class dev.omalauncher.page.PageHelper { public static void main(java.lang.String[]); }

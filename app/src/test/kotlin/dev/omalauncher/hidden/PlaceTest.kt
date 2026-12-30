@@ -24,6 +24,12 @@ class PlaceTest {
     fun theAppShowingOnTheHiddenScreenIsFound() = assertEquals("org.chromium.chrome", topApp(tasks, 4))
 
     @Test
+    fun aScreensTasksAreFoundByApp() {
+        assertEquals(listOf(71 to "com.twitter.android", 88 to "org.chromium.chrome"), tasksOn(tasks, 4))
+        assertEquals(emptyList<Pair<Int, String>>(), tasksOn(tasks, 40))
+    }
+
+    @Test
     fun anotherScreensAppIsntTaken() {
         assertEquals("dev.omalauncher", topApp(tasks, 0))
         assertNull(topApp(tasks, 5))

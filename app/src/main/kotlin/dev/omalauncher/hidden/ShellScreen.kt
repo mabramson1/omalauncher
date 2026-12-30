@@ -1,23 +1,14 @@
 package dev.omalauncher.hidden
 
 import android.annotation.SuppressLint
-import android.app.Application
-import android.app.Instrumentation
-import android.content.AttributionSource
 import android.content.Context
-import android.content.ContextWrapper
-import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
-import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.Image
 import android.media.ImageReader
 import android.os.Build
-import android.os.Handler
-import android.os.IBinder
 import android.os.Looper
-import android.os.Process
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.InputEvent
@@ -38,8 +29,6 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.security.MessageDigest
-import java.util.concurrent.FutureTask
-import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
@@ -66,7 +55,7 @@ internal object ShellScreen {
         val reader: ImageReader,
     ) {
         val id: Int = display.display.displayId
-        val power = runCatching { HiddenPower(display.display, SHELL) }
+        val power = runCatching { HiddenPower(display.display, Shell.NAME) }
         var last: Bitmap? = null
 
         val stays: String
@@ -77,8 +66,6 @@ internal object ShellScreen {
 
     private lateinit var context: Context
 
-    private fun <T> onMain(work: () -> T): T = FutureTask(work).also { Handler(Looper.getMainLooper()).post(it) }.get(RUN_MS, TimeUnit.MILLISECONDS)
-
     @JvmStatic
     fun main(args: Array<String>) {
         val out = PrintStream(FileOutputStream(FileDescriptor.out))
@@ -87,7 +74,7 @@ internal object ShellScreen {
         System.setErr(quiet)
         try {
             Looper.prepareMainLooper()
-            context = shell()
+            context = Shell.context()
             val secret = readln().toByteArray()
             val door = ServerSocket(0, 1, InetAddress.getByName(HERE))
             door.soTimeout = KNOCK_MS
@@ -154,10 +141,10 @@ internal object ShellScreen {
                 close()
                 val (width, height, dpi) = words.map(String::toInt)
                 val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, IMAGES)
-                val (display, how) = onMain { made(reader, width, height, dpi) }
+                val (display, how) = Shell.onMain { Shell.display(context, "omalauncher-hidden", reader.surface, width, height, dpi, KINDS) }
                 val s = Shown(display, reader).also { shown = it }
                 keepOn(s)
-                "${s.id} $how ${keyboardStaysAway(s.id)} ${s.stays}".toByteArray()
+                "${s.id} $how ${Shell.keyboard(s.id, Shell.Keyboard.Hidden)} ${s.stays}".toByteArray()
             }
 
             AWAKE -> done(awake())
@@ -165,7 +152,7 @@ internal object ShellScreen {
             KEY -> done(press(words[0].toInt(), words.getOrNull(1)?.toInt() ?: 0))
             TEXT -> done(write(words[0]))
             TOUCH -> done(touch(words))
-            RUN -> run(words)
+            RUN -> Shell.run(words, RUN_MS)
             CLOSE -> done(true).also { close() }
             else -> throw IOException("no command $command")
         }
@@ -192,14 +179,6 @@ internal object ShellScreen {
         s.reader.close()
     }
 
-    private fun run(words: List<String>): ByteArray {
-        val process = ProcessBuilder(words).redirectErrorStream(true).start()
-        process.outputStream.close()
-        val said = process.inputStream.readBytes()
-        process.waitFor(RUN_MS, TimeUnit.MILLISECONDS)
-        return said
-    }
-
     private fun shot(
         edge: Int,
         quality: Int,
@@ -219,33 +198,15 @@ internal object ShellScreen {
         return if (wide.width == image.width) wide else Bitmap.createBitmap(wide, 0, 0, image.width, image.height)
     }
 
-    private val inputs by lazy {
-        val holder = runCatching { Class.forName("android.hardware.input.InputManagerGlobal") }.getOrElse { Class.forName("android.hardware.input.InputManager") }
-        val it = holder.getMethod("getInstance").invoke(null)!!
-        it to holder.getMethod("injectInputEvent", InputEvent::class.java, Int::class.java)
-    }
-
-    private val setDisplay by lazy { InputEvent::class.java.getMethod("setDisplayId", Int::class.java) }
-
     private fun send(
         event: InputEvent,
         wait: Boolean = false,
-    ): Boolean {
-        val on = shown?.id ?: return false
-        setDisplay.invoke(event, on)
-        val (manager, inject) = inputs
-        return inject.invoke(manager, event, if (wait) WAIT_FINISHED else NO_WAIT) == true
-    }
+    ): Boolean = shown?.id?.let { Shell.send(event, it, wait) } ?: false
 
     private fun press(
         code: Int,
         meta: Int,
-    ): Boolean {
-        val at = SystemClock.uptimeMillis()
-
-        fun event(action: Int) = KeyEvent(at, SystemClock.uptimeMillis(), action, code, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD)
-        return send(event(KeyEvent.ACTION_DOWN), wait = true) && send(event(KeyEvent.ACTION_UP), wait = true)
-    }
+    ): Boolean = shown?.id?.let { Shell.press(code, meta, it) } ?: false
 
     private fun write(text: String): Boolean {
         val events = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(text.toCharArray()) ?: return false
@@ -311,88 +272,16 @@ internal object ShellScreen {
         return sent(event(MotionEvent.ACTION_UP, end, 1))
     }
 
-    private fun made(
-        reader: ImageReader,
-        width: Int,
-        height: Int,
-        dpi: Int,
-    ): Pair<VirtualDisplay, String> {
-        val displays = DisplayManager::class.java.getDeclaredConstructor(Context::class.java).apply { isAccessible = true }.newInstance(context)
-        val refused = ArrayList<String>()
-        for ((name, flags) in KINDS) {
-            try {
-                return displays.createVirtualDisplay("omalauncher-hidden", width, height, dpi, reader.surface, bits(flags)) to (listOf(name) + refused).joinToString(";")
-            } catch (e: Exception) {
-                refused += "not-$name:${(e.cause ?: e).message.orEmpty().take(120).replace(' ', '_')}"
-            }
-        }
-        throw IllegalStateException("no hidden screen: $refused")
-    }
-
-    private fun bits(names: List<String>): Int =
-        names.fold(0) { bits, name -> bits or (runCatching { DisplayManager::class.java.getDeclaredField("VIRTUAL_DISPLAY_FLAG_$name").apply { isAccessible = true }.getInt(null) }.getOrDefault(0)) }
-
-    private fun keyboardStaysAway(display: Int): String =
-        runCatching {
-            val binder = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java).invoke(null, "window") as IBinder
-            val windows = Class.forName("android.view.IWindowManager\$Stub").getMethod("asInterface", IBinder::class.java).invoke(null, binder)
-            Class.forName("android.view.IWindowManager").getMethod("setDisplayImePolicy", Int::class.java, Int::class.java).invoke(windows, display, IME_HIDDEN)
-            "keyboard-hidden"
-        }.getOrElse { "keyboard-${(it.cause ?: it).javaClass.simpleName}" }
-
-    private fun shell(): Context {
-        val threads = Class.forName("android.app.ActivityThread")
-        val self = threads.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
-        threads.getDeclaredField("sCurrentActivityThread").apply { isAccessible = true }.set(null, self)
-        threads.getDeclaredField("mSystemThread").apply { isAccessible = true }.setBoolean(self, true)
-        runCatching {
-            val controller = Class.forName("android.app.ConfigurationController").getDeclaredConstructor(Class.forName("android.app.ActivityThreadInternal")).apply { isAccessible = true }.newInstance(self)
-            threads.getDeclaredField("mConfigurationController").apply { isAccessible = true }.set(self, controller)
-        }
-        runCatching {
-            val bind = Class.forName("android.app.ActivityThread\$AppBindData")
-            val data = bind.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
-            bind.getDeclaredField("appInfo").apply { isAccessible = true }.set(data, ApplicationInfo().apply { packageName = SHELL })
-            threads.getDeclaredField("mBoundApplication").apply { isAccessible = true }.set(self, data)
-        }
-        val context = AsShell(threads.getDeclaredMethod("getSystemContext").invoke(self) as Context)
-        runCatching {
-            threads.getDeclaredField("mInitialApplication").apply { isAccessible = true }.set(self, Instrumentation.newApplication(Application::class.java, context))
-        }
-        return context
-    }
-
-    private class AsShell(
-        base: Context,
-    ) : ContextWrapper(base) {
-        override fun getPackageName() = SHELL
-
-        override fun getOpPackageName() = SHELL
-
-        override fun getAttributionSource(): AttributionSource = AttributionSource.Builder(Process.SHELL_UID).setPackageName(SHELL).build()
-
-        override fun getApplicationContext(): Context = this
-
-        override fun createPackageContext(
-            packageName: String?,
-            flags: Int,
-        ): Context = this
-    }
-
     const val HERE = "127.0.0.1"
-    private const val SHELL = "com.android.shell"
     private const val IMAGES = 3
-    private const val IME_HIDDEN = 2
     private const val KNOCK_MS = 20_000
     private const val RUN_MS = 10_000L
     private const val BEAT_MS = 4_000L
     private val SEEN = setOf(SHOT, KEY, TEXT, TOUCH)
     private const val MOVE_MS = 8L
-    private const val NO_WAIT = 0
-    private const val WAIT_FINISHED = 2
 
     private val PLAIN = listOf("PUBLIC", "OWN_CONTENT_ONLY", "SUPPORTS_TOUCH", "ROTATES_WITH_CONTENT", "DESTROY_CONTENT_ON_REMOVAL")
     private val TRUSTED = PLAIN + listOf("TRUSTED", "OWN_DISPLAY_GROUP", "ALWAYS_UNLOCKED", "TOUCH_FEEDBACK_DISABLED")
     private val FOCUSED = TRUSTED + listOf("OWN_FOCUS", "DEVICE_DISPLAY_GROUP")
-    private val KINDS = listOf("own-focus" to FOCUSED + "STEAL_TOP_FOCUS_DISABLED", "focused" to FOCUSED, "trusted" to TRUSTED, "plain" to PLAIN)
+    private val KINDS = listOf(Shell.Kind("own-focus", FOCUSED + "STEAL_TOP_FOCUS_DISABLED"), Shell.Kind("focused", FOCUSED), Shell.Kind("trusted", TRUSTED), Shell.Kind("plain", PLAIN))
 }

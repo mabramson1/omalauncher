@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import dev.omalauncher.ui.settings.AppPickDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -143,7 +144,7 @@ private fun DesktopScreen(
     val covered = remember(state) { { state.homeCovered || runtime.widgets.openScreen != null } }
     val backdrop = remember(runtime, state) { Backdrop({ runtime.themes.backdrop }, { state.wallpaperOffset }) }
     CompositionLocalProvider(LocalHomeCovered provides covered, LocalBackdrop provides backdrop) {
-        HomeScreen(runtime, state, Modifier.fillMaxSize())
+        HomeScreen(runtime, state, Modifier.fillMaxSize().pushedBySide(state))
     }
 
     val panelShown by remember(state) { derivedStateOf { state.drawer.value > 0.01f } }
@@ -236,13 +237,14 @@ private fun DesktopScreen(
     if (side != null && railShown && !runtime.terminals.typing) {
         CompositionLocalProvider(LocalBackdrop provides backdrop) {
             LeftToRight {
-                SideRail(runtime, state, handlers, side, Modifier.fillMaxSize().graphicsLayer { translationX = state.barShift() * size.width }.safePadding().lockedTaps(locked))
+                SideRail(runtime, state, handlers, side, Modifier.fillMaxSize().graphicsLayer { translationX = state.barShift() * size.width }.pushedBySide(state).safePadding().lockedTaps(locked))
             }
         }
     }
     Column(
         Modifier
             .fillMaxSize()
+            .pushedBySide(state)
             .safePadding()
             .imePadding()
             .then(if (side != null) Modifier.wrapContentWidth().widthIn(max = ReadingWidth) else Modifier),
@@ -297,7 +299,8 @@ private fun DesktopScreen(
         }
     }
 
-    if (!panelShown) VoiceBubble(runtime, Modifier.safePadding())
+    if (!panelShown) VoiceBubble(runtime, Modifier.pushedBySide(state).safePadding())
+    SidePage(runtime, state)
     HomeMenu(runtime, state)
     CompositionLocalProvider(LocalBackdrop provides backdrop) { PulledPanel(runtime, state) }
     ThemesOverlay(runtime, state)
@@ -370,6 +373,12 @@ private fun ThemesOverlay(
             onDismiss = { state.pickingAppWidget = false },
         )
     }
+    if (state.pickingSideApp) {
+        AppPickDialog(runtime, onDismiss = { state.pickingSideApp = false }) {
+            state.pickingSideApp = false
+            runtime.gestures.swipeRight = it.key
+        }
+    }
     state.uninstalling?.let { (app, removal) ->
         UninstallLinuxDialog(app, removal, onDismiss = { state.uninstalling = null }) {
             state.uninstalling = null
@@ -399,7 +408,7 @@ private fun ThemesOverlay(
 }
 
 @Composable
-private fun Modifier.safePadding() = windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+internal fun Modifier.safePadding() = windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
 
 @Composable
 private fun SystemBarFrames() {

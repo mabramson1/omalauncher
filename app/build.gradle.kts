@@ -42,7 +42,10 @@ android {
         buildConfigField("String", "UPDATES_REPO", "\"${providers.gradleProperty("updatesRepo").getOrElse("SimonSchubert/omalauncher")}\"")
     }
 
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        aidl = true
+    }
 
     // Play's in-app updates library is closed source; F-Droid builds the foss flavor, without it.
     flavorDimensions += "store"
