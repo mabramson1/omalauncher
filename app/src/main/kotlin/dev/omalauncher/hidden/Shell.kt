@@ -42,6 +42,7 @@ internal object Shell {
         val policy: Int,
     ) {
         OnThatDisplay(0),
+        OnThePhones(1),
         Hidden(2),
     }
 

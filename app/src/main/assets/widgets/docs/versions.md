@@ -59,3 +59,4 @@ higher than the file needs only shuts out older launchers: a store widget at the
 - **36**: `picture`, `largeIcon` and `messages` on the items of `android.notifications`: the images the shade draws, for `Image { src: i.picture }`, and a conversation's messages
 - **36**: `android.wifi`: whether the Wi-Fi radio is on and connected, and the network's signal in 0 to 4 bars and in dBm
 - **36**: `webSearch(query)`, Android's own web search in the app the phone searches with
+- **36**: `LiveApp`, an Android app running in a tile, a face or a panel

@@ -36,6 +36,8 @@ import dev.omalauncher.linux.ShellResult
 import dev.omalauncher.theme.Setting
 import dev.omalauncher.theme.Style
 import dev.omalauncher.widgets.render.EmbeddedTerminal
+import dev.omalauncher.widgets.render.TileApp
+import dev.omalauncher.widgets.render.TilePage
 import dev.omalauncher.widgets.render.EmbeddedBrowser
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
@@ -203,6 +205,11 @@ interface Services {
         js: Boolean,
         zoom: Double,
     ): EmbeddedBrowser
+
+    fun liveApp(
+        app: String,
+        keyboardInside: Boolean,
+    ): TileApp? = null
 }
 
 class WidgetInstance(
@@ -1300,7 +1307,14 @@ class WidgetInstance(
 
     fun owns(term: EmbeddedTerminal?) = term != null && term in terminals.values
 
-    fun owns(b: EmbeddedBrowser?) = b != null && b in browsers.values
+    private val liveApps = HashMap<Any, TileApp>()
+
+    fun liveApp(
+        node: Any,
+        app: String,
+    ): TileApp? = liveApps[node] ?: services.liveApp(app, keyboardInside = program.kind != OwlKind.Widget)?.also { liveApps[node] = it }
+
+    fun owns(page: TilePage?) = page != null && (page in browsers.values || page in liveApps.values)
 
     @MainThread
     @CheckResult
@@ -1312,6 +1326,8 @@ class WidgetInstance(
         terminals.clear()
         browsers.values.forEach { it.close() }
         browsers.clear()
+        liveApps.values.forEach { it.close() }
+        liveApps.clear()
         val saved = persisted.takeIf { it.isNotEmpty() }?.map { read(it) }
         val sealed = secrets.takeIf { it.isNotEmpty() }?.map { read(it) }
         return {

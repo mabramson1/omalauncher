@@ -1,6 +1,8 @@
 package dev.omalauncher.ui.home
 
 import dev.omalauncher.widgets.render.EmbeddedTerminal
+import dev.omalauncher.widgets.render.TileApp
+import dev.omalauncher.widgets.render.TilePage
 import androidx.annotation.MainThread
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -19,7 +21,6 @@ import dev.omalauncher.wayland.XdgToplevel
 import dev.omalauncher.widgets.runtime.WidgetInstance
 import java.util.Collections
 import java.util.WeakHashMap
-import dev.omalauncher.widgets.render.EmbeddedBrowser
 import dev.omalauncher.ui.KeyboardSink
 
 /**
@@ -53,7 +54,7 @@ class TerminalTiles(
     var field by mutableStateOf<TileField?>(null)
         private set
 
-    var browser by mutableStateOf<EmbeddedBrowser?>(null)
+    var browser by mutableStateOf<TilePage?>(null)
         private set
 
     val typing get() = active != null || field != null || browser != null
@@ -63,6 +64,10 @@ class TerminalTiles(
     var editing by mutableStateOf(false)
 
     val locked get() = holds.locked || (browser != null && !editing)
+
+    val usingApp get() = browser is TileApp && active == null && field == null
+
+    val showsLock get() = locked && (holds.locked || !usingApp)
 
     fun holdWidgets(
         showing: Set<Any>,
@@ -142,7 +147,7 @@ class TerminalTiles(
         if (field === f) field = null
     }
 
-    fun focused(b: EmbeddedBrowser) {
+    fun focused(b: TilePage) {
         if (active != null) wm.focus(null)
         keyboard?.hide()
         tile = null
@@ -151,7 +156,7 @@ class TerminalTiles(
         browser = b
     }
 
-    fun unfocused(b: EmbeddedBrowser) {
+    fun unfocused(b: TilePage) {
         if (browser === b) browser = null
     }
 
@@ -176,7 +181,7 @@ class TerminalTiles(
         top: Float,
         minHeight: Float,
     ): Float {
-        val bounds = typingBounds(field != null, tile, surfaceBounds)
+        val bounds = (browser as? TileApp)?.typesAt ?: typingBounds(field != null, tile, surfaceBounds)
         val (l, c) = bounds?.let { liftAndCut(it, imeHeight, imeTarget, windowHeight, margin, top, minHeight) } ?: (0f to 0f)
         lift = l
         cut = c
@@ -247,6 +252,15 @@ internal class HomeLock {
         released.addAll(widgets.keys)
         widgets.clear()
     }
+}
+
+internal fun aroundFinger(
+    tile: Rect,
+    at: Float,
+    height: Float,
+): Rect {
+    val top = (at - height / 2).coerceIn(tile.top, maxOf(tile.top, tile.bottom - height))
+    return Rect(tile.left, top, tile.right, minOf(top + height, tile.bottom))
 }
 
 class TileField(

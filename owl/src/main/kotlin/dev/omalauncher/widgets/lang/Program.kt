@@ -355,6 +355,7 @@ class Program(
     val animated: Boolean,
     val terminal: Boolean = false,
     val browser: Boolean = false,
+    val liveApp: Boolean = false,
     val shaders: List<String?> = emptyList(),
     val nodeCount: Int,
     val kind: OwlKind = OwlKind.Widget,

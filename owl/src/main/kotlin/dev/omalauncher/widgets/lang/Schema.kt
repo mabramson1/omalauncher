@@ -30,6 +30,7 @@ internal val KINDS: Map<String, Kind> =
         "Spacer" to Kind(emptySet(), Children.NONE),
         "Terminal" to Kind(setOf("command", "fontSize"), Children.NONE),
         "Browser" to Kind(setOf("url", "js", "zoom"), Children.NONE),
+        "LiveApp" to Kind(setOf("app", "zoom"), Children.NONE),
         "Slider" to Kind(setOf("value", "min", "max", "step", "color", "track", "live"), Children.NONE),
         "Input" to Kind(setOf("text", "placeholder", "color", "fontSize", "font", "clear", "focus", "underline", "password", "lines"), Children.NONE),
         "Popup" to Kind(setOf("position", "gap", "align"), Children.UI),
@@ -149,7 +150,7 @@ internal val SINCE =
         mapOf("pixelIcons" to 34) +
         mapOf(PANEL_BAR to 35) +
         listOf("android.orb", "orb", "launcher(\"notifications\")", "launcher(\"quick-settings\")").associateWith { 35 } +
-        listOf("android.wifi", "webSearch").associateWith { 36 }
+        listOf("android.wifi", "webSearch", "LiveApp").associateWith { 36 }
 
 const val STORE_APP = "launcher:store"
 

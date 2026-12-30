@@ -1,5 +1,6 @@
 package dev.omalauncher.widgets.render
 
+import dev.omalauncher.ui.home.LiveAppNode
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import dev.omalauncher.widgets.runtime.MainTurnLimit
@@ -839,6 +840,14 @@ private fun Element(
                 val term = remember(el, command, fontSize) { inst.terminal(el, commandText, fontSize) }
                 TerminalView(term, mod.then(if (sized) Modifier else Modifier.fillMaxSize()))
             }
+        }
+        "LiveApp" -> {
+            val app = p.observe("app") { it.textOrNull() }
+            val zoom = p.observe("zoom")?.num() ?: 1.0
+            val covered = LocalHomeCovered.current
+            val hidden = if (inst.program.kind == OwlKind.Panel) LocalScreenHidden.current else covered
+            val live = remember(el, app) { app?.let { inst.liveApp(el, it) } }
+            if (live != null) LiveAppNode(live, inst.program.kind, zoom, hidden, mod.then(if (sized) Modifier else Modifier.fillMaxSize()))
         }
         "Browser" -> {
             val url = p.observe("url") { it.textOrNull() }

@@ -43,6 +43,7 @@ class Compiler private constructor(
         private const val MAX_SHAPES = 8
 
         private const val MAX_BROWSERS = 2
+        private const val MAX_LIVE_APPS = 2
 
         private const val MAX_SHADER_TEXTS = 64
 
@@ -191,6 +192,7 @@ class Compiler private constructor(
     private val shaders = ArrayList<String?>()
 
     private var browsers = 0
+    private val liveApps = ArrayList<String>()
 
     private var webAt: Int? = null
 
@@ -356,6 +358,7 @@ class Compiler private constructor(
             animated = animated,
             terminal = terminal,
             browser = browser,
+            liveApp = liveApps.isNotEmpty(),
             shaders = shaders,
             nodeCount = tileNodes,
         )
@@ -444,6 +447,7 @@ class Compiler private constructor(
             animated = animated,
             terminal = terminal,
             browser = browser,
+            liveApp = liveApps.isNotEmpty(),
             shaders = shaders,
             nodeCount = nodes,
             kind = ast.kind,
@@ -523,6 +527,7 @@ class Compiler private constructor(
             programs = scripts.flatMap(ShellWords::programs).toSortedSet(),
             animated = animated,
             terminal = terminal,
+            liveApp = liveApps.isNotEmpty(),
             shaders = shaders,
             nodeCount = nodes,
             kind = ast.kind,
@@ -733,6 +738,26 @@ class Compiler private constructor(
     }
 
     /** https only: file:, content:, javascript: and data: say where a file is or run code, and http sends the page in the clear. */
+    private fun liveApp(
+        n: Item.Node,
+        body: Body,
+        props: Map<String, Ev>,
+    ) {
+        if (repeated > 0) fail("a LiveApp can't go inside a for or a component: an app can only be in one place; write it out, $MAX_LIVE_APPS at most", n.pos)
+        if (ast.kind != OwlKind.Panel && (inScreen != false || (ast.kind != OwlKind.Widget && ast.kind != OwlKind.Face))) {
+            fail("a LiveApp goes on a widget's tile, a face or a panel, not in a screen { }, an app, the key bar or the strip", n.pos)
+        }
+        val written = body.props.firstOrNull { it.name == "app" }
+        val app = props["app"]?.const
+        if (written != null && app == null) fail("a LiveApp's app is written out in the file, not a value", written.pos)
+        val pkg = (app as? Str)?.v?.substringAfter(':')?.substringBefore('/')?.trim()
+        if (pkg.isNullOrEmpty()) fail("a LiveApp needs an app: \"com.android.chrome\", or an app's key from android.drawer", written?.pos ?: n.pos)
+        if (pkg in liveApps) fail("$pkg is in this file already, and an app can only be in one place", n.pos)
+        if (liveApps.size == MAX_LIVE_APPS) fail("a file has room for $MAX_LIVE_APPS LiveApps, each a whole app kept running", n.pos)
+        liveApps += pkg
+        commands += "runs $pkg inside it"
+    }
+
     private fun browserUrl(
         e: Expr,
         ev: Ev,
@@ -1281,6 +1306,7 @@ class Compiler private constructor(
             val url = body.props.firstOrNull { it.name == "url" } ?: fail("a Browser needs a url: \"https://host/page\"", n.pos)
             browserUrl(url.value, props.getValue("url"), scope)
         }
+        if (n.type == "LiveApp") liveApp(n, body, props)
         if (n.type == "Image") body.props.firstOrNull { it.name == "src" }?.let { webFile(it.value, scope, "image") }
         if (n.type == "Shader") {
             val code = props["code"]?.const

@@ -58,7 +58,7 @@ class EmbeddedBrowser internal constructor(
     val url: String?,
     val js: Boolean,
     val zoom: Double,
-) {
+) : TilePage {
     var title by mutableStateOf<String?>(null)
         private set
 
@@ -68,7 +68,7 @@ class EmbeddedBrowser internal constructor(
     var currentUrl by mutableStateOf(url.orEmpty())
         private set
 
-    var canGoBack by mutableStateOf(false)
+    override var canGoBack by mutableStateOf(false)
         private set
 
     var onTitle: ((String) -> Unit)? = null
@@ -86,7 +86,8 @@ class EmbeddedBrowser internal constructor(
 
     private var seen = true
 
-    internal var bounds = Rect.Zero
+    override var bounds = Rect.Zero
+        internal set
 
     internal fun attach(
         host: ViewGroup,
@@ -153,7 +154,7 @@ class EmbeddedBrowser internal constructor(
         view?.requestFocus()
     }
 
-    fun clearFocus() {
+    override fun clearFocus() {
         val v = view ?: return
         v.clearFocus()
         // A page's own field would otherwise leave the keyboard up over a tile that isn't typing any more.
@@ -182,7 +183,7 @@ class EmbeddedBrowser internal constructor(
         if (link.startsWith("https://")) view?.loadUrl(link)
     }
 
-    fun back() {
+    override fun back() {
         view?.let { if (it.canGoBack()) it.goBack() }
     }
 

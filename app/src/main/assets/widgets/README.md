@@ -26,7 +26,7 @@ the tile as it looks on the home screen, at its size there, after its sources
 have loaded: open it to see whether text fits and the layout works, since you
 can't see the phone. It's the running tile, so to see another state, set it and check again:
 `owl-send <file> set <state> <value>` (docs/home.md), then `owl-check <file>`; set it back when
-you're done, since that's the tile on the user's home. Terminal and Browser tiles aren't previewed, and neither is a widget that needs Linux, or packages, that
+you're done, since that's the tile on the user's home. Terminal, Browser and LiveApp tiles aren't previewed, and neither is a widget that needs Linux, or packages, that
 aren't installed: owl-check says why. Errors also
 go to `.errors/<file>.txt`, and the tile shows them. A widget whose own work holds the launcher for over 2 seconds in one
 update is stopped, and its tile says so until the user taps retry or the file is saved again: work out less per update.
@@ -104,7 +104,7 @@ sources and states it reads (`load`, `cpu`) declared there.
 | docs/declarations.md | sources (`cmd`, `http`, `ws`, `stream`, `file`, `clock`), state, lets, triggers (`every`, `every frame`, `at`, `when`, `on`, `on … each`), putting values into commands and URLs, `requires` and working without Linux |
 | docs/android.md | the phone's data: battery, power, the device and system, network, SIM, media, notifications, volume, the next alarm, modes, apps, recent apps, the drawer, the strip, agents, key bar modifiers, speech, location, calendar, motion (tilt and spin), acceleration and shakes, the compass, environment sensors (air pressure, light, temperature, humidity), steps, AirPods, calls and contacts, text messages |
 | docs/expressions.md | operators and every function, dates and times, numbers, changing lists and maps, chance |
-| docs/nodes.md | every node and its properties, the tile's size, text in pieces, fonts, gradients, frosted glass, images from the web, components, Terminal, Browser |
+| docs/nodes.md | every node and its properties, the tile's size, text in pieces, fonts, gradients, frosted glass, images from the web, components, Terminal, Browser, LiveApp |
 | docs/handlers.md | handlers, every action, sending to web APIs with `post`, tokens and passwords, sounds |
 | docs/drawing.md | Canvas, 3D scenes and Shader |
 | docs/screens.md | a widget's full-screen view behind its tile |

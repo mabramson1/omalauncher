@@ -199,6 +199,16 @@ and its back is the next spread's left page. Otherwise it turns around the
 screen's left edge and its back is the theme's background. `PageCurlTest` covers
 the sheet, outline and turns, not the painting: check that on a device.
 
+## Live apps
+
+A widget's `LiveApp` node and the page to the left of home show another app running inside the launcher. A helper
+process, started once over the launcher's own wireless debugging connection (`page/PageHelper.kt`), runs as Android's
+shell user and makes one virtual display per place (`PageScreen`), drawn into a texture the launcher owns
+(`page/LiveScreen.kt`, shown by `ui/home/LiveView.kt`). `page/LiveApps.kt` holds the connection and which place has
+which app: Android keeps an app in one task, so the place shown last takes it (`OnePlace`) and gives it back. A place
+out of sight gets no surface, which pauses its app. Home's input owner, `TerminalTiles`, takes a live tile in as it
+takes a Browser: no touch until it's tapped.
+
 ## Browser tiles
 
 A widget's `Browser` node draws an Android System WebView inside the tile

@@ -1,5 +1,6 @@
 package dev.omalauncher.widgets
 
+import dev.omalauncher.apps.AppHit
 import androidx.annotation.MainThread
 import androidx.annotation.WorkerThread
 import androidx.core.content.edit
@@ -435,7 +436,7 @@ class WidgetEngine(
 
     fun isOwnWidget(spec: WidgetSpec): Boolean {
         val name = spec.file.name
-        return name !in bundledFiles && !isAgentWidget(spec) && !name.startsWith(TERMINAL_PREFIX) && !name.startsWith(Shared.FILE_PREFIX) &&
+        return name !in bundledFiles && !isAgentWidget(spec) && !name.startsWith(TERMINAL_PREFIX) && !name.startsWith(LIVE_PREFIX) && !name.startsWith(Shared.FILE_PREFIX) &&
             markets.none { m -> m.installed.values.any { i -> i.files.any { it.file == name } } }
     }
 
@@ -465,6 +466,36 @@ class WidgetEngine(
             setPage(name, page)
             write(name, context.assets.open("widgets/$TERMINAL_ASSET").use { it.readBytes() })
         }
+
+    internal suspend fun addLiveApp(
+        app: AppHit,
+        kind: OwlKind,
+        page: Int,
+    ): Int =
+        withContext(Dispatchers.IO) {
+            val name = LIVE_PREFIX + System.currentTimeMillis().toString(36) + ".owl"
+            val on = if (kind == OwlKind.Face) newFacePage() else page
+            setPage(name, on)
+            write(name, liveAppFile(kind, app.label, app.key).toByteArray())
+            on
+        }
+
+    internal suspend fun addLivePanel(app: AppHit): String =
+        withContext(Dispatchers.IO) {
+            val name = liveAppPanelName(app.key)
+            if (!File(dir, name).exists()) write(name, liveAppFile(OwlKind.Panel, app.label, app.key).toByteArray())
+            name
+        }
+
+    fun zoomLiveApp(
+        spec: WidgetSpec,
+        up: Boolean,
+    ) {
+        scope.launch(Dispatchers.IO) {
+            val next = runCatching { zoomedLiveApp(spec.file.readText(), up) }.getOrNull() ?: return@launch
+            write(spec.file.name, next.toByteArray())
+        }
+    }
 
     fun sharedWidgetIsSame(shared: Shared): Boolean? = File(dir, shared.fileName).takeIf { it.exists() }?.let { runCatching { it.readText() == shared.text }.getOrDefault(false) }
 

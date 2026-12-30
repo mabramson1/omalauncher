@@ -25,6 +25,9 @@ default `"app:com.google.android.googlequicksearchbox"`, the Google app with its
 `swipe-down` does. With it set, home leaves out the empty page on the left. Settings › gestures can run the app live
 inside that page.
 
+A panel can be a running app: `panel { meta { owl: 36 }; keyboard: false; LiveApp { app: "com.google.android.apps.maps"; fill: true } }`
+(docs/nodes.md). Settings › gestures › "an app in a panel…" writes that file and picks it.
+
 The store has a section of panels too (settings › gestures › more panels in the store): installing one asks which
 gesture opens it. A store panel is `market-panel-<author>-<name>.owl`; docs/sharing.md says how to submit one.
 An app drawer goes in the store with `category: "drawer"` in its `meta`.

@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -142,6 +143,19 @@ fun HomeMenu(
         MenuItem(stringResource(R.string.home_add_android_widget)) {
             state.homeMenuOpen = false
             state.pickingAppWidget = true
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp)) {
+                BasicText(stringResource(R.string.home_add_live_app), style = Mono.copy(fontSize = TextSize.Item))
+                FlowRow(Modifier.offset(x = (-8).dp)) {
+                    for ((title, kind) in listOf(R.string.home_live_box to OwlKind.Widget, R.string.home_live_page to OwlKind.Face)) {
+                        BracketAction(stringResource(title), Palette.accent) {
+                            state.homeMenuOpen = false
+                            state.pickingLiveApp = kind
+                        }
+                    }
+                }
+            }
         }
         MenuItem(stringResource(R.string.home_swipe_page, runtime.sideApp()?.label ?: runtime.gestureLabel(runtime.gestures.swipeRight))) {
             state.homeMenuOpen = false

@@ -73,7 +73,7 @@ leaves the last one that did on the screen.
 
 - At the top: `background`, `padding` (0 unless set) and `fps`. It has no size, page or `screen { }`.
 - Every node that shows something: `Canvas`, `Shader`, `Image`, `Text`, `Column`, `Box` and the rest. Not `Button`,
-  `Slider`, `Input`, `Popup`, `Terminal` or `Browser`, and no handlers like `onTap` or `onTouch`.
+  `Slider`, `Input`, `Popup`, `Terminal`, `Browser` or `LiveApp`, and no handlers like `onTap` or `onTouch`.
 - `source x = clock`, `android.battery`, `android.power`, `android.modes`, `android.motion` and `android.media`. It's on
   show before the phone is unlocked, so it can't run commands, load from the web or read anything personal: of
   `android.media` it gets `available` and `playing`, and no title, artist or art. `playing` is false until the user grants

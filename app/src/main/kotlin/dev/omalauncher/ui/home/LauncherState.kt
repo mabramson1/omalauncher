@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import dev.omalauncher.widgets.lang.OwlKind
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.setValue
@@ -61,6 +62,12 @@ class LauncherState {
     }
 
     var pickingSideApp by mutableStateOf(false)
+
+    internal var pages: Pages? = null
+
+    internal var showPage: (Int) -> Unit = {}
+
+    var pickingLiveApp by mutableStateOf<OwlKind?>(null)
 
     val homeCovered: Boolean
         get() = drawer.value > 0.99f || side.value > 0.99f || shared != null || sharing != null || pickingAppWidget

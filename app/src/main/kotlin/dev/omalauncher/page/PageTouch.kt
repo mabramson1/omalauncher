@@ -4,8 +4,6 @@ import kotlin.math.abs
 
 internal class PageTouch(
     private val slop: Float,
-    private val handleWidth: Float,
-    private val handleHeight: Float,
 ) {
     enum class Goes { App, TakenFromApp, Page }
 
@@ -19,14 +17,11 @@ internal class PageTouch(
     fun down(
         x: Float,
         y: Float,
-        width: Int,
-        height: Int,
     ): Goes {
         fromX = x
         fromY = y
-        val onHandle = x >= width - handleWidth && abs(y - height / 2f) <= handleHeight / 2
-        goes = if (onHandle) Goes.Page else Goes.App
-        settled = onHandle || !anywhere
+        goes = Goes.App
+        settled = !anywhere
         return goes
     }
 

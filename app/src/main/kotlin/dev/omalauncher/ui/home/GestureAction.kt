@@ -52,6 +52,8 @@ internal sealed interface GestureAction {
         const val APP = "app:"
         const val RUN = "run:"
         const val ASK = "ask:"
+        const val LIVE = "live:"
+        val ASKS = setOf(APP, RUN, ASK, LIVE)
 
         fun parse(choice: String): GestureAction {
             val c = choice.trim()

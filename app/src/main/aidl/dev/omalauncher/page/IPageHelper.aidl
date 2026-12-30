@@ -4,23 +4,23 @@ import android.view.MotionEvent;
 import android.view.Surface;
 
 interface IPageHelper {
-    String show(in Surface surface, int width, int height, int dpi, float rate);
+    String show(int place, in Surface surface, int width, int height, int dpi, float rate, boolean keyboardInside);
 
-    void hide(boolean loaded);
+    void hide(int place, boolean loaded);
 
-    void close();
+    void close(int place);
 
     String run(in String[] words);
 
-    oneway void touch(in MotionEvent event);
+    oneway void touch(int place, in MotionEvent event);
 
-    void key(int code);
+    void key(int place, int code);
 
     oneway void focus(int display);
 
-    boolean typing();
+    boolean typing(int place);
 
-    boolean empty();
+    boolean empty(int place);
 
     oneway void end();
 }

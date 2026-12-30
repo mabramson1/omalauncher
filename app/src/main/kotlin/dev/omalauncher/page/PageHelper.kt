@@ -20,6 +20,7 @@ import java.io.FileDescriptor
 import java.io.FileOutputStream
 import java.io.OutputStream
 import java.io.PrintStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
@@ -44,10 +45,10 @@ internal object PageHelper {
         try {
             val (owner, uid, apk) = args
             Looper.prepareMainLooper()
-            val screen = PageScreen(Shell.context(), uid.toInt())
+            val screen = PageScreens(Shell.context(), uid.toInt())
             thread {
                 runCatching { stay(owner, uid.toInt(), apk, screen) }
-                screen.close()
+                screen.closeAll()
                 exitProcess(0)
             }
             out.println(HELLO)
@@ -64,7 +65,7 @@ internal object PageHelper {
         owner: String,
         uid: Int,
         apk: String,
-        screen: PageScreen,
+        screen: PageScreens,
     ) {
         var missed = 0
         while (missed < MOST_MISSED) {
@@ -83,7 +84,7 @@ internal object PageHelper {
             val gone = CountDownLatch(1)
             val alive = app.getBinder(PageProvider.APP)
             if (alive != null && runCatching { alive.linkToDeath({ gone.countDown() }, 0) }.isSuccess) gone.await()
-            screen.close()
+            screen.closeAll()
             SystemClock.sleep(AGAIN_MS)
         }
     }
@@ -92,7 +93,7 @@ internal object PageHelper {
         owner: String,
         user: Int,
         apk: String,
-        screen: PageScreen,
+        screen: PageScreens,
     ): Bundle? {
         val activities = Class.forName("android.app.IActivityManager")
         val manager = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)
@@ -127,39 +128,14 @@ internal fun showsKeyboard(
 ): Boolean = "mInputShown=true" in dump && "mCurTokenDisplayId=$display" in dump.lineSequence().map(String::trim)
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private class PageScreen(
+private class PageScreens(
     private val context: Context,
     private val owner: Int,
 ) : IPageHelper.Stub() {
-    private var display: VirtualDisplay? = null
-    private var size = listOf(0, 0, 0)
-
-    @Volatile private var id: Int? = null
-
-    @Volatile private var wentBack = false
-
-    private val parked = Parked()
+    private val screens = ConcurrentHashMap<Int, PageScreen>()
 
     init {
-        runCatching {
-            Shell.onTasks { what, task, on ->
-                val here = id ?: return@onTasks
-                if (task != null && on != here) return@onTasks
-                when (what) {
-                    Shell.Stir.ToFront -> wentBack = false
-                    Shell.Stir.ToBack -> {
-                        wentBack = runCatching { Shell.countOn(here) == 1 }.getOrDefault(false)
-                        return@onTasks
-                    }
-                    Shell.Stir.Something -> {}
-                }
-                parked.stirred(SystemClock.uptimeMillis(), task) { runCatching { Shell.lastActiveOn(here) }.getOrDefault(emptyMap()) }?.let(::comeOut)
-            }
-        }
-    }
-
-    private fun comeOut(task: Int) {
-        runCatching { Shell.run(listOf("cmd", "activity", "display", "move-stack", "$task", "${Display.DEFAULT_DISPLAY}"), RUN_MS) }
+        runCatching { Shell.onTasks { what, task, on -> screens.values.forEach { it.stirred(what, task, on) } } }
     }
 
     override fun onTransact(
@@ -172,8 +148,99 @@ private class PageScreen(
         return super.onTransact(code, data, reply, flags)
     }
 
-    @Synchronized
     override fun show(
+        place: Int,
+        surface: Surface,
+        width: Int,
+        height: Int,
+        dpi: Int,
+        rate: Float,
+        keyboardInside: Boolean,
+    ): String = screens.computeIfAbsent(place) { PageScreen(context, "omalauncher-page-$place", keyboardInside) }.show(surface, width, height, dpi, rate)
+
+    override fun hide(
+        place: Int,
+        loaded: Boolean,
+    ) {
+        screens[place]?.hide(loaded)
+    }
+
+    override fun close(place: Int) {
+        screens.remove(place)?.close()
+    }
+
+    fun closeAll() = screens.keys.toList().forEach(::close)
+
+    override fun run(words: Array<String>): String = Shell.run(words.toList(), RUN_MS, noLonger = true).decodeToString()
+
+    override fun touch(
+        place: Int,
+        event: MotionEvent,
+    ) {
+        screens[place]?.id?.let { Shell.send(event, it) }
+    }
+
+    override fun key(
+        place: Int,
+        code: Int,
+    ) {
+        screens[place]?.id?.let { Shell.press(code, 0, it, wait = false) }
+    }
+
+    override fun focus(display: Int) {
+        runCatching { Shell.focus(display) }
+    }
+
+    override fun typing(place: Int): Boolean = screens[place]?.typing() ?: false
+
+    override fun empty(place: Int): Boolean = screens[place]?.empty() ?: false
+
+    override fun end() {
+        closeAll()
+        exitProcess(0)
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private class PageScreen(
+    private val context: Context,
+    private val name: String,
+    private val keyboardInside: Boolean,
+) {
+    private var display: VirtualDisplay? = null
+    private var size = listOf(0, 0, 0)
+
+    @Volatile var id: Int? = null
+        private set
+
+    @Volatile private var wentBack = false
+
+    private val parked = Parked()
+
+    fun stirred(
+        what: Shell.Stir,
+        task: Int?,
+        on: Int?,
+    ) {
+        val here = id ?: return
+        if (task != null && on != here) return
+        when (what) {
+            Shell.Stir.ToFront -> wentBack = false
+            Shell.Stir.ToBack -> {
+                wentBack = runCatching { Shell.countOn(here) == 1 }.getOrDefault(false)
+                return
+            }
+            Shell.Stir.Something -> {}
+        }
+        parked.stirred(SystemClock.uptimeMillis(), task) { runCatching { Shell.lastActiveOn(here) }.getOrDefault(emptyMap()) }?.let(::comeOut)
+    }
+
+    private fun comeOut(task: Int) {
+        runCatching { Shell.run(listOf("cmd", "activity", "display", "move-stack", "$task", "${Display.DEFAULT_DISPLAY}"), RUN_MS) }
+    }
+
+    @Synchronized
+    fun show(
         surface: Surface,
         width: Int,
         height: Int,
@@ -189,53 +256,35 @@ private class PageScreen(
             it.surface = surface
             return "${it.display.displayId}"
         }
-        val (made, how) = Shell.onMain { Shell.display(context, "omalauncher-page", surface, width, height, dpi, KINDS, rate) }
+        val (made, how) = Shell.onMain { Shell.display(context, name, surface, width, height, dpi, KINDS, rate) }
         display = made
         size = wanted
         id = made.display.displayId
-        return "${made.display.displayId} $how ${Shell.keyboard(made.display.displayId, Shell.Keyboard.OnThatDisplay)}"
+        return "${made.display.displayId} $how ${Shell.keyboard(made.display.displayId, if (keyboardInside) Shell.Keyboard.OnThatDisplay else Shell.Keyboard.OnThePhones)}"
     }
 
     @Synchronized
-    override fun hide(loaded: Boolean) {
+    fun hide(loaded: Boolean) {
         display?.surface = null
         id?.let { here -> parked.away(SystemClock.uptimeMillis(), runCatching { Shell.lastActiveOn(here) }.getOrDefault(emptyMap()), loaded) }
     }
 
     @Synchronized
-    override fun close() {
+    fun close() {
         id = null
         display?.release()
         display = null
     }
 
-    override fun run(words: Array<String>): String = Shell.run(words.toList(), RUN_MS, noLonger = true).decodeToString()
+    fun typing(): Boolean = id?.let { showsKeyboard(Shell.dump("input_method"), if (keyboardInside) it else Display.DEFAULT_DISPLAY) } ?: false
 
-    override fun touch(event: MotionEvent) {
-        id?.let { Shell.send(event, it) }
-    }
-
-    override fun key(code: Int) {
-        id?.let { Shell.press(code, 0, it, wait = false) }
-    }
-
-    override fun focus(display: Int) {
-        runCatching { Shell.focus(display) }
-    }
-
-    override fun typing(): Boolean = id?.let { showsKeyboard(Shell.dump("input_method"), it) } ?: false
-
-    override fun empty(): Boolean = id?.let { here -> runCatching { wentBack || !Shell.showsAny(here) }.getOrDefault(false) } ?: false
-
-    override fun end() {
-        close()
-        exitProcess(0)
-    }
+    fun empty(): Boolean = id?.let { here -> runCatching { wentBack || !Shell.showsAny(here) }.getOrDefault(false) } ?: false
 
     private companion object {
-        const val RUN_MS = 10_000L
         val PLAIN = listOf("PUBLIC", "OWN_CONTENT_ONLY", "SUPPORTS_TOUCH", "ROTATES_WITH_CONTENT", "DESTROY_CONTENT_ON_REMOVAL")
         val TRUSTED = PLAIN + listOf("TRUSTED", "TOUCH_FEEDBACK_DISABLED")
         val KINDS = listOf(Shell.Kind("own-focus", TRUSTED + "OWN_FOCUS"), Shell.Kind("trusted", TRUSTED), Shell.Kind("plain", PLAIN))
     }
 }
+
+private const val RUN_MS = 10_000L

@@ -248,14 +248,19 @@
     <string name="gestures_same">same as swipe down</string>
     <!-- The last gesture choice: opens a list to pick an app from -->
     <string name="gestures_app">an app…</string>
+    <string name="gestures_live_panel">an app in a panel…</string>
     <!-- Swiping right on home\'s first page, a gesture with a choice beside it -->
     <string name="gestures_swipe_right">swipe right on the first page</string>
-    <string name="live_page_off">live page: off. The app opens when you let go. Turned on, it runs inside the page: it follows your finger and stays where you left it.</string>
-    <string name="live_page_on">live page: on. The app runs inside the page. Pull the handle on the right edge, or use Home or Back, to leave it.</string>
-    <string name="live_page_starting">live page: starting…</string>
-    <string name="live_page_waiting">live page: not running. It starts by itself the next time you\'re home with Wi-Fi on. Until then the app opens when you let go.</string>
-    <string name="live_page_needs_usb">It stops when you leave Wi-Fi, unless \"USB debugging\" is on in developer options too. Some banking and work apps don\'t like that switch.</string>
-    <string name="live_page_turn_on">turn on live page</string>
-    <string name="live_page_turn_off">turn off live page</string>
+    <string name="live_page_off">live apps: off. Turned on, an app runs inside the launcher: in the page you swipe to, in a box on home or in a panel, and stays where you left it. Off, it opens the usual way.</string>
+    <string name="live_page_on">live apps: on. In a page or panel, swipe the strip along the bottom to leave. A box on home is tapped to use it, and a tap outside lets go.</string>
+    <string name="live_page_starting">live apps: starting…</string>
+    <string name="live_page_waiting">live apps: not running. They start by themselves the next time you\'re home with Wi-Fi on. Until then apps open the usual way.</string>
+    <string name="live_page_needs_usb">They stop when you leave Wi-Fi, unless \"USB debugging\" is on in developer options too. Some banking and work apps don\'t like that switch.</string>
+    <string name="live_page_turn_on">turn on live apps</string>
+    <string name="live_page_turn_off">turn off live apps</string>
     <string name="live_page_start_now">start now</string>
+    <string name="live_app_off">live apps are off. Tap to set up.</string>
+    <string name="live_app_waiting">not running yet. Tap to open the app.</string>
+    <string name="live_app_cant">this one can\'t run in here</string>
+    <string name="live_app_missing">this app isn\'t installed</string>
 </resources>

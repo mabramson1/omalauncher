@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import android.os.Build
 import dev.omalauncher.ui.settings.AppPickDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -231,10 +232,13 @@ private fun DesktopScreen(
                 .drawerSwipe(state),
         )
     }
-    val locked = runtime.terminals.locked
+    val terminals = runtime.terminals
+    val appTypes = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && runtime.liveApps()?.typing == true
+    val typing = terminals.typing && !(terminals.usingApp && !appTypes)
+    val locked = terminals.showsLock
     val side = homeSide()
     val railShown = side != null && !panelShown
-    if (side != null && railShown && !runtime.terminals.typing) {
+    if (side != null && railShown && !typing) {
         CompositionLocalProvider(LocalBackdrop provides backdrop) {
             LeftToRight {
                 SideRail(runtime, state, handlers, side, Modifier.fillMaxSize().graphicsLayer { translationX = state.barShift() * size.width }.pushedBySide(state).safePadding().lockedTaps(locked))
@@ -277,8 +281,8 @@ private fun DesktopScreen(
             }
             if (!panelShown) RemovedBar(runtime, state, Modifier.align(Alignment.BottomCenter))
         }
-        if (!railShown && !state.namingFolder && (!runtime.terminals.typing || runtime.terminals.keyboardLeaving)) {
-            Column(Modifier.graphicsLayer { if (!panelShown) translationX = state.barShift() * size.width }) {
+        if (!railShown && !state.namingFolder && (!typing || terminals.keyboardLeaving)) {
+            Column(Modifier.graphicsLayer { if (!panelShown) translationX = state.barShift() * size.width }.leaveHandle { terminals.usingApp }.leavesBox(terminals, state)) {
                 CompositionLocalProvider(LocalBackdrop provides backdrop) {
                     // Compose's focus search doesn't go between the strip and home's tiles.
                     if (LauncherStyle.recentApps && !drawerOpen) {
@@ -301,6 +305,7 @@ private fun DesktopScreen(
 
     if (!panelShown) VoiceBubble(runtime, Modifier.pushedBySide(state).safePadding())
     SidePage(runtime, state)
+    LiveKeyboard(runtime)
     HomeMenu(runtime, state)
     CompositionLocalProvider(LocalBackdrop provides backdrop) { PulledPanel(runtime, state) }
     ThemesOverlay(runtime, state)
@@ -377,6 +382,12 @@ private fun ThemesOverlay(
         AppPickDialog(runtime, onDismiss = { state.pickingSideApp = false }) {
             state.pickingSideApp = false
             runtime.gestures.swipeRight = it.key
+        }
+    }
+    state.pickingLiveApp?.let { kind ->
+        AppPickDialog(runtime, onDismiss = { state.pickingLiveApp = null }, offers = { it.runsLive }) { app ->
+            state.pickingLiveApp = null
+            runtime.addLiveApp(app, kind, state.currentPage) { state.showPage(it) }
         }
     }
     state.uninstalling?.let { (app, removal) ->

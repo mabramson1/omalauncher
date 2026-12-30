@@ -1,5 +1,7 @@
 package dev.omalauncher.ui.home
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.content.Context
@@ -470,11 +472,12 @@ fun GesturesScreen(
         (SystemShade.entries.map { it.action } + lock + listOf(GestureAction.DRAWER, GestureAction.VOICE, GestureAction.SETTINGS)).map { it to runtime.gestureLabel(it) } +
             listOf(
                 GestureAction.APP to stringResource(R.string.gestures_app),
+                GestureAction.LIVE to stringResource(R.string.gestures_live_panel),
                 GestureAction.RUN to stringResource(R.string.gestures_run_command),
                 GestureAction.ASK to stringResource(R.string.gestures_ask_agent),
             ) + panels.filterNot { it.first == WidgetEngine.DRAWER }
     OverlayPanel(stringResource(R.string.gestures_title), onDismiss, contentWidth = ReadingWidth) {
-        GestureRow(stringResource(R.string.gestures_swipe_up), panels + listOf(nothing), gestures.swipeUp) { gestures.swipeUp = it }
+        ActionRow(runtime, stringResource(R.string.gestures_swipe_up), panels + listOf(GestureAction.LIVE to stringResource(R.string.gestures_live_panel), nothing), gestures.swipeUp) { gestures.swipeUp = it }
         EditPanel(runtime, gestures.swipeUp, onAgent, onShare)
         for ((label, choice, first) in listOf(
             Triple(R.string.gestures_swipe_down, gestures::swipeDown, listOf(nothing)),
@@ -498,7 +501,7 @@ fun GesturesScreen(
                 )
             }
             EditPanel(runtime, current, onAgent, onShare)
-            if (label == R.string.gestures_swipe_right) LivePageSetting(runtime)
+            if (label == R.string.gestures_swipe_right) LiveAppsSetting(runtime)
         }
         Spacer(Modifier.height(8.dp))
         BracketAction(stringResource(R.string.gestures_store), Palette.accent, Modifier.padding(start = 6.dp), onStore)
@@ -549,15 +552,21 @@ private fun ActionRow(
     onSet: (String) -> Unit,
 ) {
     var asking by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val shown = if (choices.any { it.first == current }) choices else choices + (current to runtime.gestureLabel(current))
     GestureRow(label, shown, current) { picked ->
-        if (picked == GestureAction.APP || picked == GestureAction.RUN || picked == GestureAction.ASK) asking = picked else onSet(picked)
+        if (picked in GestureAction.ASKS) asking = picked else onSet(picked)
     }
     when (asking) {
         GestureAction.APP ->
             AppPickDialog(runtime, onDismiss = { asking = null }) {
                 asking = null
                 onSet(it.key)
+            }
+        GestureAction.LIVE ->
+            AppPickDialog(runtime, onDismiss = { asking = null }, offers = { it.runsLive }) { app ->
+                asking = null
+                scope.launch { onSet(runtime.widgets.addLivePanel(app)) }
             }
         GestureAction.RUN, GestureAction.ASK -> {
             val run = asking == GestureAction.RUN

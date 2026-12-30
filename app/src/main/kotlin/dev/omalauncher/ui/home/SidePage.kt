@@ -1,38 +1,30 @@
 package dev.omalauncher.ui.home
 
-import android.content.ComponentName
+import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Rect
-import android.graphics.SurfaceTexture
 import android.os.Build
 import android.view.MotionEvent
-import android.view.TextureView
 import android.view.VelocityTracker
 import android.view.ViewConfiguration
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.DisposableEffect
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
@@ -43,21 +35,17 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.omalauncher.Runtime
 import dev.omalauncher.apps.AppHit
 import dev.omalauncher.apps.appOf
-import dev.omalauncher.apps.icons
 import dev.omalauncher.apps.open
-import dev.omalauncher.page.LivePage
+import dev.omalauncher.page.LiveApps
+import dev.omalauncher.page.LiveScreen
 import dev.omalauncher.page.PageTouch
 import dev.omalauncher.page.PageTouch.Goes
 import dev.omalauncher.theme.Palette
-import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.TextSize
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.snapshotFlow
 import kotlin.math.abs
@@ -75,7 +63,7 @@ internal fun sideOpens(
         else -> progress > if (fromOpen) 0.7f else 0.3f
     }
 
-private const val FLUNG = 800f
+internal const val FLUNG = 800f
 
 internal class SideSwipe(
     private val atFirstPage: () -> Boolean,
@@ -180,8 +168,6 @@ internal fun Runtime.swipesRight(): Boolean =
         else -> true
     }
 
-private val AppHit.runsLive get() = this is AppHit.Android && app.profile == null
-
 @Composable
 internal fun Modifier.sideSwipe(
     runtime: Runtime,
@@ -222,13 +208,14 @@ internal fun SidePage(
     val app = runtime.sideApp() ?: return
     val out by remember(state) { derivedStateOf { state.side.value > 0f } }
     val component = (app as? AppHit.Android)?.app?.component
-    val live = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && component != null && app.runsLive) runtime.livePage()?.takeIf { it.ready && it.refused != component } else null
+    val apps = runtime.liveApps()?.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && it.ready && app.runsLive }
+    val screen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && apps != null && component != null) sideScreen(apps, component.packageName).takeIf { it.refused != component } else null
     BackHandler(enabled = out) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && live != null && !live.covered) live.back() else state.closeSide()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && screen != null && !screen.covered) screen.back() else state.closeSide()
     }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && live != null && component != null) KeptLive(live, component, out, state)
-    LaunchedEffect(app.key, live == null) {
-        if (live != null) return@LaunchedEffect
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && apps != null && screen != null && component != null) KeepsLive(apps, screen, component, out) { state.closeSide() }
+    LaunchedEffect(app.key, screen == null) {
+        if (screen != null) return@LaunchedEffect
         while (true) {
             snapshotFlow { state.side.value >= 1f }.first { it }
             if (app is AppHit.Android) runtime.openFaded(app) else app.open(runtime)
@@ -237,7 +224,7 @@ internal fun SidePage(
             snapshotFlow { state.side.value < 1f }.first { it }
         }
     }
-    Box(
+    Column(
         Modifier
             .placedWhile { out }
             .fillMaxSize()
@@ -247,89 +234,64 @@ internal fun SidePage(
             .clickable(interactionSource = null, indication = null) {}
             .safePadding(),
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && live != null) Live(live, state, leavesAnywhere = component?.packageName == GOOGLE_APP)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || live == null || live.covered) Cover(runtime, app)
-        if (live != null) Box(Modifier.align(Alignment.CenterEnd).padding(end = 3.dp).size(4.dp, 56.dp).background(Palette.muted.copy(alpha = 0.6f), RoundedCornerShape(2.dp)))
+        Box(Modifier.weight(1f)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && screen != null) SideLive(screen, state, leavesAnywhere = component?.packageName == GOOGLE_APP)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || screen == null || screen.covered) AppCover(runtime, app)
+        }
+        if (screen != null) LeaveStrip(Modifier.movesSide(state))
     }
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun KeptLive(
-    page: LivePage,
-    app: ComponentName,
-    out: Boolean,
-    state: LauncherState,
-) {
-    LaunchedEffect(page, app, out) { if (out) page.show(app) else page.hide() }
-    LaunchedEffect(page) { snapshotFlow { page.left }.drop(1).collect { state.closeSide() } }
-    val activity = LocalActivity.current
-    val typing = page.typing
-    DisposableEffect(activity, typing) {
-        if (typing) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
-        onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) }
-    }
+private fun sideScreen(
+    apps: LiveApps,
+    pkg: String,
+): LiveScreen {
+    val screen = remember(apps) { apps.screen(pkg, keyboardInside = true) }
+    DisposableEffect(screen) { onDispose { apps.done(screen) } }
+    return screen
 }
 
 @Composable
-private fun Cover(
-    runtime: Runtime,
-    app: AppHit,
-) {
-    Column(
-        Modifier.fillMaxSize().background(Palette.background),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-    ) {
-        app.icons(runtime).first?.let { Image(it, null, Modifier.size(88.dp)) }
-        BasicText(app.label, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
-    }
+private fun Modifier.movesSide(state: LauncherState): Modifier {
+    val view = LocalView.current
+    return draggable(
+        orientation = Orientation.Horizontal,
+        state = rememberDraggableState { dx -> state.sideBy(dx / view.width.coerceAtLeast(1)) },
+        onDragStarted = { state.startSide() },
+        onDragStopped = { velocity -> state.settleSide(velocity) },
+    )
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun Live(
-    page: LivePage,
+private fun SideLive(
+    screen: LiveScreen,
     state: LauncherState,
     leavesAnywhere: Boolean,
 ) = AndroidView(
-    factory = { PageView(it, page, state) },
+    factory = { SideView(it, screen, state) },
     modifier = Modifier.fillMaxSize(),
     update = { it.leavesAnywhere(leavesAnywhere) },
 )
 
+@SuppressLint("ViewConstructor")
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private class PageView(
+private class SideView(
     context: Context,
-    private val page: LivePage,
+    screen: LiveScreen,
     private val state: LauncherState,
-) : TextureView(context),
-    TextureView.SurfaceTextureListener {
-    private val dp = resources.displayMetrics.density
-    private val touch = PageTouch(ViewConfiguration.get(context).scaledTouchSlop.toFloat(), HANDLE_WIDTH * dp, HANDLE_HEIGHT * dp)
+) : LiveView(context, screen) {
+    private val touch = PageTouch(ViewConfiguration.get(context).scaledTouchSlop.toFloat())
     private var speed: VelocityTracker? = null
     private var lastX = 0f
-
-    init {
-        surfaceTextureListener = this
-        setSurfaceTexture(page.texture)
-    }
 
     fun leavesAnywhere(yes: Boolean) {
         touch.anywhere = yes
     }
 
-    override fun onSizeChanged(
-        w: Int,
-        h: Int,
-        oldw: Int,
-        oldh: Int,
-    ) {
-        super.onSizeChanged(w, h, oldw, oldh)
-        page.sized(w, h)
-        systemGestureExclusionRects = listOf(Rect((w - HANDLE_WIDTH * dp).toInt(), ((h - HANDLE_HEIGHT * dp) / 2).toInt(), w, ((h + HANDLE_HEIGHT * dp) / 2).toInt()))
-    }
-
+    @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val goes =
             when (event.actionMasked) {
@@ -337,7 +299,7 @@ private class PageView(
                     speed?.recycle()
                     speed = VelocityTracker.obtain()
                     lastX = event.rawX
-                    touch.down(event.x, event.y, width, height).also { if (it == Goes.Page) state.startSide() }
+                    touch.down(event.x, event.y)
                 }
                 MotionEvent.ACTION_POINTER_DOWN -> {
                     touch.anotherFinger()
@@ -372,42 +334,6 @@ private class PageView(
         raw.offsetLocation(event.rawX - event.x, event.rawY - event.y)
         speed?.addMovement(raw)
         raw.recycle()
-    }
-
-    private fun forward(
-        event: MotionEvent,
-        action: Int = event.action,
-    ) {
-        val count = event.pointerCount
-        val fingers = Array(count) { i -> MotionEvent.PointerProperties().also { event.getPointerProperties(i, it) } }
-        val places = Array(count) { i -> MotionEvent.PointerCoords().also { event.getPointerCoords(i, it) } }
-        val plain = MotionEvent.obtain(event.downTime, event.eventTime, action, count, fingers, places, event.metaState, event.buttonState, 1f, 1f, 0, 0, event.source, 0)
-        page.touch(plain)
-        plain.recycle()
-    }
-
-    override fun onSurfaceTextureAvailable(
-        made: SurfaceTexture,
-        width: Int,
-        height: Int,
-    ) {
-        if (made !== page.texture) setSurfaceTexture(page.texture)
-        page.sized(width, height)
-    }
-
-    override fun onSurfaceTextureSizeChanged(
-        texture: SurfaceTexture,
-        width: Int,
-        height: Int,
-    ) = page.sized(width, height)
-
-    override fun onSurfaceTextureDestroyed(gone: SurfaceTexture): Boolean = gone !== page.texture
-
-    override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {}
-
-    private companion object {
-        const val HANDLE_WIDTH = 28f
-        const val HANDLE_HEIGHT = 190f
     }
 }
 

@@ -1,5 +1,8 @@
 package dev.omalauncher.ui.home
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import dev.omalauncher.widgets.LIVE_PREFIX
 import dev.omalauncher.system.HomeSchedule
 import java.time.LocalDateTime
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -216,6 +219,7 @@ fun HomeScreen(
                 "linux" -> state.show(SettingsPage.Linux)
                 "drawer" -> state.open()
                 "settings" -> state.show()
+                LIVE_APPS -> state.show(SettingsPage.Gestures)
                 "lock" -> if (runtime.gestures.canLock && !ScreenAgent.lock()) state.show(SettingsPage.Permissions)
                 "notifications", "quick-settings" -> SystemShade.forAction(action)?.let { runtime.openSystemShade(it, state) }
                 else ->
@@ -232,7 +236,11 @@ fun HomeScreen(
     LaunchedEffect(state.editing) { if (state.editing != null) engine.forgetRemoved() }
     DisposableEffect(state) {
         state.onRemovalUndone = { showPage = it }
-        onDispose { state.onRemovalUndone = {} }
+        state.showPage = { showPage = it }
+        onDispose {
+            state.onRemovalUndone = {}
+            state.showPage = {}
+        }
     }
     var shownPer by remember { mutableIntStateOf(per) }
     LaunchedEffect(per) {
@@ -313,6 +321,16 @@ fun HomeScreen(
         }
     }
     OnPage(pager) { terminals.deactivate() }
+    val leavesFace = remember(terminals, state) { Leaves(Modifier.leavesBox(terminals, state), now = {}) }
+    val turning = rememberCoroutineScope()
+    DisposableEffect(state, pager) {
+        state.pages =
+            Pages(
+                by = { pager.dispatchRawDelta(-it) },
+                settle = { velocity -> turning.launch { pager.animateScrollToPage(pageAfter(pager.currentPage + pager.currentPageOffsetFraction, velocity, pager.pageCount)) } },
+            )
+        onDispose { state.pages = null }
+    }
     val typing = terminals.active != null
     LaunchedEffect(typing) { if (!typing) terminals.keyboard?.hide() }
     DisposableEffect(state) {
@@ -392,7 +410,7 @@ fun HomeScreen(
             onRelease = { if (terminals.keyboard === it) terminals.keyboard = null },
             modifier = Modifier.size(1.dp),
         )
-    CompositionLocalProvider(LocalHomeTiles provides terminals) {
+    CompositionLocalProvider(LocalHomeTiles provides terminals, LocalLeaves provides leavesFace) {
     Column(
         Modifier
             .fillMaxSize()
@@ -496,7 +514,11 @@ fun HomeScreen(
                         val spec = if (subject is WidgetItem) subject.spec else (subject as? Shortcut)?.owl?.let(engine.specs::app)
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
                         if (spec != null && recognizer.value && runtime.voice.voiceAgents.isNotEmpty()) VoiceEditAction { editByVoice(spec) }
-                        if (spec != null && !engine.isAgentWidget(spec)) {
+                        if (spec?.program?.liveApp == true) {
+                            EditAction(stringResource(R.string.home_live_smaller)) { engine.zoomLiveApp(spec, up = false) }
+                            EditAction(stringResource(R.string.home_live_bigger)) { engine.zoomLiveApp(spec, up = true) }
+                        }
+                        if (spec != null && !engine.isAgentWidget(spec) && !spec.file.name.startsWith(LIVE_PREFIX)) {
                             EditAction(stringResource(R.string.home_share)) {
                                 state.editing = null
                                 state.sharing = spec
@@ -580,7 +602,7 @@ fun HomeScreen(
     }
 
     // Over the pages, so a widget that covers the tile area can't cover the way out.
-    if (terminals.locked) {
+    if (terminals.showsLock) {
         LockCue(
             face = faceShowing,
             onUnlock = terminals::unlock,

@@ -1000,7 +1000,7 @@ private fun TiledPage(
                     return when {
                         above >= grid.pad.top -> IntOffset(r.left.coerceAtMost(pageWidth - grid.pad.right - size.width).coerceAtLeast(grid.pad.left), above)
                         below + size.height <= grid.height - grid.pad.bottom + grid.gap -> IntOffset(r.left.coerceAtMost(pageWidth - grid.pad.right - size.width).coerceAtLeast(grid.pad.left), below)
-                        else -> IntOffset(r.center.x - size.width / 2, r.top + inset)
+                        else -> IntOffset((r.center.x - size.width / 2).coerceAtMost(pageWidth - grid.pad.right - size.width).coerceAtLeast(grid.pad.left), r.top + inset)
                     }
                 }
                 DisposableEffect(Unit) { onDispose { arrange.bar = null } }

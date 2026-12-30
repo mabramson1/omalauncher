@@ -61,6 +61,7 @@ class WidgetPreviews(
             when {
                 program.terminal -> "Terminal tiles aren't previewed"
                 program.browser -> "Browser tiles aren't previewed"
+                program.liveApp -> "live apps aren't previewed"
                 engine.waitsForLinux(spec) -> "it needs Linux, which isn't installed"
                 !engine.missing[name].isNullOrEmpty() -> "it needs ${engine.missing[name]!!.joinToString(" ")}; install with pacman -S --needed"
                 engine.instance(spec) == null -> "it isn't running"

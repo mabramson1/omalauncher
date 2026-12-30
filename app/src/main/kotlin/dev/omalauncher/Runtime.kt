@@ -1,7 +1,12 @@
 package dev.omalauncher
 
+import dev.omalauncher.widgets.render.TileApp
+import dev.omalauncher.ui.home.EmbeddedApp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.apps.AppHit
-import dev.omalauncher.page.LivePage
+import dev.omalauncher.page.LiveApps
 import dev.omalauncher.linux.launcherBinds
 import dev.omalauncher.ui.WaylandKeys
 import android.app.ActivityManager
@@ -300,25 +305,48 @@ class Runtime(
 
     val background: Background? by backgroundHolder
 
-    private var page by mutableStateOf<LivePage?>(null)
+    private var live by mutableStateOf<LiveApps?>(null)
 
-    fun livePage(): LivePage? = page
+    private var homeShows = false
+
+    fun liveApps(): LiveApps? = live
 
     @MainThread
-    fun makeLivePage(): LivePage? {
-        if (page == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) page = background?.let { LivePage(context, scope, it.door) { log -> skydive.addToLog(log) } }
-        return page
+    fun makeLiveApps(): LiveApps? {
+        if (live == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live = background?.let { LiveApps(context, scope, it.door, homeShows) { log -> skydive.addToLog(log) } }
+        return live
     }
 
     @MainThread
     fun homeShown() {
+        homeShows = true
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        (page ?: if (LivePage.wantedIn(context)) makeLivePage() else null)?.atHome()
+        (live ?: if (LiveApps.wantedIn(context)) makeLiveApps() else null)?.homeShown()
     }
 
     @MainThread
     fun homeGone() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) page?.hide()
+        homeShows = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live?.homeGone()
+    }
+
+    internal fun liveTile(
+        app: String,
+        keyboardInside: Boolean,
+    ): TileApp? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) EmbeddedApp(this, app, keyboardInside) else null
+
+    internal fun addLiveApp(
+        app: AppHit,
+        kind: OwlKind,
+        page: Int,
+        added: (page: Int) -> Unit,
+    ) {
+        makeLiveApps()
+        scope.launch {
+            val on = widgets.addLiveApp(app, kind, page)
+            withTimeoutOrNull(ADDED_MS) { snapshotFlow { on in widgets.pages }.first { it } } ?: return@launch
+            added(on)
+        }
     }
 
     internal fun openFaded(hit: AppHit.Android) {
@@ -328,7 +356,7 @@ class Runtime(
 
     private fun comesFromBehind(pkg: String): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
-        if (page?.givesUp(pkg) == true) return true
+        if (live?.givesUp(pkg) == true) return true
         val hidden = backgroundHolder.takeIf { it.isInitialized() }?.value?.takeIf { it.holds(pkg) } ?: return false
         hidden.takeOver()
         return true
@@ -1257,6 +1285,7 @@ class Runtime(
     companion object {
         private const val TAG = "runtime"
         private const val VOICE_LIVE = "voice"
+        private const val ADDED_MS = 20_000L
         private const val STEP_SHOWN_MS = 30_000L
         private const val LOOK_AGAIN_MS = 1_500L
         private const val SCREEN_FRAME_MS = 1_000L

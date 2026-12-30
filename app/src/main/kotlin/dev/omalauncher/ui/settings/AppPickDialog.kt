@@ -38,11 +38,12 @@ import java.text.Collator
 internal fun AppPickDialog(
     runtime: Runtime,
     onDismiss: () -> Unit,
+    offers: (AppHit) -> Boolean = { true },
     onPick: (AppHit) -> Unit,
 ) = DialogFrame(onDismiss) {
     var query by remember { mutableStateOf("") }
     val apps = allApps(runtime)
-    val sorted = remember(apps) { apps.distinctBy { it.key }.sortedWith(compareBy(Collator.getInstance()) { it.label }) }
+    val sorted = remember(apps) { apps.filter(offers).distinctBy { it.key }.sortedWith(compareBy(Collator.getInstance()) { it.label }) }
     val found = remember(sorted, query) { sorted.filter { (it.alias ?: it.label).contains(query.trim(), ignoreCase = true) } }
     PanelSearchField(query, { query = it }, stringResource(R.string.files_search), onSearch = { found.firstOrNull()?.let(onPick) }, autoCorrect = false)
     LazyColumn(Modifier.fillMaxWidth().height(360.dp)) {

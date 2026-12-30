@@ -1,5 +1,6 @@
 package dev.omalauncher.widgets
 
+import dev.omalauncher.widgets.render.TileApp
 import dev.omalauncher.system.AssistantGrants
 import dev.omalauncher.system.clipboardText
 import dev.omalauncher.system.copyText
@@ -348,6 +349,11 @@ class WidgetServices(
         js: Boolean,
         zoom: Double,
     ) = EmbeddedBrowser(runtime.terminals, url, js, zoom)
+
+    override fun liveApp(
+        app: String,
+        keyboardInside: Boolean,
+    ): TileApp? = runtime.liveTile(app, keyboardInside)
 
     // Resolved again for every read, so a folder swapped for a link out of Linux isn't followed.
     override fun fileUpdates(path: String) = watchFile { guestFile(path) }

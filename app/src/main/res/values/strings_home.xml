@@ -87,6 +87,11 @@
     <string name="home_news_minutes">min</string>
     <string name="home_news_seconds">sec</string>
     <string name="home_add_android_widget">add android widget</string>
+    <string name="home_add_live_app">add a live app</string>
+    <string name="home_live_box">in a box</string>
+    <string name="home_live_page">on a page of its own</string>
+    <string name="home_live_smaller">A−</string>
+    <string name="home_live_bigger">A+</string>
     <!-- Home\'s menu: picks the app that swiping right on the first page brings in; %1$s is the one picked now -->
     <string name="home_swipe_page">swipe page: %1$s</string>
     <string name="home_android_widgets_title">android widgets</string>

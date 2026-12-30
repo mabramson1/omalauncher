@@ -313,7 +313,7 @@ class Style(
             Setting.Text(
                 "gestures.swipe-right",
                 "app:com.google.android.googlequicksearchbox",
-                "What swiping right on home's first page brings in: an app (its key, or \"app:<package>\") as a page of its own that follows the finger, by default the Google app with its Discover feed, or anything else swipe-down takes. With live page on in settings › gestures the app runs inside that page.",
+                "What swiping right on home's first page brings in: an app (its key, or \"app:<package>\") as a page of its own that follows the finger, by default the Google app with its Discover feed, or anything else swipe-down takes. With live apps on in settings › gestures the app runs inside that page.",
             )
         val DOUBLE_TAP = Setting.Text("gestures.double-tap", "none", "What a double tap on home does where no tile or face takes the taps: $GESTURE_ACTIONS")
         val TWO_FINGER_UP = Setting.Text("gestures.two-finger-up", "none", "What swiping up with two fingers on home does: $GESTURE_ACTIONS")
