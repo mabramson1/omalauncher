@@ -29,6 +29,10 @@ sealed interface Quick {
         val on: Boolean,
     ) : Quick
 
+    data class LowEnergy(
+        val on: Boolean,
+    ) : Quick
+
     data class Open(
         val name: String,
     ) : Quick
@@ -69,7 +73,7 @@ sealed interface Quick {
     val settlesMs: Long?
         get() =
             when (this) {
-                is Torch, is Volume, is Quiet, is Fact -> 450
+                is Torch, is Volume, is Quiet, is LowEnergy, is Fact -> 450
                 is Media -> if (named) 450 else 700
                 is Timer, is Alarm -> 900
                 is Go, is Scroll -> 600
@@ -84,7 +88,7 @@ sealed interface Quick {
         ): Quick? {
             val t = plain(said)
             if (t.isEmpty() || t.length > MOST) return null
-            return torch(t) ?: volume(t) ?: media(t) ?: timer(t) ?: alarm(t, now) ?: quiet(t) ?: fact(t) ?: agenda(t) ?: texts(t) ?: screen(t, said)
+            return torch(t) ?: volume(t) ?: media(t) ?: timer(t) ?: alarm(t, now) ?: quiet(t) ?: lowEnergy(t) ?: fact(t) ?: agenda(t) ?: texts(t) ?: screen(t, said)
         }
 
         private fun screen(
@@ -169,6 +173,8 @@ sealed interface Quick {
 
         private fun quiet(t: String): Quick? = DND.matchEntire(t)?.let { m -> Quiet((m.groupValues[1] + m.groupValues[2]) !in setOf("off", "disable", "turn off")) }
 
+        private fun lowEnergy(t: String): Quick? = LOW_ENERGY.matchEntire(t)?.let { m -> LowEnergy(m.groupValues.drop(1).none { it in OFF_WORDS }) }
+
         private fun fact(t: String): Quick? = FACTS.entries.firstOrNull { it.value.matches(t) }?.key
 
         private fun agenda(t: String): Quick? =
@@ -227,6 +233,9 @@ sealed interface Quick {
         private val AFTER = Regex("\\s+(please|for me|thanks|thank you|now|right now)$")
 
         private const val LAMP = "(?:the |my )?(?:flashlight|flash light|torch)"
+        private const val LOW = "(?:the )?low energy(?: voice)?(?: mode)?"
+        private val OFF_WORDS = setOf("off", "leave", "exit", "end", "stop", "disable")
+        private val LOW_ENERGY = Regex("(?:turn|switch|put) (on|off) $LOW|(?:turn |switch |put )?$LOW(?: (on|off))?|(use|start|enter|enable|leave|exit|end|stop|disable|go (?:in|on)?to|switch to) $LOW")
         private val TORCH = Regex("(?:turn|switch|put) (on|off) $LAMP|(?:turn|switch|put) $LAMP (on|off)|$LAMP(?: (on|off))?")
         private const val SOUND = "(?:the |my )?(?:volume|sound|music|phone|media volume)"
         private val LOUDER = Regex("(?:make it )?(?:a (?:bit|little) )?louder|(?:turn|crank) (?:it|$SOUND) up(?: a (?:bit|little))?|turn up $SOUND(?: a (?:bit|little))?|volume up|(?:raise|increase) $SOUND")

@@ -100,6 +100,7 @@ class Skydive(
     private val aloud: Aloud? = null,
     private val done: (HandOver) -> Unit = {},
     private val behind: () -> Behind? = { null },
+    private val lowEnergy: () -> Boolean = { false },
     private val quick: suspend (Quick) -> Quick.Done? = { null },
 ) {
     enum class Answers { Oma, Auto, Skydive }
@@ -2126,8 +2127,9 @@ class Skydive(
         if (!rest && paused) audio.settle()
         paused = rest
         val now = SystemClock.uptimeMillis()
-        if (now - lastActive > IDLE_MS && calls.isEmpty() && review == null && sent == null) {
-            fail(context.getString(R.string.skydive_idle))
+        val low = lowEnergy()
+        if (now - lastActive > (if (low) LOW_ENERGY_IDLE_MS else IDLE_MS) && calls.isEmpty() && review == null && sent == null) {
+            fail(context.getString(if (low) R.string.skydive_idle_low_energy else R.string.skydive_idle))
             return false
         }
         if (!paused) {
@@ -2267,6 +2269,7 @@ class Skydive(
         private const val NUDGE_WAIT_MS = 15_000L
         private const val NUDGE_STEP_MS = 150L
         private const val IDLE_MS = 2 * 60_000L
+        private const val LOW_ENERGY_IDLE_MS = 30_000L
         private const val SAVE_TICKS = 30
         private const val SLID = "slid"
         private const val NOT_FOUND = "not found"

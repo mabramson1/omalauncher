@@ -213,6 +213,8 @@ class SkydiveSessionTest {
 
     private fun prompt(o: JSONObject) = o.getJSONArray("input").getJSONObject(0).getString("text")
 
+    @Volatile private var low = false
+
     private val sky: Skydive by lazy {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(1))
@@ -224,7 +226,7 @@ class SkydiveSessionTest {
                         sky.askFor(app.label, { reply.complete(it) }) { if (reply.await()) ScreenAnswer.Yes else ScreenAnswer.No }
                     }
                 }, save = { _, _ -> null }, swift = true, sleep = {})
-        Skydive(app, scope, { commands }, oma = { agent }, handOver = { handed += it }, aloud = mouth, done = { told += it }, behind = { hidden }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" }, web = { URI("http://127.0.0.1:${model.address.port}/").toURL().openConnection() as HttpURLConnection })
+        Skydive(app, scope, { commands }, oma = { agent }, handOver = { handed += it }, aloud = mouth, done = { told += it }, behind = { hidden }, lowEnergy = { low }, control = { screen }, key = { "k" }, url = { "ws://127.0.0.1:${server.localPort}/" }, web = { URI("http://127.0.0.1:${model.address.port}/").toURL().openConnection() as HttpURLConnection })
     }
 
     private fun wait(what: String, ms: Int = 20_000, until: () -> Boolean) {
@@ -252,6 +254,26 @@ class SkydiveSessionTest {
         talks[n - 1].ready()
         wait("ready $n") { sky.state == Skydive.State.Listening }
         return talks[n - 1]
+    }
+
+    @Test fun aQuietTalkEndsAfterHalfAMinuteInLowEnergyMode() {
+        low = true
+        assertTrue(sky.start())
+        up()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(35))
+        wait("it ends by itself") { sky.state == Skydive.State.Off }
+        assertEquals(app.getString(R.string.skydive_idle_low_energy), sky.error)
+    }
+
+    @Test fun aQuietTalkGoesOnForTwoMinutesOtherwise() {
+        assertTrue(sky.start())
+        up()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(35))
+        pass(300)
+        assertTrue(sky.state != Skydive.State.Off)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(100))
+        wait("it ends by itself") { sky.state == Skydive.State.Off }
+        assertEquals(app.getString(R.string.skydive_idle), sky.error)
     }
 
     @After fun end() {

@@ -97,7 +97,7 @@ internal fun VideoPanel(
                 val text = if (onCamera) R.string.voice_video_no_camera else R.string.voice_video_screen_note
                 BasicText(stringResource(text), Modifier.padding(16.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
             }
-            if (session.orb(Orb.Watch)) {
+            if (session.does(Orb.Watch)) {
                 BasicText("● " + stringResource(R.string.voice_video_watching), Modifier.align(Alignment.TopStart).padding(8.dp), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
             }
         }

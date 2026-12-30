@@ -317,7 +317,7 @@ class FloatingBubble(
     private fun warm() {
         val h = host() ?: return
         val voice = h.voice
-        if (!voice.talkHere || !voice.orb(Orb.Warm) || voice.busy || voice.typing) return
+        if (!voice.talkHere || !voice.does(Orb.Warm) || voice.busy || voice.typing) return
         if (voice.phase == VoiceSession.Phase.Off) voice.wakeHere()
         if (voice.orb(Orb.Screen) && speech?.listening != true) h.lookForVoice()
     }
@@ -411,7 +411,7 @@ class FloatingBubble(
             }
         }
         LaunchedEffect(voice) {
-            snapshotFlow { speaker.speaking && !skydiving(h) && !voice.apart && voice.talkHere && voice.orb(Orb.BargeIn) && !speech.listening && !voice.typing }.collect { on ->
+            snapshotFlow { speaker.speaking && !skydiving(h) && !voice.apart && voice.talkHere && voice.does(Orb.BargeIn) && !speech.listening && !voice.typing }.collect { on ->
                 if (on) {
                     barge.start { lead ->
                         voice.listenFirst()
@@ -436,7 +436,7 @@ class FloatingBubble(
                     return@collect
                 }
                 if (finished && voice.orb(Orb.Brief)) orb.haptic(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CONTEXT_CLICK)
-                if ((finished || asked) && voice.orb(Orb.FollowUp)) pending = true
+                if ((finished || asked) && voice.does(Orb.FollowUp)) pending = true
                 if (pending && !speaking) {
                     pending = false
                     followUp(voice, speech)

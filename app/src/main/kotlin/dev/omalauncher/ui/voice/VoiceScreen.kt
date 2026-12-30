@@ -194,11 +194,11 @@ fun VoiceScreen(
     }
     val barge = remember { BargeIn(context.applicationContext) }
     DisposableEffect(Unit) { onDispose { barge.stop() } }
-    LaunchedEffect(session, shown, canHear) {
+    LaunchedEffect(session, shown, canHear, session.orb(Orb.LowEnergy)) {
         if (!shown || !canHear) return@LaunchedEffect
         var answered = session.transcript.count { it.who == "agent" }
         snapshotFlow { Triple(session.busy || session.approvals.isNotEmpty(), speaker.speaking, speech.listening) }.collectLatest { (busy, speaking, listening) ->
-            if (speaking && !listening && skydive.state == Skydive.State.Off && !session.apart && !session.typing && session.orb(Orb.BargeIn)) {
+            if (speaking && !listening && skydive.state == Skydive.State.Off && !session.apart && !session.typing && session.does(Orb.BargeIn)) {
                 barge.start { lead -> if (speaker.speaking && !speech.listening) handsFree(lead) else lead.drop() }
             } else {
                 barge.stop()
@@ -206,7 +206,7 @@ fun VoiceScreen(
             val now = session.transcript.count { it.who == "agent" }
             if (busy || speaking || listening || now <= answered) return@collectLatest
             answered = now
-            if (!session.orb(Orb.Conversation) || session.typing || session.agent == null) return@collectLatest
+            if (!session.does(Orb.Conversation) || session.typing || session.agent == null) return@collectLatest
             delay(AGAIN_DELAY_MS)
             if (!session.busy && !speaker.speaking && !speech.listening) again(null)
         }
@@ -284,6 +284,7 @@ fun VoiceScreen(
                 }
             }
         }
+        if (session.orb(Orb.LowEnergy)) Chip("● " + stringResource(R.string.voice_low_energy_chip), Palette.green) { host.useLowEnergy(false) }
         if (ScreenAgent.declared(context) && !ScreenAgent.on) Chip("○ " + stringResource(R.string.voice_screen), Palette.accent) { runCatching { context.startActivity(ScreenAgent.settings()) } }
         if (session.orb(Orb.Video) && !session.feed.live && !(session.orb(Orb.Skydive) && skydive.hasKey)) Chip("○ " + stringResource(R.string.voice_video_button), Palette.muted) { session.videoOn(true) }
         Chip((if (session.approveAll) "● " else "○ ") + stringResource(R.string.voice_allow_all), if (session.approveAll) yellow else Palette.muted) { session.approveEverything(!session.approveAll) }

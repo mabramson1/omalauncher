@@ -276,6 +276,7 @@ class Runtime(
                 aloud = skydiveAloud,
                 done = { voice.learnsWhatWasDone(it) },
                 behind = { background },
+                lowEnergy = { voice.orb(Orb.LowEnergy) },
             ) { quickPhone.does(it) }
         }
 
@@ -310,7 +311,7 @@ class Runtime(
 
     val readAloud: ReadAloud by lazy { ReadAloud(context, scope, { voice }, speaker, headphones, { widgets.services.notifications }) { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off } }
 
-    internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar, { bell }) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
+    internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar, { bell }, ::useLowEnergy) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
 
     val skydive: Skydive by skydiveHolder
 
@@ -394,6 +395,12 @@ class Runtime(
             voice.woken = null
             lead.drop()
         }
+    }
+
+    @MainThread
+    fun useLowEnergy(on: Boolean) {
+        voice.useOrb(Orb.LowEnergy, on)
+        WakeWordService.sync(context)
     }
 
     fun stopEverything() {

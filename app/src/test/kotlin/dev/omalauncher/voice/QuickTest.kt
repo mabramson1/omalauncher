@@ -7,6 +7,13 @@ import org.junit.Test
 import java.time.LocalTime
 
 class QuickTest {
+    @Test fun lowEnergyIsTurnedOnAndOffByVoice() {
+        val noon = LocalTime.NOON
+        for (said in listOf("low energy mode on", "Turn on low energy mode.", "low energy", "go to low energy mode", "switch to low energy", "turn low energy mode on", "enable low energy voice mode")) assertEquals(said, Quick.LowEnergy(true), Quick.read(said, noon))
+        for (said in listOf("low energy mode off", "turn off low energy mode", "leave low energy mode", "turn low energy off", "stop low energy mode")) assertEquals(said, Quick.LowEnergy(false), Quick.read(said, noon))
+        for (said in listOf("I have low energy today", "low power mode on", "what is low energy mode")) assertNull(said, Quick.read(said, noon) as? Quick.LowEnergy)
+    }
+
     private val evening = LocalTime.of(21, 0)
 
     private fun read(

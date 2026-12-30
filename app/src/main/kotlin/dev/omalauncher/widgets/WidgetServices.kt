@@ -633,6 +633,7 @@ class WidgetServices(
             else -> {
                 val o = Orb.entries.firstOrNull { it.word == word } ?: return
                 val on = (second as? Bool)?.v ?: !voice.orb(o)
+                if (o == Orb.LowEnergy) return runtime.useLowEnergy(on)
                 voice.useOrb(o, on)
                 if (o == Orb.WakeWord) {
                     if (on && !WakeWordModel.files.downloaded(context) && !WakeWordModel.files.downloading) WakeWordModel.files.download(context)

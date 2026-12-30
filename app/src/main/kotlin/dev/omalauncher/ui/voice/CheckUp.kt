@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.omalauncher.App
 import dev.omalauncher.BuildConfig
 import dev.omalauncher.R
 import dev.omalauncher.ScreenAgent
@@ -263,6 +264,7 @@ private fun wakeWord(session: VoiceSession): Finding {
     val status = WakeWordService.status
     return when {
         files.downloading -> Finding(name, Health.Could, stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)))
+        session.orb(Orb.WakeWord) && session.orb(Orb.LowEnergy) -> Finding(name, Health.Could, stringResource(R.string.voice_low_energy_resting), stringResource(R.string.check_turn_off)) { (context.applicationContext as App).runtime.useLowEnergy(false) }
         !session.orb(Orb.WakeWord) ->
             Finding(name, Health.Could, stringResource(R.string.check_wake_off, session.wakePhrase.said), stringResource(R.string.check_turn_on)) {
                 session.useOrb(Orb.WakeWord, true)

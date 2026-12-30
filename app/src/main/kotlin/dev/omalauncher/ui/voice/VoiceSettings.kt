@@ -141,6 +141,10 @@ internal fun VoiceSettings(
         BasicText(stringResource(R.string.voice_voice), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
         Column(Modifier.heightIn(max = (configuration.screenHeightDp * SCROLL_PART).dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CheckUp(session, speaker, skydive)
+            Setting(stringResource(R.string.voice_low_energy)) {
+                Row { OnOff(session.orb(Orb.LowEnergy), host::useLowEnergy) }
+                BasicText(stringResource(R.string.voice_low_energy_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            }
             if (skydive != null && ScreenAgent.declared(context)) {
                 Section(stringResource(R.string.voice_section_skydive), open = true) {
                     OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
@@ -489,7 +493,7 @@ private fun WakeWordSetting(session: VoiceSession) {
                 }
             }
             if (on) {
-                WakeWordTry(session.wakePhrase.said)
+                if (session.orb(Orb.LowEnergy)) Note(stringResource(R.string.voice_low_energy_resting), Palette.named("yellow") ?: Palette.accent) else WakeWordTry(session.wakePhrase.said)
                 PhrasePicker(session)
                 if (downloaded && context.hasPermission(Manifest.permission.RECORD_AUDIO)) {
                     WakeVoiceSetting(session.wakePhrase.word, R.string.voice_teach_hint, R.string.voice_teach_known)

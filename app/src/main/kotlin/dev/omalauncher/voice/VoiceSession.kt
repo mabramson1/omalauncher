@@ -366,6 +366,8 @@ class VoiceSession(
 
     fun orb(o: Orb): Boolean = orbs.getValue(o).value
 
+    fun does(o: Orb): Boolean = Orb.does(o, ::orb)
+
     internal var wakePhrase by mutableStateOf(WakeWordModel.phrase(more?.optString("wakePhrase"), more?.optString("wakeWords")))
         private set
 
@@ -490,7 +492,8 @@ class VoiceSession(
         orbs.getValue(o).value = on
         saveSettings()
         if (o == Orb.Fast && link?.fast != on && !busy && process != null) stopAgent()
-        if (o == Orb.Watch || o == Orb.Video) watch()
+        if (o == Orb.Watch || o == Orb.Video || o == Orb.LowEnergy) watch()
+        if (o == Orb.LowEnergy) scheduleIdleStop()
     }
 
     fun askWhenAttached(text: String) {
@@ -752,7 +755,7 @@ class VoiceSession(
     private fun watch() {
         watching?.cancel()
         watching = null
-        if (!feed.live || !orb(Orb.Watch)) return
+        if (!feed.live || !does(Orb.Watch)) return
         watching =
             scope.launch {
                 while (true) {
@@ -1373,7 +1376,7 @@ class VoiceSession(
 
     private fun scheduleIdleStop() {
         main.removeCallbacks(idleStop)
-        if (screens == 0) main.postDelayed(idleStop, IDLE_STOP_MS)
+        if (screens == 0) main.postDelayed(idleStop, if (orb(Orb.LowEnergy)) LOW_ENERGY_IDLE_STOP_MS else IDLE_STOP_MS)
     }
 
     private fun exited(p: Process) {
@@ -1882,6 +1885,7 @@ class VoiceSession(
         }
 
         const val IDLE_STOP_MS = 10 * 60_000L
+        const val LOW_ENERGY_IDLE_STOP_MS = 60_000L
         const val RESUME_MS = 12 * 3_600_000L
         const val QUIET_MS = 120_000L
         const val SILENT_MS = 45_000L

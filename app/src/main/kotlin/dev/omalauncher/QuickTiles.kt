@@ -9,6 +9,7 @@ import android.service.quicksettings.TileService
 import dev.omalauncher.system.Routines
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.home.gestureLabel
+import dev.omalauncher.voice.Orb
 
 abstract class QuickTile(
     private val index: Int,
@@ -58,6 +59,22 @@ class QuickTile1 : QuickTile(0)
 class QuickTile2 : QuickTile(1)
 
 class QuickTile3 : QuickTile(2)
+
+class LowEnergyTile : TileService() {
+    private val runtime get() = (application as? App)?.runtime
+
+    override fun onStartListening() {
+        val tile = qsTile ?: return
+        tile.state = if (runtime?.voice?.orb(Orb.LowEnergy) == true) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.updateTile()
+    }
+
+    override fun onClick() {
+        val r = runtime ?: return
+        r.useLowEnergy(!r.voice.orb(Orb.LowEnergy))
+        onStartListening()
+    }
+}
 
 class ScreenTile : TileService() {
     private val runtime get() = (application as? App)?.runtime

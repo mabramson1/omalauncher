@@ -141,7 +141,7 @@ class WakeWordService : Service() {
             getSystemService(PowerManager::class.java)?.isPowerSaveMode == true -> R.string.voice_wake_saver
             getSystemService(AudioManager::class.java)?.mode != AudioManager.MODE_NORMAL -> R.string.voice_wake_call
             Speech.listeningAnywhere || learning || runtime.voice.apart -> R.string.voice_wake_talking
-            runtime.speaker.speaking && runtime.voice.let { it.orb(Orb.BargeIn) && !it.typing && (it.talkHere || VoiceActivity.front != null) } -> R.string.voice_wake_speaking
+            runtime.speaker.speaking && runtime.voice.let { it.does(Orb.BargeIn) && !it.typing && (it.talkHere || VoiceActivity.front != null) } -> R.string.voice_wake_speaking
             else -> null
         }
 
@@ -185,7 +185,7 @@ class WakeWordService : Service() {
         private fun wakes(
             context: Context,
             voice: VoiceSession,
-        ) = voice.orb(Orb.WakeWord) && WakeWordModel.files.downloaded(context)
+        ) = voice.does(Orb.WakeWord) && WakeWordModel.files.downloaded(context)
 
         @MainThread
         fun sync(context: Context) {

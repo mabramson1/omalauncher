@@ -186,6 +186,10 @@
     <string name="voice_orb_brief">short spoken replies over apps</string>
     <string name="voice_orb_double_stop">double-tap the orb to stop</string>
     <string name="voice_orb_flash">outline what agents tap</string>
+    <string name="voice_low_energy">low energy mode</string>
+    <string name="voice_low_energy_hint">Nothing listens until you tap. The wake word, listening again after an answer, talking over a reply and answering messages read aloud all rest, and the agent starts only once you speak. Skydive stops after 30 quiet seconds. You can also say “low energy mode on”, or add its tile to quick settings.</string>
+    <string name="voice_low_energy_chip">low energy</string>
+    <string name="voice_low_energy_resting">resting: low energy mode is on. tap to talk.</string>
     <string name="voice_wake_word">wake word</string>
     <string name="voice_wake_hint">say it while the screen is on and unlocked, then say what you want: no tap needed. while it\'s working, \"oma, stop\" stops it. it\'s heard on this phone itself, offline, from a %1$s model; a quiet notification stays while it listens. if \"hey oma\" is missed a lot, try \"hey computer\".</string>
     <string name="wake_channel">wake word</string>
@@ -273,6 +277,7 @@
     <string name="skydive_no_mic">Skydive needs the microphone: allow it for the launcher.</string>
     <string name="skydive_closed">Skydive stopped: %1$s. Oma still works: tap the orb.</string>
     <string name="skydive_note">Skydive is on: talk to it; it sees the screen and acts. Stop it from the pill at the top.</string>
+    <string name="skydive_idle_low_energy">Skydive stopped after 30 quiet seconds, because low energy mode is on.</string>
     <string name="skydive_idle">Skydive stopped after 2 quiet minutes to save credits.</string>
     <string name="skydive_voice">Gemini\'s voice</string>
     <string name="skydive_voice_default">default</string>
@@ -341,6 +346,7 @@
     <string name="check_open_settings">open settings</string>
     <string name="check_download">download (%1$s)</string>
     <string name="check_turn_on">turn it on</string>
+    <string name="check_turn_off">turn it off</string>
     <string name="check_start">start it</string>
     <string name="check_mic">microphone</string>
     <string name="check_mic_denied">the launcher isn’t allowed to hear you yet.</string>
@@ -378,6 +384,8 @@
     <string name="voice_quick">instant commands</string>
     <string name="voice_quick_hint">the phone itself opens apps, sets timers and alarms, changes the volume, torch and music, and answers what’s next, the time, your battery, texts and missed calls the moment you say it, without the agent. it works offline.</string>
     <string name="quick_scroll">scrolled %1$s</string>
+    <string name="quick_low_energy_on">low energy on, tap to talk</string>
+    <string name="quick_low_energy_off">low energy off</string>
     <string name="quick_torch_on">torch on</string>
     <string name="quick_torch_off">torch off</string>
     <string name="quick_volume">volume at %1$d%%</string>

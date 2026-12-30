@@ -38,4 +38,15 @@ enum class Orb(
     Conversation("orbConversation", "conversation", true),
     BargeIn("orbBargeIn", "bargeIn", true),
     Skydive("orbSkydive", "skydive", true),
+    LowEnergy("orbLowEnergy", "lowEnergy", false),
+    ;
+
+    companion object {
+        val RUNS_UNASKED = setOf(WakeWord, FollowUp, Conversation, BargeIn, Warm, Watch)
+
+        fun does(
+            o: Orb,
+            on: (Orb) -> Boolean,
+        ): Boolean = on(o) && !(o in RUNS_UNASKED && on(LowEnergy))
+    }
 }

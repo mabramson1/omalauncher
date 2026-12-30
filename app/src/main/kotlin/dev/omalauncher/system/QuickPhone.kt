@@ -41,6 +41,7 @@ class QuickPhone(
     private val usage: AppUsage,
     private val calendar: PhoneCalendar,
     private val bell: () -> Bell,
+    private val lowEnergy: (Boolean) -> Unit,
     private val scroll: suspend (String) -> Boolean,
 ) {
     suspend fun does(
@@ -54,6 +55,7 @@ class QuickPhone(
             is Quick.Timer -> timer(q.seconds, locked)
             is Quick.Alarm -> alarm(q.at, locked)
             is Quick.Quiet -> quiet(q.on)
+            is Quick.LowEnergy -> lowEnergy(q.on).let { Quick.Done(str(if (q.on) R.string.quick_low_energy_on else R.string.quick_low_energy_off)) }
             is Quick.Open -> open(q.name)
             is Quick.Go -> go(q.place)
             is Quick.Scroll -> if ((1..q.times).all { scroll(q.way) }) Quick.Done(str(R.string.quick_scroll, q.way)) else null

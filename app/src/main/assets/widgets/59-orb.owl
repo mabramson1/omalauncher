@@ -1,5 +1,5 @@
 widget "orb" {
-  meta { owl: 35; description: "The voice orb's switches in one place: talk in place, what it sends and says, Skydive, the wake word, and your saved screen tasks a tap away"; version: "2.1"; license: "MIT"; category: "system" }
+  meta { owl: 35; description: "The voice orb's switches in one place: talk in place, what it sends and says, Skydive, the wake word, and your saved screen tasks a tap away"; version: "2.2"; license: "MIT"; category: "system" }
   page: 2
   order: 7
   size: 6x4
@@ -52,7 +52,8 @@ widget "orb" {
       {word: "learn", name: str.learn},
       {word: "handoff", name: str.handoff},
       {word: "video", name: str.video},
-      {word: "skydive", name: str.skydive}
+      {word: "skydive", name: str.skydive},
+      {word: "lowEnergy", name: "low energy"}
     ]
   let phases = {off: str.off, starting: str.starting, idle: str.idle, thinking: str.thinking, working: str.working, approval: str.approval}
   let status = o.step ?? phases[o.phase] ?? o.phase

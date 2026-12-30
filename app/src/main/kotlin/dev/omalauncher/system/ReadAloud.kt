@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import dev.omalauncher.R
 import dev.omalauncher.voice.MessageTalk
 import dev.omalauncher.voice.Speaker
+import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.widgets.lang.Str
@@ -129,7 +130,7 @@ class ReadAloud(
     }
 
     private suspend fun talk(m: Notifications.Incoming) {
-        val replies = m.canReply && Speech.listensInBackground(context) && context.hasPermission(Manifest.permission.RECORD_AUDIO)
+        val replies = m.canReply && !voice().orb(Orb.LowEnergy) && Speech.listensInBackground(context) && context.hasPermission(Manifest.permission.RECORD_AUDIO)
         val talk = MessageTalk(replies)
         val what = VoiceSession.spokenText(m.text).take(LONGEST)
         val from = if (m.group == null) str(R.string.read_from, m.from, m.app) else str(R.string.read_from_group, m.from, m.group, m.app)
