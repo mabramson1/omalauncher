@@ -60,6 +60,13 @@ class Speech(
 
     private var recognizer: SpeechRecognizer? = null
 
+    private val releases =
+        RecognizerReleases<SpeechRecognizer>(
+            cancel = { it.cancel() },
+            destroy = { it.destroy() },
+            later = { ms, run -> main.postDelayed(run, ms) },
+        )
+
     private var parakeet: Parakeet? = null
     private var onDevice = onDeviceAvailable(context) && !pickedOther(context)
     private var finished = ""
@@ -239,7 +246,7 @@ class Speech(
         preparing = false
         parakeet?.cancel()
         parakeet = null
-        recognizer?.destroy()
+        recognizer?.let(releases::release)
         recognizer = null
         pending = null
         listening = false
@@ -258,7 +265,7 @@ class Speech(
     private var pending: SpeechRecognizer? = null
 
     private fun listen() {
-        recognizer?.destroy()
+        recognizer?.let(releases::release)
         val r =
             // onDeviceAvailable already means API 31+; the check is spelled out again for lint.
             if (Build.VERSION.SDK_INT >= 31 && onDevice && onDeviceAvailable) {
@@ -285,6 +292,7 @@ class Speech(
                 context.mainExecutor,
                 object : RecognitionSupportCallback {
                     override fun onSupportResult(support: RecognitionSupport) {
+                        releases.answered(r)
                         if (pending !== r) return
                         pending = null
                         val closest = closestLanguage(support)
@@ -304,6 +312,7 @@ class Speech(
                     // Google's Speech Services can't say which languages it knows (error 14), and asked for the phone's
                     // en-DE it fails, with a beep: the language's main region instead.
                     override fun onError(error: Int) {
+                        releases.answered(r)
                         if (pending !== r) return
                         pending = null
                         language = mainRegion()
@@ -312,6 +321,7 @@ class Speech(
                     }
                 },
             )
+            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.TIRAMISU) releases.asked(r)
         }
     }
 
@@ -405,7 +415,7 @@ class Speech(
         main.removeCallbacks(quiet)
         preparing = false
         parakeet = null
-        recognizer?.destroy()
+        recognizer?.let(releases::release)
         recognizer = null
         pending = null
         listening = false

@@ -192,6 +192,7 @@ class HomeStore(
         try {
             for ((item, page) in moves) if (layout.page(item.key, screen) != page) engine.moveToPage(item, page, screen)
             for ((key, cell) in cells) if (cell == null) layout.clearCell(key, screen) else layout.set(key, cell, screen)
+            makeRoom(screen, cells.keys)
             layout.save()
         } finally {
             applying = false
@@ -325,6 +326,7 @@ class HomeStore(
             for ((item, page) in androidWidgets) if (item.page != page) engine.appWidgets.move(item.key, page, Screen.MAIN)
             for ((key, page) in stackMoves) engine.itemsByPageOn(Screen.MAIN).values.flatten().firstOrNull { it.key == key }?.takeIf { it.page != page }?.let { engine.moveToPage(it, page, Screen.MAIN) }
             for ((key, cell) in cells) if (cell == null) layout.clearCell(key, Screen.MAIN) else layout.set(key, cell, Screen.MAIN)
+            makeRoom(Screen.MAIN, cells.keys)
             layout.save()
         } finally {
             applying = false
@@ -336,6 +338,16 @@ class HomeStore(
 
     private fun stackOf(tile: StackTile): String? =
         tile.members.firstNotNullOfOrNull { name -> engine.stacks.of(if (name.startsWith("android:")) AppWidgets.PREFIX + name.removePrefix("android:") else name)?.key }
+
+    private fun makeRoom(
+        screen: Screen,
+        placed: Set<String>,
+    ) {
+        for (items in engine.itemsByPageOn(screen).values) {
+            val tiles = items.filterNot { it.isFace }.associate { it.key to layout.cell(it.key, screen) }
+            for (key in coveredByPlaced(tiles, placed)) layout.clearCell(key, screen)
+        }
+    }
 
     private fun sizeOf(
         key: String,

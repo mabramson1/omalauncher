@@ -64,6 +64,7 @@ import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.Symbol
+import dev.omalauncher.ui.TextAlignEnd
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.PanelSearchField
@@ -610,9 +611,9 @@ private fun GestureRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicText(
                     picked.second,
-                    Modifier.widthIn(max = 200.dp),
-                    style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item),
-                    maxLines = 1,
+                    Modifier.padding(start = 12.dp).widthIn(max = 200.dp),
+                    style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item, textAlign = TextAlignEnd),
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Symbol(if (open) Glyph.ChevronUp else Glyph.ChevronDown, Palette.muted, Modifier.padding(start = 4.dp))

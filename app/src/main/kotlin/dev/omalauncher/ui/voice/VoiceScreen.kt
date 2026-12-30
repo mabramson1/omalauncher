@@ -52,9 +52,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.placeCursorAtEnd
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -67,6 +67,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -120,6 +121,7 @@ import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.JobLog
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.pick
 import dev.omalauncher.voice.BargeIn
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.Parakeet
@@ -153,7 +155,7 @@ fun VoiceScreen(
     var picking by remember { mutableStateOf(false) }
     var tuning by remember { mutableStateOf(false) }
     var showSteps by remember { mutableStateOf(false) }
-    val draft = rememberTextFieldState()
+    val draft = rememberSaveable(saver = DraftSaver) { TextFieldState() }
     var attaching by remember { mutableStateOf(false) }
     var bottomHeight by remember { mutableIntStateOf(0) }
     val field = remember { FocusRequester() }
@@ -426,7 +428,7 @@ fun VoiceScreen(
                 Column(Modifier.fillMaxWidth().onSizeChanged { bottomHeight = it.height }) {
                     if (session.busy && session.approvals.isEmpty()) StepsStrip(session, agentName, showSteps, yellow) { showSteps = !showSteps }
                     val trouble = session.notice ?: speech.error
-                    val silent = if (!typing) speaker.problem else null
+                    val silent = if (!typing) speaker.problem?.let { stringResource(it) } else null
                     (trouble ?: silent)?.let { BasicText(it, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), style = Mono.copy(color = if (trouble != null) Palette.red else Palette.muted, fontSize = TextSize.Small)) }
                     val agent = session.agent
                     if (agent != null && session.notice != null && session.needsLogin) {
@@ -470,7 +472,7 @@ fun VoiceScreen(
                                     onDismiss = { attaching = false },
                                     onPick = {
                                         if (it == picture) {
-                                            pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                            pickPicture.pick(context, PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                         } else {
                                             paste()
                                         }

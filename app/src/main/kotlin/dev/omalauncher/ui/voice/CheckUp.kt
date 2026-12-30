@@ -207,7 +207,7 @@ private fun reading(
     val files = SupertonicModel.files
     val name = stringResource(R.string.check_voice)
     files.changes
-    val problem = speaker.problem
+    val problem = speaker.problem?.let { stringResource(it) }
     return when {
         problem != null -> Finding(name, Health.Bad, problem, stringResource(R.string.check_download, files.size(context, files.size))) { files.download(context) }
         session.geminiReads -> Finding(name, Health.Good, stringResource(R.string.check_voice_gemini, session.geminiVoice))

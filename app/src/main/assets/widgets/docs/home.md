@@ -40,8 +40,9 @@ tiles = [
   `"linux:<desktop id>"`, `"owl:<file>"` for an owl app, `"launcher:store"` for the app store, or `"shortcut:<id>"` for an app's shortcut pinned
   from its long-press menu (leave those as they are: only the launcher knows the id). Adding one pins it;
   removing it takes it off home (it stays installed).
-- A widget file left out of the file stays where it is, and a new file goes by
-  its `page:`, `order:` and `size:`. To take a widget off home, move its file to
+- A widget file left out of the file stays where it is, or moves to the first
+  free spot when a tile in the file takes its place, and a new file goes by its
+  `page:`, `order:` and `size:`. To take a widget off home, move its file to
   `.removed/`.
 - `android` is an Android app's widget, put on home from home's long-press menu
   (add android widget) or with `omalauncher appwidgets add <provider>`

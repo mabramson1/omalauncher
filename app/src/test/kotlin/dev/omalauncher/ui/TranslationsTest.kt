@@ -27,20 +27,22 @@ class TranslationsTest {
             "uk" to setOf("one", "few", "many", "other"),
             "hr" to setOf("one", "few", "other"),
             "ro" to setOf("one", "few", "other"),
+            "sl" to setOf("one", "two", "few", "other"),
             "ca" to setOf("one", "many", "other"),
             "es" to setOf("one", "many", "other"),
             "fr" to setOf("one", "many", "other"),
             "it" to setOf("one", "many", "other"),
             "pt" to setOf("one", "many", "other"),
-        ) + listOf("da", "de", "el", "fa", "fi", "hu", "nb", "nl", "sv", "tr").associateWith { setOf("one", "other") } +
+        ) + listOf("bg", "da", "de", "el", "fa", "fi", "hu", "nb", "nl", "sv", "tr").associateWith { setOf("one", "other") } +
             listOf("b+zh+Hant", "in", "ja", "ko", "th", "vi", "zh").associateWith { setOf("other") }
 
     private val formsForOneNumber =
         mapOf("ar" to setOf("zero", "one", "two")) +
-            listOf("ca", "cs", "da", "de", "el", "es", "fi", "hu", "it", "nb", "nl", "pl", "ro", "sk", "sv", "tr").associateWith { setOf("one") }
+            listOf("bg", "ca", "cs", "da", "de", "el", "es", "fi", "hu", "it", "nb", "nl", "pl", "ro", "sk", "sv", "tr").associateWith { setOf("one") }
 
     private val wrongAddress =
         mapOf(
+            "bg" to words("ти|теб|тебе|твой|твоя|твоят|твоята|твое|твоето|твои|твоите|искаш|можеш|имаш|докосни|избери|опитай|кажи"),
             "ca" to words("vostè|vostès|vegeu|voleu|podeu|teniu|toqueu|trieu|premeu"),
             "cs" to words("tě|tobě|tvůj|tvoje|tvou|tvé|tvá|tvých|tvým|tvými|jsi|chceš|můžeš|máš"),
             "da" to Regex("""(?<!\p{L})(Dem|Deres|[Jj]er|[Jj]eres)(?!\p{L})|\p{L} De(?!\p{L})"""),
@@ -55,6 +57,7 @@ class TranslationsTest {
             "ro" to words("dumneavoastră|dvs"),
             "ru" to words("ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоих|твоим|твоими|твоей|твою|твоего"),
             "sk" to words("ťa|teba|tebe|tebou|tvoj|tvoja|tvoje|tvoju|tvojej|tvojich|tvojim|tvojimi|chceš|môžeš|máš"),
+            "sl" to words("tebe|tebi|teboj|tabo|tvoj|tvoja|tvoje|tvojo|tvojega|tvojem|tvoji|tvojih|tvojim|tvojimi|želiš|moreš|imaš|dotakni"),
             "sv" to words("ni|er|ert|era"),
             "th" to Regex("ครับ|ค่ะ"),
             "tr" to words("siz|sizi|size|sizin|sizden"),

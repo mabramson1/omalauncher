@@ -339,7 +339,7 @@ class ScreenAgent : AccessibilityService() {
 
     @MainThread
     override fun onUnbind(intent: Intent?): Boolean {
-        host?.screenApps?.forget()
+        host?.screenApps?.forgetUnless(enabled(this))
         gone()
         return super.onUnbind(intent)
     }

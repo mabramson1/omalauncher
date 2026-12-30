@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import android.net.Uri
 import androidx.core.content.FileProvider
 import dev.omalauncher.storage.PhoneFolders
@@ -44,6 +45,7 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.GuestEntry
 import dev.omalauncher.linux.shellQuote
+import dev.omalauncher.storage.fileError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -106,6 +108,10 @@ fun FilesScreen(
     var sortOpen by remember { mutableStateOf(false) }
     val sorted = remember(entries, order, atPhoneFolders) { if (atPhoneFolders) entries else entries?.let(order::sorted) }
     val shown = remember(sorted, query) { sorted?.filter { e -> query.isNullOrBlank() || query!!.lowercase() in e.name.lowercase() } }
+    LifecycleStartEffect(Unit) {
+        reload++
+        onStopOrDispose {}
+    }
     val listState = rememberLazyListState()
     LaunchedEffect(path, order) { listState.scrollToItem(0) }
     var landing by remember { mutableStateOf<String?>(null) }
@@ -143,7 +149,7 @@ fun FilesScreen(
     fun operate(block: () -> Unit) {
         scope.launch {
             val error = withContext(Dispatchers.IO) { runCatching(block).exceptionOrNull() }
-            if (error != null) toast(error.message ?: resources.getString(R.string.files_failed))
+            if (error != null) toast(resources.fileError(error))
             selected.clear()
             reload++
         }
@@ -159,7 +165,7 @@ fun FilesScreen(
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching(block) }
             naming = false
-            result.onFailure { toast(it.message ?: resources.getString(R.string.files_failed)) }
+            result.onFailure { toast(resources.fileError(it)) }
             result.onSuccess {
                 if (dialog === asked) dialog = null
                 selected.clear()
@@ -202,7 +208,7 @@ fun FilesScreen(
         try {
             withContext(Dispatchers.IO) { fs.host(entry.path).also { if (!it.exists()) throw IOException(resources.getString(R.string.files_leads_to_nothing)) } }
         } catch (e: IOException) {
-            toast(resources.getString(R.string.files_cant_open, entry.name, e.message))
+            toast(resources.getString(R.string.files_cant_open, entry.name, resources.fileError(e)))
             null
         }
 
@@ -219,7 +225,7 @@ fun FilesScreen(
         if (opening?.isActive == true) return
         opening =
             scope.launch {
-                if (entry.isDir) return@launch navigate(withContext(Dispatchers.IO) { fs.resolve(entry.path) })
+                if (entry.isDir) return@launch navigate(withContext(Dispatchers.IO) { runCatching { fs.resolve(entry.path) }.getOrDefault(entry.path) })
                 val file = hostFile(entry) ?: return@launch
                 when {
                     isImage(entry.name) -> viewing = file
@@ -325,9 +331,10 @@ fun FilesScreen(
                             style = Mono.copy(color = Palette.muted),
                         )
                     else -> {
+                        val rowKeys = remember(shown) { uniqueKeys(shown.map { it.path }) }
                         val landAt = shown.indexOfFirst { it.path == landing }.coerceAtLeast(0)
                         LazyColumn(Modifier.focusRequester(rows).focusGroup(), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            itemsIndexed(shown, key = { _, e -> e.path }) { i, entry ->
+                            itemsIndexed(shown, key = { i, _ -> rowKeys[i] }) { i, entry ->
                                 FileRow(
                                     modifier = (if (i == landAt) Modifier.focusRequester(land).takesPassedKeys() else Modifier).passesKeys(land, rows),
                                     entry = entry,
