@@ -2,8 +2,14 @@ package dev.omalauncher.reading
 
 import dev.omalauncher.HostNative
 import dev.omalauncher.linux.Pixels
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -34,7 +40,9 @@ class PictureReaderTest {
         return Pixels(width, height, image.getRGB(0, 0, width, height, null, 0, width))
     }
 
-    private val reader = PictureReader({ File("src/foss/assets/reading/$it").readBytes() }, starts = { true })
+    private val work = CoroutineScope(Dispatchers.Default)
+
+    private val reader = PictureReader({ File("src/foss/assets/reading/$it").readBytes() }, work, { true })
 
     @Test fun aGamesButtonsAreReadWhereTheyAre() {
         val words = reader.read(picture(720, 1560, Triple("Play Hand", 80, 1300), Triple("Discard", 440, 1300), Triple("Score at least 300", 100, 200)))
@@ -45,9 +53,29 @@ class PictureReaderTest {
 
     @Test fun anEmptyPictureSaysNothing() = assertEquals(0, reader.read(picture(720, 1560)).size)
 
+    @Test fun aPhoneTooSlowToReadIsNotHeldUp() =
+        runBlocking<Unit> {
+            val slow =
+                PictureReader(
+                    {
+                        Thread.sleep(500)
+                        File("src/foss/assets/reading/$it").readBytes()
+                    },
+                    work,
+                    { true },
+                    patienceMs = 50,
+                )
+            val p = picture(320, 320, Triple("Play", 80, 160))
+            val began = System.nanoTime()
+            assertEquals(0, slow.words(p).size)
+            assertEquals(0, slow.words(p).size)
+            assertTrue((System.nanoTime() - began) / 1_000_000 < 400)
+            withTimeout(20_000) { while (slow.words(p).isEmpty()) delay(50) }
+        }
+
     @Test fun aBrokenModelIsNoCrash() {
         assertNull(Onnx.open(ByteArray(100) { it.toByte() }, 1))
-        assertEquals(0, PictureReader({ ByteArray(100) }, starts = { true }).read(picture(320, 320)).size)
+        assertEquals(0, PictureReader({ ByteArray(100) }, work, { true }).read(picture(320, 320)).size)
     }
 
     companion object {

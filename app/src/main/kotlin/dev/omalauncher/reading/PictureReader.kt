@@ -7,9 +7,10 @@ import dev.omalauncher.linux.ScreenView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.min
 
 internal fun Word.on(
@@ -24,22 +25,26 @@ internal fun Word.on(
 
 internal class PictureReader(
     private val file: (String) -> ByteArray,
-    private val scope: CoroutineScope? = null,
+    private val scope: CoroutineScope,
     private val starts: () -> Boolean = Onnx::start,
+    private val patienceMs: Long = 2_500,
 ) {
     private var idle: Job? = null
 
+    private var late: Job? = null
+
     suspend fun words(p: Pixels): List<Word> {
-        val found = withContext(Dispatchers.Default) { read(p) }
-        synchronized(this) {
-            idle?.cancel()
-            idle =
-                scope?.launch(Dispatchers.Default) {
-                    delay(IDLE_MS)
-                    close()
-                }
-        }
-        return found
+        if (late?.isActive == true) return emptyList()
+        idle?.cancel()
+        val work = scope.async(Dispatchers.Default) { read(p) }
+        val found = withTimeoutOrNull(patienceMs) { work.await() }
+        if (found == null) late = work
+        idle =
+            scope.launch(Dispatchers.Default) {
+                delay(IDLE_MS)
+                close()
+            }
+        return found.orEmpty()
     }
 
     private class Models(
