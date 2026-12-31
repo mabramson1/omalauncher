@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -936,7 +937,9 @@ class WidgetInstance(
                                 val asked = extras?.invoke()
                                 val wait = (g.every * 1000).toLong().coerceAtLeast(100)
                                 val saver = PowerSaver.on
-                                if (due || arg != last || asked != lastAsked || System.currentTimeMillis() >= lastAt + PowerSaver.nextPollMillis(g.kind, wait, lastWait, saver)) {
+                                val now = System.currentTimeMillis()
+                                val ticked = g.kind == "clock" && now / wait != lastAt / wait
+                                if (due || ticked || arg != last || asked != lastAsked || now >= lastAt + PowerSaver.nextPollMillis(g.kind, wait, lastWait, saver)) {
                                     last = arg
                                     lastAsked = asked
                                     lastAt = System.currentTimeMillis()
@@ -953,7 +956,8 @@ class WidgetInstance(
                                 val saverChanged = snapshotFlow { PowerSaver.on }.filter { it != saver }.map { false }
                                 val changed = built?.let { snapshotFlow { eval(it, root, g.name) }.filter { v -> v != arg }.map { false } } ?: emptyFlow()
                                 val changedAsks = extras?.let { snapshotFlow { it() }.filter { v -> v != asked }.map { false } } ?: emptyFlow()
-                                due = withTimeoutOrNull(target) { merge(refreshes.filter { it != seen }.map { true }, changed, changedAsks, saverChanged).first() } ?: true
+                                val awake = snapshotFlow { active() }.dropWhile { it }.filter { it }.map { false }
+                                due = withTimeoutOrNull(target) { merge(refreshes.filter { it != seen }.map { true }, changed, changedAsks, saverChanged, awake).first() } ?: true
                                 if ((built != null || extras != null) && !due) delay((lastAt + MIN_RERUN_MS - System.currentTimeMillis()).coerceAtLeast(0))
                             }
                         }

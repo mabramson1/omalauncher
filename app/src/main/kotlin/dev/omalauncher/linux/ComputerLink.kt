@@ -57,6 +57,7 @@ import java.nio.charset.CodingErrorAction
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.Locale
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlin.concurrent.thread
@@ -229,7 +230,10 @@ class ComputerLink(
     fun linuxChanged(up: Boolean) {
         linux = up
         update()
-        if (up && themeWriter == null) {
+        if (!up) {
+            themeWriter?.cancel()
+            themeWriter = null
+        } else if (themeWriter == null) {
             themeWriter =
                 scope.launch {
                     combine(
@@ -402,7 +406,7 @@ class ComputerLink(
             "themes" -> PhoneAnswer.Ok(Lst(themes.choices.map { Obj(mapOf("name" to Str(it.name), "current" to bool(it.name == themes.picked))) }))
             "theme" -> if (!computer.syncTheme) themeSyncOff() else theme(computer.name, rest.getOrNull(0).orEmpty(), rest.getOrNull(1))
             "watch" ->
-                if (!computer.syncTheme && !computer.syncBackground) {
+                if (!computer.syncTheme && !computer.syncBackground && computer.widgets.isEmpty()) {
                     themeSyncOff()
                 } else {
                     PhoneAnswer.Ok(Obj(mapOf("theme" to bool(computer.syncTheme), "background" to bool(computer.syncBackground))))
@@ -974,7 +978,7 @@ class ComputerLink(
         /** Six digits from the key, as the plugin shows them: `printf %s "$key" | sha256sum`, its first 8 hex digits mod 10⁶. */
         fun code(key: String): String {
             val n = sha256Hex(key.toByteArray()).take(8).toLong(16) % 1_000_000
-            return "%03d %03d".format(n / 1000, n % 1000)
+            return "%03d %03d".format(Locale.ROOT, n / 1000, n % 1000)
         }
 
         /** HMAC-SHA256 of [hostKey] keyed with [secret], in hex: `openssl dgst -sha256 -hmac <secret>` on the computer. */
