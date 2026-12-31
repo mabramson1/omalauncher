@@ -84,6 +84,7 @@ import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
+import dev.omalauncher.reading.PictureReader
 import dev.omalauncher.skydive.Routes
 import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
@@ -374,6 +375,8 @@ class Runtime(
     internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar, { bell }, ::useLowEnergy) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
 
     val skydive: Skydive by skydiveHolder
+
+    internal val words by lazy { PictureReader({ name -> context.assets.open("reading/$name").use { it.readBytes() } }, scope) }
 
     fun startSkydive(first: String? = null): Boolean = goLive(first, null)
 

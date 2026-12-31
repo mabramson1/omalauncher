@@ -233,7 +233,19 @@ internal class Hands(
         return if (words.size == 2) listOf(words[0], "text", name) else listOf(words[0], name, words[2])
     }
 
-    suspend fun onScreen(): ScreenView? = recent() ?: read()
+    suspend fun onScreen(): ScreenView? = (recent() ?: read())?.listed()
+
+    suspend fun written(
+        v: ScreenView,
+        on: Pixels? = null,
+    ): ScreenView {
+        val c = control()?.takeIf { v.pictureOnly } ?: return v
+        return c.written(v, on).also {
+            if (it === v) return v
+            view = it
+            commands().saw(it)
+        }
+    }
 
     fun untouchedSince(at: Long): Boolean = (control()?.quietFor() ?: 0) > now() - at
 
@@ -245,7 +257,7 @@ internal class Hands(
         if (want.length < 2 || (before != null && says(before, want))) return false
         val until = now() + COMES_MS
         while (true) {
-            if (read()?.let { says(it, want) } == true) return true
+            if (read()?.let { says(it, want) || says(written(it), want) } == true) return true
             if (now() >= until) return false
             sleep(REPLAY_STEP_MS)
         }
@@ -411,13 +423,15 @@ internal class Hands(
     ): String? {
         val until = now() + patience
         while (true) {
-            val v = read()
+            var v = read()
             var step: List<String>? = s.words
             if (s.sight != null) {
                 val spot = Spot.place(s.words.drop(1).joinToString(" ")) ?: return NOT_THERE
                 step = control()?.look(SIGHT_EDGE)?.let { Sight.find(it, s.sight, spot.first, spot.second) }?.let { listOf(s.words[0], Spot.percent(it.x), Spot.percent(it.y)) }
             } else if (s.words.size == 3) {
-                val i = v?.let { only(it, if (s.words[1] == "text") s.words[2] else s.words[1]) }
+                val name = if (s.words[1] == "text") s.words[2] else s.words[1]
+                if (v != null && s.words[0] != "scroll" && only(v, name) == null) v = written(v)
+                val i = v?.let { only(it, name) }
                 if (i != null && s.was != null && switchAt(v, i)?.let { it != s.was } == true) return null
                 if (i == null && s.words[0] != "scroll") step = null
             }
@@ -508,7 +522,8 @@ internal class Hands(
         }
 
     private suspend fun pressable(find: (ScreenView) -> Int?): List<String>? {
-        val v = settled() ?: read() ?: return null
+        val listed = settled() ?: read() ?: return null
+        val v = if (find(listed) == null) written(listed) else listed
         val id = find(v) ?: return null
         val step = listOf("tap", id.toString())
         return step.takeIf { AskFirst.risk(it, v, task)?.let(covers) != false }
@@ -656,7 +671,7 @@ internal class Hands(
 
     private suspend fun seen(json: JSONObject): JSONObject {
         val v = read() ?: return json.put("screen", control()?.hidden()?.let { "This window keeps its contents to itself, like Android's own permission dialogs; only the user can answer it." } ?: "Nothing to read; look at the video.")
-        json.put("screen", if (Listing.bare(v)) "${v.app.label} shows only a picture. Leave it to do_it: the fast hands see it sharper than you do." else v.brief(MAX_SCREEN))
+        json.put("screen", if (Listing.bare(v)) "${v.app.label} shows only a picture. Leave it to do_it: the fast hands see it sharper than you do. For a single press, tap takes the words on it." else v.brief(MAX_SCREEN))
         if (told.add(v.app.pkg)) {
             val known = listOfNotNull(aboutApp(v.app.pkg)) + notesOf(v.app.pkg)
             if (known.isNotEmpty()) json.put("notes_for_this_app", known.joinToString("; "))

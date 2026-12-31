@@ -121,6 +121,14 @@ internal val COMPONENTS =
             "https://onnxruntime.ai",
             source = "https://github.com/microsoft/onnxruntime/tree/v1.28.2",
         ),
+        Component(
+            "PaddleOCR",
+            R.string.licenses_use_reading,
+            APACHE,
+            "Copyright (c) 2016 PaddlePaddle Authors. The PP-OCRv6 tiny detection and PP-OCRv5 English recognition models, stored in half precision.",
+            "https://www.paddleocr.ai",
+            source = "https://github.com/PaddlePaddle/PaddleOCR",
+        ),
         Component("Nerd Fonts", R.string.licenses_use_nerd_fonts, "mit", "Copyright (c) 2014 Ryan L McIntyre", "https://www.nerdfonts.com"),
         Component(
             "Weather Icons",

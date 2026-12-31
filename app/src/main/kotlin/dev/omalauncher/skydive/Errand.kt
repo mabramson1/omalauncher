@@ -2,6 +2,7 @@ package dev.omalauncher.skydive
 
 import dev.omalauncher.linux.Pixels
 import dev.omalauncher.linux.ScreenView
+import dev.omalauncher.linux.brief
 import dev.omalauncher.linux.splitStep
 import java.io.IOException
 import kotlin.math.hypot
@@ -82,7 +83,10 @@ internal class Errand(
         val playing: Boolean,
         val blank: Boolean,
         val at: Long,
+        val written: ScreenView? = view,
     ) {
+        val named get() = if (playing) view else written
+
         val dark get() = blank && shot == null
     }
 
@@ -140,7 +144,7 @@ internal class Errand(
             var late = false
             try {
                 while (true) {
-                    val line = read((lines.next() ?: break)) ?: continue
+                    val line = read((lines.next() ?: break))?.let { placed(it, s.written) } ?: continue
                     if (!heard) {
                         heard = true
                         log.decided(now() - asked, lines.by)
@@ -150,7 +154,7 @@ internal class Errand(
                     when (line) {
                         is Line.Done -> if (steps == 0) return End(How.Done, line.said) else break
                         is Line.Expect -> {
-                            if (steps > 0 && hands.comes(line.text, v)) return End(How.Done, line.said)
+                            if (steps > 0 && hands.comes(line.text, s.written)) return End(How.Done, line.said)
                             if (steps > 0) log.note("what it expected didn't show up, so it looks again")
                             break
                         }
@@ -166,13 +170,13 @@ internal class Errand(
                                 break
                             }
                             val label = line.label?.takeUnless { s.playing }
-                            var why = if (hidden && !s.playing && label == null && hands.unnamed(words, v)) UNNAMED else inTurn { hands.step(words, v, later = steps > 0, label = label) }
+                            var why = if (hidden && !s.playing && label == null && hands.unnamed(words, s.named)) UNNAMED else inTurn { hands.step(words, s.named, later = steps > 0, label = label) }
                             val risk = why?.takeIf { it.startsWith(Spot.ASKS) }?.removePrefix(Spot.ASKS)
                             if (risk != null) {
                                 val asks = now()
                                 val yes = allowed(risk).also { began += now() - asks } ?: return End(How.Asks, "whether to \"$risk\"; they haven't answered yet.", risk)
                                 if (!yes) return End(How.Declined, "the user said no to \"$risk\"; don't do it")
-                                why = inTurn { hands.step(words, v, later = steps > 0, yesTo = risk, label = label) }
+                                why = inTurn { hands.step(words, s.named, later = steps > 0, yesTo = risk, label = label) }
                             }
                             if (why == null) {
                                 steps++
@@ -231,7 +235,7 @@ internal class Errand(
         val playing = game(v)
         val blank = Listing.bare(v)
         val shot = if (blank || careful || playing || (v != null && Listing.patchy(v))) picture(v.takeUnless { blank || playing }) else null
-        return Scene(v, shot, playing, blank, at)
+        return Scene(v, shot, playing, blank, at, if (blank && v != null && shot != null) hands.written(v, shot.pixels) else v)
     }
 
     private suspend fun ask(
@@ -245,7 +249,7 @@ internal class Errand(
         val asked = now()
         val level = if (s.blank || careful || s.playing || hidden) FastModel.Level.Sharp else FastModel.Level.Quick
         val instruction = INSTRUCTION + (if (s.playing) PLAY else "") + (if (alone) ALONE else "") + (if (hidden) HIDDEN else "") + if (first) MAYBE else ""
-        return Plan(s, think(FastModel.Request(instruction, prompt(goal, lately, history, s.view, hands.about(s.view), s.shot != null, s.blank, s.shot?.numbered == true), s.shot?.jpeg, level)), asked)
+        return Plan(s, think(FastModel.Request(instruction, prompt(goal, lately, history, s.written, hands.about(s.view), s.shot != null, s.blank, s.shot?.numbered == true), s.shot?.jpeg, level)), asked)
     }
 
     private suspend fun stands(p: Plan): Boolean = hands.untouchedSince(p.scene.at) || hands.onScreen()?.brief(MAX_SCREEN) == p.scene.view?.brief(MAX_SCREEN)
@@ -293,6 +297,7 @@ internal class Errand(
             "(the user allowed that and it was pressed once; the screen just hasn't changed yet. Never press it a second time: wait for what comes, and if nothing does, say STUCK and that it isn't clear whether it went through)"
         private val POINTED = Regex("(?:tap|hold|swipe|drag) \\d+ \\d+.*")
         private val PLACED = setOf("tap", "hold", "swipe", "drag")
+        private val PRESSED = setOf("tap", "hold")
         private const val SAME_PLACE = 0.04f
         private const val MOVED = 0.012f
         private val EXPECTED = Regex("[\"“]([^\"”]+)[\"”]\\s*(.*)")
@@ -373,8 +378,25 @@ internal class Errand(
                 if (about.isNotEmpty()) append("\n\nKnown about this app: ").append(about.joinToString("; "))
                 append("\n\nOn the screen now: ")
                 if (view == null || blank) append(view?.app?.label?.let { "$it, " }.orEmpty()).append("see the picture; nothing useful is listed") else append(view.brief(MAX_SCREEN))
+                val words = if (blank) view?.nodes.orEmpty().withIndex().filter { it.value.pictured } else emptyList()
+                if (view != null && words.isNotEmpty()) append(", but these words were read off it, and tap <number> hits them exactly:").append(words.joinToString("") { (i, n) -> "\n" + n.brief(view.ids[i], view.width, view.height) }.take(MAX_SCREEN))
                 if (pictured && !blank) append("\n\nThe picture shows the same screen, with what the list leaves out." + if (numbered) " Its small yellow numbers are the ones in brackets, for tap <number>." else "")
             }
+
+        private fun placed(
+            line: Line,
+            v: ScreenView?,
+        ): Line {
+            if (line !is Line.Step || v == null || line.words[0] !in PRESSED) return line
+            val words = v.nodes.withIndex().filter { it.value.pictured }
+            val n =
+                when {
+                    line.words.size == 2 -> line.words[1].toIntOrNull()?.let { id -> words.firstOrNull { v.ids[it.index] == id } }
+                    line.words[1] == "text" -> words.filter { (_, n) -> n.text.equals(line.words[2], ignoreCase = true) }.singleOrNull()
+                    else -> null
+                }?.value ?: return line
+            return Line.Step(listOf(line.words[0], Spot.percent((n.bounds[0] + n.bounds[2]) / 2f / v.width), Spot.percent((n.bounds[1] + n.bounds[3]) / 2f / v.height)), n.text)
+        }
 
         fun read(line: String): Line? {
             val text = line.trim().trim('`').replace(BULLET, "").trim()

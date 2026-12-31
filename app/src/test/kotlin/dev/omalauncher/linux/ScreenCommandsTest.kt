@@ -51,6 +51,13 @@ class ScreenCommandsTest {
                     ).filterNot { blank } + extra + onPage(),
             ).also { reads++ }.takeIf { withheld == null }
 
+        var words = emptyList<ScreenNode>()
+
+        override suspend fun written(
+            view: ScreenView,
+            on: Pixels?,
+        ) = if (view.pictureOnly && words.isNotEmpty()) view.with(words, words.indices.map { it + 900 }) else view
+
         var withheld: String? = null
 
         override fun hidden() = withheld
@@ -66,7 +73,7 @@ class ScreenCommandsTest {
 
         override suspend fun shot() = ScreenShot(byteArrayOf(1, 2, 3), 1080, 2400)
 
-        override fun nodeApp(id: Int) = app.takeIf { id in 0..1 + extra.size }
+        override fun nodeApp(id: Int) = app.takeIf { id in 0..1 + extra.size || id - 900 in words.indices }
 
         override fun appAt(
             x: Int,
@@ -166,6 +173,19 @@ class ScreenCommandsTest {
     }
 
     private val screen = FakeScreen(chat)
+
+    @Test fun wordsOnAPictureAreListedTappedAndWaitedFor() {
+        screen.blank = true
+        screen.words = listOf(ScreenNode("Word", "Play Hand", "", "", listOf(100, 2000, 300, 2060), click = true, pictured = true))
+        val listed = run("dump")
+        assertTrue(listed, listed.startsWith("ok") && "\"id\":900" in listed && "Play Hand" in listed && "read off the picture" in listed)
+        assertTrue(run("tap", "Play Hand").startsWith("ok"))
+        assertTrue(run("tap", "900").startsWith("ok"))
+        assertTrue(run("wait", "play hand", "1").startsWith("ok"))
+        assertTrue(run("tap", "Discard").startsWith("error"))
+        assertEquals(listOf("tap 900", "tap 900"), screen.done)
+    }
+
     private val asked = ArrayList<ScreenApp>()
     private var answer = ScreenAnswer.Yes
     private val saved = HashMap<String, ByteArray>()

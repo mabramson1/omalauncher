@@ -465,6 +465,38 @@ class ErrandTest {
         assertEquals("sent", go().said)
     }
 
+    private fun word(
+        said: String,
+        x: Int,
+        y: Int,
+    ) = ScreenNode("Word", said, "", "", listOf(x, y, x + 100, y + 40), click = true, pictured = true)
+
+    @Test fun theWordsOnAPictureComeWithIt() {
+        phone.nodes = emptyList()
+        phone.words = listOf(word("Play Hand", 200, 1700), word("Discard", 700, 1700))
+        answers += listOf("tap 900")
+        answers += listOf("tap \"Play Hand\"")
+        answers += listOf("DONE")
+        go()
+        assertTrue(asked[0].text, "[900] \"Play Hand\" at 25% 86%" in asked[0].text)
+        assertEquals(listOf("tap 250 1719", "tap 250 1719"), phone.done)
+    }
+
+    @Test fun aWordOnAPictureThatPaysIsAskedAboutExceptInAGame() {
+        phone.nodes = emptyList()
+        phone.words = listOf(word("Buy", 200, 1700))
+        answers += listOf("tap 900")
+        assertEquals(Errand.How.Declined, go().how)
+        assertEquals(listOf("Buy"), questions)
+
+        playing = true
+        answers += listOf("tap 900")
+        answers += listOf("DONE")
+        assertEquals(Errand.How.Done, go().how)
+        assertEquals(1, questions.size)
+        assertEquals(listOf("tap 250 1719"), phone.done)
+    }
+
     @Test fun aPageThatIsntListedComesWithAPicture() {
         phone.nodes = listOf(button("Home"), button("Tabs"), button("More"), button("Reload"))
         answers += listOf("DONE looked")

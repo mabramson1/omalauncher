@@ -118,6 +118,7 @@ class ScreenAgent : AccessibilityService() {
                     }
                 }
             },
+            words = { host?.words },
         )
 
     private var screenEvents: BroadcastReceiver? = null
@@ -494,7 +495,7 @@ class ScreenAgent : AccessibilityService() {
         @MainThread
         internal fun elsewhere(place: Elsewhere): ScreenAccess? {
             val agent = connected ?: return null
-            return ScreenAccess(agent, NobodyThere, place).also { agent.away = it }
+            return ScreenAccess(agent, NobodyThere, place) { agent.host?.words }.also { agent.away = it }
         }
 
         @MainThread

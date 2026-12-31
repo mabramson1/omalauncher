@@ -54,6 +54,13 @@ class HandsTest {
             return ScreenView(app, 1000, 2000, keyboard = false, nodes = nodes, ids = ids ?: nodes.indices.toList(), unread = unread)
         }
 
+        var words = emptyList<ScreenNode>()
+
+        override suspend fun written(
+            view: ScreenView,
+            on: Pixels?,
+        ) = if (view.pictureOnly && words.isNotEmpty()) view.with(words, words.indices.map { it + 900 }) else view
+
         override fun hidden(): String? = null
 
         override fun size() = 1000 to 2000
@@ -62,7 +69,7 @@ class HandsTest {
 
         override suspend fun shot() = null
 
-        override fun nodeApp(id: Int) = app.takeIf { id in nodes.indices }
+        override fun nodeApp(id: Int) = app.takeIf { id in nodes.indices || id - 900 in words.indices }
 
         override fun appAt(
             x: Int,
@@ -221,6 +228,34 @@ class HandsTest {
     private fun handsOn(phone: Phone): Hands {
         val commands = ScreenCommands(true, { phone }, ScreenConsent { ScreenAnswer.Yes }, save = { _, _ -> null }, swift = true, sleep = {})
         return Hands({ commands }, { phone }, { _, _ -> null }, sleep = {})
+    }
+
+    private fun word(
+        said: String,
+        x: Int,
+        y: Int,
+    ) = ScreenNode("Word", said, "", "", listOf(x, y, x + 100, y + 40), click = true, pictured = true)
+
+    @Test fun aWordOnAPictureIsTappedByItsName() {
+        phone.nodes = emptyList()
+        phone.words = listOf(word("Play Hand", 200, 1500), word("Shop", 700, 1500))
+        assertEquals("tap play hand", at(Instant.Tap("play hand")))
+        run("tap", "target" to "Shop")
+        assertEquals(listOf("tap 900", "tap 901"), phone.done)
+    }
+
+    @Test fun whatShowsUpInAPictureIsSeen() {
+        phone.nodes = emptyList()
+        assertFalse(runBlocking { hands.comes("You win", null) })
+        phone.words = listOf(word("You win!", 200, 300))
+        assertTrue(runBlocking { hands.comes("You win", null) })
+    }
+
+    @Test fun aLearnedTapOnAWordFindsItAgain() {
+        phone.nodes = emptyList()
+        phone.words = listOf(word("Play Hand", 200, 1500))
+        assertNull(runBlocking { hands.replay(listOf(RouteStep(listOf("tap", "text", "Play Hand")))) }.stopped)
+        assertEquals(listOf("tap 900"), phone.done)
     }
 
     @Test fun everyStepAnswersWithTheScreenAfterItAndWaitsOnlyBriefly() {

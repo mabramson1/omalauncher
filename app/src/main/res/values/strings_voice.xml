@@ -551,4 +551,5 @@
     <string name="voice_no_tts">no text-to-speech on this phone: replies aren\'t read aloud</string>
     <!-- Shown on the Voice screen when reading a reply aloud failed. -->
     <string name="voice_cant_read_aloud">text-to-speech couldn\'t read the reply; is a voice for its language installed?</string>
+    <string name="licenses_use_reading">reads the words on a picture of the screen</string>
 </resources>

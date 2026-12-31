@@ -237,7 +237,7 @@ class ScreenCommands(
     }
 
     private suspend fun ScreenControl.lastIds(id: Int): String? {
-        val view = seen?.takeIf { swift && id in it.ids } ?: read() ?: return null
+        val view = seen?.takeIf { v -> v.ids.indexOf(id).let { it >= 0 && (swift || v.nodes[it].pictured) } } ?: read() ?: return null
         val at = view.ids.indexOf(id).takeIf { it >= 0 } ?: return null
         val node = view.nodes[at]
         return (node.label.ifEmpty { null } ?: node.said.firstOrNull())?.takeIf { it.isNotBlank() }
@@ -324,8 +324,14 @@ class ScreenCommands(
     private suspend fun dump(c: ScreenControl): PhoneAnswer {
         val view = c.read() ?: return PhoneAnswer.Error(unread(c))
         if (view.nodes.isEmpty()) games += view.app.pkg else games -= view.app.pkg
-        return if (view.nodes.isEmpty()) PhoneAnswer.Error("${view.app.label} $BLANK") else PhoneAnswer.OkJson(view.json(notesOf(view.app.pkg)))
+        val written = words(c, view) ?: return if (view.nodes.isEmpty()) PhoneAnswer.Error("${view.app.label} $BLANK") else PhoneAnswer.OkJson(view.json(notesOf(view.app.pkg)))
+        return PhoneAnswer.OkJson(written.json(notesOf(view.app.pkg) + WRITTEN))
     }
+
+    private suspend fun words(
+        c: ScreenControl,
+        view: ScreenView,
+    ): ScreenView? = if (view.pictureOnly) c.written(view).takeIf { it !== view }?.also { seen = it } else null
 
     private suspend fun shot(
         c: ScreenControl,
@@ -405,7 +411,8 @@ class ScreenCommands(
             named.takeUnless { labelled }?.toIntOrNull()?.let { it.takeIf { n -> n >= 0 } ?: return PhoneAnswer.Usage(usage) }
                 ?: run {
                     val view = c.read() ?: return PhoneAnswer.Error(unread(c))
-                    when (val found = find(view, named, clickable = true, among)) {
+                    val listed = find(view, named, clickable = true, among)
+                    when (val found = if (listed == Found.None) words(c, view)?.let { find(it, named, clickable = true, among) } ?: listed else listed) {
                         is Found.One -> found.id
                         is Found.Many -> return PhoneAnswer.Error("several nodes say \"$named\": ${found.list}; $word one by its id")
                         Found.None -> return PhoneAnswer.Error(if (view.nodes.isEmpty()) "nothing can say \"$named\": $UNLISTED" else "nothing on the screen says \"$named\"")
@@ -450,8 +457,8 @@ class ScreenCommands(
             if (c.locked()) return PhoneAnswer.Error(LOCKED)
             val view = c.read()
             if (view != null) {
-                val id = find(view, rest[0], clickable = false).at
-                if (id != null) return PhoneAnswer.Ok(view.line(id))
+                find(view, rest[0], clickable = false).at?.let { return PhoneAnswer.Ok(view.line(it)) }
+                words(c, view)?.let { w -> find(w, rest[0], clickable = false).at?.let { return PhoneAnswer.Ok(w.line(it)) } }
             }
             if (now() >= until) return PhoneAnswer.Error(c.hidden()?.takeIf { view == null }?.let(::withheld) ?: "nothing said \"${rest[0]}\" within $seconds s")
             sleep(if (swift) SWIFT_STEP_MS else WAIT_STEP_MS)
@@ -712,6 +719,7 @@ class ScreenCommands(
         private const val BLANK =
             "$UNLISTED_MARK; `omalauncher screen shot` shows it. A game or a drawing takes taps at points; " +
                 "a dialog that ignores them is kept from agents by its app, so ask the user to answer it"
+        private const val WRITTEN = "the nodes with the role Word were read off the picture; `omalauncher screen shot` shows what else is there, which takes taps at points"
         private const val STALE = "no such node on the screen any more, or it shows something else by now; run `omalauncher screen` again for fresh ids, or use the text on it if that keeps changing"
         private const val MOVED = "the screen changed while the user was asked; list it again and retry"
         private val SHOT_FILE = Regex("/tmp/screen-\\d+\\.(jpg|png)")

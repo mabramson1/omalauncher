@@ -33,6 +33,8 @@ import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.linux.ScrollWay
 import dev.omalauncher.linux.appsCalled
 import dev.omalauncher.linux.settingsPage
+import dev.omalauncher.reading.PictureReader
+import dev.omalauncher.reading.on
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -47,6 +49,7 @@ internal class ScreenAccess(
     private val service: AccessibilityService,
     private val ours: Ours,
     private val elsewhere: Elsewhere? = null,
+    private val words: () -> PictureReader? = { null },
 ) : ScreenControl {
     interface Ours {
         suspend fun aside()
@@ -110,7 +113,17 @@ internal class ScreenAccess(
         return shown.x to shown.y
     }
 
-    override fun nodeApp(id: Int): ScreenApp? = reader.app(reader.node(id))
+    override fun nodeApp(id: Int): ScreenApp? = reader.word(id)?.let { (x, y) -> reader.appAt(x, y) } ?: reader.app(reader.node(id))
+
+    override suspend fun written(
+        view: ScreenView,
+        on: Pixels?,
+    ): ScreenView {
+        if (!view.pictureOnly) return view
+        val reads = words() ?: return view
+        val p = on ?: look(READ_EDGE, again = true) ?: return view
+        return reader.written(view.listed(), reads.words(p).map { it.on(p, view) })
+    }
 
     override fun appAt(
         x: Int,
@@ -122,6 +135,7 @@ internal class ScreenAccess(
     override fun scrollApp(id: Int?): ScreenApp? = reader.app(reader.scrollable(id) ?: if (id == null) reader.appWindow()?.second else reader.node(id))
 
     override suspend fun tap(id: Int): Boolean {
+        reader.word(id)?.let { (x, y) -> return tap(x, y) }
         val n = reader.node(id) ?: return false
         ours.flash(Rect().also(n::getBoundsInScreen))
         if (!n.onWebPage() && n.upTo { it.isClickable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
@@ -138,6 +152,7 @@ internal class ScreenAccess(
     }
 
     override suspend fun hold(id: Int): Boolean {
+        reader.word(id)?.let { (x, y) -> return hold(x, y) }
         val n = reader.node(id) ?: return false
         ours.flash(Rect().also(n::getBoundsInScreen))
         if (n.upTo { it.isLongClickable }?.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) == true) return true
@@ -632,6 +647,7 @@ internal class ScreenAccess(
         const val TAP_MS = 50L
         const val POINT_DP = 48
         const val GLANCE_EDGE = 1280
+        const val READ_EDGE = 1568
         const val GLANCE_QUALITY = 80
         const val SHOT_QUALITY = 85
         const val HOLD_MS = 700L

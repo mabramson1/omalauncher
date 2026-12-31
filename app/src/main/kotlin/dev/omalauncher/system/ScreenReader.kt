@@ -21,7 +21,15 @@ internal class ScreenReader(
     private val service: AccessibilityService,
     private val elsewhere: Elsewhere? = null,
 ) {
-    private val ids = NodeIds<AccessibilityNodeInfo>(MAX_KNOWN)
+    private val ids = NodeIds<Any>(MAX_KNOWN)
+
+    @Volatile private var words = emptyMap<Int, Written>()
+
+    private class Written(
+        val x: Int,
+        val y: Int,
+        val pkg: String,
+    )
 
     private val windows get() = runCatching { if (elsewhere != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) service.windowsOnAllDisplays[elsewhere.id] else service.windows }.getOrNull().orEmpty()
 
@@ -260,8 +268,33 @@ internal class ScreenReader(
         return best?.first
     }
 
+    fun written(
+        view: ScreenView,
+        found: List<ScreenNode>,
+    ): ScreenView {
+        val r = Rect()
+        val screen = display().let { it.x.toLong() * it.y }
+        val small = windows.filter { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }.map { w -> Rect().also(w::getBoundsInScreen) }.filter { it.width().toLong() * it.height() < screen / SMALL }
+        val under = windows.filter { it.type != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }.sortedByDescending { it.layer }.map { it to it.root?.packageName?.toString() }
+        val times = HashMap<String, Int>()
+        val shown = LinkedHashMap<Int, Pair<ScreenNode, Written>>()
+        for (n in found) {
+            val at = Written((n.bounds[0] + n.bounds[2]) / 2, (n.bounds[1] + n.bounds[3]) / 2, view.app.pkg)
+            if (small.any { it.contains(at.x, at.y) }) continue
+            if (under.firstOrNull { (w, _) -> w.getBoundsInScreen(r); r.contains(at.x, at.y) }?.second != view.app.pkg) continue
+            val nth = times.merge(n.text, 1, Int::plus)
+            shown[ids.id(WORD, n.looks("$nth"))] = n to at
+        }
+        ids.trim()
+        words = shown.mapValues { it.value.second }
+        return if (shown.isEmpty()) view else view.with(shown.values.map { it.first }, shown.keys.toList())
+    }
+
+    fun word(id: Int): Pair<Int, Int>? = words[id]?.takeIf { appAt(it.x, it.y)?.pkg == it.pkg }?.let { it.x to it.y }
+
     fun node(id: Int): AccessibilityNodeInfo? {
-        val (node, looks) = ids.node(id) ?: return null
+        val (known, looks) = ids.node(id) ?: return null
+        val node = known as? AccessibilityNodeInfo ?: return null
         return node.takeIf { it.refresh() && it.isVisibleToUser && describe(it)?.looks(rowAround(it)) == looks }
     }
 
@@ -323,6 +356,8 @@ internal class ScreenReader(
         const val FOCUS_AGAIN_MS = 150L
         const val SORT_MS = 100L
         const val MAX_OTHERS = 40
+        const val WORD = "word"
+        const val SMALL = 4
     }
 }
 

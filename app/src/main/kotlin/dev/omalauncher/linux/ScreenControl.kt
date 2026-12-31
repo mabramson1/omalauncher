@@ -30,6 +30,7 @@ data class ScreenNode(
     val disabled: Boolean = false,
     val range: ScreenRange? = null,
     val parent: Int? = null,
+    val pictured: Boolean = false,
 ) {
     val said: List<String> get() = listOf(text, desc, label).filter { it.isNotEmpty() }
 
@@ -52,6 +53,22 @@ data class ScreenView(
     val ids: List<Int> = nodes.indices.toList(),
     val unread: Boolean = false,
 ) {
+    val pictureOnly: Boolean
+        get() {
+            val listed = nodes.filterNot { it.pictured }
+            return listed.none { it.acts && it.named } && listed.count { it.named } <= FEW_WORDS
+        }
+
+    fun with(
+        words: List<ScreenNode>,
+        numbers: List<Int>,
+    ): ScreenView = copy(nodes = nodes + words, ids = ids + numbers)
+
+    fun listed(): ScreenView {
+        val kept = nodes.indices.filterNot { nodes[it].pictured }
+        return if (kept.size == nodes.size) this else copy(nodes = kept.map(nodes::get), ids = kept.map(ids::get))
+    }
+
     private fun repeatsItsRow(node: ScreenNode): Boolean {
         if (!node.plain) return false
         val rows = generateSequence(node.parent) { nodes[it].parent }.map { nodes[it] }
@@ -100,6 +117,12 @@ data class ScreenView(
         )
 }
 
+private const val FEW_WORDS = 2
+
+internal val ScreenNode.acts get() = click || edit || checked != null
+
+internal val ScreenNode.named get() = edit || said.isNotEmpty()
+
 internal fun ScreenNode.brief(
     id: Int,
     width: Int,
@@ -110,6 +133,7 @@ internal fun ScreenNode.brief(
     val on = checked
     val what =
         when {
+            pictured -> ""
             edit -> "field"
             range != null -> "slider ${range.now} of ${range.min}–${range.max}"
             on != null -> if (on) "switch, on" else "switch, off"
@@ -119,7 +143,7 @@ internal fun ScreenNode.brief(
         }
     val place = if (width > 0 && height > 0) " at ${(bounds[0] + bounds[2]) * 50 / width}% ${(bounds[1] + bounds[3]) * 50 / height}%" else ""
     val more = listOfNotNull(state.ifEmpty { null }, "selected".takeIf { selected }, "focused".takeIf { focused }, "disabled".takeIf { disabled })
-    return "[$id] $what \"${name.ifEmpty { res.replace('_', ' ') }}\"" + place + if (more.isEmpty()) "" else more.joinToString(", ", " (", ")")
+    return "[$id] ${if (what.isEmpty()) "" else "$what "}\"${name.ifEmpty { res.replace('_', ' ') }}\"" + place + if (more.isEmpty()) "" else more.joinToString(", ", " (", ")")
 }
 
 private const val BRIEF_NAME = 120
@@ -189,6 +213,11 @@ interface ScreenControl {
         edge: Int,
         again: Boolean = true,
     ): Pixels? = null
+
+    suspend fun written(
+        view: ScreenView,
+        on: Pixels? = null,
+    ): ScreenView = view
 
     fun quietFor(): Long = 0
 
