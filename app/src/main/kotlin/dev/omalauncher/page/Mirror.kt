@@ -4,17 +4,14 @@ import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.media.Image
 import android.media.ImageReader
-import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
-import androidx.annotation.RequiresApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 internal class Mirror(
     private val scope: CoroutineScope,
     private val helper: () -> IPageHelper?,
@@ -73,7 +70,7 @@ internal class Mirror(
                 delay(IDLE_MS)
                 stop()
             }
-        shown?.takeIf { it.by === by && it.screen == screen }?.let { return it.picture() }
+        shown?.takeIf { it.by === by && it.screen == screen }?.let { return it.picture()?.takeUnless(::blank) }
         stop()
         val scale = minOf(1f, EDGE.toFloat() / maxOf(screen.first, screen.second))
         val width = (screen.first * scale).toInt() / 2 * 2
@@ -90,6 +87,11 @@ internal class Mirror(
         return null
     }
 
+    private fun blank(b: Bitmap): Boolean {
+        val first = b.getPixel(0, 0)
+        return (0 until SAMPLES * SAMPLES).all { b.getPixel(it % SAMPLES * (b.width - 1) / (SAMPLES - 1), it / SAMPLES * (b.height - 1) / (SAMPLES - 1)) == first }
+    }
+
     @Synchronized
     private fun stop() {
         val s = shown ?: return
@@ -101,6 +103,7 @@ internal class Mirror(
     companion object {
         const val EDGE = 1568
         private const val IMAGES = 3
-        private const val IDLE_MS = 8_000L
+        private const val SAMPLES = 24
+        private const val IDLE_MS = 20_000L
     }
 }

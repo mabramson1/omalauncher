@@ -317,9 +317,9 @@ class Runtime(
 
     fun liveApps(): LiveApps? = live
 
-    private val mirror by lazy { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Mirror(scope) { live?.helper } else null }
+    private val mirror by lazy { Mirror(scope) { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live?.helper else null } }
 
-    internal fun mirrored(screen: Pair<Int, Int>): Bitmap? = if (live?.helper == null) null else mirror?.picture(screen)
+    internal fun mirrored(screen: Pair<Int, Int>): Bitmap? = if (live == null) null else mirror.picture(screen)
 
     @MainThread
     fun makeLiveApps(): LiveApps? {

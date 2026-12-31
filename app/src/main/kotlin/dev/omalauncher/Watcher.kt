@@ -67,13 +67,17 @@ internal class Watcher(
 
     private var passing = false
 
+    private var clears = false
+
+    private var caught = false
+
     private var submits = true
 
     private var touchable = false
 
     @MainThread
     private fun sort() {
-        val on = catches && !passing && !lesson.over && work != null
+        val on = catches && !passing && !clears && !lesson.over && work != null
         if (on == touchable) return
         touchable = on
         catcher.touchable(on)
@@ -99,12 +103,29 @@ internal class Watcher(
         work =
             scope.launch {
                 for (act in todo) {
-                    val step = act()
+                    val step = through(act)
                     if (step != null) lesson.did(step) else missed++
                     changed()
                 }
             }
         lay()
+    }
+
+    private suspend fun through(act: suspend () -> RouteStep?): RouteStep? {
+        try {
+            for (turn in 1..MOST_TURNS) {
+                caught = false
+                val step = act()
+                if (!caught) return step
+                clears = true
+                sort()
+                delay(turn * CLEARS_MS)
+            }
+            return null
+        } finally {
+            clears = false
+            sort()
+        }
     }
 
     @MainThread
@@ -140,7 +161,7 @@ internal class Watcher(
 
     @MainThread
     fun lets(through: Boolean): Boolean {
-        if (!catches) return false
+        if (through && !touchable) return false
         passing = through
         sort()
         return true
@@ -150,7 +171,7 @@ internal class Watcher(
     fun heard(event: AccessibilityEvent) {
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED, AccessibilityEvent.TYPE_WINDOWS_CHANGED -> {
-                laying?.cancel()
+                if (laying?.isActive == true) return
                 laying =
                     scope.launch {
                         delay(LAY_MS)
@@ -211,6 +232,10 @@ internal class Watcher(
 
     @MainThread
     private fun touch(event: MotionEvent): Boolean {
+        if ((passing || clears) && event.deviceId <= 0) {
+            caught = true
+            return true
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 far = false
@@ -278,6 +303,8 @@ internal class Watcher(
     private companion object {
         const val SYSTEM = "com.android.systemui"
         const val LAY_MS = 120L
+        const val MOST_TURNS = 4
+        const val CLEARS_MS = 150L
         const val DRAIN_MS = 3_000L
         const val EDGE_DP = 40
         val CLOSES = setOf(EditorInfo.IME_ACTION_DONE, EditorInfo.IME_ACTION_NONE)
