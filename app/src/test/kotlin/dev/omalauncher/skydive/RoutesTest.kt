@@ -115,4 +115,17 @@ class RoutesTest {
         for (no in listOf("no, the other one", "Wrong app", "undo that", "that's not it", "oops")) assertTrue(no, Routes.corrects(no))
         for (yes in listOf("thanks", "now open Maps", "great, what's next", "nobody called?")) assertFalse(yes, Routes.corrects(yes))
     }
+
+    @Test fun aShownTaskRunsByItsNameAsLongAsNothingIsLeftToFillIn() {
+        val routes = Routes(folder.newFolder().resolve("routes.json"))
+        val steps = listOf(RouteStep(listOf("open", "Coffee")), RouteStep(listOf("tap", "text", "Flat white")))
+        routes.teach("Order my usual coffee", steps)
+        routes.teach("Text Sam running late", listOf(RouteStep(listOf("open", "Messages")), RouteStep(listOf("type", "running late"))))
+        routes.learn(Route("open the news", "open the news", null, steps))
+        assertEquals(listOf("Order my usual coffee"), routes.alone().map { it.example }.filter { "coffee" in it })
+        assertEquals("Order my usual coffee", routes.named("order my usual coffee ")?.example)
+        assertEquals(null, routes.named("open the news"))
+        assertEquals(null, routes.named(""))
+        assertEquals(routes.all().count { it.runsAlone }, routes.alone().size)
+    }
 }

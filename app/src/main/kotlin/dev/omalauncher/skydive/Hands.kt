@@ -2,6 +2,7 @@ package dev.omalauncher.skydive
 
 import dev.omalauncher.linux.PhoneAnswer
 import dev.omalauncher.linux.Pixels
+import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.linux.ScreenCommands
 import dev.omalauncher.linux.ScreenControl
 import dev.omalauncher.linux.ScreenNode
@@ -399,7 +400,7 @@ internal class Hands(
         for ((i, s) in steps.withIndex()) {
             val opened = steps.getOrNull(i - 1)?.takeIf { it.words[0] == "open" }
             val why =
-                when (val first = again(s, times * if (opened != null) REPLAY_FIRST_MS else REPLAY_WAIT_MS)) {
+                when (val first = again(s, times * if (opened != null) REPLAY_FIRST_MS else REPLAY_WAIT_MS, loading = opened.takeIf { patient })) {
                     NOT_THERE -> if (opened == null) first else fromItsStart(opened, s)
                     else -> first
                 }
@@ -423,8 +424,9 @@ internal class Hands(
     private suspend fun again(
         s: RouteStep,
         patience: Long,
+        loading: RouteStep? = null,
     ): String? {
-        val until = now() + patience
+        val from = now()
         while (true) {
             var v = read()
             var step: List<String>? = s.words
@@ -447,10 +449,13 @@ internal class Hands(
                 why = answer.text.substringAfter(": ").take(MAX_ERROR)
                 if (answer !is PhoneAnswer.Error) return why
             }
-            if (now() >= until) return why
+            val stillLoads = loading != null && (v == null || v.pictureOnly || !loading.opened(v.app))
+            if (now() >= from + if (stillLoads) maxOf(LOADS_MS, patience) else patience) return why
             sleep(REPLAY_STEP_MS)
         }
     }
+
+    private fun RouteStep.opened(front: ScreenApp): Boolean = words.last().let { it.equals(front.label, ignoreCase = true) || it == front.pkg || ':' in it }
 
     suspend fun listing(): ScreenView? {
         val age = now() - viewAt
@@ -819,6 +824,7 @@ internal class Hands(
         private const val SWIFTEST_MS = 60L
         private const val SLOWEST_MS = 1_000L
         private const val REPLAY_FIRST_MS = 2_000L
+        private const val LOADS_MS = 15_000L
         private const val REPLAY_WAIT_MS = 4_000L
         private const val REPLAY_STEP_MS = 120L
         private const val LISTED_MS = 1_000L

@@ -46,6 +46,10 @@ class Routes(
     @Synchronized
     fun all(): List<Route> = loaded().toList()
 
+    fun alone(): List<Route> = all().filter { it.runsAlone }
+
+    fun named(name: String): Route? = alone().lastOrNull { it.example.equals(name.trim(), ignoreCase = true) }
+
     @Synchronized
     fun learn(route: Route) {
         val list = loaded()

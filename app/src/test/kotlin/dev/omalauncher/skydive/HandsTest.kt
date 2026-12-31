@@ -40,7 +40,7 @@ class HandsTest {
                 ScreenNode("Button", "Photos", "", "", listOf(0, 0, 200, 200), click = true),
                 ScreenNode("TextView", "See you at 7", "", "", listOf(0, 400, 900, 500)),
             )
-        private val app = ScreenApp("a.chat", "Chat")
+        var app = ScreenApp("a.chat", "Chat")
 
         override fun locked() = false
 
@@ -476,6 +476,42 @@ class HandsTest {
         assertFalse(lost.asks)
         assertTrue(lost.did.isEmpty())
         assertTrue(clock in 3_500..5_000)
+    }
+
+    private val order = listOf(RouteStep(listOf("open", "Chat")), RouteStep(listOf("tap", "text", "Photos")))
+
+    @Test fun aShownTaskWaitsForAnAppThatIsStillLoading() {
+        val loaded = phone.nodes
+        phone.after = { if (it == "open") nodes = listOf(ScreenNode("ProgressBar", "", "", "", listOf(400, 900, 600, 1100))) }
+        phone.onRead = { if (clock > 11_000) nodes = loaded }
+        assertNull(runBlocking { hands.replay(order, patient = true) }.stopped)
+        assertEquals("no back and no second start", listOf("open Chat", "tap 2"), phone.done)
+        assertTrue("$clock", clock in 11_000..12_000)
+    }
+
+    @Test fun aShownTaskWaitsForItsAppToComeUp() {
+        val loaded = phone.nodes
+        phone.app = ScreenApp("a.home", "Home")
+        phone.after = { if (it == "open") nodes = listOf(button("Search")) }
+        phone.onRead = {
+            if (clock > 9_000) {
+                app = ScreenApp("a.chat", "Chat")
+                nodes = loaded
+            }
+        }
+        assertNull(runBlocking { hands.replay(order, patient = true) }.stopped)
+        assertEquals(listOf("open Chat", "tap 2"), phone.done)
+    }
+
+    @Test fun anotherPageOfTheAppIsLeftSoonAndAnEmptyOneInTheEnd() {
+        phone.after = { if (it == "open") nodes = listOf(button("Sound")) }
+        assertTrue(runBlocking { hands.replay(order, patient = true) }.stopped != null)
+        assertTrue("$clock", clock < 13_000)
+        clock = 0
+        phone.done.clear()
+        phone.after = { if (it == "open") nodes = emptyList() }
+        assertTrue(runBlocking { hands.replay(order, patient = true) }.stopped != null)
+        assertTrue("$clock", clock in 15_000..40_000)
     }
 
     @Test fun whatNeededAYesIsLeftOutOfWhatItRemembers() {
