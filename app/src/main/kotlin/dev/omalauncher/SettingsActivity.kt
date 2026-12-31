@@ -109,4 +109,8 @@ enum class SettingsPage {
     Backup,
 
     WallpaperStore,
+
+    Performance,
+
+    LiveApps,
 }

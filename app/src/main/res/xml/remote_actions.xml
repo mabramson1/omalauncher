@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<remote-actions version="1.2">
+    <action
+        id="pen_click"
+        label="@string/pen_click_label"
+        priority="1"
+        trigger_key="BUTTON_15">
+        <preference name="gesture" value="click" />
+    </action>
+    <action
+        id="pen_double_click"
+        label="@string/pen_double_click_label"
+        priority="2"
+        trigger_key="BUTTON_16">
+        <preference name="gesture" value="double_click" />
+    </action>
+</remote-actions>

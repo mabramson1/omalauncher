@@ -786,7 +786,7 @@ internal fun HomeGrid(
                 curl.backColor = Palette.background
                 LaunchedEffect(curl) { curl.run() }
                 val curlOver = remember(curl, curl.on) { curl.over() }
-                val flatFling = PagerDefaults.flingBehavior(pager)
+                val flatFling = PagerDefaults.flingBehavior(pager, snapPositionalThreshold = Reach.now.page)
                 val curlFling = remember(curl, flatFling) { CurlFling(curl, flatFling) }
                 HorizontalPager(
                     pager,

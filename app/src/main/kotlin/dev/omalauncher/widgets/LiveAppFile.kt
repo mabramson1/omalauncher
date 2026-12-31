@@ -15,6 +15,8 @@ internal fun liveAppFile(
     kind: OwlKind,
     label: String,
     key: String,
+    trimTop: Double = 0.0,
+    trimBottom: Double = 0.0,
 ): String {
     val name = label.filterNot { it in "\"\\$" || it.isISOControl() }.trim().ifEmpty { "app" }
     val shape =
@@ -23,14 +25,15 @@ internal fun liveAppFile(
             OwlKind.Face -> listOf("padding: 0")
             else -> listOf("size: 6x7", "minSize: 2x2", "padding: 0")
         }
+    val crop = listOf("trimTop" to trimTop, "trimBottom" to trimBottom).filter { it.second > 0 }.joinToString("") { (side, part) -> " $side: ${plainNumber(part)};" }
     val lines =
         shape +
             listOf(
                 "",
-                "meta { owl: 36 }",
+                "meta { owl: ${if (crop.isEmpty()) 36 else DRESSED_LEVEL} }",
                 "",
                 "// The app itself, running in here. zoom makes everything in it bigger or smaller.",
-                "LiveApp { app: \"$key\"; zoom: 1; fill: true }",
+                "LiveApp {$crop app: \"$key\"; zoom: 1; fill: true }",
             )
     return "${kind.word} \"$name\" {\n" + lines.joinToString("\n") { if (it.isEmpty()) it else "  $it" } + "\n}\n"
 }

@@ -38,6 +38,7 @@ import dev.omalauncher.R
 import dev.omalauncher.apps.spokenLabel
 import dev.omalauncher.widgets.Shortcut
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
@@ -131,10 +132,23 @@ internal fun showsLabel(
     row: Dp?,
 ) = (if (row != null && height <= row * 1.5f) row else height) > 64.dp
 
+internal fun iconFit(
+    width: Dp,
+    height: Dp,
+    labelRoom: Dp,
+    full: Boolean,
+    size: Float,
+): Dp {
+    val room = min(width, height - labelRoom).coerceAtLeast(0.dp)
+    return min(room, room * (if (full) 0.95f else 0.85f) * size)
+}
+
+private val labelScale get() = LauncherStyle.style[Style.LABEL_SIZE].toFloat()
+
 internal fun BoxWithConstraintsScope.tileIconSize(
     label: Boolean,
     full: Boolean = LauncherStyle.bareAppIcons,
-) = min(maxWidth, maxHeight - if (label) 18.dp else 0.dp) * if (full) 0.95f else 0.85f
+) = iconFit(maxWidth, maxHeight, if (label) 18.dp * labelScale else 0.dp, full, LauncherStyle.style[Style.ICON_SIZE].toFloat())
 
 internal const val PausedAlpha = 0.4f
 
@@ -148,13 +162,14 @@ internal fun Modifier.tileFrame(focused: Boolean) =
 
 @Composable
 internal fun TileLabel(text: String) {
+    val size = TextSize.Small * labelScale
     BasicText(
         text,
         style =
             if (LauncherStyle.bareAppIcons) {
-                Mono.copy(fontSize = TextSize.Small, textAlign = TextAlign.Center, color = Color.White, shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 6f))
+                Mono.copy(fontSize = size, textAlign = TextAlign.Center, color = Color.White, shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 6f))
             } else {
-                Mono.copy(fontSize = TextSize.Small, textAlign = TextAlign.Center)
+                Mono.copy(fontSize = size, textAlign = TextAlign.Center)
             },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

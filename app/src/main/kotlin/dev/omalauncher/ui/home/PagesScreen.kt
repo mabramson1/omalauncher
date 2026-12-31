@@ -65,6 +65,8 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ConfirmDialog
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
+import dev.omalauncher.ui.settings.PageReset
+import dev.omalauncher.ui.settings.PageSettings
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.Mark
 import dev.omalauncher.ui.ReadingWidth
@@ -99,7 +101,7 @@ internal fun PagesScreen(
         engine.pages.getOrNull(i)?.let { handles[it]?.requestFocus() }
         follow = null
     }
-    OverlayPanel(stringResource(R.string.pages_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
+    OverlayPanel(stringResource(R.string.pages_title), onDismiss, actions = { PageReset(runtime.style, PageSettings.pages, R.string.page_reset_pages) }, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         BasicText(
             stringResource(R.string.pages_intro),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),

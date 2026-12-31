@@ -5,6 +5,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.content.Context
+import android.hardware.input.InputManager
+import android.view.InputDevice
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -30,7 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.edit
 import dev.omalauncher.ScreenAgent
+import dev.omalauncher.ui.settings.About
 import dev.omalauncher.ui.settings.AppPickDialog
+import dev.omalauncher.ui.settings.ChoiceOption
+import dev.omalauncher.ui.settings.Heading
+import dev.omalauncher.ui.settings.NumberSlider
+import dev.omalauncher.ui.settings.PageReset
+import dev.omalauncher.ui.settings.PageSettings
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
@@ -117,6 +125,21 @@ class Gestures(
     var pinch: String
         get() = LauncherStyle.style[Style.PINCH]
         set(choice) = style.update { it.with(Style.PINCH, choice) }
+
+    var penTap: String
+        get() = LauncherStyle.style[Style.PEN_TAP]
+        set(choice) = style.update { it.with(Style.PEN_TAP, choice) }
+
+    var penClick: String
+        get() = LauncherStyle.style[Style.PEN_CLICK]
+        set(choice) = style.update { it.with(Style.PEN_CLICK, choice) }
+
+    var penDoubleClick: String
+        get() = LauncherStyle.style[Style.PEN_DOUBLE_CLICK]
+        set(choice) = style.update { it.with(Style.PEN_DOUBLE_CLICK, choice) }
+
+    internal val hasPen: Boolean
+        get() = context.getSystemService(InputManager::class.java).let { all -> all.inputDeviceIds.any { all.getInputDevice(it)?.supportsSource(InputDevice.SOURCE_STYLUS) == true } }
 
     val canLock: Boolean get() = ScreenAgent.declared(context)
 
@@ -257,8 +280,6 @@ internal fun Modifier.drawerSwipe(
     )
 }
 
-internal val ActionDrag = 48.dp
-
 private enum class HomeDrag { Undecided, Drawer, Pull, Action, Ignored }
 
 private class DragTrack {
@@ -287,7 +308,7 @@ internal fun Modifier.homeSwipe(
     // Box is inline in Compose: reading whether the drawer shows here would recompose all of home each time it opens or closes.
     val drags = gestures.swipeUp != Gestures.NONE || gestures.swipesDown || drawerShown
     val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
-    val actionDrag = with(LocalDensity.current) { ActionDrag.toPx() }
+    val actionDrag = with(LocalDensity.current) { Reach.now.action.toPx() }
     val drag = remember { DragTrack() }
     // Compose drops a drag under way when its handler is replaced.
     return onPlaced { drag.placed = it }.draggable(
@@ -350,9 +371,9 @@ internal fun Modifier.fingerGestures(
     val gestures = runtime.gestures
     val choices = listOf(gestures.twoFingerUp, gestures.twoFingerDown, gestures.pinch)
     if (!enabled || choices.all { it == Gestures.NONE }) return this
-    val travel = with(LocalDensity.current) { TwoFingerTravel.toPx() }
+    val travel = with(LocalDensity.current) { Reach.now.fingers.toPx() }
     val latest by rememberUpdatedState(choices)
-    return pointerInput(runtime, state) {
+    return pointerInput(runtime, state, travel) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             var start: FingerSpread? = null
@@ -412,8 +433,6 @@ internal data class FingerSpread(
     }
 }
 
-private val TwoFingerTravel = 72.dp
-
 @Composable
 internal fun Modifier.pullSwipe(state: LauncherState): Modifier {
     val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
@@ -462,8 +481,11 @@ fun GesturesScreen(
     onAgent: (title: String, command: (bin: String) -> String) -> Unit,
     onStore: () -> Unit,
     onShare: (WidgetSpec) -> Unit,
+    onLiveApps: () -> Unit,
 ) {
     val gestures = runtime.gestures
+    val style = runtime.style
+    val pen = remember { gestures.hasPen }
     val panels = runtime.widgets.panels().map { it.file.name to runtime.panelName(it).let { name -> if (it.program == null) stringResource(R.string.gestures_has_errors, name) else name } }
     val nothing = Gestures.NONE to stringResource(R.string.gestures_nothing)
     val same = Gestures.SAME to stringResource(R.string.gestures_same)
@@ -476,9 +498,19 @@ fun GesturesScreen(
                 GestureAction.RUN to stringResource(R.string.gestures_run_command),
                 GestureAction.ASK to stringResource(R.string.gestures_ask_agent),
             ) + panels.filterNot { it.first == WidgetEngine.DRAWER }
-    OverlayPanel(stringResource(R.string.gestures_title), onDismiss, contentWidth = ReadingWidth) {
+    OverlayPanel(stringResource(R.string.gestures_title), onDismiss, actions = { PageReset(style, PageSettings.gestures) }, contentWidth = ReadingWidth) {
         ActionRow(runtime, stringResource(R.string.gestures_swipe_up), panels + listOf(GestureAction.LIVE to stringResource(R.string.gestures_live_panel), nothing), gestures.swipeUp) { gestures.swipeUp = it }
         EditPanel(runtime, gestures.swipeUp, onAgent, onShare)
+        val pens =
+            if (!pen) {
+                emptyList()
+            } else {
+                listOf(
+                    Triple(R.string.gestures_pen_tap, gestures::penTap, listOf(nothing)),
+                    Triple(R.string.gestures_pen_click, gestures::penClick, listOf(nothing)),
+                    Triple(R.string.gestures_pen_double_click, gestures::penDoubleClick, listOf(nothing)),
+                )
+            }
         for ((label, choice, first) in listOf(
             Triple(R.string.gestures_swipe_down, gestures::swipeDown, listOf(nothing)),
             Triple(R.string.gestures_swipe_down_left, gestures::swipeDownLeft, listOf(same, nothing)),
@@ -488,7 +520,7 @@ fun GesturesScreen(
             Triple(R.string.gestures_two_finger_up, gestures::twoFingerUp, listOf(nothing)),
             Triple(R.string.gestures_two_finger_down, gestures::twoFingerDown, listOf(nothing)),
             Triple(R.string.gestures_pinch, gestures::pinch, listOf(nothing)),
-        )) {
+        ) + pens) {
             Spacer(Modifier.height(8.dp))
             val current = choice.get()
             ActionRow(runtime, stringResource(label), first + actions, current) { choice.set(it) }
@@ -501,8 +533,23 @@ fun GesturesScreen(
                 )
             }
             EditPanel(runtime, current, onAgent, onShare)
-            if (label == R.string.gestures_swipe_right) LiveAppsSetting(runtime)
+            if (label == R.string.gestures_swipe_right) {
+                LiveAppsSetting(runtime)
+                BracketAction(stringResource(R.string.gestures_live_more), Palette.accent, Modifier.padding(start = 6.dp), onLiveApps)
+            }
         }
+        if (pen) About(stringResource(R.string.gestures_pen_hint))
+        Heading(R.string.gestures_feel)
+        NumberSlider(R.string.gestures_sensitivity, style, Style.GESTURE_SENSITIVITY, remember { mutableStateOf(null) })
+        About(stringResource(R.string.gestures_sensitivity_hint))
+        NumberSlider(R.string.gestures_edge_strip, style, Style.EDGE_STRIP, remember { mutableStateOf(null) })
+        About(stringResource(R.string.gestures_edge_strip_hint))
+        ChoiceOption(
+            R.string.gestures_haptics,
+            listOf(R.string.gestures_haptics_off to "off", R.string.gestures_haptics_light to "light", R.string.gestures_haptics_normal to "normal", R.string.gestures_haptics_strong to "strong"),
+            Style.HAPTICS,
+            style,
+        )
         Spacer(Modifier.height(8.dp))
         BracketAction(stringResource(R.string.gestures_store), Palette.accent, Modifier.padding(start = 6.dp), onStore)
         BasicText(

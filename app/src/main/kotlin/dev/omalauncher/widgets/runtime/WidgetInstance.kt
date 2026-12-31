@@ -490,7 +490,7 @@ class WidgetInstance(
                 "gapsIn", "gapsOut", "borderWidth" -> return Num(LauncherStyle.style[frameSetting(name)])
                 "pixelIcons" -> return bool(LauncherStyle.pixelIcons)
                 "tileOpacity" -> return Num(LauncherStyle.style[Style.TILE_OPACITY])
-                "tileFrost" -> return Num(if (LauncherStyle.style[Style.TILE_FROST]) Style.TILE_FROST_DP else 0.0)
+                "tileFrost" -> return Num(if (LauncherStyle.style[Style.TILE_FROST]) LauncherStyle.style[Style.FROST_STRENGTH] else 0.0)
                 "screenWidth" -> screenSize.value[0]
                 "screenHeight" -> screenSize.value[1]
                 "screenInset" -> screenInset.doubleValue
@@ -936,7 +936,7 @@ class WidgetInstance(
                                 val extras = asks(g)
                                 val asked = extras?.invoke()
                                 val wait = (g.every * 1000).toLong().coerceAtLeast(100)
-                                val saver = PowerSaver.on
+                                val saver = PowerSaver.spares
                                 val now = System.currentTimeMillis()
                                 val ticked = g.kind == "clock" && now / wait != lastAt / wait
                                 if (due || ticked || arg != last || asked != lastAsked || now >= lastAt + PowerSaver.nextPollMillis(g.kind, wait, lastWait, saver)) {
@@ -953,7 +953,7 @@ class WidgetInstance(
                                     lastWait = if (fetched) wait else minOf(wait, RETRY_MS)
                                 }
                                 val target = if (g.kind == "clock") wait - System.currentTimeMillis() % wait else (lastAt + PowerSaver.nextPollMillis(g.kind, wait, lastWait, saver) - System.currentTimeMillis()).coerceAtLeast(0)
-                                val saverChanged = snapshotFlow { PowerSaver.on }.filter { it != saver }.map { false }
+                                val saverChanged = snapshotFlow { PowerSaver.spares }.filter { it != saver }.map { false }
                                 val changed = built?.let { snapshotFlow { eval(it, root, g.name) }.filter { v -> v != arg }.map { false } } ?: emptyFlow()
                                 val changedAsks = extras?.let { snapshotFlow { it() }.filter { v -> v != asked }.map { false } } ?: emptyFlow()
                                 val awake = snapshotFlow { active() }.dropWhile { it }.filter { it }.map { false }

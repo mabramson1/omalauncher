@@ -9,6 +9,7 @@ import dev.omalauncher.backup.Backup
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.system.StartedActivities
 import dev.omalauncher.system.PowerSaver
+import dev.omalauncher.ui.LauncherMotion
 import dev.omalauncher.widgets.lang.MeshKernels
 import dev.omalauncher.widgets.render.NativeMeshKernel
 
@@ -24,6 +25,7 @@ class App : Application() {
         }
         MeshKernels.kernel = NativeMeshKernel
         PowerSaver.start(this)
+        LauncherMotion.start(this)
     }
 
     override fun attachBaseContext(base: Context) {

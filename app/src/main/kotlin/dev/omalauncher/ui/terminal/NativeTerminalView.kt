@@ -26,6 +26,7 @@ import androidx.annotation.MainThread
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import androidx.core.net.toUri
+import dev.omalauncher.system.Haptics
 import dev.omalauncher.LogText
 import dev.omalauncher.system.copyText
 import dev.omalauncher.system.postLinuxNotification
@@ -745,7 +746,7 @@ class NativeTerminalView(
 
     private fun event(e: VtEvent) {
         when (e) {
-            VtEvent.Bell -> performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            VtEvent.Bell -> Haptics.perform(this, HapticFeedbackConstants.KEYBOARD_TAP)
             is VtEvent.Copy -> context.copyText("terminal", e.text)
             // Claude Code's "needs your attention": a notification only when this terminal isn't in front.
             is VtEvent.Notify -> if (!hasWindowFocus() && e.title.isNotBlank()) context.postLinuxNotification(e.title, e.body.takeIf { it.isNotBlank() })
@@ -818,7 +819,7 @@ class NativeTerminalView(
                     val col = colAt(e.x)
                     val row = rowAt(e.y)
                     if (!vt.selectWord(col, row)) vt.select(col, row, col, row)
-                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    Haptics.perform(this@NativeTerminalView, HapticFeedbackConstants.LONG_PRESS)
                     anchor = vt.selection()
                     dragging = 3
                     refreshSelection()

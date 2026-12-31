@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -62,6 +63,7 @@ import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BelowAnchorStart
 import dev.omalauncher.ui.BracketAction
+import dev.omalauncher.ui.ConfirmDialog
 import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.DialogFrame
 import dev.omalauncher.ui.Mono
@@ -306,7 +308,20 @@ internal fun VoiceSettings(
                 OrbSwitch(session, Orb.Share, R.string.voice_share, R.string.voice_share_hint)
                 if (WakeWordService.declared(context)) WakeWordSetting(session)
             }
+            val moved = Orb.entries.filter { it != Orb.Skydive && session.orb(it) != it.default }
+            if (moved.isNotEmpty()) ResetSwitches { for (o in moved) if (o == Orb.LowEnergy) host.useLowEnergy(o.default) else session.useOrb(o, o.default) }
         }
+    }
+}
+
+@Composable
+private fun ResetSwitches(onReset: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    BracketAction(stringResource(R.string.voice_reset), Palette.muted, Modifier.offset(x = (-8).dp)) { asking = true }
+    if (!asking) return
+    ConfirmDialog(stringResource(R.string.voice_reset), stringResource(R.string.voice_reset_message), stringResource(R.string.page_reset_confirm), onDismiss = { asking = false }) {
+        asking = false
+        onReset()
     }
 }
 

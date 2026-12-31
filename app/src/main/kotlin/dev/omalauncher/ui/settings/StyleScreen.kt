@@ -44,8 +44,8 @@ fun StyleScreen(
     var installOpen by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<OmarchyTheme?>(null) }
     val linux by runtime.bootstrap.state.collectAsState()
-    OverlayPanel(stringResource(R.string.style_title), onDismiss, scrollsUnderBars = true) {
-        val style = runtime.style
+    val style = runtime.style
+    OverlayPanel(stringResource(R.string.style_title), onDismiss, actions = { PageReset(style, PageSettings.style, R.string.page_reset_style) }, scrollsUnderBars = true) {
         val draggedOpacity = remember { mutableStateOf<Double?>(null) }
         LazyColumn(contentPadding = LocalPanelScrollEnd.current) {
             item {
@@ -66,6 +66,8 @@ fun StyleScreen(
             item { ChoiceOption(R.string.style_launcher_icons, listOf(R.string.style_icons_smooth to Style.SMOOTH_ICONS, R.string.style_icons_pixel to Style.PIXEL_ICONS), Style.ICON_STYLE, style) }
             item { Flag(R.string.style_home_apps, R.string.style_boxed, R.string.style_icon_only, style, Style.APP_TILES) }
             item { Flag(R.string.style_app_names, R.string.style_shown, R.string.style_hidden, style, Style.APP_NAMES) }
+            item { NumberSlider(R.string.style_icon_size, style, Style.ICON_SIZE, remember { mutableStateOf(null) }) }
+            if (style.style[Style.APP_NAMES]) item { NumberSlider(R.string.style_label_size, style, Style.LABEL_SIZE, remember { mutableStateOf(null) }) }
             item { Flag(R.string.style_recent_apps, R.string.style_shown, R.string.style_hidden, style, Style.RECENT_APPS) }
             if (style.style[Style.RECENT_APPS]) item { BarFileOption(runtime, onAgent, STRIP_TEXTS) }
             item { HomePageOption(runtime.widgets, style) }
@@ -80,6 +82,21 @@ fun StyleScreen(
             item { Flag(R.string.style_unfolded, R.string.style_unfolded_own, R.string.style_unfolded_pages, style, Style.UNFOLDED_LAYOUT) }
             if (style.style[Style.UNFOLDED_LAYOUT]) item { CountOption(R.string.style_unfolded_columns, Style.UNFOLDED_COLUMNS, style) }
             item { NumberOption(R.string.style_corners, Corners.entries.map { it.label to it.scale.toDouble() }, Style.CORNER_SCALE, style) }
+            item { NumberSlider(R.string.style_corners_exact, style, Style.CORNER_SCALE, remember { mutableStateOf(null) }) }
+
+            item { Heading(R.string.style_bar_heading) }
+            item { NumberSlider(R.string.style_bar_size, style, Style.BAR_SIZE, remember { mutableStateOf(null) }) }
+            item { NumberSlider(R.string.style_bar_raise, style, Style.BAR_RAISE, remember { mutableStateOf(null) }) }
+            if (style.style[Style.RECENT_APPS]) {
+                item { NumberSlider(R.string.style_strip_size, style, Style.STRIP_SIZE, remember { mutableStateOf(null) }) }
+                item { ChoiceOption(R.string.style_strip_place, listOf(R.string.style_strip_above to "above", R.string.style_strip_below to "below"), Style.STRIP_PLACE, style) }
+            }
+
+            item { Heading(R.string.style_drawer) }
+            item { CountOption(R.string.style_drawer_columns, Style.DRAWER_COLUMNS, style, listOf(0, 3, 4, 5, 6, 7, 8)) { if (it == 0) stringResource(R.string.style_drawer_columns_auto) else "$it" } }
+            item { ChoiceOption(R.string.style_drawer_sort, listOf(R.string.style_drawer_name to "name", R.string.style_drawer_used to "used", R.string.style_drawer_new to "new"), Style.DRAWER_SORT, style) }
+            item { ChoiceOption(R.string.style_drawer_density, listOf(R.string.style_drawer_compact to "compact", R.string.style_drawer_normal to "normal", R.string.style_drawer_roomy to "roomy"), Style.DRAWER_DENSITY, style) }
+            item { About(R.string.style_drawer_own) }
             item { HomePreview(runtime, draggedOpacity.value) }
             // Like Hyprland's gaps_in, gaps_out and border_size; the colors are in style.toml.
             item { Heading(R.string.style_widgets) }
@@ -88,6 +105,7 @@ fun StyleScreen(
             item { Stepper(R.string.style_border_width, style, Style.TILE_BORDER_WIDTH) }
             item { NumberSlider(R.string.style_opacity, style, Style.TILE_OPACITY, draggedOpacity) }
             item { Flag(R.string.style_frosted_glass, R.string.style_on, R.string.style_off, style, Style.TILE_FROST) }
+            if (style.style[Style.TILE_FROST]) item { NumberSlider(R.string.style_blur_strength, style, Style.FROST_STRENGTH, remember { mutableStateOf(null) }) }
             item { WidgetPreview(draggedOpacity.value) }
             item { Heading(R.string.style_screens) }
             item { Flag(R.string.style_screens_frame, R.string.style_screens_wrap, R.string.style_screens_inset, style, Style.SCREEN_WRAP) }

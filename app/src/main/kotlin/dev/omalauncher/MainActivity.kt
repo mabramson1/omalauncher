@@ -9,6 +9,7 @@ import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,6 +47,8 @@ import dev.omalauncher.ui.applySystemBars
 import dev.omalauncher.ui.showStatusBar
 import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
+import dev.omalauncher.ui.home.PenClick
+import dev.omalauncher.ui.home.penPresses
 import dev.omalauncher.ui.home.PromptRequest
 import dev.omalauncher.widgets.market.Share
 import dev.omalauncher.widgets.market.StoreLink
@@ -182,9 +185,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (application !is App) return
-        val nothingOpen =
-            state.drawer.value == 0f && state.side.value == 0f && state.pulled == null && state.big == null && !state.homeMenuOpen && state.shared == null &&
-                state.sharing == null && !state.pickingAppWidget && runtime.widgets.openScreen == null && state.editing == null
+        val nothingOpen = state.atHome && runtime.widgets.openScreen == null
         val homePressed = !away && intent.hasCategory(Intent.CATEGORY_HOME)
         if (homePressed && nothingOpen) state.onHomeAgain()
         if (homePressed) {
@@ -207,15 +208,38 @@ class MainActivity : ComponentActivity() {
         handleStoreLink(intent)
     }
 
+    private var penHeld = false
+
+    private fun penActs(event: MotionEvent): Boolean {
+        if (penHeld) {
+            penHeld = event.actionMasked != MotionEvent.ACTION_UP && event.actionMasked != MotionEvent.ACTION_CANCEL && event.actionMasked !in PEN_LIFTS
+            return true
+        }
+        if (application !is App || !state.atHome || !penPresses(event.actionMasked, event.getToolType(0), event.buttonState)) return false
+        val action = runtime.gestureAction(runtime.gestures.penTap, state) ?: return false
+        penHeld = true
+        action()
+        return true
+    }
+
+    private fun penClicked(event: KeyEvent): Boolean {
+        val click = PenClick.of(event.keyCode) ?: return false
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) runtime.gestureAction(if (click == PenClick.Once) runtime.gestures.penClick else runtime.gestures.penDoubleClick, state)?.invoke()
+        return true
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (penActs(event)) return true
         val decor = window.decorView
         runtime.androidApps.openAnimation.touched(decor, event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) runtime.liveApps()?.homeTouched()
         return super.dispatchTouchEvent(event)
     }
 
     // Lint flags super.dispatchKeyEvent: ComponentActivity marks its override @RestrictTo, but Activity's is public API.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (application is App && penClicked(event)) return true
         if (event.action == KeyEvent.ACTION_DOWN) keyPressed(window.decorView)
         if (event.isMetaPressed && event.action == KeyEvent.ACTION_DOWN && shortcut(event.keyCode)) return true
         if (event.keyCode != KeyEvent.KEYCODE_BACK && runtime.terminals.active != null && runtime.keyboard.handle(event)) return true
@@ -278,5 +302,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val ROUTINE_SETTLE_MS = 300L
+        val PEN_LIFTS = setOf(212, 214)
     }
 }

@@ -25,6 +25,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.omalauncher.hidden.tasksOn
 import dev.omalauncher.hidden.topApp
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Style
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +41,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.math.roundToInt
+
+internal fun boxRate(
+    choice: String,
+    fastest: Float,
+): Float = choice.toFloatOrNull()?.coerceAtMost(fastest) ?: fastest
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class LiveScreen internal constructor(
@@ -234,6 +241,15 @@ class LiveScreen internal constructor(
 
     private fun fastest(): Float = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).supportedModes.maxOf { it.refreshRate }
 
+    @MainThread
+    internal fun startsOver() {
+        val h = apps.helper ?: return
+        scope.launch {
+            turn.withLock { withContext(Dispatchers.IO) { runCatching { h.close(place) } } }
+            startsAgain()
+        }
+    }
+
     @WorkerThread
     private fun put(
         h: IPageHelper,
@@ -244,7 +260,7 @@ class LiveScreen internal constructor(
             h.close(place)
             on = null
         }
-        val said = h.show(place, surface, s.width, s.height, s.dpi, fastest(), keyboardInside)
+        val said = h.show(place, surface, s.width, s.height, s.dpi, boxRate(LauncherStyle.style[Style.BOX_RATE], fastest()), keyboardInside)
         display = said.substringBefore(' ').toInt()
         if (' ' in said) apps.note("display $said, ${s.width}x${s.height} at ${s.dpi}")
         val follows = followsLink

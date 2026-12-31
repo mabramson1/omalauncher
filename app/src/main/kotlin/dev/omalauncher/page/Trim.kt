@@ -52,6 +52,7 @@ internal fun lookMatrix(
     look: String?,
     background: Int,
     foreground: Int,
+    strength: Double = 1.0,
 ): FloatArray? {
     val (from, to) =
         when (look) {
@@ -61,11 +62,16 @@ internal fun lookMatrix(
             else -> return null
         }
     val matrix = FloatArray(20)
+    val kept = (1 - strength.coerceIn(0.0, 1.0)).toFloat()
     for ((row, shift) in listOf(16, 8, 0).withIndex()) {
         val least = (from shr shift and 0xFF).toFloat()
         val span = ((to shr shift and 0xFF) - least) / 255f
         for ((column, weight) in LUMINANCE.withIndex()) matrix[row * 5 + column] = span * weight
         matrix[row * 5 + 4] = least
+    }
+    if (kept > 0f) {
+        for (i in 0 until 15) matrix[i] *= 1 - kept
+        for (row in 0..2) matrix[row * 6] += kept
     }
     matrix[18] = 1f
     return matrix

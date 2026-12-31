@@ -25,6 +25,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import dev.omalauncher.system.Haptics
 import dev.omalauncher.system.AppLanguage
 
 class Overlay(
@@ -96,7 +97,7 @@ class Overlay(
     }
 
     fun haptic(kind: Int) {
-        view?.performHapticFeedback(kind)
+        view?.let { Haptics.perform(it, kind) }
     }
 
     fun bounds(): Rect? {

@@ -15,11 +15,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import androidx.compose.runtime.snapshotFlow
 import dev.omalauncher.hidden.HiddenDoor
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Style
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
@@ -109,7 +113,55 @@ class LiveApps internal constructor(
     private var connection: Job? = null
     private var triedAt = 0L
 
+    private val boxes =
+        AwakeBoxes<LiveScreen>(
+            most = { LauncherStyle.style[Style.BOXES_LIVE] },
+            idleAfter = { if (LauncherStyle.style[Style.BOX_IDLE] == "freeze") LauncherStyle.style[Style.BOX_IDLE_AFTER] * 60_000L else null },
+        )
+
+    internal var asleep by mutableStateOf(emptySet<LiveScreen>())
+        private set
+
+    private var nextNod: Job? = null
+
+    @MainThread
+    internal fun boxSeen(screen: LiveScreen) {
+        boxes.inSight(screen, SystemClock.elapsedRealtime())
+        nod()
+    }
+
+    @MainThread
+    internal fun boxGone(screen: LiveScreen) {
+        boxes.gone(screen)
+        nod()
+    }
+
+    @MainThread
+    internal fun boxTouched(screen: LiveScreen) {
+        boxes.touched(screen, SystemClock.elapsedRealtime())
+        nod()
+    }
+
+    @MainThread
+    fun homeTouched() {
+        boxes.homeTouched(SystemClock.elapsedRealtime())
+    }
+
+    private fun nod() {
+        val now = SystemClock.elapsedRealtime()
+        asleep = boxes.asleep(now)
+        nextNod?.cancel()
+        val next = boxes.nextAt(now) ?: return
+        nextNod =
+            scope.launch {
+                delay(next - now)
+                nod()
+            }
+    }
+
     init {
+        scope.launch { snapshotFlow { LauncherStyle.style.let { listOf(it[Style.BOXES_LIVE], it[Style.BOX_IDLE], it[Style.BOX_IDLE_AFTER]) } }.collect { nod() } }
+        scope.launch { snapshotFlow { LauncherStyle.style[Style.BOX_RATE] }.drop(1).collect { screens.toList().forEach(LiveScreen::startsOver) } }
         door.holds = { wanted && helper != null }
         scope.launch {
             PageProvider.helper.collect {

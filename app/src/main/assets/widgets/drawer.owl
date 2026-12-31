@@ -2,7 +2,7 @@ panel "app drawer" {
   // The app drawer: swiping up on home opens it, above the prompt bar. It's a panel like any other, so it's yours to
   // change: ask your agent to edit it, or pick another panel in settings › gestures. .stock-drawer.owl next to it is
   // this file as the launcher ships it, kept up to date: compare the two to see what changed in a newer launcher.
-  meta { description: "The launcher's app drawer, written in owl: your apps by kind, search as you type in the prompt bar across apps, contacts and calendar, the web when no app matches, and each app's long-press menu"; version: "1.12"; license: "MIT"; category: "system"; owl: 36 }
+  meta { description: "The launcher's app drawer, written in owl: your apps by kind, search as you type in the prompt bar across apps, contacts and calendar, the web when no app matches, and each app's long-press menu"; version: "1.13"; license: "MIT"; category: "system"; owl: 36 }
   // A magnifier, the search-the-web row's icon; currentColor takes the tint.
   asset search = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMCAyYTggOCAwIDEgMCA0LjkgMTQuMzJsNC4zOSA0LjM5YTEgMSAwIDAgMCAxLjQyLTEuNDJsLTQuMzktNC4zOUE4IDggMCAwIDAgMTAgMnptMCAyYTYgNiAwIDEgMSAwIDEyIDYgNiAwIDAgMSAwLTEyeiIvPjwvc3ZnPg=="
   // The launcher's gear, as its settings buttons draw it; currentColor takes the accent.
@@ -391,8 +391,11 @@ panel "app drawer" {
   // The result picked with the arrow or Tab keys, -1 for the ask row; null follows the ranking.
   state pick = null
 
-  // As the launcher's drawer fits them: a column for every 76 dp.
-  let cols = max(1, floor(((screenWidth ?? 400) - 24) / 76))
+  // Settings › style picks the drawer's density and columns; 0 columns fits them, one for every 76 dp at the normal density.
+  let dense = d.density ?? "normal"
+  let iconSize = get({compact: 44, roomy: 60}, dense, 52)
+  let cellPad = get({compact: [2, 5], roomy: [6, 16]}, dense, [4, 10])
+  let cols = (d.columns ?? 0) > 0 ? d.columns : max(1, floor(((screenWidth ?? 400) - 24) / get({compact: 64, roomy: 92}, dense, 76)))
   let typed = trim(query)
   let searching = typed != ""
   let mine = d.apps.filter(a => (tab == "work") == (a.profile == "work"))
@@ -460,15 +463,15 @@ panel "app drawer" {
   // An app's icon as the drawer draws it: its own, its silhouette on a badge with monochrome icons, or its initials.
   component AppIcon(a) {
     Box {
-      size: 52
+      size: iconSize
       align: topEnd
       Box {
-        size: 52
+        size: iconSize
         align: center
-        radius: 26 * corners
+        radius: iconSize / 2 * corners
         background: a.hasIcon && !d.monochrome ? transparent : surface
         if a.hasIcon {
-          Image { src: a.icon; size: d.monochrome ? 36 : 52; tint: d.monochrome ? accent : null; label: a.label }
+          Image { src: a.icon; size: d.monochrome ? iconSize * 9 / 13 : iconSize; tint: d.monochrome ? accent : null; label: a.label }
         } else {
           Text { text: a.initials; fontSize: 18; color: accent }
         }
@@ -498,7 +501,7 @@ panel "app drawer" {
       weight: 1
       align: center
       gap: 6
-      padding: [4, 10]
+      padding: cellPad
       radius: 16 * corners
       border: picked ? 2 : 0
       borderColor: accent
@@ -547,16 +550,16 @@ panel "app drawer" {
       weight: 1
       align: center
       gap: 6
-      padding: [4, 10]
+      padding: cellPad
       radius: 16 * corners
       onTap: launcher("store:apps")
       onLongPress: { haptic(); menu = "launcher:store" }
       Box {
-        size: 52
+        size: iconSize
         radius: 12
         background: surface
         align: center
-        Image { src: pixelIcons ? "pixel:bag" : bag; size: 34; tint: accent; label: str.appStore }
+        Image { src: pixelIcons ? "pixel:bag" : bag; size: iconSize * 17 / 26; tint: accent; label: str.appStore }
       }
       Name { name: str.appStore }
       Popup {

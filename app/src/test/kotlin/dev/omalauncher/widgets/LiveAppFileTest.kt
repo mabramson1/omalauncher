@@ -93,4 +93,12 @@ class LiveAppFileTest {
     @Test fun anAppsPanelIsMadeOnce() {
         assertEquals("live-panel-com.android.chrome.owl", liveAppPanelName(key))
     }
+
+    @Test fun aNewBoxTakesTheCropPickedInSettings() {
+        val cropped = liveAppFile(OwlKind.Widget, "Chrome", key, trimTop = 0.1, trimBottom = 0.05)
+        assertTrue(Compiler.compile(cropped).liveApp)
+        assertEquals("0.1", liveAppValue(cropped, "trimTop"))
+        assertEquals("0.05", liveAppValue(cropped, "trimBottom"))
+        assertEquals(file, liveAppFile(OwlKind.Widget, "Chrome", key, trimTop = 0.0, trimBottom = 0.0))
+    }
 }

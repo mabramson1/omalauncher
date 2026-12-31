@@ -99,6 +99,9 @@ private fun SettingsPage(
                 onComputers = { stack.push(SettingsPage.Computers) },
                 onHallOfFame = { stack.push(SettingsPage.HallOfFame) },
                 onBackup = { stack.push(SettingsPage.Backup) },
+                onPerformance = { stack.push(SettingsPage.Performance) },
+                onLiveApps = { stack.push(SettingsPage.LiveApps) },
+                onPage = { stack.push(it) },
             )
         SettingsPage.Style -> StyleScreen(runtime, onDismiss = close, onBrowse = { stack.push(SettingsPage.Themes) }, onWallpapers = { stack.push(SettingsPage.WallpaperStore) }, onAgent = ::agent)
         SettingsPage.Pages -> {
@@ -130,13 +133,15 @@ private fun SettingsPage(
         SettingsPage.Licenses -> LicensesScreen(COMPONENTS, onDismiss = close)
         SettingsPage.Gestures -> {
             var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
-            GesturesScreen(runtime, onDismiss = close, onAgent = ::agent, onStore = { stack.push(SettingsPage.PanelStore) }, onShare = { sharing = it })
+            GesturesScreen(runtime, onDismiss = close, onAgent = ::agent, onStore = { stack.push(SettingsPage.PanelStore) }, onShare = { sharing = it }, onLiveApps = { stack.push(SettingsPage.LiveApps) })
             sharing?.let { spec -> ShareOwl(runtime, spec, ::agent) { sharing = null } }
         }
         SettingsPage.Routines -> RoutinesScreen(runtime, onDismiss = close)
         SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = close)
         SettingsPage.Computers -> LinkedComputersScreen(runtime, onDismiss = close, onLinux = { stack.push(SettingsPage.Linux) })
         SettingsPage.Backup -> BackupScreen(runtime, onDismiss = close)
+        SettingsPage.Performance -> PerformanceScreen(runtime, onDismiss = close)
+        SettingsPage.LiveApps -> LiveAppsScreen(runtime, onDismiss = close, onPerformance = { stack.push(SettingsPage.Performance) })
         SettingsPage.HallOfFame -> HallOfFameScreen(runtime.hallOfFame, onDismiss = close)
     }
 }

@@ -35,7 +35,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import dev.omalauncher.widgets.render.LocalLongPressClaim
 import dev.omalauncher.widgets.render.TileApp
 import androidx.compose.ui.unit.dp
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
+import dev.omalauncher.theme.Style
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -52,7 +54,7 @@ internal val LocalLeaves = compositionLocalOf<Leaves?> { null }
 
 @Composable
 internal fun LeaveStrip(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(26.dp).background(Palette.background), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().height(LauncherStyle.style[Style.EDGE_STRIP].dp).background(Palette.background), contentAlignment = Alignment.Center) {
         Box(Modifier.size(96.dp, 4.dp).background(Palette.muted.copy(alpha = 0.7f), RoundedCornerShape(2.dp)))
     }
 }
@@ -90,8 +92,8 @@ internal fun pageAfter(
 ): Int {
     val page =
         when {
-            velocity < -FLUNG -> ceil(at)
-            velocity > FLUNG -> floor(at)
+            velocity < -Reach.now.flung -> ceil(at)
+            velocity > Reach.now.flung -> floor(at)
             else -> round(at)
         }
     return page.toInt().coerceIn(0, (pages - 1).coerceAtLeast(0))
@@ -134,12 +136,12 @@ internal fun Modifier.leaveHandle(shown: () -> Boolean): Modifier =
 
 @Composable
 internal fun Modifier.sidewaysLeaves(leave: () -> Unit): Modifier {
-    val enough = with(LocalDensity.current) { ActionDrag.toPx() }
+    val enough = with(LocalDensity.current) { Reach.now.action.toPx() }
     var moved by remember { mutableFloatStateOf(0f) }
     return draggable(
         orientation = Orientation.Horizontal,
         state = rememberDraggableState { moved += it },
         onDragStarted = { moved = 0f },
-        onDragStopped = { velocity -> if (abs(moved) >= enough || abs(velocity) > FLUNG) leave() },
+        onDragStopped = { velocity -> if (abs(moved) >= enough || abs(velocity) > Reach.now.flung) leave() },
     )
 }

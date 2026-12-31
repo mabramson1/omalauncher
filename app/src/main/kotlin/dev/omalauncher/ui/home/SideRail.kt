@@ -53,6 +53,7 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.ui.HomeGap
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
@@ -212,7 +213,7 @@ internal fun sideWidth(runtime: Runtime): Dp {
     val strip = stripRoom(runtime, vertical = true)
     return with(LocalDensity.current) {
         val gap = HomeGap.roundToPx()
-        ((if (LauncherStyle.recentApps) strip.roundToPx() + gap else 0) + PromptBarHeight.roundToPx() + EdgeGap.roundToPx()).toDp()
+        ((if (LauncherStyle.recentApps) strip.roundToPx() + gap else 0) + (PromptBarHeight * LauncherStyle.style[Style.BAR_SIZE].toFloat()).roundToPx() + EdgeGap.roundToPx()).toDp()
     }
 }
 
@@ -231,24 +232,27 @@ internal fun SideRail(
         val alone = !(LauncherStyle.recentApps && recentApps(runtime, 1).isNotEmpty())
         val strip = @Composable {
             if (LauncherStyle.recentApps) {
-                RecentStrip(
-                    runtime,
-                    if (alone) Modifier else Modifier.focusRequester(state.stripEntry).focusGroup(),
-                    vertical = true,
-                    home = state.homeEntry,
-                    side = side,
-                )
+                Sized(LauncherStyle.style[Style.STRIP_SIZE]) {
+                    RecentStrip(
+                        runtime,
+                        if (alone) Modifier else Modifier.focusRequester(state.stripEntry).focusGroup(),
+                        vertical = true,
+                        home = state.homeEntry,
+                        side = side,
+                    )
+                }
             }
         }
+        val rail = @Composable { Sized(LauncherStyle.style[Style.BAR_SIZE]) { PromptRail(runtime, state, side, alone) } }
         if (side == HomeSide.Left) {
             Spacer(Modifier.width(EdgeGap))
-            PromptRail(runtime, state, side, alone)
+            rail()
             Spacer(Modifier.width(HomeGap))
             strip()
         } else {
             strip()
             Spacer(Modifier.width(HomeGap))
-            PromptRail(runtime, state, side, alone)
+            rail()
             Spacer(Modifier.width(EdgeGap))
         }
     }

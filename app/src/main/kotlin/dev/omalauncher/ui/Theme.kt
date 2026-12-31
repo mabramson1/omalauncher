@@ -134,6 +134,7 @@ fun applySystemBars(
 fun SystemBarsEffect(activity: androidx.activity.ComponentActivity) {
     val configuration = LocalConfiguration.current
     LaunchedEffect(Palette.isLight, configuration) { applySystemBars(activity, Palette.isLight) }
+    FrameRateEffect(activity)
 }
 
 /** A swipe down from the top edge still brings a hidden status bar back for a moment, and the shade. */

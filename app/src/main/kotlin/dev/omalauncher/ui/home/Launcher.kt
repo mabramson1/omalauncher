@@ -2,6 +2,8 @@ package dev.omalauncher.ui.home
 
 import android.os.Build
 import dev.omalauncher.ui.settings.AppPickDialog
+import dev.omalauncher.ui.HomeGap
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +38,8 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -245,12 +248,15 @@ private fun DesktopScreen(
             }
         }
     }
+    val style = LauncherStyle.style
+    val raise = style[Style.BAR_RAISE].dp
+    val stripBelow = LauncherStyle.recentApps && style[Style.STRIP_PLACE] == "below"
     Column(
         Modifier
             .fillMaxSize()
             .pushedBySide(state)
             .safePadding()
-            .imePadding()
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars.add(WindowInsets(bottom = raise))))
             .then(if (side != null) Modifier.wrapContentWidth().widthIn(max = ReadingWidth) else Modifier),
     ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -288,19 +294,29 @@ private fun DesktopScreen(
             Column(Modifier.graphicsLayer { if (!panelShown) translationX = state.barShift() * size.width }.leaveHandle { terminals.usingApp }.leavesBox(terminals, state)) {
                 CompositionLocalProvider(LocalBackdrop provides backdrop) {
                     // Compose's focus search doesn't go between the strip and home's tiles.
-                    if (LauncherStyle.recentApps && !drawerOpen) {
-                        RecentStrip(
-                            runtime,
-                            Modifier
-                                .leavesWith(state)
-                                .homeSwipe(runtime, state, enabled = !locked)
-                                .lockedTaps(locked)
-                                .focusRequester(state.stripEntry)
-                                .focusGroup(),
-                            home = state.homeEntry,
-                        )
+                    val strip = @Composable {
+                        if (LauncherStyle.recentApps && !drawerOpen) {
+                            Sized(style[Style.STRIP_SIZE]) {
+                                RecentStrip(
+                                    runtime,
+                                    Modifier
+                                        .leavesWith(state, below = stripBelow)
+                                        .then(if (stripBelow) Modifier.padding(bottom = EdgeGap) else Modifier)
+                                        .homeSwipe(runtime, state, enabled = !locked)
+                                        .lockedTaps(locked)
+                                        .focusRequester(state.stripEntry)
+                                        .focusGroup(),
+                                    home = state.homeEntry,
+                                )
+                            }
+                        }
                     }
-                    PromptBar(runtime, state, modifier = Modifier.homeSwipe(runtime, state, enabled = !locked).lockedTaps(locked))
+                    if (!stripBelow) strip()
+                    val under = with(LocalDensity.current) { raise.roundToPx() + if (stripBelow) (EdgeGap * style[Style.STRIP_SIZE].toFloat()).roundToPx() else 0 }
+                    Sized(style[Style.BAR_SIZE]) {
+                        PromptBar(runtime, state, if (stripBelow) HomeGap else EdgeGap, under, Modifier.homeSwipe(runtime, state, enabled = !locked).lockedTaps(locked))
+                    }
+                    if (stripBelow) strip()
                 }
             }
         }
@@ -435,6 +451,15 @@ private fun ThemesOverlay(
 internal fun Modifier.safePadding() = windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
 
 @Composable
+internal fun Sized(
+    scale: Double,
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density * scale.toFloat(), density.fontScale), content = content)
+}
+
+@Composable
 private fun SystemBarFrames() {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -491,10 +516,18 @@ internal fun Modifier.placedWhile(shown: () -> Boolean): Modifier {
     }
 }
 
-private fun Modifier.leavesWith(state: LauncherState): Modifier =
+private fun Modifier.leavesWith(
+    state: LauncherState,
+    below: Boolean,
+): Modifier =
     layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        val height = if (state.drawer.value > 0.01f) 0 else placeable.height
+        val height =
+            when {
+                below -> (placeable.height * (1 - state.drawer.value.coerceIn(0f, 1f))).toInt()
+                state.drawer.value > 0.01f -> 0
+                else -> placeable.height
+            }
         layout(placeable.width, height) { placeable.place(0, height - placeable.height) }
     }.graphicsLayer {
         val out = (state.drawer.value * 2f).coerceIn(0f, 1f)

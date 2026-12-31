@@ -61,7 +61,7 @@ fun LinuxScreen(
     onDismiss: () -> Unit,
 ) {
     val state by runtime.bootstrap.state.collectAsState()
-    OverlayPanel(stringResource(R.string.linux_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
+    OverlayPanel(stringResource(R.string.linux_title), onDismiss, actions = { PageReset(!runtime.proot.cpuPinning, R.string.page_reset_linux) { runtime.proot.changeCpuPinning(true) } }, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current).padding(horizontal = 4.dp)) {
             when (val s = state) {
                 LinuxState.Checking -> BasicText(stringResource(R.string.settings_checking), style = Mono.copy(color = Palette.muted))

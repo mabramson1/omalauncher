@@ -170,6 +170,10 @@ class Style(
 
     override fun hashCode() = StyleFile.ALL.map { this[it] }.hashCode()
 
+    fun reset(settings: List<Setting<*>>): Style = Style(values - settings.map { it.key }.toSet())
+
+    fun differs(settings: List<Setting<*>>): Boolean = settings.any { this[it] != it.default }
+
     fun changed(other: Style) = StyleFile.ALL.filter { this[it] != other[it] }.map { it.key }.toSet()
 
     companion object {
@@ -180,6 +184,18 @@ class Style(
 
         val APP_TILES = Setting.Flag("home.app-tiles", true, "Apps on home in a tile like a widget; false draws bare icons on the wallpaper.")
         val APP_NAMES = Setting.Flag("home.app-names", true, "Names under home's apps and folders once a cell is tall enough; false shows only their icons, at any size.")
+        val ICON_SIZE = Setting.Number("home.icon-size", 1.0, 0.6..1.3, "How big home's app and folder icons are in their cells: 1 as always, 0.8 smaller.")
+
+        val LABEL_SIZE = Setting.Number("home.label-size", 1.0, 0.8..1.6, "How big the names under home's apps and folders are: 1 as always.")
+
+        val BAR_SIZE = Setting.Number("home.bar-size", 1.0, 0.8..1.5, "How big the prompt bar is: 1 as always.")
+
+        val BAR_RAISE = Setting.Number("home.bar-raise", 0.0, 0.0..120.0, "Space in dp kept free under the prompt bar, to bring it closer to the thumb.")
+
+        val STRIP_SIZE = Setting.Number("home.strip-size", 1.0, 0.7..1.5, "How big the strip of recently used apps is: 1 as always.")
+
+        val STRIP_PLACE = Setting.Choice("home.strip-place", "above", listOf("above", "below"), "Where the strip of recently used apps sits: \"above\" the prompt bar or \"below\" it.")
+
         val RECENT_APPS = Setting.Flag("home.recent-apps", true, "The strip of recently used apps above the prompt bar; what it shows is strip.owl in the widgets folder.")
         val APP_ANIMATION = Setting.Flag("home.app-animation", false, "Android apps open with an animation, growing out of where they were tapped; false opens them instantly. The launcher's own screens and owl apps always open instantly.")
         val EMPTY_PAGE_LEFT = Setting.Flag("home.empty-page-left", true, "The empty page left of home's leftmost, inviting a new face; false ends home at its own first page.")
@@ -224,8 +240,7 @@ class Style(
             )
         val TILE_FROST = Setting.Flag("widgets.frost", false, "The wallpaper behind widgets, the prompt bar and the rails blurred, like frosted glass, under widgets.opacity's tint.")
 
-        /** owl's frost: 24, as its examples use. */
-        const val TILE_FROST_DP = 24.0
+        val FROST_STRENGTH = Setting.Number("widgets.frost-strength", 24.0, 4.0..48.0, "How far widgets.frost blurs the wallpaper, in dp.")
         val TILE_BORDER_WIDTH = Setting.Number("widgets.border-width", 2.0, 0.0..8.0, "How thick widgets' outlines are, in dp. 0 draws none, but the focused one's.")
         val TILE_BORDER = Setting.Color("widgets.border", "The outline of widgets, the prompt bar and the rails: \"theme\" is the theme's border color.")
         val TILE_BORDER_FOCUSED = Setting.Color("widgets.border-focused", "The outline of the widget in use or being arranged: \"theme\" is the theme's accent.")
@@ -319,6 +334,44 @@ class Style(
         val TWO_FINGER_UP = Setting.Text("gestures.two-finger-up", "none", "What swiping up with two fingers on home does: $GESTURE_ACTIONS")
         val TWO_FINGER_DOWN = Setting.Text("gestures.two-finger-down", "none", "What swiping down with two fingers on home does: $GESTURE_ACTIONS")
         val PINCH = Setting.Text("gestures.pinch", "none", "What pinching two fingers together on home does: $GESTURE_ACTIONS")
+        val GESTURE_SENSITIVITY = Setting.Number("gestures.sensitivity", 1.0, 0.5..2.0, "How easily home's swipes and drags count: 1 as always, 2 after half the way, 0.5 after twice the way.")
+
+        val EDGE_STRIP = Setting.Number("gestures.edge-strip", 26.0, 16.0..56.0, "How tall the strip along the bottom of a live app's page or panel is, in dp: it leaves the app, and a double tap on it fills the screen.")
+
+        val HAPTICS = Setting.Choice("gestures.haptics", "normal", listOf("off", "light", "normal", "strong"), "How strongly the launcher answers a touch with a buzz: \"normal\" is the phone's own.")
+
+        val PEN_TAP = Setting.Text("gestures.pen-tap", "none", "What a tap on home with a stylus's button held does: $GESTURE_ACTIONS")
+
+        val PEN_CLICK = Setting.Text("gestures.pen-click", "none", "What a click of an S Pen's button in the air does while home is in front: $GESTURE_ACTIONS")
+
+        val PEN_DOUBLE_CLICK = Setting.Text("gestures.pen-double-click", "none", "What a double click of an S Pen's button in the air does while home is in front: $GESTURE_ACTIONS")
+
+        val DRAWER_COLUMNS = Setting.Count("drawer.columns", 0, 0..9, "Columns of the app drawer: 0 fits them to the screen's width. For drawer.owl as it ships; one of your own reads them from android.drawer.")
+
+        val DRAWER_SORT = Setting.Choice("drawer.sort", "name", listOf("name", "used", "new"), "The order of the app drawer's apps: by \"name\", the last \"used\" first or the \"new\"est installs first.")
+
+        val DRAWER_DENSITY = Setting.Choice("drawer.density", "normal", listOf("compact", "normal", "roomy"), "How much space the app drawer's apps take.")
+
+        val BOX_RATE = Setting.Choice("live-apps.rate", "screen", listOf("screen", "60", "30", "15"), "How often an app in a box is drawn, in frames a second: \"screen\" as fast as the screen.")
+
+        val BOXES_LIVE = Setting.Count("live-apps.at-once", 0, 0..6, "How many apps in boxes run at once: 0 all in sight. The ones over it show how they last looked until they're tapped.")
+
+        val BOX_TRIM_TOP = Setting.Number("live-apps.trim-top", 0.0, 0.0..0.35, "How much of an app's top a new box cuts off: 0.1 is a tenth. Each box can be adjusted after.")
+
+        val BOX_TRIM_BOTTOM = Setting.Number("live-apps.trim-bottom", 0.0, 0.0..0.35, "How much of an app's bottom a new box cuts off: 0.1 is a tenth. Each box can be adjusted after.")
+
+        val BOX_TINT = Setting.Number("live-apps.tint", 1.0, 0.1..1.0, "How strongly a box's gray, theme or inverted colors cover the app's own.")
+
+        val BOX_IDLE = Setting.Choice("live-apps.idle", "run", listOf("run", "freeze"), "What an app in a box does when nobody touches home for live-apps.idle-after minutes: \"run\" on, or \"freeze\" to a picture until it's tapped.")
+
+        val BOX_IDLE_AFTER = Setting.Count("live-apps.idle-after", 5, 1..60, "Minutes without a touch before live-apps.idle.")
+
+        val FRAME_RATE = Setting.Choice("performance.frame-rate", "auto", listOf("auto", "max", "60"), "How often home is drawn: \"auto\" the screen's highest rate while something is touched or moves and Android's choice otherwise, \"max\" the highest all the time home is in front, \"60\" no more than 60 a second. Battery saver and Android's motion smoothness setting still count.")
+
+        val ANIMATION_SPEED = Setting.Choice("performance.animations", "normal", listOf("off", "fast", "normal", "slow"), "How fast the launcher's own animations run, on top of Android's animator scale.")
+
+        val ON_BATTERY = Setting.Choice("performance.on-battery", "full", listOf("full", "less"), "How often widgets look for news while the phone isn't charging: \"full\" as they ask, \"less\" as seldom as with battery saver on.")
+
         val AGENTS_PHONE =
             Setting.Flag(
                 "agents.phone",
@@ -448,9 +501,9 @@ object StyleFile {
 
     val ALL: List<Setting<*>> =
         with(Style) {
-            listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, APP_NAMES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
+            listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, APP_NAMES, ICON_SIZE, LABEL_SIZE, BAR_SIZE, BAR_RAISE, STRIP_SIZE, STRIP_PLACE, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, FROST_STRENGTH, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, SWIPE_DOWN_LEFT, SWIPE_DOWN_RIGHT, SWIPE_RIGHT, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE, AGENTS_TEXTS, AGENTS_MCP, AGENTS_BACKGROUND, LIVE_UPDATES, LIVE_TIMER, LIVE_STEPS, LIVE_SAMSUNG, LINK_PHONE)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, SWIPE_DOWN_LEFT, SWIPE_DOWN_RIGHT, SWIPE_RIGHT, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, GESTURE_SENSITIVITY, EDGE_STRIP, HAPTICS, PEN_TAP, PEN_CLICK, PEN_DOUBLE_CLICK, DRAWER_COLUMNS, DRAWER_SORT, DRAWER_DENSITY, BOX_RATE, BOXES_LIVE, BOX_TRIM_TOP, BOX_TRIM_BOTTOM, BOX_TINT, BOX_IDLE, BOX_IDLE_AFTER, FRAME_RATE, ANIMATION_SPEED, ON_BATTERY, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE, AGENTS_TEXTS, AGENTS_MCP, AGENTS_BACKGROUND, LIVE_UPDATES, LIVE_TIMER, LIVE_STEPS, LIVE_SAMSUNG, LINK_PHONE)
         }
 
     private val byKey = ALL.associateBy { it.key }

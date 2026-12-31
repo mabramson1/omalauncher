@@ -1,5 +1,6 @@
 package dev.omalauncher.widgets
 
+import dev.omalauncher.system.Haptics
 import dev.omalauncher.widgets.render.TileApp
 import dev.omalauncher.system.AssistantGrants
 import dev.omalauncher.system.clipboardText
@@ -76,7 +77,9 @@ import dev.omalauncher.apps.actionWords
 import dev.omalauncher.apps.linuxHits
 import dev.omalauncher.apps.kind
 import dev.omalauncher.apps.profileKind
+import dev.omalauncher.apps.drawerOrder
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.theme.Style
 import dev.omalauncher.SettingsPage
 import dev.omalauncher.apps.allApps
 import dev.omalauncher.apps.appIconOf
@@ -553,7 +556,9 @@ class WidgetServices(
     private fun drawer(): Value {
         val apps = runtime.androidApps
         val hidden = runtime.routines.hidden
-        val shown = apps.apps.filter { it.component.packageName !in hidden }
+        val style = LauncherStyle.style
+        val lastUsed = runtime.usage.recent.withIndex().associate { (at, key) -> key to -at.toLong() }
+        val shown = drawerOrder(apps.apps.filter { it.component.packageName !in hidden }, style[Style.DRAWER_SORT], used = { lastUsed[it.key] }, since = { it.since })
         val hits =
             runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + linuxHits(runtime) +
                 apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + shown.filter { !it.work }.map { AppHit.Android(it) } +
@@ -561,7 +566,7 @@ class WidgetServices(
         val voice = runtime.voice.canTalk
         val list = hits.take(Builtins.MAX_LIST).map { appValue(it, voice) }
         val work = if (apps.workProfiles.isEmpty()) Null else Obj(mapOf("paused" to bool(apps.workProfiles.any { apps.paused(it) })))
-        return Obj(mapOf("apps" to Lst(list), "linux" to Str(linuxWord(runtime.bootstrap.state.value)), "monochrome" to bool(LauncherStyle.monochromeIcons), "work" to work, "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble())))
+        return Obj(mapOf("apps" to Lst(list), "linux" to Str(linuxWord(runtime.bootstrap.state.value)), "monochrome" to bool(LauncherStyle.monochromeIcons), "columns" to Num(style[Style.DRAWER_COLUMNS].toDouble()), "density" to Str(style[Style.DRAWER_DENSITY]), "work" to work, "updates" to Num((runtime.updates.pending?.count ?: 0).toDouble())))
     }
 
     /** Android sends no broadcast when the battery's current changes, and phones disagree on its units and sign. */
@@ -724,13 +729,16 @@ class WidgetServices(
             "share" -> share(arg)
             // Android's own touch feedback effects, so the user's setting still decides.
             "haptic" ->
-                view?.performHapticFeedback(
-                    when (args.firstOrNull().textOrNull()) {
-                        "light" -> HapticFeedbackConstants.CLOCK_TICK
-                        "strong" -> HapticFeedbackConstants.LONG_PRESS
-                        else -> HapticFeedbackConstants.VIRTUAL_KEY
-                    },
-                )
+                view?.let {
+                    Haptics.perform(
+                        it,
+                        when (args.firstOrNull().textOrNull()) {
+                            "light" -> HapticFeedbackConstants.CLOCK_TICK
+                            "strong" -> HapticFeedbackConstants.LONG_PRESS
+                            else -> HapticFeedbackConstants.VIRTUAL_KEY
+                        },
+                    )
+                }
             "open" -> openApp(arg)
             "ask" -> ask(arg, args.getOrNull(1).textOrNull())
             "appAction" -> args.getOrNull(1).textOrNull()?.let { appAction(arg, it) }

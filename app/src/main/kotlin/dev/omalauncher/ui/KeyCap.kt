@@ -28,6 +28,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import dev.omalauncher.system.Haptics
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
 import kotlinx.coroutines.CoroutineScope
@@ -51,7 +52,7 @@ internal fun RepeatingKeyCap(
         modifier.pointerInput(label, repeats) {
             presses { scope ->
                 pressed = true
-                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                Haptics.perform(view, HapticFeedbackConstants.KEYBOARD_TAP)
                 val job =
                     scope.launch {
                         press()

@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -125,6 +126,8 @@ val PromptBarHeight = 48.dp
 internal fun PromptBar(
     runtime: Runtime,
     state: LauncherState,
+    below: Dp,
+    under: Int,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -249,8 +252,8 @@ internal fun PromptBar(
     }
     var frame by remember { mutableIntStateOf(0) }
     val gap = with(LocalDensity.current) { HomeGap.roundToPx() }
-    val edge = with(LocalDensity.current) { EdgeGap.roundToPx() }
-    LaunchedEffect(frame, panelShown, gap, edge) { if (frame > 0 && !panelShown) state.barHeight = frame + gap + edge }
+    val edge = with(LocalDensity.current) { below.roundToPx() }
+    LaunchedEffect(frame, panelShown, gap, edge, under) { if (frame > 0 && !panelShown) state.barHeight = frame + gap + edge + under }
     Column(
         modifier
             .fillMaxWidth()
@@ -261,7 +264,7 @@ internal fun PromptBar(
                     focus.requestFocus()
                     keyboard?.show()
                 }
-            }.padding(start = EdgeGap, top = HomeGap, end = EdgeGap, bottom = EdgeGap),
+            }.padding(start = EdgeGap, top = HomeGap, end = EdgeGap, bottom = below),
     ) {
         speech.error?.takeIf { !listening }?.let {
             BasicText(

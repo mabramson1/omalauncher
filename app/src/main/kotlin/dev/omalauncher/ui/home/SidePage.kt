@@ -56,14 +56,7 @@ internal fun sideOpens(
     progress: Float,
     velocity: Float,
     fromOpen: Boolean,
-): Boolean =
-    when {
-        velocity > FLUNG -> true
-        velocity < -FLUNG -> false
-        else -> progress > if (fromOpen) 0.7f else 0.3f
-    }
-
-internal const val FLUNG = 800f
+): Boolean = Reach.now.opens(progress, velocity, fromOpen, part = 0.3f)
 
 internal class SideSwipe(
     private val atFirstPage: () -> Boolean,
@@ -176,7 +169,7 @@ internal fun Modifier.sideSwipe(
     enabled: Boolean,
 ): Modifier {
     val view = LocalView.current
-    val actsAt = with(LocalDensity.current) { ActionDrag.toPx() }
+    val actsAt = with(LocalDensity.current) { Reach.now.action.toPx() }
     val allowed by rememberUpdatedState(enabled)
     val swipe =
         remember(runtime, state, pager, actsAt) {

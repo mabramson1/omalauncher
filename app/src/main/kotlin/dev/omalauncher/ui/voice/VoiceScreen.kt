@@ -154,6 +154,11 @@ fun VoiceScreen(
     var viewing by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf(false) }
     var tuning by remember { mutableStateOf(false) }
+    LaunchedEffect(host.tunesVoice) {
+        if (!host.tunesVoice) return@LaunchedEffect
+        host.tunesVoice = false
+        tuning = true
+    }
     var showSteps by remember { mutableStateOf(false) }
     val draft = rememberSaveable(saver = DraftSaver) { TextFieldState() }
     var attaching by remember { mutableStateOf(false) }

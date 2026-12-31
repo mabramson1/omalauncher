@@ -81,7 +81,7 @@
 8 app/src/main/kotlin/dev/omalauncher/theme/OmarchyRelease.kt
 24 app/src/main/kotlin/dev/omalauncher/theme/OmarchyTheme.kt
 1 app/src/main/kotlin/dev/omalauncher/theme/OmarchyWallpaperService.kt
-17 app/src/main/kotlin/dev/omalauncher/theme/Style.kt
+16 app/src/main/kotlin/dev/omalauncher/theme/Style.kt
 8 app/src/main/kotlin/dev/omalauncher/theme/StyleStore.kt
 3 app/src/main/kotlin/dev/omalauncher/theme/Tarball.kt
 2 app/src/main/kotlin/dev/omalauncher/theme/Templates.kt

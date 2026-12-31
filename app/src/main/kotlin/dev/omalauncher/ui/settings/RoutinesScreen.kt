@@ -97,7 +97,7 @@ fun RoutinesScreen(
 
     fun savePrompts(list: List<String>) = style.update { it.with(Style.QUICK_PROMPTS, list) }
 
-    OverlayPanel(stringResource(R.string.routines_title), onDismiss, contentWidth = ReadingWidth) {
+    OverlayPanel(stringResource(R.string.routines_title), onDismiss, actions = { PageReset(style, PageSettings.routines, R.string.page_reset_routines) }, contentWidth = ReadingWidth) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Heading(stringResource(R.string.routines_schedule))
             Note(stringResource(R.string.routines_schedule_hint))

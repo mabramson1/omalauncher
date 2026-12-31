@@ -32,4 +32,12 @@ class PowerSaverTest {
         assertEquals(120_000L, PowerSaver.nextPollMillis("http", every = 5_000L, lastWait = 5_000L, saver = true))
         assertEquals(5_000L, PowerSaver.nextPollMillis("http", every = 5_000L, lastWait = 5_000L, saver = false))
     }
+
+    @Test
+    fun onBatteryWidgetsLookLessOftenOnlyWhenAskedTo() {
+        assertEquals(false, PowerSaver.spares(saver = false, plugged = false, onBattery = "full"))
+        assertEquals(true, PowerSaver.spares(saver = false, plugged = false, onBattery = "less"))
+        assertEquals(false, PowerSaver.spares(saver = false, plugged = true, onBattery = "less"))
+        assertEquals(true, PowerSaver.spares(saver = true, plugged = true, onBattery = "full"))
+    }
 }

@@ -68,4 +68,12 @@ class LookTest {
         val inverted = lookMatrix("inverted", dark, light)!!
         assertArrayEquals(floatArrayOf(16f, 32f, 48f), paint(inverted, 255f, 255f, 255f), 0.5f)
     }
+
+    @Test fun aWeakerTintLetsTheAppsOwnColorsThrough() {
+        fun red(matrix: FloatArray) = matrix[0] * 200 + matrix[1] * 100 + matrix[2] * 50 + matrix[4]
+        val full = lookMatrix("gray", 0, 0, 1.0)!!
+        assertArrayEquals(lookMatrix("gray", 0, 0)!!, full, 0f)
+        assertEquals((red(full) + 200f) / 2, red(lookMatrix("gray", 0, 0, 0.5)!!), 0.01f)
+        assertEquals(null, lookMatrix(null, 0, 0, 0.5))
+    }
 }

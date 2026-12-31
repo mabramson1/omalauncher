@@ -63,7 +63,9 @@ import dev.omalauncher.page.LiveApps
 import dev.omalauncher.page.LiveScreen
 import dev.omalauncher.page.Trim
 import dev.omalauncher.page.lookMatrix
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
+import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.settings.ago
@@ -190,13 +192,19 @@ internal fun LiveBox(
         var inSight by remember { mutableStateOf(false) }
         LaunchedEffect(hidden) { snapshotFlow { !hidden() }.collect { inSight = it } }
         val trim = dress.trim
-        val look = lookMatrix(dress.look, Palette.background.toArgb(), Palette.foreground.toArgb())
+        val look = lookMatrix(dress.look, Palette.background.toArgb(), Palette.foreground.toArgb(), LauncherStyle.style[Style.BOX_TINT])
         SideEffect {
             screen.zoomed(dress.zoom)
             screen.startsOn(dress.link)
         }
         LaunchedEffect(inSight, tile) { if (!inSight && tiles?.browser === tile) tiles.deactivate() }
-        KeepsLive(apps, screen, component, inSight) {
+        val counted = tiles != null && inSight && apps.atHome
+        DisposableEffect(apps, screen, counted) {
+            if (counted) apps.boxSeen(screen)
+            onDispose { if (counted) apps.boxGone(screen) }
+        }
+        LaunchedEffect(apps, screen, active) { if (tiles != null && active) apps.boxTouched(screen) }
+        KeepsLive(apps, screen, component, inSight && !(tiles != null && screen in apps.asleep)) {
             tiles?.deactivate()
             if (tiles == null) leaves?.now?.invoke() else screen.show(component)
         }
@@ -220,6 +228,7 @@ internal fun LiveBox(
             Box(
                 Modifier.fillMaxSize().pointerInput(tile, screen, trim) {
                     detectTapGestures {
+                        if (screen in apps.asleep) return@detectTapGestures apps.boxTouched(screen)
                         tiles.focused(tile)
                         val (width, height) = trim.whole(size.width, size.height)
                         val (left, top) = trim.hidden(width, height)
@@ -228,6 +237,9 @@ internal fun LiveBox(
                 },
             )
         }
+    }
+    if (screen != null && tiles != null && apps != null && screen in apps.asleep) {
+        return LastLook(runtime, hit, component?.packageName, dress.trim, stringResource(R.string.live_asleep), Modifier.clickable { apps.boxTouched(screen) })
     }
     if (screen != null && !screen.covered) return
     val note =

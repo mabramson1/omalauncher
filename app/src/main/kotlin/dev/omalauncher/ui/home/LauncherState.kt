@@ -105,6 +105,10 @@ class LauncherState {
     val homeCovered: Boolean
         get() = drawer.value > 0.99f || side.value > 0.99f || growth.value > 0.99f || shared != null || sharing != null || pickingAppWidget
 
+    internal val atHome: Boolean
+        get() =
+            drawer.value == 0f && side.value == 0f && pulled == null && big == null && !homeMenuOpen && shared == null && sharing == null && !pickingAppWidget && editing == null
+
     fun closeScreens() {
         homeMenuOpen = false
         shared = null
@@ -210,14 +214,7 @@ class LauncherState {
     fun pullBy(fraction: Float) = scope.launch { pull.snapTo((pull.value + fraction).coerceIn(0f, 1f)) }
 
     fun settlePull(velocity: Float) {
-        val open =
-            when {
-                velocity > 800f -> true
-                velocity < -800f -> false
-                pullFromOpen -> pull.value > 0.8f
-                else -> pull.value > 0.2f
-            }
-        if (open) composeScope?.launch { pull.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow)) } else closePull()
+        if (Reach.now.opens(pull.value, velocity, pullFromOpen, part = 0.2f)) composeScope?.launch { pull.animateTo(1f, spring(stiffness = Spring.StiffnessMediumLow)) } else closePull()
     }
 
     fun openPull(name: String) {
@@ -237,12 +234,13 @@ class LauncherState {
     }
 
     fun settle(velocity: Float) {
+        val reach = Reach.now
         when {
-            velocity < -800f -> open()
-            velocity > 800f -> close()
+            velocity < -reach.flung -> open()
+            velocity > reach.flung -> close()
             // Compose sometimes reports 0 velocity for the first gesture after resuming.
             velocity == 0f && drawer.value > 0.05f -> if (lastDragUp) open() else close()
-            drawer.value > 0.2f -> open()
+            drawer.value > reach.drawer(lastDragUp) -> open()
             else -> close()
         }
     }

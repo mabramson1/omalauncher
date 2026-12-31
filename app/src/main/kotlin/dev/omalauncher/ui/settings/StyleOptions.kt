@@ -311,9 +311,10 @@ internal fun CountOption(
     @StringRes label: Int,
     setting: Setting.Count,
     style: StyleStore,
+    counts: List<Int> = setting.range.toList(),
+    named: @Composable (Int) -> String = { "$it" },
 ) {
-    val counts = setting.range.toList()
-    StyleOption(label, counts.map(Int::toString), counts.indexOf(style.style[setting])) { i -> style.update { it.with(setting, counts[i]) } }
+    StyleOption(label, counts.map { named(it) }, counts.indexOf(style.style[setting])) { i -> style.update { it.with(setting, counts[i]) } }
 }
 
 @Composable

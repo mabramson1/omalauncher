@@ -1,5 +1,12 @@
 package dev.omalauncher.ui.settings
 
+import androidx.compose.ui.platform.LocalResources
+import dev.omalauncher.ui.PanelSearchField
+import dev.omalauncher.theme.Preset
+import dev.omalauncher.SettingsPage
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.height
+import android.os.Build
 import dev.omalauncher.ui.LocalPanelScrollEnd
 import android.app.role.RoleManager
 import android.content.Intent
@@ -97,6 +104,9 @@ fun SettingsScreen(
     onComputers: () -> Unit,
     onHallOfFame: () -> Unit,
     onBackup: () -> Unit,
+    onPerformance: () -> Unit,
+    onLiveApps: () -> Unit,
+    onPage: (SettingsPage) -> Unit,
 ) {
     val context = LocalContext.current
     val linux by runtime.bootstrap.state.collectAsState()
@@ -144,6 +154,8 @@ fun SettingsScreen(
                     stringResource(R.string.settings_gestures_subtitle, runtime.gestureLabel(runtime.gestures.swipeUp), runtime.gestureLabel(runtime.gestures.swipeDown)),
                     onGestures,
                 ),
+                SettingsRow(R.string.performance_title, stringResource(R.string.performance_subtitle, stringResource(Preset.of(LauncherStyle.style)?.label ?: R.string.performance_custom)), onPerformance),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) SettingsRow(R.string.live_apps_title, stringResource(R.string.live_apps_subtitle), onLiveApps) else null,
                 SettingsRow(R.string.routines_title, routinesStatus(runtime), onRoutines),
                 languageRow(),
                 SettingsRow(R.string.settings_linux, linuxStatus, onLinux),
@@ -179,7 +191,14 @@ fun SettingsScreen(
                 },
                 SettingsRow(R.string.settings_licenses, stringResource(R.string.settings_licenses_subtitle), onLicenses),
             )
+        var query by rememberSaveable { mutableStateOf("") }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current)) {
+            PanelSearchField(query, { query = it }, stringResource(R.string.settings_search), autoCorrect = false, autoFocus = false)
+            Spacer(Modifier.height(8.dp))
+            if (query.isNotBlank()) {
+                SettingsFound(query) { page -> if (page == null) runtime.openVoiceSettings() else onPage(page) }
+                return@Column
+            }
             UpdatesBox(runtime, installed)
             if (installed) SetupUpdates(runtime.bootstrap, runtime::retryUpdates)
             SettingsRows(rows)
@@ -399,5 +418,24 @@ private fun routinesStatus(runtime: Runtime): String {
         rules == 0 -> stringResource(R.string.routines_subtitle)
         active > 0 -> stringResource(R.string.routines_active_count, active)
         else -> stringResource(R.string.routines_rule_count, rules)
+    }
+}
+
+@Composable
+private fun SettingsFound(
+    query: String,
+    onOpen: (SettingsPage?) -> Unit,
+) {
+    val resources = LocalResources.current
+    val all = remember(resources) { SettingsIndex.all(resources) }
+    val found = remember(all, query) { searchSettings(all, query) }
+    if (found.isEmpty()) return BasicText(stringResource(R.string.settings_search_none), Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = Mono.copy(color = Palette.muted))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (hit in found) {
+            Column(Modifier.card(onClick = { onOpen(hit.page) })) {
+                BasicText(hit.title, style = Mono.copy(fontSize = TextSize.Item))
+                BasicText(stringResource(SettingsIndex.nameOf(hit.page)), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small))
+            }
+        }
     }
 }

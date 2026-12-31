@@ -480,9 +480,14 @@ class WidgetEngine(
             val name = LIVE_PREFIX + System.currentTimeMillis().toString(36) + ".owl"
             val on = if (kind == OwlKind.Face) newFacePage() else page
             setPage(name, on)
-            write(name, liveAppFile(kind, app.label, app.key).toByteArray())
+            write(name, newLiveApp(kind, app).toByteArray())
             on
         }
+
+    private fun newLiveApp(
+        kind: OwlKind,
+        app: AppHit,
+    ) = LauncherStyle.style.let { liveAppFile(kind, app.label, app.key, it[Style.BOX_TRIM_TOP], it[Style.BOX_TRIM_BOTTOM]) }
 
     internal suspend fun addWatchBox(page: Int): Int = addMade(LIVE_PREFIX + LIVE_BACKGROUND + ".owl", page, backgroundScreenFile())
 
@@ -505,7 +510,7 @@ class WidgetEngine(
     internal suspend fun addLivePanel(app: AppHit): String =
         withContext(Dispatchers.IO) {
             val name = liveAppPanelName(app.key)
-            if (!File(dir, name).exists()) write(name, liveAppFile(OwlKind.Panel, app.label, app.key).toByteArray())
+            if (!File(dir, name).exists()) write(name, newLiveApp(OwlKind.Panel, app).toByteArray())
             name
         }
 
