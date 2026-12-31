@@ -212,7 +212,7 @@ internal fun Runtime.openSystemShade(
 internal fun Runtime.gestureLabel(choice: String): String =
     gestures.label(choice)
         ?: widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName)
-        ?: if (widgets.loaded && androidApps.listed) gestures.context.getString(R.string.gestures_missing, choice.substringAfter(':')) else choice.removeSuffix(".owl")
+        ?: if (widgets.allLoaded && androidApps.listed) gestures.context.getString(R.string.gestures_missing, choice.substringAfter(':')) else choice.removeSuffix(".owl")
 
 internal fun Runtime.panelName(spec: WidgetSpec) =
     if (spec.file.name == WidgetEngine.DRAWER && spec.name == widgets.specs.firstOrNull { it.file.name == WidgetEngine.STOCK_DRAWER }?.name) {
