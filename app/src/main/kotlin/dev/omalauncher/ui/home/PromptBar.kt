@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
+import dev.omalauncher.ui.laysOutTextBeforeKeys
 import dev.omalauncher.ui.voice.VoiceIcon
 import dev.omalauncher.ui.voice.MicIcon
 import dev.omalauncher.R
@@ -313,6 +314,7 @@ internal fun PromptBar(
                     keyboardActions = KeyboardActions(onSend = { submit() }),
                     modifier =
                         Modifier
+                            .laysOutTextBeforeKeys()
                             .weight(1f)
                             .focusRequester(focus)
                             .onFocusChanged {

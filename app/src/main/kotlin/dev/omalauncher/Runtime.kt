@@ -115,6 +115,8 @@ import dev.omalauncher.upgrade.Provisioner
 import dev.omalauncher.upgrade.appStamp
 import dev.omalauncher.wayland.AndroidClipboard
 import dev.omalauncher.linux.GuestImages
+import dev.omalauncher.linux.GuestServices
+import dev.omalauncher.linux.LinuxSession
 import dev.omalauncher.wayland.OutputInfo
 import dev.omalauncher.wayland.WaylandServer
 import dev.omalauncher.wayland.XdgToplevel
@@ -124,6 +126,7 @@ import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.app
 import dev.omalauncher.widgets.lang.Program
 import dev.omalauncher.widgets.render.ShaderGuard
+import dev.omalauncher.widgets.market.StoreLink
 import dev.omalauncher.widgets.runtime.Dictation
 import dev.omalauncher.widgets.runtime.PhoneLocation
 import dev.omalauncher.widgets.runtime.StepCounter
@@ -177,7 +180,7 @@ class Runtime(
     val linuxApps = LinuxAppCatalog(context, proot)
     val androidApps = AndroidAppCatalog(context).also { it.comesOver = ::comesFromBehind }
     val usage = AppUsage(context)
-    val themes = ThemeStore(context, proot, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
+    val themes = ThemeStore(context, proot, style, isLinux = { linux.running }, onConfigChanged = ::syncGuest)
     private val audio = AudioBridge(proot)
     private val sessionBus = SessionBus(proot)
     private val openBridge =
@@ -681,7 +684,6 @@ class Runtime(
             { name -> runScreenTask(name) },
         )
     private var started = false
-    private var prepared = false
 
     private val prefs = LauncherData.prefs(context)
 
@@ -689,19 +691,16 @@ class Runtime(
     var launcherReady by mutableStateOf(prefs.getBoolean(SETUP_DONE, false) || bootstrap.wanted)
         private set
 
-    private var linux by mutableStateOf(false)
-
-    val linuxRunning get() = linux
-
-    private var linuxJob: Job? = null
-
-    var linuxStopped by mutableStateOf(prefs.getBoolean(LINUX_STOPPED, false))
-        private set
-
-    private fun saveStopped(stopped: Boolean) {
-        linuxStopped = stopped
-        prefs.edit { putBoolean(LINUX_STOPPED, stopped) }
-    }
+    val linux: LinuxSession =
+        LinuxSession(
+            bootstrap,
+            proot,
+            LinuxServices(),
+            scope,
+            wasStopped = prefs.getBoolean(LINUX_STOPPED, false),
+            saveStopped = { stopped -> prefs.edit { putBoolean(LINUX_STOPPED, stopped) } },
+            keepAlive = ::setService,
+        )
 
     private suspend fun reportWallpaperProblems() {
         var known = emptyList<String>()
@@ -719,7 +718,6 @@ class Runtime(
     }
 
     init {
-        proot.stopped = linuxStopped
         // Saved, so removing Linux later doesn't bring the first-run screen back.
         if (launcherReady) prefs.edit { putBoolean(SETUP_DONE, true) }
         // Android's share sheet lists Linux only while it's installed; ShareInActivity's alias starts off
@@ -805,21 +803,11 @@ class Runtime(
             themes.load()
             style.start()
             routines.start()
-            scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux) registerMcp() } }
-            scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux) registerMcp(force = true) } }
+            scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux.running) registerMcp() } }
+            scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux.running) registerMcp(force = true) } }
             scope.launch { snapshotFlow { style.style[Style.LINK_PHONE] }.collect { on -> if (on) browserLink.start() else browserLink.stop() } }
             if (launcherReady) scope.launch { themes.ensureReleaseRetrying() }
-            when {
-                !bootstrap.wanted -> bootstrap.run()
-                linuxStopped && bootstrap.installedWhileStopped() -> Unit
-                else -> {
-                    if (linuxStopped) {
-                        saveStopped(false)
-                        proot.stopped = false
-                    }
-                    runLinux { bootstrap.run() }
-                }
-            }
+            linux.resume()
         }
     }
 
@@ -829,102 +817,13 @@ class Runtime(
         scope.launch { themes.ensureReleaseRetrying() }
     }
 
-    fun installLinux(agents: List<Agent>) = runLinux { bootstrap.install(agents) }
-
-    fun retryLinux() = if (linuxStopped) startLinux() else runLinux { bootstrap.run() }
-
-    fun cancelLinux() {
-        val install = linuxJob
-        if (!bootstrap.cancel()) return
-        linuxJob =
-            scope.launch {
-                install?.cancel()
-                withContext(Dispatchers.IO) { proot.killAll() }
-                install?.join()
-                bootstrap.remove()
-                setService(false)
-            }
-    }
-
-    private fun runLinux(work: suspend () -> Unit) {
-        if (linuxJob?.isActive == true) return
-        linuxJob = scope.launch { withService(work) }
-    }
-
-    private suspend fun withService(work: suspend () -> Unit) {
-        setService(true)
-        withContext(Dispatchers.IO) {
-            if (!prepared) {
-                proot.prepare()
-                prepared = true
-            }
-        }
-        work()
-        if (bootstrap.isInstalled) onLinuxReady() else setService(false)
-    }
-
-    fun stopLinux() {
-        if (linuxStopped || !bootstrap.isInstalled) return
-        saveStopped(true)
-        val before = linuxJob
-        linuxJob =
-            scope.launch {
-                before?.join()
-                linux = false
-                widgets.linuxChanged(false)
-                audio.stop()
-                sessionBus.stop()
-                computerLink.linuxChanged(false)
-                deviceSync.linuxChanged(false)
-                withContext(Dispatchers.IO) { proot.stop() }
-                setService(false)
-            }
-    }
-
-    fun startLinux() {
-        if (!linuxStopped) return
-        saveStopped(false)
-        val before = linuxJob
-        linuxJob =
-            scope.launch {
-                before?.join()
-                proot.stopped = false
-                withService { bootstrap.run() }
-            }
-    }
-
-    fun removeLinux() {
-        if (!bootstrap.isInstalled || linuxJob?.isActive == true) return
-        linuxJob =
-            scope.launch {
-                linux = false
-                launcherFont.forget()
-                widgets.linuxChanged(false)
-                audio.stop()
-                sessionBus.stop()
-                computerLink.linuxChanged(false)
-                deviceSync.linuxChanged(false)
-                withContext(Dispatchers.IO) { proot.killAll() }
-                bootstrap.remove()
-                withContext(Dispatchers.IO) {
-                    updates.forget()
-                    agents.load()
-                }
-                gpu.turnOff()
-                linuxApps.clear()
-                setService(false)
-                saveStopped(false)
-                proot.stopped = false
-            }
-    }
-
     private fun setService(on: Boolean) {
         // Android 12+ refuses a foreground service started from the background; the work then goes on without it.
         runCatching { LinuxService.set(context, on) }.onFailure { Log.w(TAG, "cannot start the service", it) }
     }
 
     private fun syncGuest() {
-        if (linux) provisioner.sync()
+        if (linux.running) provisioner.sync()
         registerMcp()
     }
 
@@ -951,12 +850,16 @@ class Runtime(
         }
     }
 
-    private var servicesStarted = false
+    private inner class LinuxServices : GuestServices {
+        private var started = false
 
-    private suspend fun onLinuxReady() {
-        if (linux) return
-        if (!servicesStarted) {
-            servicesStarted = true
+        override suspend fun beforeRunning() {
+            if (started) {
+                terminalFont.write()
+                withContext(Dispatchers.IO) { dns.start() }
+                return
+            }
+            started = true
             updateOutput()
             val clipboard = AndroidClipboard(context, guestImages, server::clipboardChanged)
             synchronized(server) { server.selection.system = clipboard }
@@ -975,41 +878,58 @@ class Runtime(
                 phoneBridge.start()
                 dns.start()
             }
-        } else {
-            terminalFont.write()
-            withContext(Dispatchers.IO) { dns.start() }
         }
-        linux = true
-        registerMcp(force = true)
-        scope.launch { launcherFont.apply() }
-        scope.launch { refreshApps() }
-        themes.renderGuest()
-        withContext(Dispatchers.IO) {
-            provisioner.sync()
-            audio.start()
-            sessionBus.start()
-            synchronized(server) { server.input.setKeymap(proot.keymap.path) }
-            agents.load()
+
+        override suspend fun running() {
+            registerMcp(force = true)
+            scope.launch { launcherFont.apply() }
+            scope.launch { refreshApps() }
+            themes.renderGuest()
+            withContext(Dispatchers.IO) {
+                provisioner.sync()
+                audio.start()
+                sessionBus.start()
+                synchronized(server) { server.input.setKeymap(proot.keymap.path) }
+                agents.load()
+            }
+            widgets.linuxChanged(true)
+            computerLink.linuxChanged(true)
+            deviceSync.linuxChanged(true)
+            refreshApps()
+            withContext(Dispatchers.IO) { updates.load() }
+            scope.launch {
+                bootstrap.runBacklog()
+                updates.check()
+            }
+            scope.launch { gpu.recheck() }
         }
-        widgets.linuxChanged(true)
-        computerLink.linuxChanged(true)
-        deviceSync.linuxChanged(true)
-        refreshApps()
-        withContext(Dispatchers.IO) { updates.load() }
-        scope.launch {
-            bootstrap.runBacklog()
-            updates.check()
+
+        override fun notRunning(removing: Boolean) {
+            if (removing) launcherFont.forget()
+            widgets.linuxChanged(false)
+            audio.stop()
+            sessionBus.stop()
+            computerLink.linuxChanged(false)
+            deviceSync.linuxChanged(false)
         }
-        scope.launch { gpu.recheck() }
+
+        override suspend fun removed() {
+            withContext(Dispatchers.IO) {
+                updates.forget()
+                agents.load()
+            }
+            gpu.turnOff()
+            linuxApps.clear()
+        }
     }
 
     fun setGpu(on: Boolean) {
-        if (!linux) return
+        if (!linux.running) return
         if (on) scope.launch { gpu.turnOn() } else gpu.turnOff()
     }
 
     fun checkUpdates() {
-        if (linux) scope.launch { updates.check(force = true) }
+        if (linux.running) scope.launch { updates.check(force = true) }
         launcherUpdates.check(force = true)
     }
 
@@ -1043,14 +963,14 @@ class Runtime(
             .coerceIn(1, 4)
 
     fun retryUpdates() {
-        if (linux) scope.launch { bootstrap.runBacklog() }
+        if (linux.running) scope.launch { bootstrap.runBacklog() }
     }
 
     private var screens = 0
 
     fun screenStarted() {
         if (screens++ == 0) proot.procShim.setActive(true)
-        if (linux) scope.launch { updates.check() }
+        if (linux.running) scope.launch { updates.check() }
     }
 
     fun screenStopped() {
@@ -1073,7 +993,7 @@ class Runtime(
     }
 
     suspend fun refreshApps() {
-        if (linux) linuxApps.refresh()
+        if (linux.running) linuxApps.refresh()
     }
 
     fun uninstall(
@@ -1117,7 +1037,7 @@ class Runtime(
         builtIn: Boolean = builtInTerminal,
         staysOpen: Boolean = command == null,
     ) {
-        if (!linux) {
+        if (!linux.running) {
             openSettings(SettingsPage.Linux)
             return
         }
@@ -1142,7 +1062,7 @@ class Runtime(
     val linuxWindowShown = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     fun opensBuiltInTerminal(app: LinuxApp) =
-        linux && if (app.exec == OMATERMINAL_COMMAND) TerminalLibrary.available else builtInTerminal && (app.terminal || app.exec == TERMINAL_COMMAND)
+        linux.running && if (app.exec == OMATERMINAL_COMMAND) TerminalLibrary.available else builtInTerminal && (app.terminal || app.exec == TERMINAL_COMMAND)
 
     private fun openOmaterminal() = terminal(null, OMATERMINAL_COMMAND, builtIn = TerminalLibrary.available)
 
@@ -1208,6 +1128,10 @@ class Runtime(
         InstantActivity.startInstantly(context, SettingsActivity.intent(context, page, homePage))
     }
 
+    fun openStoreLink(link: StoreLink) {
+        InstantActivity.startInstantly(context, SettingsActivity.intent(context, SettingsPage.Store, widgets.activePage, link))
+    }
+
     fun openAppStore() = openSettings(SettingsPage.AppStore, widgets.activePage)
 
     fun openOwlApp(name: String) {
@@ -1223,7 +1147,7 @@ class Runtime(
     fun voiceAside() = AssistActivity.aside() || VoiceActivity.front?.backInstantly() != null
 
     fun startForAssist(): Boolean {
-        if (!bootstrap.wanted || linuxStopped) {
+        if (!bootstrap.wanted || linux.stopped) {
             openSettings(SettingsPage.Linux)
             return false
         }
@@ -1267,7 +1191,7 @@ class Runtime(
         keepChildren: Boolean,
         onExit: () -> Unit,
     ) {
-        if (!linux) {
+        if (!linux.running) {
             openSettings(SettingsPage.Linux)
             onExit()
             return

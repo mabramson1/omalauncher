@@ -2,7 +2,7 @@
 
 Part of the widget docs: README.md, one folder up, comes first, and paths here are from the widgets folder.
 
-`meta { owl: N }` is the language version a file needs; this launcher has 36, and without `meta` it's 1. Declare
+`meta { owl: N }` is the language version a file needs; this launcher has 37, and without `meta` it's 1. Declare
 the highest level of what the file uses: using something from a later level than the file declares is an error,
 and a launcher older than the level says "update the launcher" instead of failing on what it doesn't know. Declaring
 higher than the file needs only shuts out older launchers: a store widget at the lowest level that works reaches the most phones.
@@ -60,3 +60,6 @@ higher than the file needs only shuts out older launchers: a store widget at the
 - **36**: `android.wifi`: whether the Wi-Fi radio is on and connected, and the network's signal in 0 to 4 bars and in dBm
 - **36**: `webSearch(query)`, Android's own web search in the app the phone searches with
 - **36**: `LiveApp`, an Android app running in a tile, a face or a panel
+- **37**: two numbers in a row in a path, `grid.0.1`, which older launchers read as one name; write `grid[0][1]` to reach them too.
+  `parseTime` takes a month or a year without a day, `parseTime("10/2027", "MM/yyyy")`, where launchers before it give `null`; a
+  file that needs it should say `owl: 37` itself

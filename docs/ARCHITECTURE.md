@@ -330,7 +330,7 @@ guest environment carry no state across an update. A guest command's leftover
 children die when it exits (`--kill-on-exit`), except an app's, whose command
 may only start it (`Proot.process`, `Runtime.launchApp`).
 
-Settings › Linux can stop an installed Linux (`Runtime.stopLinux`): every
+Settings › Linux can stop an installed Linux (`LinuxSession.stop`): every
 guest process is killed, the foreground service goes, and `Proot.process`
 refuses to start another until it's started again. The `linux_stopped`
 preference keeps it stopped across restarts; meanwhile the Wayland server and
@@ -479,7 +479,9 @@ they cover, in `owl/src/test` or `app/src/test`.
   as `linux_agent_<id>` in every `strings_linux.xml`; an SVG in `art/icons/`,
   turned into PNGs by `scripts/make-icons.sh`; an `activity-alias` in
   `AndroidManifest.xml` so its window gets its own icon and label; a case in
-  `AgentsTest`. Voice talks to it only with an entry in `voice/AgentLink.kt`.
+  `AgentsTest`; and the global instructions file it reads, if it has one of its
+  own, in `widgets/AgentGuide.kt`. Voice talks to it only with an entry in
+  `voice/AgentLink.kt`.
 - **OWL syntax, a node or a builtin**: the compiler in `lang/` (`Schema.kt`
   for what's allowed where, plus `SINCE` with the level, `Compiler.kt`,
   `Builtins.kt`); drawing in `widgets/render/`; state in
