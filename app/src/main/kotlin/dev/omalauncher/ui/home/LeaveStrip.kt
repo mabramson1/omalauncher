@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +30,10 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import dev.omalauncher.widgets.render.LocalLongPressClaim
+import dev.omalauncher.widgets.render.TileApp
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.theme.Palette
 import kotlin.math.abs
@@ -37,6 +43,7 @@ import kotlin.math.round
 
 internal class Leaves(
     val strip: Modifier,
+    val adjusts: (TileApp) -> Unit,
     val now: () -> Unit,
 )
 
@@ -46,6 +53,22 @@ internal val LocalLeaves = compositionLocalOf<Leaves?> { null }
 internal fun LeaveStrip(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(26.dp).background(Palette.background), contentAlignment = Alignment.Center) {
         Box(Modifier.size(96.dp, 4.dp).background(Palette.muted.copy(alpha = 0.7f), RoundedCornerShape(2.dp)))
+    }
+}
+
+@Composable
+internal fun Modifier.held(run: () -> Unit): Modifier {
+    val claim = LocalLongPressClaim.current
+    val haptics = LocalHapticFeedback.current
+    val held by rememberUpdatedState(run)
+    return pointerInput(claim) {
+        detectTapGestures(
+            onLongPress = {
+                claim?.claim()
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                held()
+            },
+        )
     }
 }
 

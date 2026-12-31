@@ -311,6 +311,7 @@ private fun DesktopScreen(
     LiveKeyboard(runtime)
     HomeMenu(runtime, state)
     CompositionLocalProvider(LocalBackdrop provides backdrop) { PulledPanel(runtime, state) }
+    LiveAppSheet(runtime, state)
     ThemesOverlay(runtime, state)
     FileErrors(listOf(StyleStore.FILE to runtime.style.errors, HomeStore.FILE to runtime.widgets.home.errors) + runtime.gestureProblems())
 }

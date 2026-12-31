@@ -252,7 +252,7 @@
     <!-- Swiping right on home\'s first page, a gesture with a choice beside it -->
     <string name="gestures_swipe_right">swipe right on the first page</string>
     <string name="live_page_off">live apps: off. Turned on, an app runs inside the launcher: in the page you swipe to, in a box on home or in a panel, and stays where you left it. Off, it opens the usual way.</string>
-    <string name="live_page_on">live apps: on. In a page or panel, swipe the strip along the bottom to leave. A box on home is tapped to use it, and a tap outside lets go.</string>
+    <string name="live_page_on">live apps: on. In a page or panel, swipe the strip along the bottom to leave. A box on home is tapped to use it, and a tap outside lets go. To trim an app, change its colors or pick where it starts, hold its box and tap \"adjust\", or hold the strip.</string>
     <string name="live_page_starting">live apps: starting…</string>
     <string name="live_page_waiting">live apps: not running. They start by themselves the next time you\'re home with Wi-Fi on. Until then apps open the usual way.</string>
     <string name="live_page_needs_usb">They stop when you leave Wi-Fi, unless \"USB debugging\" is on in developer options too. Some banking and work apps don\'t like that switch.</string>
@@ -263,4 +263,29 @@
     <string name="live_app_waiting">not running yet. Tap to open the app.</string>
     <string name="live_app_cant">this one can\'t run in here</string>
     <string name="live_app_missing">this app isn\'t installed</string>
+    <string name="live_adjust_done">done</string>
+    <!-- Moves the sheet to the other end of the screen, to see the part of the app it covers -->
+    <string name="live_adjust_up">move up</string>
+    <string name="live_adjust_down">move down</string>
+    <string name="live_adjust_by_hand">This one is part of a larger widget. Ask your agent to change it.</string>
+    <string name="live_adjust_size">size</string>
+    <string name="live_adjust_top">trim top</string>
+    <string name="live_adjust_bottom">trim bottom</string>
+    <string name="live_adjust_left">trim left</string>
+    <string name="live_adjust_right">trim right</string>
+    <string name="live_adjust_percent">%1$d%%</string>
+    <string name="live_adjust_less">%1$s, less</string>
+    <string name="live_adjust_more">%1$s, more</string>
+    <string name="live_adjust_own">its own colors</string>
+    <string name="live_adjust_gray">gray</string>
+    <string name="live_adjust_theme">theme</string>
+    <string name="live_adjust_inverted">theme, flipped</string>
+    <string name="live_adjust_starts">starts on</string>
+    <string name="live_adjust_usual">its usual screen</string>
+    <string name="live_adjust_link">set link</string>
+    <string name="live_adjust_unlink">clear</string>
+    <string name="live_adjust_link_set">set</string>
+    <string name="live_adjust_link_how">In the app, open the screen you want, use share and copy link, then paste it here.</string>
+    <string name="live_adjust_link_bad">That doesn\'t look like a link.</string>
+    <string name="live_adjust_link_cant">%1$s doesn\'t open this link.</string>
 </resources>

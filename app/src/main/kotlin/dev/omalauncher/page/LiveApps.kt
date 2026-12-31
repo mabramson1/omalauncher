@@ -40,7 +40,7 @@ class LiveApps internal constructor(
     private val prefs = prefs(context)
     private val notes = ArrayList<String>()
     private val screens = ArrayList<LiveScreen>()
-    private val spare = ArrayList<LiveScreen>()
+    private val spare = LinkedHashMap<LiveScreen, Job>()
     private var made = 0
 
     var wanted by mutableStateOf(prefs.getBoolean(ON, false))
@@ -140,20 +140,21 @@ class LiveApps internal constructor(
         pkg: String?,
         keyboardInside: Boolean,
     ): LiveScreen {
-        val left = spare.firstOrNull { it.keyboardInside == keyboardInside && it.keeps == pkg }
-        if (left != null) return left.also { spare -= it }
+        val left = spare.keys.firstOrNull { it.keyboardInside == keyboardInside && it.keeps == pkg }
+        if (left != null) return left.also { spare.remove(it)?.cancel() }
         return LiveScreen(context, scope, this, made++, keyboardInside).also { screens += it }
     }
 
     @MainThread
     internal fun done(screen: LiveScreen) {
-        spare += screen
-        scope.launch {
-            delay(SPARE_MS)
-            if (!spare.remove(screen)) return@launch
-            screens -= screen
-            screen.close()
-        }
+        spare.remove(screen)?.cancel()
+        spare[screen] =
+            scope.launch {
+                delay(SPARE_MS)
+                spare -= screen
+                screens -= screen
+                screen.close()
+            }
     }
 
     internal fun displaysBut(screen: LiveScreen): List<Int> = screens.filter { it !== screen && it.display != Display.INVALID_DISPLAY }.map { it.display }

@@ -3,6 +3,7 @@ package dev.omalauncher.page
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.hardware.display.DisplayManager
 import android.os.Build
@@ -36,6 +37,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import kotlin.math.roundToInt
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class LiveScreen internal constructor(
@@ -79,8 +81,13 @@ class LiveScreen internal constructor(
     private var showing = false
     private var closed = false
     private var zoom = 1.0
+    private var scale = 1f
 
-    internal val keeps get() = on?.packageName
+    @Volatile private var link: String? = null
+
+    @Volatile private var followsLink = false
+
+    internal val keeps get() = (on ?: wants)?.packageName
 
     private var typing: Boolean
         get() = apps.typingIn === this
@@ -104,8 +111,12 @@ class LiveScreen internal constructor(
         height: Int,
     ) {
         if (width <= 0 || height <= 0) return
-        texture.setDefaultBufferSize(width, height)
-        resized(width, height)
+        val metrics = context.resources.displayMetrics
+        scale = shrunk(width, height, metrics.widthPixels * metrics.heightPixels * 3 / 2)
+        val across = (width * scale).roundToInt()
+        val down = (height * scale).roundToInt()
+        texture.setDefaultBufferSize(across, down)
+        resized(across, down)
     }
 
     @MainThread
@@ -115,11 +126,21 @@ class LiveScreen internal constructor(
         size.value?.let { resized(it.width, it.height) }
     }
 
+    @MainThread
+    fun startsOn(address: String?) {
+        if (address == link) return
+        val changed = link != null || on != null
+        link = address
+        if (!changed) return
+        followsLink = address != null
+        if (showing) on?.let(::show)
+    }
+
     private fun resized(
         width: Int,
         height: Int,
     ) {
-        val now = Size(width, height, fittingDensity(width, context.resources.displayMetrics.densityDpi, zoom))
+        val now = Size(width, height, fittingDensity(width, (context.resources.displayMetrics.densityDpi * scale).roundToInt(), zoom))
         if (now == size.value) return
         size.value = now
         if (showing) on?.let(::show)
@@ -180,22 +201,35 @@ class LiveScreen internal constructor(
         val said = h.show(place, surface, s.width, s.height, s.dpi, fastest(), keyboardInside)
         display = said.substringBefore(' ').toInt()
         if (' ' in said) apps.note("display $said, ${s.width}x${s.height} at ${s.dpi}")
-        if (on == app && comesBack(h, app.packageName)) return
-        bringFromAnotherPlace(h, app.packageName)
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(app)
-        val opened = h.run(arrayOf("cmd", "activity", "start", "-W", "--display", "$display", intent.toUri(Intent.URI_INTENT_SCHEME)))
-        opened.lines().firstOrNull { "Error" in it || "Exception" in it }?.let { throw IOException(it.trim().take(200)) }
+        val follows = followsLink
+        if (on == app && !follows && comesBack(h, app.packageName)) return
+        val wasRunning = bringFromAnotherPlace(h, app.packageName)
+        val address = link
+        if (address != null && (follows || !wasRunning)) {
+            followsLink = false
+            val refusal = open(h, linkInto(app.packageName, address))
+            if (refusal == null) return
+            apps.note("${app.packageName} doesn't open its link: $refusal")
+        }
+        open(h, Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(app))?.let { throw IOException(it) }
     }
+
+    @WorkerThread
+    private fun open(
+        h: IPageHelper,
+        intent: Intent,
+    ): String? = startRefusal(h.run(arrayOf("cmd", "activity", "start", "-W", "--display", "$display", intent.toUri(Intent.URI_INTENT_SCHEME))))
 
     @WorkerThread
     private fun bringFromAnotherPlace(
         h: IPageHelper,
         pkg: String,
-    ) {
-        val others = apps.displaysBut(this).ifEmpty { return }
+    ): Boolean {
+        val others = apps.displaysBut(this).ifEmpty { return false }
         val tasks = h.run(TASKS)
-        val task = others.firstNotNullOfOrNull { other -> tasksOn(tasks, other).firstOrNull { it.second == pkg }?.first } ?: return
+        val task = others.firstNotNullOfOrNull { other -> tasksOn(tasks, other).firstOrNull { it.second == pkg }?.first } ?: return false
         h.run(arrayOf("cmd", "activity", "display", "move-stack", "$task", "$display"))
+        return true
     }
 
     @WorkerThread
@@ -256,6 +290,7 @@ class LiveScreen internal constructor(
     fun touch(event: MotionEvent) {
         val h = apps.helper ?: return
         if (event.actionMasked == MotionEvent.ACTION_DOWN && !typing) tappedAt = event.y
+        if (scale != 1f) event.transform(Matrix().apply { setScale(scale, scale) })
         runCatching { h.touch(place, event) }
         if (typing) return
         when (event.actionMasked) {

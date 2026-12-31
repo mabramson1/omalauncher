@@ -321,7 +321,7 @@ fun HomeScreen(
         }
     }
     OnPage(pager) { terminals.deactivate() }
-    val leavesFace = remember(terminals, state) { Leaves(Modifier.leavesBox(terminals, state), now = {}) }
+    val leavesFace = remember(terminals, state) { Leaves(Modifier.leavesBox(terminals, state), adjusts = { state.adjust(runtime, it) }, now = {}) }
     val turning = rememberCoroutineScope()
     DisposableEffect(state, pager) {
         state.pages =
@@ -519,8 +519,11 @@ fun HomeScreen(
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
                         if (spec != null && recognizer.value && runtime.voice.voiceAgents.isNotEmpty()) VoiceEditAction { editByVoice(spec) }
                         if (spec?.program?.liveApp == true) {
-                            EditAction(stringResource(R.string.home_live_smaller)) { engine.zoomLiveApp(spec, up = false) }
-                            EditAction(stringResource(R.string.home_live_bigger)) { engine.zoomLiveApp(spec, up = true) }
+                            EditAction(stringResource(R.string.home_live_adjust)) {
+                                state.editing = null
+                                val cell = engine.layout.cell(item.key)
+                                state.adjusting = AdjustedApp(spec.file.name, low = cell != null && cell.y * 2 + cell.h > (engine.layout.grid?.second ?: 0))
+                            }
                         }
                         if (spec != null && !engine.isAgentWidget(spec) && !spec.file.name.startsWith(LIVE_PREFIX)) {
                             EditAction(stringResource(R.string.home_share)) {

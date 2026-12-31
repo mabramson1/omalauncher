@@ -52,6 +52,27 @@ class LiveAppTest {
         assertTrue(error(file("widget", "Column {\n $chrome\n $chrome\n }")).contains("can only be in one place"))
     }
 
+    private fun dressed(
+        more: String,
+        level: Int = 37,
+    ) = file("widget", "LiveApp { app: \"com.a.b\"; $more }", level)
+
+    @Test fun anAppIsTrimmedDressedAndStartedOnALink() {
+        for (more in listOf("trimTop: 0.1; trimRight: 0.1; trimBottom: 0.1; trimLeft: 0.1", "look: \"gray\"", "link: \"https://a.b/c\"")) {
+            Compiler.compile(dressed(more))
+            assertTrue(more, error(dressed(more, level = 36)).contains("needs owl 37"))
+        }
+        assertEquals(listOf("runs com.a.b inside it, starting at https://a.b/c"), Compiler.compile(dressed("link: \"https://a.b/c\"")).commands)
+        assertEquals(listOf("runs com.a.b inside it, starting at spotify:playlist:1"), Compiler.compile(dressed("link: \"spotify:playlist:1\"")).commands)
+    }
+
+    @Test fun aLinkIsWrittenOutAndOpensOnlyThatApp() {
+        assertTrue(error(file("widget", "state x = \"https://a.b\"\n LiveApp { app: \"com.a.b\"; link: x }", 37)).contains("a LiveApp's link is written out in the file"))
+        for (link in listOf("a.b/c", "javascript:alert(1)", "file:///sdcard/x", "content://a/b", "intent://x#Intent;end", "INTENT:x", "")) {
+            assertTrue(link, error(dressed("link: \"$link\"")).contains("a LiveApp's link is an address"))
+        }
+    }
+
     @Test fun theAppIsNamedInTheFile() {
         assertTrue(error(file("widget", "LiveApp { }")).contains("a LiveApp needs an app"))
         assertTrue(error(file("widget", "state x = \"com.a.b\"\n LiveApp { app: x }")).contains("written out in the file"))

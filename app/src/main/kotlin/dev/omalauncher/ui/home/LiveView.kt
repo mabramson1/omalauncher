@@ -2,6 +2,8 @@ package dev.omalauncher.ui.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.graphics.SurfaceTexture
 import android.os.Build
 import android.view.MotionEvent
@@ -17,6 +19,14 @@ internal open class LiveView(
 ) : TextureView(context),
     TextureView.SurfaceTextureListener {
     var inert = false
+
+    private var look: FloatArray? = null
+
+    fun paint(matrix: FloatArray?) {
+        if (matrix.contentEquals(look)) return
+        look = matrix
+        setLayerPaint(matrix?.let { Paint().apply { colorFilter = ColorMatrixColorFilter(it) } })
+    }
 
     init {
         surfaceTextureListener = this

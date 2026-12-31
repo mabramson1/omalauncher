@@ -207,7 +207,9 @@ shell user and makes one virtual display per place (`PageScreen`), drawn into a 
 (`page/LiveScreen.kt`, shown by `ui/home/LiveView.kt`). `page/LiveApps.kt` holds the connection and which place has
 which app: Android keeps an app in one task, so the place shown last takes it (`OnePlace`) and gives it back. A place
 out of sight gets no surface, which pauses its app. Home's input owner, `TerminalTiles`, takes a live tile in as it
-takes a Browser: no touch until it's tapped.
+takes a Browser: no touch until it's tapped. A trimmed app (`page/Trim.kt`) gets a display larger than its box, and the
+box shows a window onto it. `ui/home/LiveAppSheet.kt`, opened from a held box or a held strip, edits the node's
+properties in the widget's file (`widgets/LiveAppFile.kt`).
 
 ## Browser tiles
 

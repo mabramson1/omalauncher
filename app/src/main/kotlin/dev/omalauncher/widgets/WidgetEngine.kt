@@ -39,12 +39,14 @@ import dev.omalauncher.widgets.lang.Program
 import dev.omalauncher.widgets.lang.Source
 import dev.omalauncher.widgets.lang.textsLanguage
 import dev.omalauncher.widgets.market.Shared
+import dev.omalauncher.widgets.render.TilePage
 import dev.omalauncher.widgets.runtime.WidgetInstance
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -487,15 +489,24 @@ class WidgetEngine(
             name
         }
 
-    fun zoomLiveApp(
-        spec: WidgetSpec,
-        up: Boolean,
+    private val oneByOne = Dispatchers.IO.limitedParallelism(1)
+    private val rewriting = HashMap<String, Job>()
+
+    internal suspend fun readLiveApp(name: String): String? = withContext(oneByOne) { runCatching { File(dir, name).readText() }.getOrNull() }
+
+    internal fun rewriteLiveApp(
+        name: String,
+        text: String,
     ) {
-        scope.launch(Dispatchers.IO) {
-            val next = runCatching { zoomedLiveApp(spec.file.readText(), up) }.getOrNull() ?: return@launch
-            write(spec.file.name, next.toByteArray())
-        }
+        rewriting.remove(name)?.cancel()
+        rewriting[name] =
+            scope.launch {
+                delay(SETTLES_MS)
+                withContext(oneByOne) { if (File(dir, name).exists()) write(name, text.toByteArray()) }
+            }
     }
+
+    internal fun fileShowing(tile: TilePage): String? = instances.entries.firstOrNull { it.value.owns(tile) }?.key
 
     fun sharedWidgetIsSame(shared: Shared): Boolean? = File(dir, shared.fileName).takeIf { it.exists() }?.let { runCatching { it.readText() == shared.text }.getOrDefault(false) }
 
@@ -1006,6 +1017,7 @@ class WidgetEngine(
 
     companion object {
         private const val TERMINAL_ASSET = "45-terminal.owl"
+        private const val SETTLES_MS = 300L
 
         const val DRAWER = "drawer.owl"
 

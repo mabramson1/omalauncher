@@ -69,6 +69,8 @@ class LauncherState {
 
     var pickingLiveApp by mutableStateOf<OwlKind?>(null)
 
+    internal var adjusting by mutableStateOf<AdjustedApp?>(null)
+
     val homeCovered: Boolean
         get() = drawer.value > 0.99f || side.value > 0.99f || shared != null || sharing != null || pickingAppWidget
 
@@ -78,6 +80,7 @@ class LauncherState {
         sharing = null
         pickingAppWidget = false
         pickingSideApp = false
+        adjusting = null
     }
 
     var editing by mutableStateOf<String?>(null)

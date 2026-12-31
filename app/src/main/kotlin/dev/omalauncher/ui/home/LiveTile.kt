@@ -38,10 +38,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,6 +58,8 @@ import dev.omalauncher.apps.icons
 import dev.omalauncher.apps.open
 import dev.omalauncher.page.LiveApps
 import dev.omalauncher.page.LiveScreen
+import dev.omalauncher.page.Trim
+import dev.omalauncher.page.lookMatrix
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
@@ -63,6 +69,11 @@ import dev.omalauncher.widgets.render.TileApp
 import kotlinx.coroutines.flow.drop
 
 internal val AppHit.runsLive get() = this is AppHit.Android && app.profile == null
+
+internal fun liveHit(
+    runtime: Runtime,
+    app: String,
+): AppHit? = runtime.findApp(app)?.let(AppHit::Android) ?: appOf(runtime, app)
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 internal class EmbeddedApp(
@@ -75,11 +86,13 @@ internal class EmbeddedApp(
 
     override var bounds = Rect.Zero
 
+    var trim = Trim()
+
     override val canGoBack get() = true
 
-    override val typesAt get() = screen?.let { aroundFinger(bounds, bounds.top + it.tappedAt, FIELD_DP * Resources.getSystem().displayMetrics.density) } ?: bounds
+    override val typesAt get() = screen?.let { aroundFinger(bounds, bounds.top + it.tappedAt - trim.above(bounds.height.toInt()), FIELD_DP * Resources.getSystem().displayMetrics.density) } ?: bounds
 
-    fun hit(): AppHit? = runtime.findApp(app)?.let(AppHit::Android) ?: appOf(runtime, app)
+    fun hit(): AppHit? = liveHit(runtime, app)
 
     fun screen(
         apps: LiveApps,
@@ -105,19 +118,34 @@ internal class EmbeddedApp(
     }
 }
 
+internal data class LiveDress(
+    val zoom: Double,
+    val trim: Trim,
+    val look: String?,
+    val link: String?,
+)
+
+private fun Modifier.trimmed(trim: Trim): Modifier =
+    clipToBounds().layout { measurable, constraints ->
+        val (width, height) = trim.whole(constraints.maxWidth, constraints.maxHeight)
+        val (left, top) = trim.hidden(width, height)
+        val whole = measurable.measure(Constraints.fixed(width, height))
+        layout(constraints.maxWidth, constraints.maxHeight) { whole.place(-left, -top) }
+    }
+
 @Composable
 internal fun LiveAppNode(
     tile: TileApp,
     kind: OwlKind,
-    zoom: Double,
+    dress: LiveDress,
     hidden: () -> Boolean,
     modifier: Modifier,
 ) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || tile !is EmbeddedApp || LocalOffscreen.current) return
     val leaves = LocalLeaves.current
     Column(if (kind == OwlKind.Face) modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else modifier) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { LiveBox(tile, zoom, hidden, leaves) }
-        if (kind != OwlKind.Widget) LeaveStrip(leaves?.strip ?: Modifier)
+        Box(Modifier.weight(1f).fillMaxWidth()) { LiveBox(tile, dress, hidden, leaves) }
+        if (kind != OwlKind.Widget) LeaveStrip(if (leaves == null) Modifier else leaves.strip.held { leaves.adjusts(tile) })
     }
 }
 
@@ -125,7 +153,7 @@ internal fun LiveAppNode(
 @Composable
 private fun LiveBox(
     tile: EmbeddedApp,
-    zoom: Double,
+    dress: LiveDress,
     hidden: () -> Boolean,
     leaves: Leaves?,
 ) {
@@ -139,7 +167,13 @@ private fun LiveBox(
     if (apps != null && screen != null && component != null) {
         var inSight by remember { mutableStateOf(false) }
         LaunchedEffect(hidden) { snapshotFlow { !hidden() }.collect { inSight = it } }
-        SideEffect { screen.zoomed(zoom) }
+        val trim = dress.trim
+        val look = lookMatrix(dress.look, Palette.background.toArgb(), Palette.foreground.toArgb())
+        SideEffect {
+            tile.trim = trim
+            screen.zoomed(dress.zoom)
+            screen.startsOn(dress.link)
+        }
         LaunchedEffect(inSight, tile) { if (!inSight && tiles?.browser === tile) tiles.deactivate() }
         KeepsLive(apps, screen, component, inSight) {
             tiles?.deactivate()
@@ -149,17 +183,26 @@ private fun LiveBox(
         key(screen) {
             AndroidView(
                 factory = { LiveView(it, screen) },
-                update = { it.inert = !active },
-                modifier = Modifier.fillMaxSize().onGloballyPositioned { tile.bounds = it.boundsInWindow().translate(0f, tiles?.lift ?: 0f) },
+                update = {
+                    it.inert = !active
+                    it.paint(look)
+                },
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onGloballyPositioned { tile.bounds = it.boundsInWindow().translate(0f, tiles?.lift ?: 0f) }
+                        .trimmed(trim),
             )
         }
         DisposableEffect(tiles, tile) { onDispose { if (tiles != null && tiles.browser === tile) tiles.deactivate() } }
         if (tiles != null && !active) {
             Box(
-                Modifier.fillMaxSize().pointerInput(tile, screen) {
+                Modifier.fillMaxSize().pointerInput(tile, screen, trim) {
                     detectTapGestures {
                         tiles.focused(tile)
-                        screen.tap(it.x, it.y)
+                        val (width, height) = trim.whole(size.width, size.height)
+                        val (left, top) = trim.hidden(width, height)
+                        screen.tap(it.x + left, it.y + top)
                     }
                 },
             )

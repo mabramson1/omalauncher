@@ -1,6 +1,8 @@
 package dev.omalauncher.widgets.render
 
+import dev.omalauncher.page.Trim
 import dev.omalauncher.ui.home.LiveAppNode
+import dev.omalauncher.ui.home.LiveDress
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import dev.omalauncher.widgets.runtime.MainTurnLimit
@@ -843,11 +845,20 @@ private fun Element(
         }
         "LiveApp" -> {
             val app = p.observe("app") { it.textOrNull() }
-            val zoom = p.observe("zoom")?.num() ?: 1.0
+
+            @Composable
+            fun number(name: String) = p.observe(name)?.num() ?: 0.0
+            val dress =
+                LiveDress(
+                    zoom = p.observe("zoom")?.num() ?: 1.0,
+                    trim = Trim(top = number("trimTop"), right = number("trimRight"), bottom = number("trimBottom"), left = number("trimLeft")).within(),
+                    look = p.observe("look") { it.textOrNull() },
+                    link = p.observe("link") { it.textOrNull() },
+                )
             val covered = LocalHomeCovered.current
             val hidden = if (inst.program.kind == OwlKind.Panel) LocalScreenHidden.current else covered
             val live = remember(el, app) { app?.let { inst.liveApp(el, it) } }
-            if (live != null) LiveAppNode(live, inst.program.kind, zoom, hidden, mod.then(if (sized) Modifier else Modifier.fillMaxSize()))
+            if (live != null) LiveAppNode(live, inst.program.kind, dress, hidden, mod.then(if (sized) Modifier else Modifier.fillMaxSize()))
         }
         "Browser" -> {
             val url = p.observe("url") { it.textOrNull() }

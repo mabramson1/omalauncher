@@ -44,6 +44,7 @@ class Compiler private constructor(
 
         private const val MAX_BROWSERS = 2
         private const val MAX_LIVE_APPS = 2
+        private val LINK_SCHEME = Regex("^([A-Za-z][A-Za-z0-9+.-]*):.")
 
         private const val MAX_SHADER_TEXTS = 64
 
@@ -755,7 +756,18 @@ class Compiler private constructor(
         if (pkg in liveApps) fail("$pkg is in this file already, and an app can only be in one place", n.pos)
         if (liveApps.size == MAX_LIVE_APPS) fail("a file has room for $MAX_LIVE_APPS LiveApps, each a whole app kept running", n.pos)
         liveApps += pkg
-        commands += "runs $pkg inside it"
+        val link = body.props.firstOrNull { it.name == "link" }?.let { liveAppLink(it.pos, props.getValue("link")) }
+        commands += "runs $pkg inside it" + if (link == null) "" else ", starting at $link"
+    }
+
+    private fun liveAppLink(
+        pos: Int,
+        ev: Ev,
+    ): String {
+        val link = (ev.const ?: fail("a LiveApp's link is written out in the file, not a value", pos)) as? Str
+        val scheme = link?.v?.let { LINK_SCHEME.find(it) }?.groupValues?.get(1)?.lowercase()
+        if (link == null || scheme == null || scheme in NO_LIVE_LINK) fail("a LiveApp's link is an address the app opens, such as \"https://…\"", pos)
+        return link.v
     }
 
     private fun browserUrl(
