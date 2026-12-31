@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -74,13 +75,14 @@ internal fun LiveAppSheet(
     state: LauncherState,
 ) {
     val adjusted = state.adjusting ?: return
-    key(adjusted) { AdjustSheet(runtime, adjusted) { state.adjusting = null } }
+    key(adjusted) { AdjustSheet(runtime, state, adjusted) { state.adjusting = null } }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AdjustSheet(
     runtime: Runtime,
+    state: LauncherState,
     adjusted: AdjustedApp,
     onDone: () -> Unit,
 ) {
@@ -124,6 +126,18 @@ private fun AdjustSheet(
                 BasicText(app?.label ?: adjusted.file, Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 BracketAction(stringResource(if (low) R.string.live_adjust_down else R.string.live_adjust_up), Palette.muted) { low = !low }
                 BracketAction(stringResource(R.string.live_adjust_done), Palette.accent, onClick = onDone)
+            }
+            engine.appIn(adjusted.file)?.let { tile ->
+                Row(Modifier.offset(x = (-8).dp)) {
+                    BracketAction(stringResource(R.string.ask_box_about), Palette.accent) {
+                        onDone()
+                        state.asking = tile
+                    }
+                    BracketAction(stringResource(R.string.home_live_whole), Palette.accent) {
+                        onDone()
+                        state.grow(tile)
+                    }
+                }
             }
             if (liveAppWith(file, "look", null) == null) {
                 BasicText(stringResource(R.string.live_adjust_by_hand), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))

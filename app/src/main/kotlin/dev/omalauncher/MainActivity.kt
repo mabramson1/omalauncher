@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (application !is App) return
         val nothingOpen =
-            state.drawer.value == 0f && state.side.value == 0f && state.pulled == null && !state.homeMenuOpen && state.shared == null &&
+            state.drawer.value == 0f && state.side.value == 0f && state.pulled == null && state.big == null && !state.homeMenuOpen && state.shared == null &&
                 state.sharing == null && !state.pickingAppWidget && runtime.widgets.openScreen == null && state.editing == null
         val homePressed = !away && intent.hasCategory(Intent.CATEGORY_HOME)
         if (homePressed && nothingOpen) state.onHomeAgain()
@@ -195,6 +195,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         state.close()
+        state.shrink()
         if (!away) state.closePull()
         if (!away) state.closeSide()
         state.closeScreens()

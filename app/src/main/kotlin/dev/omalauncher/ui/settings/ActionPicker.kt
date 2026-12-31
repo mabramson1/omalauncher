@@ -113,7 +113,7 @@ internal fun ActionPicker(
             BasicText(label, style = Mono.copy(fontSize = TextSize.Body))
         }
         if (kind == ActionKind.Task) {
-            val saved = remember { runtime.screenTasks.names() }
+            val saved = remember { runtime.taskNames() }
             FlowRow(Modifier.offset(x = (-8).dp)) {
                 for (name in saved) BracketAction(name, if (name == text) Palette.green else Palette.muted) { set(ActionKind.Task, name) }
             }

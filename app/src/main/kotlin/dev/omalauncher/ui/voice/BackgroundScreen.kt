@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -98,18 +99,28 @@ internal fun BackgroundScreen(
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun Live(background: Background) {
+internal fun glimpses(
+    background: Background,
+    shows: () -> Boolean,
+): Bitmap? {
     var picture by remember { mutableStateOf<Bitmap?>(null) }
+    val inSight by rememberUpdatedState(shows)
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(background) {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                background.glimpse()?.let { picture = it }
+                if (inSight()) background.glimpse()?.let { picture = it }
                 delay(LIVE_MS)
             }
         }
     }
-    picture?.let { Image(it.asImageBitmap(), stringResource(R.string.background_live), Modifier.heightIn(max = 520.dp).border(1.dp, Palette.muted)) }
+    return picture
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+private fun Live(background: Background) {
+    glimpses(background, shows = { true })?.let { Image(it.asImageBitmap(), stringResource(R.string.background_live), Modifier.heightIn(max = 520.dp).border(1.dp, Palette.muted)) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

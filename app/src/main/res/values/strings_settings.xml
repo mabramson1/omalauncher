@@ -158,7 +158,7 @@
     <string name="routines_assistant_change">change</string>
     <string name="routines_assistant_needs_screen">It sees the screen once screen access is on (settings › permissions › screen lock and agents); until then it just listens.</string>
     <string name="routines_tasks_title">saved screen tasks</string>
-    <string name="routines_tasks_none">None yet. After the agent does something on the phone for you, say \"save that as coffee\": it then runs from a routine, a tile or a gesture in seconds, without the agent.</string>
+    <string name="routines_tasks_none">None yet. After the agent does something on the phone for you, say \"save that as coffee\": it then runs from a routine, a tile, a gesture or a home button in seconds, without the agent. Tasks you show Skydive (voice settings › Skydive) are listed here too.</string>
     <string name="routines_tasks_steps">%1$s · %2$d steps</string>
     <string name="routines_tasks_run">run</string>
     <string name="routines_tasks_forget">forget</string>

@@ -85,6 +85,10 @@ internal val MODEL_NAMED = setOf("at", "turn", "scale", "color", "image", "ambie
 
 internal val DRAW_NAMED = setOf("fill", "stroke", "width", "cap", "radius", "closed", "size", "color", "align", "bold", "palette") + TEXT_STYLE + SCENE_NAMED + MODEL_NAMED
 
+const val LIVE_BACKGROUND = "background"
+
+internal const val LIVE_BACKGROUND_APP = "LiveApp { app: \"background\" }"
+
 internal val SINCE =
     mapOf("Terminal" to 2, "sprite" to 3) +
         listOf("Slider", "Input", "file", "android.notifications", "android.volume", "volume", "notification", "every", "at", "when", "on").associateWith { 4 } +
@@ -152,7 +156,8 @@ internal val SINCE =
         listOf("android.orb", "orb", "launcher(\"notifications\")", "launcher(\"quick-settings\")").associateWith { 35 } +
         listOf("android.wifi", "webSearch", "LiveApp").associateWith { 36 } +
         mapOf(NUMBER_PATH to 37) +
-        listOf("trimTop", "trimRight", "trimBottom", "trimLeft", "look", "link").associate { "LiveApp.$it" to 37 }
+        listOf("trimTop", "trimRight", "trimBottom", "trimLeft", "look", "link").associate { "LiveApp.$it" to 37 } +
+        mapOf(LIVE_BACKGROUND_APP to 37)
 
 const val STORE_APP = "launcher:store"
 

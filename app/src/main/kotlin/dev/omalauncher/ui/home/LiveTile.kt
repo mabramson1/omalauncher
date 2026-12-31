@@ -2,6 +2,7 @@ package dev.omalauncher.ui.home
 
 import android.content.ComponentName
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.os.Build
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -45,6 +46,8 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -63,6 +66,7 @@ import dev.omalauncher.page.lookMatrix
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.settings.ago
 import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.widgets.render.LocalHomeTiles
 import dev.omalauncher.widgets.render.TileApp
@@ -86,13 +90,25 @@ internal class EmbeddedApp(
 
     override var bounds = Rect.Zero
 
-    var trim = Trim()
+    var dress = LiveDress()
+
+    var big by mutableStateOf(false)
+        private set
+
+    fun grows(yes: Boolean) {
+        big = yes
+        if (!keyboardInside) screen?.typesInside(yes)
+    }
+
+    fun picture(longest: Int): Bitmap? = screen?.picture(longest)
 
     override val canGoBack get() = true
 
-    override val typesAt get() = screen?.let { aroundFinger(bounds, bounds.top + it.tappedAt - trim.above(bounds.height.toInt()), FIELD_DP * Resources.getSystem().displayMetrics.density) } ?: bounds
+    override val typesAt get() = screen?.let { aroundFinger(bounds, bounds.top + it.tappedAt - dress.trim.above(bounds.height.toInt()), FIELD_DP * Resources.getSystem().displayMetrics.density) } ?: bounds
 
     fun hit(): AppHit? = liveHit(runtime, app)
+
+    val pkg get() = (hit() as? AppHit.Android)?.app?.component?.packageName
 
     fun screen(
         apps: LiveApps,
@@ -112,6 +128,7 @@ internal class EmbeddedApp(
     }
 
     override fun close() {
+        big = false
         runtime.terminals.unfocused(this)
         screen?.let { from?.done(it) }
         screen = null
@@ -119,10 +136,10 @@ internal class EmbeddedApp(
 }
 
 internal data class LiveDress(
-    val zoom: Double,
-    val trim: Trim,
-    val look: String?,
-    val link: String?,
+    val zoom: Double = 1.0,
+    val trim: Trim = Trim(),
+    val look: String? = null,
+    val link: String? = null,
 )
 
 private fun Modifier.trimmed(trim: Trim): Modifier =
@@ -141,17 +158,22 @@ internal fun LiveAppNode(
     hidden: () -> Boolean,
     modifier: Modifier,
 ) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || tile !is EmbeddedApp || LocalOffscreen.current) return
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || LocalOffscreen.current) return
+    if (tile is WatchTile) return WatchBox(tile, hidden, modifier)
+    if (tile !is EmbeddedApp) return
     val leaves = LocalLeaves.current
     Column(if (kind == OwlKind.Face) modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else modifier) {
-        Box(Modifier.weight(1f).fillMaxWidth()) { LiveBox(tile, dress, hidden, leaves) }
-        if (kind != OwlKind.Widget) LeaveStrip(if (leaves == null) Modifier else leaves.strip.held { leaves.adjusts(tile) })
+        SideEffect { tile.dress = dress }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (tile.big) LastLook(tile.runtime, tile.hit(), tile.pkg, dress.trim) else LiveBox(tile, dress, hidden, leaves)
+        }
+        if (kind != OwlKind.Widget) LeaveStrip(if (leaves == null) Modifier else leaves.strip.held(twice = { leaves.grows(tile) }) { leaves.adjusts(tile) })
     }
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
-private fun LiveBox(
+internal fun LiveBox(
     tile: EmbeddedApp,
     dress: LiveDress,
     hidden: () -> Boolean,
@@ -170,7 +192,6 @@ private fun LiveBox(
         val trim = dress.trim
         val look = lookMatrix(dress.look, Palette.background.toArgb(), Palette.foreground.toArgb())
         SideEffect {
-            tile.trim = trim
             screen.zoomed(dress.zoom)
             screen.startsOn(dress.link)
         }
@@ -208,24 +229,18 @@ private fun LiveBox(
             )
         }
     }
-    if (screen == null) {
-        val note =
-            when {
-                hit == null -> R.string.live_app_missing
-                component == null -> R.string.live_app_cant
-                apps == null || !apps.wanted -> R.string.live_app_off
-                apps.connecting -> R.string.live_page_starting
-                else -> R.string.live_app_waiting
-            }
-        AppCover(
-            runtime,
-            hit,
-            stringResource(note),
-            Modifier.clickable { if (apps == null || !apps.wanted) runtime.widgets.launcherAction?.invoke(LIVE_APPS) else hit?.open(runtime) },
-        )
-    } else if (screen.covered) {
-        AppCover(runtime, hit)
-    }
+    if (screen != null && !screen.covered) return
+    val note =
+        when {
+            screen != null -> null
+            hit == null -> R.string.live_app_missing
+            component == null -> R.string.live_app_cant
+            apps == null || !apps.wanted -> R.string.live_app_off
+            apps.connecting -> R.string.live_page_starting
+            else -> R.string.live_app_waiting
+        }
+    val tapped = if (note == null) Modifier else Modifier.clickable { if (apps == null || !apps.wanted) runtime.widgets.launcherAction?.invoke(LIVE_APPS) else hit?.open(runtime) }
+    LastLook(runtime, hit, component?.packageName, dress.trim, note?.let { stringResource(it) }, tapped)
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -252,6 +267,37 @@ internal fun LiveKeyboard(runtime: Runtime) {
     DisposableEffect(activity, typing) {
         if (typing) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) }
+    }
+}
+
+@Composable
+internal fun LastLook(
+    runtime: Runtime,
+    app: AppHit?,
+    pkg: String?,
+    trim: Trim = Trim(),
+    note: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    var look by remember(pkg) { mutableStateOf(pkg?.let(runtime.liveLooks::recent)) }
+    LaunchedEffect(pkg) { if (pkg != null) look = runtime.liveLooks.of(pkg) }
+    val seen = look ?: return AppCover(runtime, app, note, modifier)
+    Box(modifier.fillMaxSize().background(Palette.background), contentAlignment = Alignment.BottomCenter) {
+        Image(
+            remember(seen) { seen.picture.asImageBitmap() },
+            app?.label,
+            Modifier.fillMaxSize().trimmed(trim),
+            alignment = Alignment.TopStart,
+            contentScale = ContentScale.FillWidth,
+        )
+        if (note != null) {
+            BasicText(
+                stringResource(R.string.live_look_at, ago(seen.at), note),
+                Modifier.fillMaxWidth().background(Palette.background.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 4.dp),
+                style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small, textAlign = TextAlign.Center),
+                maxLines = 2,
+            )
+        }
     }
 }
 

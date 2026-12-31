@@ -44,6 +44,7 @@ import kotlin.math.round
 internal class Leaves(
     val strip: Modifier,
     val adjusts: (TileApp) -> Unit,
+    val grows: (TileApp) -> Unit,
     val now: () -> Unit,
 )
 
@@ -57,12 +58,17 @@ internal fun LeaveStrip(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun Modifier.held(run: () -> Unit): Modifier {
+internal fun Modifier.held(
+    twice: () -> Unit,
+    run: () -> Unit,
+): Modifier {
     val claim = LocalLongPressClaim.current
     val haptics = LocalHapticFeedback.current
     val held by rememberUpdatedState(run)
+    val tapped by rememberUpdatedState(twice)
     return pointerInput(claim) {
         detectTapGestures(
+            onDoubleTap = { tapped() },
             onLongPress = {
                 claim?.claim()
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)

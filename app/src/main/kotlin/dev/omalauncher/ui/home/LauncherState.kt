@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.Dispatchers
 import dev.omalauncher.Runtime
 import dev.omalauncher.SettingsPage
+import dev.omalauncher.widgets.render.TileApp
 
 class LauncherState {
     val drawer = Animatable(0f)
@@ -71,8 +72,38 @@ class LauncherState {
 
     internal var adjusting by mutableStateOf<AdjustedApp?>(null)
 
+    internal var asking by mutableStateOf<TileApp?>(null)
+
+    internal var big by mutableStateOf<BigApp?>(null)
+        private set
+
+    internal val growth = Animatable(0f)
+
+    internal fun grow(app: BigApp) {
+        shrunk()
+        big = app
+        app.grows(true)
+        moveBig(1f)
+    }
+
+    internal fun shrunk() {
+        big?.grows?.invoke(false)
+        big = null
+    }
+
+    fun shrink() = moveBig(0f)
+
+    private fun moveBig(to: Float) {
+        val grown = big ?: return
+        val compose = composeScope
+        (compose ?: CoroutineScope(Dispatchers.Main)).launch {
+            if (compose != null) growth.animateTo(to, spring(stiffness = Spring.StiffnessMediumLow)) else growth.snapTo(to)
+            if (to == 0f && big === grown) shrunk()
+        }
+    }
+
     val homeCovered: Boolean
-        get() = drawer.value > 0.99f || side.value > 0.99f || shared != null || sharing != null || pickingAppWidget
+        get() = drawer.value > 0.99f || side.value > 0.99f || growth.value > 0.99f || shared != null || sharing != null || pickingAppWidget
 
     fun closeScreens() {
         homeMenuOpen = false
@@ -81,6 +112,7 @@ class LauncherState {
         pickingAppWidget = false
         pickingSideApp = false
         adjusting = null
+        asking = null
     }
 
     var editing by mutableStateOf<String?>(null)
@@ -142,6 +174,12 @@ class LauncherState {
         scope.launch {
             drawer.snapTo(0f)
             side.snapTo(0f)
+            if (big != null && growth.targetValue > 0.5f) {
+                growth.snapTo(1f)
+            } else {
+                growth.snapTo(0f)
+                shrunk()
+            }
             if (pulled != null && pull.targetValue > 0.5f) {
                 pull.snapTo(1f)
             } else {

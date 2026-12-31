@@ -50,6 +50,7 @@ import dev.omalauncher.skydive.stillShot
 import dev.omalauncher.skydive.told
 import dev.omalauncher.skydive.untyped
 import dev.omalauncher.skydive.Valve
+import dev.omalauncher.skydive.plainAnswer
 import dev.omalauncher.voice.Ears
 import dev.omalauncher.voice.Lead
 import dev.omalauncher.voice.LiveAudio
@@ -1554,6 +1555,26 @@ class Skydive(
                 null -> "no answer about: "
             } + label,
         )
+    }
+
+    @MainThread
+    internal suspend fun askAbout(question: FastModel.Request): String {
+        if (key() == null) throw IOException(context.getString(R.string.skydive_no_key))
+        usage = readUsage()
+        if (overLimit()) throw IOException(context.getString(R.string.skydive_over_limit, limit))
+        val lines = ArrayList<String>()
+        val from = SystemClock.uptimeMillis()
+        supervisorScope {
+            val said = fast.start(this, question)
+            try {
+                while (true) lines += said.next() ?: break
+            } finally {
+                said.stop()
+                saveUsage()
+            }
+            log.quick("asked a box, ${said.by}", SystemClock.uptimeMillis() - from)
+        }
+        return plainAnswer(lines).ifEmpty { throw IOException(context.getString(R.string.ask_box_silent)) }
     }
 
     fun mayUse(app: String): Boolean = anyApp || (state != State.Off && approvals.coversApp(app))

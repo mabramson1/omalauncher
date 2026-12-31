@@ -321,7 +321,7 @@ fun HomeScreen(
         }
     }
     OnPage(pager) { terminals.deactivate() }
-    val leavesFace = remember(terminals, state) { Leaves(Modifier.leavesBox(terminals, state), adjusts = { state.adjust(runtime, it) }, now = {}) }
+    val leavesFace = remember(terminals, state) { Leaves(Modifier.leavesBox(terminals, state), adjusts = { state.adjust(runtime, it) }, grows = { state.grow(it) }, now = {}) }
     val turning = rememberCoroutineScope()
     DisposableEffect(state, pager) {
         state.pages =
@@ -513,18 +513,19 @@ fun HomeScreen(
                         }
                         Spacer(Modifier.height(6.dp))
                     }
+                    val subject = (item as? StackItem)?.top ?: item
+                    val box = (subject as? WidgetItem)?.spec?.takeIf { it.program?.liveApp == true }?.file?.name
+                    if (box != null && engine.appIn(box) !is WatchTile) {
+                        LiveAppBar(state, engine.appIn(box)) {
+                            val cell = engine.layout.cell(item.key)
+                            state.adjusting = AdjustedApp(box, low = cell != null && cell.y * 2 + cell.h > (engine.layout.grid?.second ?: 0))
+                        }
+                        Spacer(Modifier.height(6.dp))
+                    }
                     EditBar {
-                        val subject = (item as? StackItem)?.top ?: item
                         val spec = if (subject is WidgetItem) subject.spec else (subject as? Shortcut)?.owl?.let(engine.specs::app)
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
                         if (spec != null && recognizer.value && runtime.voice.voiceAgents.isNotEmpty()) VoiceEditAction { editByVoice(spec) }
-                        if (spec?.program?.liveApp == true) {
-                            EditAction(stringResource(R.string.home_live_adjust)) {
-                                state.editing = null
-                                val cell = engine.layout.cell(item.key)
-                                state.adjusting = AdjustedApp(spec.file.name, low = cell != null && cell.y * 2 + cell.h > (engine.layout.grid?.second ?: 0))
-                            }
-                        }
                         if (spec != null && !engine.isAgentWidget(spec) && !spec.file.name.startsWith(LIVE_PREFIX)) {
                             EditAction(stringResource(R.string.home_share)) {
                                 state.editing = null

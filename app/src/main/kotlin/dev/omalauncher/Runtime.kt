@@ -2,11 +2,15 @@ package dev.omalauncher
 
 import dev.omalauncher.widgets.render.TileApp
 import dev.omalauncher.ui.home.EmbeddedApp
+import dev.omalauncher.ui.home.WatchTile
+import dev.omalauncher.ui.home.homePageIn
+import dev.omalauncher.widgets.lang.LIVE_BACKGROUND
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.apps.AppHit
 import dev.omalauncher.page.LiveApps
+import dev.omalauncher.page.LiveLooks
 import dev.omalauncher.page.Mirror
 import dev.omalauncher.linux.launcherBinds
 import dev.omalauncher.ui.WaylandKeys
@@ -283,7 +287,7 @@ class Runtime(
                 { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() },
                 { screenTasks.names() },
                 screenTasks::steps,
-                Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")),
+                routes,
                 { voice.agent != null },
                 ::passToOma,
                 aloud = skydiveAloud,
@@ -315,6 +319,8 @@ class Runtime(
 
     private var homeShows = false
 
+    internal val liveLooks by lazy { LiveLooks(File(context.cacheDir, "live-looks"), scope) }
+
     fun liveApps(): LiveApps? = live
 
     private val mirror by lazy { Mirror(scope) { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live?.helper else null } }
@@ -323,7 +329,7 @@ class Runtime(
 
     @MainThread
     fun makeLiveApps(): LiveApps? {
-        if (live == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live = background?.let { LiveApps(context, scope, it.door, homeShows) { log -> skydive.addToLog(log) } }
+        if (live == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live = background?.let { LiveApps(context, scope, it.door, homeShows, busy = { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off }, liveLooks) { log -> skydive.addToLog(log) } }
         return live
     }
 
@@ -343,7 +349,12 @@ class Runtime(
     internal fun liveTile(
         app: String,
         keyboardInside: Boolean,
-    ): TileApp? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) EmbeddedApp(this, app, keyboardInside) else null
+    ): TileApp? =
+        when {
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> null
+            app == LIVE_BACKGROUND -> WatchTile(this)
+            else -> EmbeddedApp(this, app, keyboardInside)
+        }
 
     internal fun addLiveApp(
         app: AppHit,
@@ -352,8 +363,23 @@ class Runtime(
         added: (page: Int) -> Unit,
     ) {
         makeLiveApps()
+        adding(added) { widgets.addLiveApp(app, kind, page) }
+    }
+
+    internal fun addWatchBox(
+        page: Int,
+        added: (page: Int) -> Unit,
+    ) = adding(added) { widgets.addWatchBox(page) }
+
+    internal fun addTaskButton(task: String) =
+        adding({ Toast.makeText(context, R.string.task_button_added, Toast.LENGTH_LONG).show() }) { widgets.addTaskButton(task, homePageIn(widgets.pages, LauncherStyle.homePage)) }
+
+    private fun adding(
+        added: (page: Int) -> Unit,
+        add: suspend () -> Int,
+    ) {
         scope.launch {
-            val on = widgets.addLiveApp(app, kind, page)
+            val on = add()
             withTimeoutOrNull(ADDED_MS) { snapshotFlow { on in widgets.pages }.first { it } } ?: return@launch
             added(on)
         }
@@ -483,7 +509,22 @@ class Runtime(
 
     private fun stopAction(): Pair<String, PendingIntent> = context.getString(R.string.live_stop) to PendingIntent.getActivity(context, STOP_REQUEST, AskScreenActivity.stopping(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
+    internal val routes by lazy { Routes(File(File(context.filesDir, "skydive-routes"), "routes.json")) }
+
+    internal fun taskNames(): List<String> = (screenTasks.names() + routes.alone().map { it.example }).distinct()
+
+    internal fun taskSteps(name: String): Int = screenTasks.steps(name)?.size ?: routes.named(name)?.steps?.size ?: 0
+
+    internal fun forgetTask(name: String) {
+        if (!screenTasks.forget(name)) routes.named(name)?.let(routes::forget)
+    }
+
     fun runScreenTask(name: String) {
+        if (screenTasks.steps(name) == null) {
+            val shown = routes.named(name)
+            if (shown == null) Toast.makeText(context, context.getString(R.string.task_gone, name), Toast.LENGTH_LONG).show() else skydive.doNow(shown)
+            return
+        }
         taskJob?.cancel()
         screenCommands.goOn()
         taskJob = scope.launch {

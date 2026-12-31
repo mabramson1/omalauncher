@@ -4,7 +4,9 @@ import dev.omalauncher.apps.AppHit
 import androidx.annotation.MainThread
 import androidx.annotation.WorkerThread
 import androidx.core.content.edit
+import dev.omalauncher.widgets.lang.LIVE_BACKGROUND
 import dev.omalauncher.widgets.lang.sha256Hex
+import dev.omalauncher.widgets.render.TileApp
 import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
@@ -482,6 +484,24 @@ class WidgetEngine(
             on
         }
 
+    internal suspend fun addWatchBox(page: Int): Int = addMade(LIVE_PREFIX + LIVE_BACKGROUND + ".owl", page, backgroundScreenFile())
+
+    internal suspend fun addTaskButton(
+        task: String,
+        page: Int,
+    ): Int = addMade(taskButtonName(task), page, taskButtonFile(task))
+
+    private suspend fun addMade(
+        name: String,
+        page: Int,
+        text: String,
+    ): Int =
+        withContext(Dispatchers.IO) {
+            setPage(name, page)
+            write(name, text.toByteArray())
+            page
+        }
+
     internal suspend fun addLivePanel(app: AppHit): String =
         withContext(Dispatchers.IO) {
             val name = liveAppPanelName(app.key)
@@ -505,6 +525,8 @@ class WidgetEngine(
                 withContext(oneByOne) { if (File(dir, name).exists()) write(name, text.toByteArray()) }
             }
     }
+
+    internal fun appIn(name: String): TileApp? = instances[name]?.liveApp()
 
     internal fun fileShowing(tile: TilePage): String? = instances.entries.firstOrNull { it.value.owns(tile) }?.key
 

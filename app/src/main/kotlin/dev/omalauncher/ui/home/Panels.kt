@@ -53,7 +53,7 @@ internal fun UpPanel(
     DisposableEffect(inst, bar) { onDispose { if (inst.query === bar) inst.query = { "" } } }
     val keyboard = LocalSoftwareKeyboardController.current
     val pull = rememberDrawerPull(state) { keyboard?.hide() }
-    val leaves = Leaves(Modifier.sidewaysLeaves(state::close).drawerSwipe(state), { state.adjust(runtime, it) }, state::close)
+    val leaves = Leaves(Modifier.sidewaysLeaves(state::close).drawerSwipe(state), { state.adjust(runtime, it) }, { state.grow(it) }, state::close)
     CompositionLocalProvider(LocalInputFocus provides true, LocalLeaves provides leaves) {
         WidgetScreen(
             inst,
@@ -78,7 +78,7 @@ internal fun PulledPanel(
             LaunchedEffect(name) { state.closePull() }
             return
         }
-    val leaves = Leaves(Modifier.sidewaysLeaves(state::closePull), { state.adjust(runtime, it) }, state::closePull)
+    val leaves = Leaves(Modifier.sidewaysLeaves(state::closePull), { state.adjust(runtime, it) }, { state.grow(it) }, state::closePull)
     CompositionLocalProvider(LocalInputFocus provides true, LocalLeaves provides leaves) {
         Box(
             Modifier

@@ -756,6 +756,12 @@ class Compiler private constructor(
         if (pkg in liveApps) fail("$pkg is in this file already, and an app can only be in one place", n.pos)
         if (liveApps.size == MAX_LIVE_APPS) fail("a file has room for $MAX_LIVE_APPS LiveApps, each a whole app kept running", n.pos)
         liveApps += pkg
+        if (pkg == LIVE_BACKGROUND) {
+            since(LIVE_BACKGROUND_APP, written?.pos ?: n.pos)
+            body.props.firstOrNull { it.name == "link" }?.let { fail("the background screen has no link: Skydive opens what it works in", it.pos) }
+            commands += "shows the screen Skydive works on in the background"
+            return
+        }
         val link = body.props.firstOrNull { it.name == "link" }?.let { liveAppLink(it.pos, props.getValue("link")) }
         commands += "runs $pkg inside it" + if (link == null) "" else ", starting at $link"
     }

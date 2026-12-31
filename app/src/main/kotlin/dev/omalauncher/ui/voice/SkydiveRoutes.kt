@@ -1,6 +1,8 @@
 package dev.omalauncher.ui.voice
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -21,11 +23,13 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SkydiveRoutes(
     routes: Routes,
     onWatch: () -> Unit,
     onDo: (Route) -> Unit,
+    onButton: (Route) -> Unit,
 ) {
     BracketAction(stringResource(R.string.skydive_watch), Palette.accent, Modifier.padding(top = 8.dp).offset(x = (-8).dp), onClick = onWatch)
     BasicText(stringResource(R.string.skydive_watch_hint), Modifier.padding(bottom = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
@@ -43,8 +47,11 @@ internal fun SkydiveRoutes(
             BasicText(route.example, Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small))
             if (route.taught) BasicText(stringResource(R.string.skydive_shown_mark), style = Mono.copy(color = Palette.green, fontSize = TextSize.Small))
             BasicText(route.shown, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-            Row(Modifier.offset(x = (-8).dp)) {
-                if (route.runsAlone) BracketAction(stringResource(R.string.skydive_shown_do), Palette.accent) { onDo(route) }
+            FlowRow(Modifier.offset(x = (-8).dp)) {
+                if (route.runsAlone) {
+                    BracketAction(stringResource(R.string.skydive_shown_do), Palette.accent) { onDo(route) }
+                    BracketAction(stringResource(R.string.task_button_add), Palette.accent) { onButton(route) }
+                }
                 BracketAction(stringResource(R.string.skydive_routes_forget), Palette.muted) { routes.forget(route) }
             }
         }

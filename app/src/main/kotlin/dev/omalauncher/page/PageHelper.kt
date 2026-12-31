@@ -156,7 +156,7 @@ private class PageScreens(
         dpi: Int,
         rate: Float,
         keyboardInside: Boolean,
-    ): String = screens.computeIfAbsent(place) { PageScreen(context, "omalauncher-page-$place", keyboardInside) }.show(surface, width, height, dpi, rate)
+    ): String = screens.computeIfAbsent(place) { PageScreen(context, "omalauncher-page-$place") }.show(surface, width, height, dpi, rate, keyboardInside)
 
     override fun hide(
         place: Int,
@@ -227,8 +227,8 @@ private class PageScreens(
 private class PageScreen(
     private val context: Context,
     private val name: String,
-    private val keyboardInside: Boolean,
 ) {
+    @Volatile private var keyboardInside = false
     private var display: VirtualDisplay? = null
     private var size = listOf(0, 0, 0)
 
@@ -268,6 +268,7 @@ private class PageScreen(
         height: Int,
         dpi: Int,
         rate: Float,
+        inside: Boolean,
     ): String {
         val wanted = listOf(width, height, dpi)
         parked.outAgain()
@@ -276,13 +277,22 @@ private class PageScreen(
             if (size != wanted) it.resize(width, height, dpi)
             size = wanted
             it.surface = surface
+            if (inside != keyboardInside) keyboardGoes(it.display.displayId, inside)
             return "${it.display.displayId}"
         }
         val (made, how) = Shell.onMain { Shell.display(context, name, surface, width, height, dpi, KINDS, rate) }
         display = made
         size = wanted
         id = made.display.displayId
-        return "${made.display.displayId} $how ${Shell.keyboard(made.display.displayId, if (keyboardInside) Shell.Keyboard.OnThatDisplay else Shell.Keyboard.OnThePhones)}"
+        return "${made.display.displayId} $how ${keyboardGoes(made.display.displayId, inside)}"
+    }
+
+    private fun keyboardGoes(
+        on: Int,
+        inside: Boolean,
+    ): String {
+        keyboardInside = inside
+        return Shell.keyboard(on, if (inside) Shell.Keyboard.OnThatDisplay else Shell.Keyboard.OnThePhones)
     }
 
     @Synchronized

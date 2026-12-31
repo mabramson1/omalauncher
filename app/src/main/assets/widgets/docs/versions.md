@@ -62,4 +62,5 @@ higher than the file needs only shuts out older launchers: a store widget at the
 - **36**: `LiveApp`, an Android app running in a tile, a face or a panel
 - **37**: two numbers in a row in a path, `grid.0.1`, which older launchers read as one name; write `grid[0][1]` to reach them too.
   `parseTime` takes a month or a year without a day, `parseTime("10/2027", "MM/yyyy")`, where launchers before it give `null`; a
-  file that needs it should say `owl: 37` itself. `LiveApp`'s `trimTop`, `trimRight`, `trimBottom`, `trimLeft`, `look` and `link`
+  file that needs it should say `owl: 37` itself. `LiveApp`'s `trimTop`, `trimRight`, `trimBottom`, `trimLeft`, `look` and `link`, and
+  `app: "background"`, Skydive's background screen

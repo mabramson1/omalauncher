@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
+import dev.omalauncher.widgets.render.TileApp
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.holdsKeys
@@ -68,6 +69,23 @@ internal fun EditAction(
     Box(Modifier.clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp)) {
         BasicText(label, style = Mono.copy(color = color, fontSize = TextSize.Body))
     }
+}
+
+@Composable
+internal fun LiveAppBar(
+    state: LauncherState,
+    app: TileApp?,
+    onAdjust: () -> Unit,
+) = EditBar {
+    fun then(run: () -> Unit): () -> Unit = {
+        state.editing = null
+        run()
+    }
+    if (app != null) {
+        EditAction(stringResource(R.string.ask_box_ask), Palette.accent, then { state.asking = app })
+        EditAction(stringResource(R.string.home_live_whole), onClick = then { state.grow(app) })
+    }
+    EditAction(stringResource(R.string.home_live_adjust), onClick = then(onAdjust))
 }
 
 @Composable
@@ -153,6 +171,10 @@ fun HomeMenu(
                             state.homeMenuOpen = false
                             state.pickingLiveApp = kind
                         }
+                    }
+                    BracketAction(stringResource(R.string.home_live_watch), Palette.accent) {
+                        state.homeMenuOpen = false
+                        runtime.addWatchBox(state.currentPage) { state.showPage(it) }
                     }
                 }
             }

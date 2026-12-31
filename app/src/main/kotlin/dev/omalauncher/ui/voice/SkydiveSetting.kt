@@ -45,6 +45,7 @@ import dev.omalauncher.voice.ParakeetModel
 internal fun SkydiveSetting(
     skydive: Skydive,
     background: Background?,
+    onButton: (task: String) -> Unit,
 ) {
     val context = LocalContext.current
     val typed = rememberTextFieldState()
@@ -129,6 +130,7 @@ internal fun SkydiveSetting(
                 routes,
                 onWatch = { if (skydive.watch("")) ScreenAgent.perform(AccessibilityService.GLOBAL_ACTION_HOME) else Toast.makeText(context, R.string.skydive_no_screen, Toast.LENGTH_LONG).show() },
                 onDo = skydive::doNow,
+                onButton = { onButton(it.example) },
             )
         }
         if (skydive.hasLog) {

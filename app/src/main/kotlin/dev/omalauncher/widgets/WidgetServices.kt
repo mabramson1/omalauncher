@@ -603,6 +603,7 @@ class WidgetServices(
         val voice = runtime.voice
         val tasks = runtime.screenTasks
         tasks.changes
+        runtime.routes.changes
         WakeWordModel.files.changes
         return Obj(
             Orb.entries.associate { it.word to Bool(voice.orb(it)) } +
@@ -616,7 +617,7 @@ class WidgetServices(
                     "busy" to Bool(voice.busy),
                     "step" to (voice.steps.lastOrNull()?.trim()?.takeIf { it.isNotEmpty() }?.let(::Str) ?: Null),
                     "answer" to (voice.unseen?.let(::Str) ?: Null),
-                    "tasks" to Lst(tasks.names().map(::Str)),
+                    "tasks" to Lst(runtime.taskNames().map(::Str)),
                 ),
         )
     }

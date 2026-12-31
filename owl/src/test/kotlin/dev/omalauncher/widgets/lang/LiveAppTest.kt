@@ -79,4 +79,12 @@ class LiveAppTest {
         assertTrue(error(file("widget", "LiveApp { app: \"\" }")).contains("a LiveApp needs an app"))
         assertTrue(error(file("widget", chrome, level = 35)).contains("LiveApp needs owl 36"))
     }
+
+    @Test fun theBackgroundScreenShowsInAFileOfItsOwnLevel() {
+        val p = Compiler.compile(file("widget", "LiveApp { app: \"background\"; fill: true }", 37))
+        assertTrue(p.liveApp)
+        assertEquals(listOf("shows the screen Skydive works on in the background"), p.commands)
+        assertTrue(error(file("widget", "LiveApp { app: \"background\" }", 36)).contains("needs owl 37"))
+        assertTrue(error(file("widget", "LiveApp { app: \"background\"; link: \"https://a.b\" }", 37)).contains("the background screen has no link"))
+    }
 }

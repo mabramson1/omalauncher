@@ -235,22 +235,23 @@ private fun ScreenTasksCard(
     runtime: Runtime,
     onSchedule: (String) -> Unit,
 ) {
-    var names by remember { mutableStateOf(runtime.screenTasks.names()) }
+    var names by remember { mutableStateOf(runtime.taskNames()) }
     LifecycleResumeEffect(Unit) {
-        names = runtime.screenTasks.names()
+        names = runtime.taskNames()
         onPauseOrDispose {}
     }
     Column(Modifier.fillMaxWidth().card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BasicText(stringResource(R.string.routines_tasks_title), style = Mono.copy(fontSize = TextSize.Item))
         if (names.isEmpty()) Note(stringResource(R.string.routines_tasks_none))
         for (name in names) {
-            Note(stringResource(R.string.routines_tasks_steps, name, runtime.screenTasks.steps(name)?.size ?: 0))
+            Note(stringResource(R.string.routines_tasks_steps, name, runtime.taskSteps(name)))
             FlowRow(Modifier.offset(x = (-8).dp)) {
                 BracketAction(stringResource(R.string.routines_tasks_run), Palette.accent) { runtime.runScreenTask(name) }
                 BracketAction(stringResource(R.string.routines_tasks_schedule), Palette.accent) { onSchedule(name) }
+                BracketAction(stringResource(R.string.task_button_add), Palette.accent) { runtime.addTaskButton(name) }
                 BracketAction(stringResource(R.string.routines_tasks_forget), Palette.red) {
-                    runtime.screenTasks.forget(name)
-                    names = runtime.screenTasks.names()
+                    runtime.forgetTask(name)
+                    names = runtime.taskNames()
                 }
             }
         }

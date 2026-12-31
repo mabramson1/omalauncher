@@ -3,6 +3,7 @@ package dev.omalauncher.page
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.hardware.display.DisplayManager
@@ -45,7 +46,7 @@ class LiveScreen internal constructor(
     private val scope: CoroutineScope,
     private val apps: LiveApps,
     private val place: Int,
-    internal val keyboardInside: Boolean,
+    keyboardInside: Boolean,
 ) {
     private data class Size(
         val width: Int,
@@ -74,6 +75,15 @@ class LiveScreen internal constructor(
     @Volatile internal var display = Display.INVALID_DISPLAY
         private set
 
+    internal var keyboardInside = keyboardInside
+        private set
+
+    internal var camera: ((longest: Int) -> Bitmap?)? = null
+
+    private val pace = LookPace()
+    private var picturing: Job? = null
+    private var look: Bitmap? = null
+
     private var watching: Job? = null
 
     @Volatile private var on: ComponentName? = null
@@ -97,6 +107,7 @@ class LiveScreen internal constructor(
 
     @MainThread
     internal fun startsAgain() {
+        if (!covered) on?.let(::keepLook)
         on = null
         display = Display.INVALID_DISPLAY
         refused = null
@@ -124,6 +135,41 @@ class LiveScreen internal constructor(
         if (by == zoom) return
         zoom = by
         size.value?.let { resized(it.width, it.height) }
+    }
+
+    @MainThread
+    internal fun typesInside(yes: Boolean) {
+        if (keyboardInside == yes) return
+        stopTyping()
+        keyboardInside = yes
+        if (showing) on?.let(::show)
+    }
+
+    @MainThread
+    internal fun picture(longest: Int): Bitmap? = if (covered) null else camera?.invoke(longest)?.takeUnless(Bitmap::showsNothing)
+
+    @MainThread
+    internal fun drawn() {
+        if (covered || camera == null) return
+        val wait = pace.drawn(SystemClock.uptimeMillis()) ?: return
+        picturing =
+            scope.launch {
+                delay(wait)
+                pace.taken(SystemClock.uptimeMillis())
+                takeLook()
+            }
+    }
+
+    private fun takeLook() {
+        picture(LOOK_EDGE)?.let { look = it }
+    }
+
+    private fun keepLook(app: ComponentName) {
+        takeLook()
+        picturing?.cancel()
+        pace.again()
+        look?.let { apps.looks.keep(app.packageName, it) }
+        look = null
     }
 
     @MainThread
@@ -248,6 +294,7 @@ class LiveScreen internal constructor(
 
     @MainThread
     private fun losesApp() {
+        if (!covered) on?.let(::keepLook)
         on = null
         covered = true
         watching?.cancel()
@@ -263,6 +310,7 @@ class LiveScreen internal constructor(
         if (!showing) return
         showing = false
         val loaded = !covered
+        if (loaded) on?.let(::keepLook)
         watching?.cancel()
         typing = false
         wants?.let(::handBack)
@@ -391,6 +439,7 @@ class LiveScreen internal constructor(
 
     private companion object {
         val TASKS = arrayOf("cmd", "activity", "stack", "list")
+        const val LOOK_EDGE = 1_200
         const val COMES_BACK_LOOKS = 8
         const val COMES_BACK_STEP_MS = 100L
         const val SETTLES_MS = 250L

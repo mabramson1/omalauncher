@@ -108,13 +108,25 @@ internal class HiddenDoor(
             turnedOn = true
             log("turned wireless debugging on")
         }
-        finder.start()
         try {
-            val at = withTimeoutOrNull(FIND_MS) { finder.debugging.first { it != null } } ?: throw Shut(if (on(WIRELESS)) Need.WirelessDebugging else Need.WiFi)
-            return through(at, use)
+            return throughFreshPort<AdbFinder.Found, T>(next = { refused -> portBut(refused) }, startAgain = ::debuggingAgain) { at -> through(at, use) }
+                ?: throw Shut(if (on(WIRELESS)) Need.WirelessDebugging else Need.WiFi)
         } finally {
             finder.stop()
         }
+    }
+
+    private suspend fun portBut(refused: AdbFinder.Found?): AdbFinder.Found? {
+        finder.stop()
+        finder.start()
+        return withTimeoutOrNull(if (refused == null) FIND_MS else FIND_AGAIN_MS) { finder.debugging.first { it != null && it.port != refused?.port } }
+    }
+
+    private suspend fun debuggingAgain(): Boolean {
+        if (!mayTurnOn || !turn(false)) return false
+        delay(SETTLES_MS)
+        log("wireless debugging didn't answer: turning it off and on")
+        return turn(true)
     }
 
     private suspend fun <T> through(
@@ -256,14 +268,23 @@ internal class HiddenDoor(
             turnedOn = false
         }
 
-    val staysWithoutWiFi get() = on(USB)
+    @MainThread
+    suspend fun wirelessOff() =
+        opening.withLock {
+            if (helper?.alive == true && !on(USB)) return@withLock
+            if (mayTurnOn && on(WIRELESS)) turn(false)
+            turnedOn = false
+        }
 
-    private companion object {
-        const val PAIRED = "paired"
+    val turnsItself get() = mayTurnOn
+
+    companion object {
+        private const val PAIRED = "paired"
         const val WIRELESS = "adb_wifi_enabled"
         const val USB = Settings.Global.ADB_ENABLED
-        const val FIND_MS = 12_000L
-        const val LOOK_MS = 250L
-        const val SETTLES_MS = 1_000L
+        private const val FIND_MS = 12_000L
+        private const val FIND_AGAIN_MS = 5_000L
+        private const val LOOK_MS = 250L
+        private const val SETTLES_MS = 1_000L
     }
 }

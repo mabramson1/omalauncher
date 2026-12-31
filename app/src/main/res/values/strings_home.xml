@@ -90,6 +90,24 @@
     <string name="home_add_live_app">add a live app</string>
     <string name="home_live_box">in a box</string>
     <string name="home_live_page">on a page of its own</string>
+    <string name="home_live_watch">Skydive\'s background screen</string>
+    <string name="home_live_whole">full screen</string>
+    <string name="ask_box_ask">ask</string>
+    <string name="ask_box_about">ask about it</string>
+    <string name="ask_box_title">Ask about %1$s</string>
+    <string name="ask_box_nothing">There\'s no picture of this app yet. Let it run in the box once, then ask.</string>
+    <string name="ask_box_sent">Only this picture and your question go to Gemini.</string>
+    <string name="ask_box_sent_old">This picture is from %1$s. Only it and your question go to Gemini.</string>
+    <string name="ask_box_key">Asking needs a Gemini API key: add one in voice settings › Skydive.</string>
+    <string name="ask_box_hint">What do you want to know?</string>
+    <string name="ask_box_sum">Sum it up</string>
+    <string name="ask_box_needs">What needs me here?</string>
+    <string name="ask_box_looking">Looking…</string>
+    <string name="ask_box_silent">Gemini gave no answer. Try again.</string>
+    <string name="task_button_add">home button</string>
+    <string name="task_button_added">It\'s on your home page now.</string>
+    <string name="task_gone">There\'s no saved task called “%1$s” any more.</string>
+    <string name="watch_not_here">This phone has no background screen.</string>
     <string name="home_live_adjust">adjust</string>
     <!-- Home\'s menu: picks the app that swiping right on the first page brings in; %1$s is the one picked now -->
     <string name="home_swipe_page">swipe page: %1$s</string>

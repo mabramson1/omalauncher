@@ -2,6 +2,7 @@ package dev.omalauncher.ui.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.SurfaceTexture
@@ -31,6 +32,24 @@ internal open class LiveView(
     init {
         surfaceTextureListener = this
         setSurfaceTexture(screen.texture)
+    }
+
+    private val camera: (Int) -> Bitmap? = ::picture
+
+    private fun picture(longest: Int): Bitmap? {
+        if (!isAttachedToWindow || width <= 0 || height <= 0) return null
+        val by = minOf(1f, longest.toFloat() / maxOf(width, height))
+        return getBitmap((width * by).toInt().coerceAtLeast(1), (height * by).toInt().coerceAtLeast(1))
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        screen.camera = camera
+    }
+
+    override fun onDetachedFromWindow() {
+        if (screen.camera === camera) screen.camera = null
+        super.onDetachedFromWindow()
     }
 
     override fun onSizeChanged(
@@ -80,5 +99,5 @@ internal open class LiveView(
 
     override fun onSurfaceTextureDestroyed(gone: SurfaceTexture): Boolean = gone !== screen.texture
 
-    override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {}
+    override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = screen.drawn()
 }

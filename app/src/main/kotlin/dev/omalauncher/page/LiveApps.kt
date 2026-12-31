@@ -2,6 +2,7 @@ package dev.omalauncher.page
 
 import android.content.Context
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -35,8 +36,12 @@ class LiveApps internal constructor(
     private val scope: CoroutineScope,
     internal val door: HiddenDoor,
     atHome: Boolean,
+    private val busy: () -> Boolean,
+    internal val looks: LiveLooks,
     private val keepLog: (String) -> Unit,
 ) {
+    enum class Keeps { Always, OnHome }
+
     private val prefs = prefs(context)
     private val notes = ArrayList<String>()
     private val screens = ArrayList<LiveScreen>()
@@ -45,6 +50,33 @@ class LiveApps internal constructor(
 
     var wanted by mutableStateOf(prefs.getBoolean(ON, false))
         private set
+
+    var keeps by mutableStateOf(Keeps.entries.firstOrNull { it.name == prefs.getString(KEEPS, null) } ?: Keeps.Always)
+        private set
+
+    private var resting = false
+
+    private val awake = context.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "omalauncher:live-apps").apply { setReferenceCounted(false) }
+
+    private val rests =
+        RestsAway(
+            later = { ms, run ->
+                awake.acquire(ms + AWAKE_LONGER_MS)
+                val due =
+                    scope.launch {
+                        delay(ms)
+                        run()
+                    }
+                val drop: () -> Unit = {
+                    due.cancel()
+                    if (awake.isHeld) awake.release()
+                }
+                drop
+            },
+            wanted = { wanted && keeps == Keeps.OnHome && !this.atHome },
+            busy = busy,
+            rest = ::rest,
+        )
 
     var ready by mutableStateOf(false)
         private set
@@ -85,6 +117,7 @@ class LiveApps internal constructor(
                 ready = it != null
                 screens.forEach(LiveScreen::startsAgain)
                 note(if (it != null) "the helper is here" else "no helper")
+                if (it != null) resting = false else if (resting && this@LiveApps.atHome && wanted) connect(patient = false)
             }
         }
     }
@@ -108,7 +141,34 @@ class LiveApps internal constructor(
     }
 
     @MainThread
+    fun keep(how: Keeps) {
+        keeps = how
+        prefs.edit { putString(KEEPS, how.name) }
+        if (atHome) rests.back() else rests.left()
+    }
+
+    @MainThread
+    fun wirelessOff() {
+        scope.launch { door.wirelessOff() }
+    }
+
+    @MainThread
+    private fun rest() {
+        connection?.cancel()
+        resting = true
+        val h = helper
+        note("rests until you're home again")
+        keepNotes()
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { h?.end() } }
+            if (!atHome) door.wirelessOff()
+            if (awake.isHeld) awake.release()
+        }
+    }
+
+    @MainThread
     fun turnOff() {
+        rests.back()
         wanted = false
         prefs.edit { putBoolean(ON, false) }
         connection?.cancel()
@@ -124,8 +184,9 @@ class LiveApps internal constructor(
     @MainThread
     fun homeShown() {
         atHome = true
+        rests.back()
         if (!wanted || helper != null || connection?.isActive == true) return
-        if (triedAt != 0L && SystemClock.elapsedRealtime() - triedAt < TRY_AGAIN_MS) return
+        if (!resting && triedAt != 0L && SystemClock.elapsedRealtime() - triedAt < TRY_AGAIN_MS) return
         connect(patient = false)
     }
 
@@ -133,6 +194,7 @@ class LiveApps internal constructor(
     fun homeGone() {
         atHome = false
         screens.forEach(LiveScreen::hide)
+        rests.left()
     }
 
     @MainThread
@@ -169,7 +231,7 @@ class LiveApps internal constructor(
             scope.launch {
                 connecting = true
                 try {
-                    if (withTimeoutOrNull(COMES_BACK_MS) { PageProvider.helper.filterNotNull().first() } != null) return@launch
+                    if (!resting && withTimeoutOrNull(COMES_BACK_MS) { PageProvider.helper.filterNotNull().first() } != null) return@launch
                     while (true) {
                         triedAt = SystemClock.elapsedRealtime()
                         try {
@@ -198,6 +260,8 @@ class LiveApps internal constructor(
     companion object {
         private const val TAG = "live-page"
         private const val ON = "on"
+        private const val KEEPS = "keeps"
+        private const val AWAKE_LONGER_MS = 10_000L
         private const val SPARE_MS = 10_000L
         private const val COMES_BACK_MS = 3_000L
         private const val HANDED_MS = 10_000L

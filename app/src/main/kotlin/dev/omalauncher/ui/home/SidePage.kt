@@ -236,7 +236,7 @@ internal fun SidePage(
     ) {
         Box(Modifier.weight(1f)) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && screen != null) SideLive(screen, state, leavesAnywhere = component?.packageName == GOOGLE_APP)
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || screen == null || screen.covered) AppCover(runtime, app)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || screen == null || screen.covered) LastLook(runtime, app, component?.packageName)
         }
         if (screen != null) LeaveStrip(Modifier.movesSide(state))
     }

@@ -1318,6 +1318,8 @@ class WidgetInstance(
         app: String,
     ): TileApp? = liveApps[node] ?: services.liveApp(app, keyboardInside = program.kind != OwlKind.Widget)?.also { liveApps[node] = it }
 
+    fun liveApp(): TileApp? = liveApps.values.singleOrNull()
+
     fun owns(page: TilePage?) = page != null && (page in browsers.values || page in liveApps.values)
 
     @MainThread
