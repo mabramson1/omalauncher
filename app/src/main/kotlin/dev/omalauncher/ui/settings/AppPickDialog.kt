@@ -39,6 +39,7 @@ internal fun AppPickDialog(
     runtime: Runtime,
     onDismiss: () -> Unit,
     offers: (AppHit) -> Boolean = { true },
+    onNone: (() -> Unit)? = null,
     onPick: (AppHit) -> Unit,
 ) = DialogFrame(onDismiss) {
     var query by remember { mutableStateOf("") }
@@ -47,6 +48,15 @@ internal fun AppPickDialog(
     val found = remember(sorted, query) { sorted.filter { (it.alias ?: it.label).contains(query.trim(), ignoreCase = true) } }
     PanelSearchField(query, { query = it }, stringResource(R.string.files_search), onSearch = { found.firstOrNull()?.let(onPick) }, autoCorrect = false)
     LazyColumn(Modifier.fillMaxWidth().height(360.dp)) {
+        if (onNone != null && query.isBlank()) {
+            item(key = "none") {
+                BasicText(
+                    stringResource(R.string.app_pick_none),
+                    Modifier.fillMaxWidth().clickable(onClick = onNone).padding(start = 40.dp, top = 12.dp, bottom = 12.dp),
+                    style = Mono.copy(color = Palette.accent),
+                )
+            }
+        }
         items(found, key = { it.key }) { app ->
             Row(
                 Modifier.fillMaxWidth().clickable { onPick(app) }.padding(vertical = 8.dp),

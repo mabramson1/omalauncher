@@ -385,7 +385,14 @@ private fun ThemesOverlay(
         )
     }
     if (state.pickingSideApp) {
-        AppPickDialog(runtime, onDismiss = { state.pickingSideApp = false }) {
+        AppPickDialog(
+            runtime,
+            onDismiss = { state.pickingSideApp = false },
+            onNone = {
+                state.pickingSideApp = false
+                runtime.gestures.swipeRight = Gestures.NONE
+            },
+        ) {
             state.pickingSideApp = false
             runtime.gestures.swipeRight = it.key
         }
