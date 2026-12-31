@@ -1,5 +1,6 @@
 package dev.omalauncher
 
+import dev.omalauncher.ui.laysOutTextBeforeKeys
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -235,7 +236,7 @@ private fun ShareDialog(
                 if (ask.isEmpty()) BasicText(stringResource(R.string.share_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
                 inner()
             },
-            modifier = Modifier.fillMaxWidth().clip(LauncherStyle.shape(8.dp)).background(Palette.background).padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier.laysOutTextBeforeKeys().fillMaxWidth().clip(LauncherStyle.shape(8.dp)).background(Palette.background).padding(horizontal = 10.dp, vertical = 10.dp),
         )
         FlowRow(Modifier.offset(x = (-8).dp)) {
             for (c in chips) BracketAction(c, Palette.accent) { ask = c }

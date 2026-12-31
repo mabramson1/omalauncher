@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.settings
 
+import dev.omalauncher.ui.laysOutTextBeforeKeys
 import android.Manifest
 import dev.omalauncher.ScreenAgent
 import dev.omalauncher.system.declares
@@ -552,6 +553,7 @@ private fun Field(
             cursorBrush = SolidColor(Palette.accent),
             modifier =
                 Modifier
+                    .laysOutTextBeforeKeys()
                     .padding(top = 4.dp)
                     .fillMaxWidth()
                     .clip(LauncherStyle.shape(8.dp))

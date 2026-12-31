@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.settings
 
+import dev.omalauncher.ui.laysOutTextBeforeKeys
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -127,7 +128,7 @@ internal fun ActionPicker(
                     if (text.isEmpty()) BasicText(stringResource(hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
                     inner()
                 },
-                modifier = Modifier.fillMaxWidth().clip(LauncherStyle.shape(8.dp)).background(Palette.background).padding(horizontal = 10.dp, vertical = 8.dp),
+                modifier = Modifier.laysOutTextBeforeKeys().fillMaxWidth().clip(LauncherStyle.shape(8.dp)).background(Palette.background).padding(horizontal = 10.dp, vertical = 8.dp),
             )
         }
     }

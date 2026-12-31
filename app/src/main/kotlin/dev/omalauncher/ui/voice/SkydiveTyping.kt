@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.voice
 
+import dev.omalauncher.ui.laysOutTextBeforeKeys
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -53,7 +54,7 @@ fun SkydiveTyping(
                 if (text.isEmpty()) BasicText(stringResource(R.string.skydive_type_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
                 inner()
             },
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).clip(LauncherStyle.shape(8.dp)).background(Palette.background).padding(horizontal = 10.dp, vertical = 10.dp),
+            modifier = Modifier.laysOutTextBeforeKeys().fillMaxWidth().focusRequester(focus).clip(LauncherStyle.shape(8.dp)).background(Palette.background).padding(horizontal = 10.dp, vertical = 10.dp),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             BracketAction(stringResource(R.string.skydive_cancel), Palette.muted, onClick = onDismiss)
