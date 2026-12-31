@@ -134,6 +134,8 @@ private fun Installed(runtime: Runtime) {
     }
     Spacer(Modifier.height(8.dp))
     CpuPinningRow(runtime)
+    Spacer(Modifier.height(8.dp))
+    ChildLimitRow(runtime.childLimit)
     Spacer(Modifier.height(16.dp))
     RemoveLinux(runtime.linux::remove)
 }

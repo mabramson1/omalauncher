@@ -53,6 +53,8 @@ class Proot(
 
     @Volatile override var stopped = false
 
+    @Volatile var ended: (what: String?, code: Int) -> Unit = { _, _ -> }
+
     private val fastLaneSource = File(nativeDir, "libfastpath.so")
     private val fastLane = File(rootfs, FAST_LANE.removePrefix("/"))
 

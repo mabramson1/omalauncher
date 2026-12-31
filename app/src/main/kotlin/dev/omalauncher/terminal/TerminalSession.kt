@@ -154,7 +154,10 @@ class TerminalSession(
         ): TerminalSession {
             if (!TerminalLibrary.available) throw IOException("no built-in terminal in this build")
             val (argv, env) = proot.ptyCommand(guestScript(command))
-            return TerminalSession(argv, env, proot.filesDir.path, cols, rows, cellWidth, cellHeight, false, onOutput, onExit)
+            return TerminalSession(argv, env, proot.filesDir.path, cols, rows, cellWidth, cellHeight, false, onOutput) { code ->
+                proot.ended(null, code)
+                onExit(code)
+            }
         }
 
         /** foot also sets COLORTERM. */

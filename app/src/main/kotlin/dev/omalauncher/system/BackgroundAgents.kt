@@ -25,6 +25,7 @@ class BackgroundAgents(
     private val shell: suspend (String, Int) -> ShellResult,
     private val fallback: (String) -> Unit,
     private val live: () -> Boolean = { false },
+    private val ended: (what: String, code: Int) -> Unit = { _, _ -> },
 ) {
     private val nm = context.getSystemService(NotificationManager::class.java)
     private val ids = AtomicInteger(BASE_ID)
@@ -40,6 +41,7 @@ class BackgroundAgents(
         post(id, name, ask, context.getString(R.string.agent_thinking), working = true)
         scope.launch {
             val result = runCatching { shell("cd ~ && $command", SECONDS) }
+            result.getOrNull()?.let { ended(name, it.code) }
             val text =
                 result.fold(
                     { r -> (r.out.trim().ifEmpty { r.err.trim() }).ifEmpty { context.getString(R.string.agent_no_answer) } },

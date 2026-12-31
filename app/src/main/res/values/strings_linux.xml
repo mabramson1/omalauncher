@@ -348,4 +348,18 @@
     <string name="settings_days_ago">%1$dd ago</string>
     <string name="licenses_use_speech">runs the speech models</string>
     <string name="linux_error_not_verified">can\'t confirm that the download comes from Arch Linux ARM, so it wasn\'t unpacked</string>
+    <string name="child_limit_title">Android\'s child process limit</string>
+    <string name="child_limit_on">limit on</string>
+    <string name="child_limit_lifted">lifted</string>
+    <string name="child_limit_on_how">Android allows 32 child processes across all apps together, and kills the ones over that. Linux and agents can use many, so they may stop without warning.</string>
+    <string name="child_limit_lifted_how">Android no longer kills child processes for being too many, so Linux and agents keep running.</string>
+    <string name="child_limit_killed">%1$s was killed %2$s. With the limit on, that\'s the likely cause.</string>
+    <string name="child_limit_lift">lift the limit</string>
+    <string name="child_limit_undo">put it back</string>
+    <string name="child_limit_refused">Android didn\'t accept the change.</string>
+    <string name="child_limit_developer">First turn on Developer options: in About phone › Software information, tap Build number seven times, then come back here.</string>
+    <string name="child_limit_by_hand">In Developer options, turn on “Disable child process restrictions”. It\'s near the bottom of the list.</string>
+    <string name="child_limit_told">%1$s was killed</string>
+    <string name="child_limit_told_how">Android\'s limit on child processes is on, which is the likely cause. Tap to lift it.</string>
+    <string name="child_limit_linux">Linux</string>
 </resources>

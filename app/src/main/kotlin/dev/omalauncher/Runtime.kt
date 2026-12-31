@@ -2,6 +2,8 @@ package dev.omalauncher
 
 import dev.omalauncher.widgets.render.TileApp
 import dev.omalauncher.ui.home.EmbeddedApp
+import dev.omalauncher.system.ChildLimit
+import dev.omalauncher.system.postNotification
 import dev.omalauncher.ui.home.WatchTile
 import dev.omalauncher.ui.home.homePageIn
 import dev.omalauncher.widgets.lang.LIVE_BACKGROUND
@@ -720,6 +722,7 @@ class Runtime(
             shell = { command, seconds -> widgets.services.cmd(command, seconds) },
             fallback = { ask -> routines.fire("ask:$ask") },
             live = { style.style[Style.LIVE_UPDATES] },
+            ended = { what, code -> proot.ended(what, code) },
         )
     val routines: Routines =
         Routines(
@@ -734,6 +737,22 @@ class Runtime(
             { name -> runScreenTask(name) },
         )
     private var started = false
+
+    internal val childLimit =
+        ChildLimit.on(context) { what ->
+            context.postNotification(
+                "child-limit",
+                context.getString(R.string.child_limit_title),
+                context.getString(R.string.child_limit_told, what),
+                context.getString(R.string.child_limit_told_how),
+                openIntent = SettingsActivity.intent(context, SettingsPage.Linux, homePage = null),
+            )
+        }
+
+    init {
+        childLimit.expected = { proot.stopped }
+        proot.ended = { what, code -> scope.launch { childLimit.ended(what ?: context.getString(R.string.child_limit_linux), code) } }
+    }
 
     private val prefs = LauncherData.prefs(context)
 
@@ -1190,6 +1209,13 @@ class Runtime(
 
     fun openVoice() {
         InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
+    }
+
+    internal var tunesVoice by mutableStateOf(false)
+
+    fun openVoiceSettings() {
+        tunesVoice = true
+        openVoice()
     }
 
     val voiceInFront get() = VoiceActivity.front != null || AssistActivity.front != null
