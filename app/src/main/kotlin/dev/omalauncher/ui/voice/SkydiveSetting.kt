@@ -1,7 +1,9 @@
 package dev.omalauncher.ui.voice
 
+import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -28,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import dev.omalauncher.R
+import dev.omalauncher.ScreenAgent
 import dev.omalauncher.Skydive
 import dev.omalauncher.hidden.Background
 import dev.omalauncher.theme.LauncherStyle
@@ -121,7 +124,13 @@ internal fun SkydiveSetting(
             Chip(stringResource(R.string.style_off), if (skydive.anyApp) Palette.muted else Palette.accent) { skydive.useAnyApp(false) }
         }
         BasicText(stringResource(R.string.skydive_any_app_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-        skydive.routes?.let { SkydiveRoutes(it) }
+        skydive.routes?.let { routes ->
+            SkydiveRoutes(
+                routes,
+                onWatch = { if (skydive.watch("")) ScreenAgent.perform(AccessibilityService.GLOBAL_ACTION_HOME) else Toast.makeText(context, R.string.skydive_no_screen, Toast.LENGTH_LONG).show() },
+                onDo = skydive::doNow,
+            )
+        }
         if (skydive.hasLog) {
             Row(Modifier.offset(x = (-8).dp).padding(top = 8.dp)) { BracketAction(stringResource(R.string.skydive_log_share), Palette.accent) { skydive.sharedLog()?.let { shareFile(context, it) } } }
             BasicText(stringResource(R.string.skydive_log_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))

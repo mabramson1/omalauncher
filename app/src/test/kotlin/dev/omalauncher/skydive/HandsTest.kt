@@ -8,6 +8,7 @@ import dev.omalauncher.linux.ScreenConsent
 import dev.omalauncher.linux.ScreenControl
 import dev.omalauncher.linux.ScreenKey
 import dev.omalauncher.linux.ScreenNode
+import dev.omalauncher.linux.ScreenRange
 import dev.omalauncher.linux.ScreenPlace
 import dev.omalauncher.linux.ScreenReveal
 import dev.omalauncher.linux.ScreenView
@@ -242,6 +243,39 @@ class HandsTest {
         assertEquals("tap play hand", at(Instant.Tap("play hand")))
         run("tap", "target" to "Shop")
         assertEquals(listOf("tap 900", "tap 901"), phone.done)
+    }
+
+    @Test fun theUsersOwnTapIsDoneAndNotedByName() {
+        phone.nodes = listOf(button("Photos", 0, 0), ScreenNode("EditText", "old words", "", "", listOf(0, 1800, 800, 1900), edit = true, label = "Message"), ScreenNode("ImageView", "", "", "", listOf(400, 1000, 500, 1100), click = true))
+        phone.picture = Pixels(100, 200, IntArray(20_000) { i -> if ((i % 100) / 3 % 2 == (i / 100) / 3 % 2) 0xffffff else 0x204020 })
+
+        fun follow(
+            word: String,
+            x: Float,
+            y: Float,
+        ) = runBlocking { hands.follow(word, x, y) }
+        assertEquals(RouteStep(listOf("tap", "text", "Photos")), follow("tap", 0.05f, 0.02f))
+        assertEquals("a field by its name, not by what's in it", RouteStep(listOf("tap", "text", "Message")), follow("tap", 0.2f, 0.92f))
+        assertEquals(RouteStep(listOf("hold", "text", "Photos")), follow("hold", 0.05f, 0.02f))
+        val nameless = follow("tap", 0.45f, 0.52f)!!
+        assertEquals(listOf("tap", "45.0%", "52.5%"), nameless.words)
+        assertTrue(nameless.sight != null)
+        assertEquals(listOf("tap 0", "tap 200 1840", "hold 0", "tap 450 1040"), phone.done)
+    }
+
+    @Test fun theUsersOwnSwipeScrollsOrSlides() {
+        val list = ScreenNode("RecyclerView", "", "", "", listOf(0, 0, 1000, 1500), scroll = true)
+        val slider = ScreenNode("SeekBar", "Volume", "", "", listOf(100, 1600, 900, 1700), range = ScreenRange(0f, 10f, 5f))
+        phone.nodes = listOf(list, slider, button("Photos", 0, 0))
+
+        fun follow(
+            from: Pair<Float, Float>,
+            to: Pair<Float, Float>,
+        ) = runBlocking { hands.followed(from, to, 200) }!!.words
+        assertEquals(listOf("scroll", "down"), follow(0.5f to 0.6f, 0.52f to 0.2f))
+        assertEquals(listOf("scroll", "right"), follow(0.8f to 0.4f, 0.2f to 0.42f))
+        assertEquals(listOf("swipe", "20.0%", "82.0%", "80.0%", "82.0%"), follow(0.2f to 0.82f, 0.8f to 0.82f))
+        assertEquals(listOf("swipe", "swipe", "swipe"), phone.done)
     }
 
     @Test fun whatShowsUpInAPictureIsSeen() {

@@ -19,6 +19,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
+import android.widget.Toast
 import androidx.annotation.MainThread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,7 @@ import dev.omalauncher.ui.voice.SkydivePill
 import dev.omalauncher.ui.voice.SkydiveDrawings
 import dev.omalauncher.skydive.Mark
 import dev.omalauncher.ui.voice.TapOutline
+import dev.omalauncher.ui.voice.WatcherPill
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.VoiceSession
 import kotlinx.coroutines.Dispatchers
@@ -83,12 +85,14 @@ class ScreenAgent : AccessibilityService() {
                 }
 
                 override fun letThrough(area: RectF): Boolean {
+                    if (watcher?.lets(through = true) == true) return true
                     val under = pill?.bounds()?.let { RectF.intersects(RectF(it), RectF(area.left - 1, area.top - 1, area.right + 1, area.bottom + 1)) } == true
                     if (under) pill?.touchable(false)
                     return bubble.letThrough(area) || under
                 }
 
                 override fun touchable() {
+                    watcher?.lets(through = false)
                     bubble.touchable()
                     pill?.touchable(true)
                 }
@@ -106,7 +110,7 @@ class ScreenAgent : AccessibilityService() {
                 override fun mirrored(screen: Pair<Int, Int>) = host?.mirrored(screen)
 
                 override suspend fun flash(area: Rect) {
-                    if (host?.voice?.orb(Orb.Flash) != true || area.isEmpty) return
+                    if (watcher != null || host?.voice?.orb(Orb.Flash) != true || area.isEmpty) return
                     withContext(Dispatchers.Main) {
                         main.removeCallbacks(hideFlash)
                         showFlash(area)
@@ -133,6 +137,66 @@ class ScreenAgent : AccessibilityService() {
 
     private var pill: Overlay? = null
 
+    private var watcher: Watcher? = null
+
+    private var watcherPill: Overlay? = null
+
+    @MainThread
+    private fun startWatching(name: String): Boolean {
+        val skydive = host?.skydive ?: return false
+        if (watcher != null) return true
+        val hand =
+            object : Watcher.Hand {
+                override suspend fun press(
+                    word: String,
+                    at: Pair<Float, Float>,
+                ) = skydive.follow(word, at)
+
+                override suspend fun swipe(
+                    from: Pair<Float, Float>,
+                    to: Pair<Float, Float>,
+                    ms: Long,
+                ) = skydive.followed(from, to, ms)
+            }
+        val w = Watcher(this, scope, access.reader, hand, name, ::watched)
+        watcher = w
+        hearMore(true)
+        takeKeys(true)
+        w.start()
+        val over = Overlay(this, movable = true, keepsScreenOn = true)
+        watcherPill = over
+        over.show { WatcherPill(w, onDrag = { dx, dy -> over.bounds()?.let { over.place((it.left + dx).toInt(), (it.top + dy).toInt()) } }, onCancel = ::stopWatching) }
+        over.place(resources.displayMetrics.widthPixels / 8, resources.displayMetrics.heightPixels / 12)
+        return true
+    }
+
+    @MainThread
+    private fun watched(w: Watcher) {
+        if (watcher !== w) return
+        stopWatching()
+        if (w.steps.isEmpty()) return Toast.makeText(this, R.string.skydive_shown_nothing, Toast.LENGTH_LONG).show()
+        host?.skydive?.shown = Skydive.Shown(w.name, w.steps, w.endsAtSecret)
+        startActivity(Intent(this, ShownActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    @MainThread
+    private fun stopWatching() {
+        val w = watcher ?: return
+        watcher = null
+        w.stop()
+        watcherPill?.destroy()
+        watcherPill = null
+        hearMore(false)
+        takeKeys(works || pill != null)
+    }
+
+    @MainThread
+    private fun hearMore(on: Boolean) {
+        val info = serviceInfo ?: return
+        info.eventTypes = if (on) info.eventTypes or SHOWN_BY_HAND else info.eventTypes and SHOWN_BY_HAND.inv()
+        serviceInfo = info
+    }
+
     private val clearDrawings = Runnable { drawings.hide() }
 
     @MainThread
@@ -154,7 +218,7 @@ class ScreenAgent : AccessibilityService() {
         pill?.destroy()
         pill = null
         if (!on || skydive == null) {
-            takeKeys(works)
+            takeKeys(works || watcher != null)
             return drawings.hide()
         }
         takeKeys(true)
@@ -209,6 +273,7 @@ class ScreenAgent : AccessibilityService() {
             },
             lower = { getSystemService(AudioManager::class.java)?.adjustVolume(AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI) },
             stop = {
+                watcher?.finish()
                 host?.stopEverything()
                 buzz(this)
             },
@@ -238,7 +303,7 @@ class ScreenAgent : AccessibilityService() {
 
     @MainThread
     private fun talk(on: Boolean) {
-        val host = host ?: return
+        val host = host?.takeIf { watcher == null } ?: return
         if (pill != null) host.skydive.held(on) else if (on) buttonPressed()
     }
 
@@ -296,6 +361,7 @@ class ScreenAgent : AccessibilityService() {
                 val off = it.action == Intent.ACTION_SCREEN_OFF
                 awake = !off && !access.locked()
                 if (off) cardFor?.reply?.complete(ScreenApps.Reply.None)
+                if (off) watcher?.finish()
             }
         val host = host ?: return
         val voice = host.voice
@@ -310,13 +376,13 @@ class ScreenAgent : AccessibilityService() {
                 if (keepAwake && working) awakeHolder.show { TapOutline(1.dp, 1.dp) } else awakeHolder.hide()
                 shake.listen(shakeStops && working)
                 works = working
-                takeKeys(working || pill != null)
+                takeKeys(working || pill != null || watcher != null)
                 if (working && !busy) {
                     delay(left)
                     awakeHolder.hide()
                     shake.listen(false)
                     works = false
-                    takeKeys(pill != null)
+                    takeKeys(pill != null || watcher != null)
                 }
             }
         }
@@ -377,6 +443,7 @@ class ScreenAgent : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         away?.let { if (event != null && it.reader.owns(event)) return it.changed(event) }
+        if (event != null) watcher?.heard(event)
         access.changed(event)
         val type = event?.eventType ?: return
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || type == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
@@ -415,6 +482,7 @@ class ScreenAgent : AccessibilityService() {
         usesButton = false
         screenEvents?.let { runCatching { unregisterReceiver(it) } }
         screenEvents = null
+        stopWatching()
         scope.cancel()
         main.removeCallbacks(lookAgain)
         main.removeCallbacks(noApp)
@@ -525,10 +593,14 @@ class ScreenAgent : AccessibilityService() {
         }
 
         @MainThread
+        fun watch(name: String): Boolean = connected?.startWatching(name) == true
+
+        @MainThread
         fun skydive(on: Boolean) {
             connected?.showPill(on)
         }
 
+        private const val SHOWN_BY_HAND = AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED or AccessibilityEvent.TYPE_VIEW_CLICKED
         private const val ASIDE_MS = 600L
         private const val FLASH_MS = 220L
         private const val DRAWN_MS = 12_000L

@@ -20,6 +20,15 @@ class InstantTest {
         assertEquals(Instant.Stop, Instant.read("wait, wait"))
     }
 
+    @Test fun askingToBeWatchedNamesWhatIsShown() {
+        assertEquals(Instant.Watch("order my usual coffee"), Instant.read("Watch me order my usual coffee."))
+        assertEquals(Instant.Watch("turn on do not disturb"), Instant.read("Hey, let me show you how to turn on do not disturb"))
+        assertEquals(Instant.Watch("check in"), Instant.read("learn how I check in"))
+        assertEquals(Instant.Watch(""), Instant.read("Let me show you"))
+        assertEquals(Instant.Watch(""), Instant.read("Watch me"))
+        assertNull(Instant.read("let me show you a picture of the dog"))
+    }
+
     @Test fun anythingLongerIsLeftToGemini() {
         for (said in listOf("open Maps and find pizza near me then call them", "what's on my screen", "scroll", "find the back button", "don't stop", "tell her I'm going home")) {
             val read = Instant.read(said)

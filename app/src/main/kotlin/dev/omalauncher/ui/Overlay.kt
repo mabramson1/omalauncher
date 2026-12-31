@@ -125,6 +125,18 @@ class Overlay(
     }
 
     @MainThread
+    fun cover(area: Rect) {
+        val v = view ?: return
+        val p = params ?: return
+        if (p.x == area.left && p.y == area.top && p.width == area.width() && p.height == area.height()) return
+        p.x = area.left
+        p.y = area.top
+        p.width = area.width()
+        p.height = area.height()
+        windows.updateViewLayout(v, p)
+    }
+
+    @MainThread
     fun visible(on: Boolean) {
         val v = view ?: return
         val p = params ?: return

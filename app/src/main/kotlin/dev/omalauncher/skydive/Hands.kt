@@ -11,6 +11,7 @@ import dev.omalauncher.linux.splitStep
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.abs
 import kotlin.math.hypot
 
 internal class Hands(
@@ -363,7 +364,7 @@ internal class Hands(
             val (w, h) = control()?.size() ?: (v.width to v.height)
             val x = AskFirst.place(rest[0], w)
             val y = AskFirst.place(rest[1], h)
-            return v.nodes.withIndex().filter { (_, n) -> n.click && x in n.bounds[0]..n.bounds[2] && y in n.bounds[1]..n.bounds[3] }.minByOrNull { size(it.value) }?.index
+            return v.nodes.withIndex().filter { (_, n) -> (n.click || n.edit) && x in n.bounds[0]..n.bounds[2] && y in n.bounds[1]..n.bounds[3] }.minByOrNull { size(it.value) }?.index
         }
         rest.singleOrNull()?.toIntOrNull()?.let { id -> return v.ids.indexOf(id).takeIf { it >= 0 } }
         return only(v, if (rest.size == 2 && rest[0] == "text") rest[1] else rest.joinToString(" "))
@@ -381,7 +382,7 @@ internal class Hands(
     private fun named(
         v: ScreenView,
         i: Int,
-    ): String? = v.nodes[i].said.firstOrNull()?.takeIf { only(v, it) == i }
+    ): String? = v.nodes[i].let { n -> if (n.edit) n.label.ifEmpty { n.desc }.ifEmpty { n.text } else n.said.firstOrNull() }?.takeIf { it.isNotEmpty() && only(v, it) == i }
 
     private fun switchAt(
         v: ScreenView,
@@ -392,11 +393,13 @@ internal class Hands(
     suspend fun replay(
         steps: List<RouteStep>,
         did: MutableList<String> = ArrayList(),
+        patient: Boolean = false,
     ): Played {
+        val times = if (patient) PATIENT else 1
         for ((i, s) in steps.withIndex()) {
             val opened = steps.getOrNull(i - 1)?.takeIf { it.words[0] == "open" }
             val why =
-                when (val first = again(s, if (opened != null) REPLAY_FIRST_MS else REPLAY_WAIT_MS)) {
+                when (val first = again(s, times * if (opened != null) REPLAY_FIRST_MS else REPLAY_WAIT_MS)) {
                     NOT_THERE -> if (opened == null) first else fromItsStart(opened, s)
                     else -> first
                 }
@@ -468,6 +471,49 @@ internal class Hands(
     private fun settled(): ScreenView? {
         val age = now() - viewAt
         return view?.takeIf { age < FRESH_MS || (age < WARM_MS && (control()?.quietFor() ?: 0) > age) }
+    }
+
+    suspend fun follow(
+        word: String,
+        x: Float,
+        y: Float,
+    ): RouteStep? {
+        val c = control() ?: return null
+        val listed = listing() ?: return null
+        val v = if (listed.pictureOnly) written(listed) else listed
+        val spot = listOf(Spot.percent(x), Spot.percent(y))
+        val step = pressed(word, spot, v)
+        val i = at(spot, v)?.takeIf { step != null && step.sight == null && !v.nodes[it].edit }
+        val px = (x * v.width).toInt()
+        val py = (y * v.height).toInt()
+        val hold = word == "hold"
+        val did = if (i != null) (if (hold) c.hold(v.ids[i]) else c.tap(v.ids[i])) else if (hold) c.hold(px, py) else c.tap(px, py)
+        acted()
+        return step.takeIf { did }
+    }
+
+    suspend fun followed(
+        from: Pair<Float, Float>,
+        to: Pair<Float, Float>,
+        ms: Long,
+    ): RouteStep? {
+        val c = control() ?: return null
+        val v = listing() ?: return null
+
+        fun at(p: Pair<Float, Float>) = (p.first * v.width).toInt() to (p.second * v.height).toInt()
+        val (x, y) = at(from)
+        val slides = v.nodes.any { it.range != null && x in it.bounds[0]..it.bounds[2] && y in it.bounds[1]..it.bounds[3] }
+        val dx = to.first - from.first
+        val dy = to.second - from.second
+        val step =
+            when {
+                v.pictureOnly || slides -> listOf("swipe", Spot.percent(from.first), Spot.percent(from.second), Spot.percent(to.first), Spot.percent(to.second))
+                abs(dy) * v.height >= abs(dx) * v.width -> listOf("scroll", if (dy < 0) "down" else "up")
+                else -> listOf("scroll", if (dx < 0) "right" else "left")
+            }
+        val did = c.swipe(from.let(::at), to.let(::at), ms.coerceIn(SWIFTEST_MS, SLOWEST_MS))
+        acted()
+        return RouteStep(step).takeIf { did || step[0] == "scroll" }
     }
 
     suspend fun scrolls(way: String): Boolean = commands().run(listOf("scroll", way)).text.startsWith("ok").also { acted() }
@@ -769,6 +815,9 @@ internal class Hands(
         private const val SURE = 4
         private const val NEAR_MISS = 0.05f
         private const val CLEARLY = 1.6f
+        private const val PATIENT = 2
+        private const val SWIFTEST_MS = 60L
+        private const val SLOWEST_MS = 1_000L
         private const val REPLAY_FIRST_MS = 2_000L
         private const val REPLAY_WAIT_MS = 4_000L
         private const val REPLAY_STEP_MS = 120L

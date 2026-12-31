@@ -40,6 +40,7 @@ import dev.omalauncher.skydive.Hands
 import dev.omalauncher.skydive.Instant
 import dev.omalauncher.skydive.Mark
 import dev.omalauncher.skydive.Painter
+import dev.omalauncher.skydive.RouteStep
 import dev.omalauncher.skydive.Routes
 import dev.omalauncher.skydive.InBackground
 import dev.omalauncher.skydive.SHOT_EDGE
@@ -739,6 +740,7 @@ class Skydive(
 
     @MainThread
     fun stop() {
+        doing?.cancel()
         if (state == State.Off) return
         state = State.Off
         setUp = false
@@ -1030,7 +1032,9 @@ class Skydive(
     private fun instruction(): String {
         val tasks = taskNames()
         val saved = if (tasks.isEmpty()) "" else " Saved tasks run in seconds as one step of the steps tool, \"run <name>\": ${tasks.joinToString(", ")}."
-        return INSTRUCTION + saved + (if (behind() != null) BEHIND else "") + if (oma()) OMA else ""
+        val taught = routes?.all().orEmpty().filter { it.taught }.takeLast(MOST_TAUGHT)
+        val shown = if (taught.isEmpty()) "" else " The user showed the phone how to do these themselves: ${taught.joinToString("; ") { it.example }}. When they want one of them, call do_it with exactly those words as the goal."
+        return INSTRUCTION + saved + shown + (if (behind() != null) BEHIND else "") + if (oma()) OMA else ""
     }
 
     private fun received(
@@ -1242,6 +1246,14 @@ class Skydive(
                 val fresh = sendBehind(b, goal, before, bring = was != null)
                 return answer("result", if (fresh) "It's on its way on the hidden background screen; the user can go on using the phone. Say so in a few words. A message comes when it's done or needs them." else "The phone is already on it in the background.")
             }
+        }
+        val taught = withContext(Dispatchers.Default) { routes?.match(goal, front()) }?.takeIf { it.route.taught }
+        if (taught != null) {
+            live.launch {
+                while (calls.isNotEmpty()) delay(NUDGE_STEP_MS)
+                replay(taught, SystemClock.uptimeMillis())
+            }
+            return answer("result", "The phone is doing it the way the user showed it. Say a few words at most, and leave the screen to it.")
         }
         habits?.called(withContext(Dispatchers.Default) { front() }, early = ears.ready)
         send(goal, byEars = false, before)
@@ -1715,6 +1727,7 @@ class Skydive(
         }
         toldToStopAt = Long.MIN_VALUE
         if (called) return attend(saidAt)
+        if (command is Instant.Watch && watch(command.name)) return
         val back = InBackground.read(said)
         if (back != null && behind()?.let { inBackground(it, back, saidAt) } == true) return
         if (oma()) Route.toOma(said)?.let { return passOn(it) }
@@ -1768,6 +1781,46 @@ class Skydive(
             }
         }
     }
+
+    class Shown(
+        val name: String,
+        val steps: List<RouteStep>,
+        val endsAtSecret: Boolean,
+    )
+
+    var shown by mutableStateOf<Shown?>(null)
+
+    @MainThread
+    fun watch(name: String): Boolean {
+        if (routes == null || !ScreenAgent.watch(name)) return false
+        stop()
+        return true
+    }
+
+    private var doing: Job? = null
+
+    @MainThread
+    fun doNow(route: dev.omalauncher.skydive.Route) {
+        doing?.cancel()
+        doing =
+            scope.launch {
+                val played = acting.withLock { withContext(Dispatchers.Default) { hands.replay(route.steps, patient = true) } }
+                withContext(Dispatchers.Default) { routes?.ran(route, well = played.stopped == null || played.asks) }
+                val why = played.stopped ?: return@launch
+                Toast.makeText(context, if (played.asks) context.getString(R.string.skydive_shown_asks, why) else context.getString(R.string.skydive_shown_stopped, why), Toast.LENGTH_LONG).show()
+            }
+    }
+
+    internal suspend fun follow(
+        word: String,
+        at: Pair<Float, Float>,
+    ): RouteStep? = acting.withLock { withContext(Dispatchers.Default) { hands.follow(word, at.first, at.second) } }
+
+    internal suspend fun followed(
+        from: Pair<Float, Float>,
+        to: Pair<Float, Float>,
+        ms: Long,
+    ): RouteStep? = acting.withLock { withContext(Dispatchers.Default) { hands.followed(from, to, ms) } }
 
     @MainThread
     private fun inBackground(
@@ -1990,7 +2043,7 @@ class Skydive(
         match: Routes.Match,
         saidAt: Long,
     ) {
-        goThrough(saidAt, "from memory", { did -> hands.replay(match.steps, did) }, goesOn = match.route.more, before = { habits?.replayed(match.route) }) { played -> routes?.ran(match.route, well = played.stopped == null || played.asks) }
+        goThrough(saidAt, if (match.route.taught) "as the user showed it" else "from memory", { did -> hands.replay(match.steps, did, patient = match.route.taught) }, goesOn = match.route.more, before = { habits?.replayed(match.route) }) { played -> routes?.ran(match.route, well = played.stopped == null || played.asks) }
     }
 
     private suspend fun goThrough(
@@ -2322,6 +2375,7 @@ class Skydive(
             return asked.takeIf { (working || lines.last().first) && it.split(' ').size >= FEWEST_WORDS && !SpokenStop.matches(it) }
         }
 
+        private const val MOST_TAUGHT = 30
         private const val LATELY = 6
         private const val AHEAD_MS = 5_000L
         private const val MOST_AHEAD = 3

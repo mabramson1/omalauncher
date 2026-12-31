@@ -21,7 +21,10 @@ data class Route(
     val worked: Int = 0,
     val failed: Int = 0,
     val more: Boolean = false,
+    val taught: Boolean = false,
 ) {
+    val runsAlone: Boolean get() = taught && '{' !in ask
+
     val endsOpen: Boolean get() = ask.endsWith("}")
 
     val shown: String get() = steps.joinToString(", ") { s -> s.words.filterIndexed { i, w -> i == 0 || w != "text" }.joinToString(" ") }
@@ -52,6 +55,16 @@ class Routes(
         save()
     }
 
+    fun teach(
+        name: String,
+        shown: List<RouteStep>,
+    ): Boolean {
+        val ask = Instant.plain(name)
+        if (ask.isEmpty() || shown.isEmpty()) return false
+        learn((make(name, shown, null) ?: Route(ask, name.trim(), null, tidy(shown))).copy(example = name.trim(), from = null, taught = true))
+        return true
+    }
+
     @Synchronized
     fun ran(
         route: Route,
@@ -61,7 +74,7 @@ class Routes(
         val at = list.indexOfFirst { it.ask == route.ask && it.from == route.from }
         if (at < 0) return
         val old = list.removeAt(at)
-        if (well) list += old.copy(worked = old.worked + 1, failed = 0) else if (old.failed + 1 < MAX_FAILS) list.add(at, old.copy(failed = old.failed + 1))
+        if (well) list += old.copy(worked = old.worked + 1, failed = 0) else if (old.taught || old.failed + 1 < MAX_FAILS) list.add(at, old.copy(failed = old.failed + 1))
         save()
     }
 
@@ -84,6 +97,8 @@ class Routes(
         val text = Instant.plain(said)
         if (text.isEmpty()) return null
         val usable = loaded().filter { it.from == null || it.from == front }
+        val asked = text.replace(DO, "")
+        if (asked != text) usable.lastOrNull { it.taught && SLOT !in it.ask && compact(it.ask.replace(OWN, "")) == compact(asked) }?.let { return Match(it, it.steps) }
         usable.lastOrNull { SLOT !in it.ask && compact(it.ask) == compact(text) }?.let { return Match(it, it.steps) }
         return usable.filter { SLOT in it.ask }.sortedByDescending { it.ask.length }.firstNotNullOfOrNull { route ->
             pattern(route.ask).matchEntire(text)?.let { m ->
@@ -231,6 +246,7 @@ class Routes(
                 o.optInt("worked"),
                 o.optInt("failed"),
                 o.optBoolean("more"),
+                o.optBoolean("taught"),
             )
         }
 
@@ -244,9 +260,11 @@ class Routes(
                     },
                 )
             }
-            return JSONObject().put("ask", r.ask).put("example", r.example).put("steps", steps).put("worked", r.worked).put("failed", r.failed).put("more", r.more).also { if (r.from != null) it.put("from", r.from) }
+            return JSONObject().put("ask", r.ask).put("example", r.example).put("steps", steps).put("worked", r.worked).put("failed", r.failed).put("more", r.more).put("taught", r.taught).also { if (r.from != null) it.put("from", r.from) }
         }
 
+        private val OWN = Regex("^(?:my|the) ")
+        private val DO = Regex("^(?:do|run|start|play|repeat) (?:my |the )?")
         private val SLOT = Regex("\\{(\\d)\\}")
         private val NEIGHBORS = Regex("\\{\\d\\} \\{\\d\\}")
         private val TYPING = setOf("type", "fill")

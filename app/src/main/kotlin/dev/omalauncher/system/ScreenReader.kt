@@ -80,6 +80,24 @@ internal class ScreenReader(
     @Suppress("DEPRECATION")
     fun display(): Point = elsewhere?.let { Point(it.width, it.height) } ?: Point().also { service.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealSize(it) }
 
+    fun keyboard(): Boolean = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
+    fun room(): Rect {
+        val display = display()
+        val free = Rect(0, 0, display.x, display.y)
+        for (w in windows) {
+            val r = Rect().also(w::getBoundsInScreen)
+            if (r.isEmpty || r.width() < display.x / 2) continue
+            if (w.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+                free.bottom = minOf(free.bottom, r.top)
+            } else if (w.type == AccessibilityWindowInfo.TYPE_SYSTEM && r.height() < display.y / BAR) {
+                if (r.top <= 0) free.top = maxOf(free.top, r.bottom)
+                if (r.bottom >= display.y) free.bottom = minOf(free.bottom, r.top)
+            }
+        }
+        return free
+    }
+
     suspend fun still() {
         var at = place()
         repeat(STILL_TRIES) {
@@ -140,7 +158,7 @@ internal class ScreenReader(
         }
         val numbers = nodes.map { ids.id(it.info, it.node.looks(it.row)) }
         ids.trim()
-        val keyboard = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        val keyboard = keyboard()
         val display = display()
         return ScreenView(app(root) ?: ScreenApp("", ""), display.x, display.y, keyboard, nodes.map { it.node }, cut = !all, ids = numbers, unread = pages.isNotEmpty())
     }
@@ -358,6 +376,7 @@ internal class ScreenReader(
         const val MAX_OTHERS = 40
         const val WORD = "word"
         const val SMALL = 4
+        const val BAR = 7
     }
 }
 

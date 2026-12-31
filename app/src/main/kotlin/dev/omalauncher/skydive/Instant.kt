@@ -59,6 +59,10 @@ internal sealed interface Instant {
         val times: Int,
     ) : Instant
 
+    data class Watch(
+        val name: String,
+    ) : Instant
+
     data class Several(
         val all: List<Instant>,
     ) : Instant
@@ -76,7 +80,7 @@ internal sealed interface Instant {
             for (m in BETWEEN.findAll(text) + null) {
                 val part = text.substring(from, m?.range?.first ?: text.length)
                 if (part.isNotBlank() && plain(part).isNotEmpty()) {
-                    val read = one(part)?.takeIf { it !is Number && it !is Numbers && it !is Keep && it !is Again && it != Stop }
+                    val read = one(part)?.takeIf { it !is Number && it !is Numbers && it !is Keep && it !is Again && it !is Watch && it != Stop }
                     if (read != null) {
                         parts += part to read
                     } else {
@@ -102,9 +106,11 @@ internal sealed interface Instant {
                 NOTIFICATIONS.matches(text) -> Go("notifications")
                 SHOW_NUMBERS.matches(text) -> Numbers(true)
                 HIDE_NUMBERS.matches(text) -> Numbers(false)
-                else -> back(text) ?: again(words(said)) ?: scroll(text) ?: number(text) ?: typed(said) ?: search(said) ?: nth(text) ?: OPEN.matchEntire(text)?.let { Open(it.groupValues[1]) } ?: TAP.matchEntire(text)?.let { Tap(it.groupValues[1]) }
+                else -> watch(text) ?: back(text) ?: again(words(said)) ?: scroll(text) ?: number(text) ?: typed(said) ?: search(said) ?: nth(text) ?: OPEN.matchEntire(text)?.let { Open(it.groupValues[1]) } ?: TAP.matchEntire(text)?.let { Tap(it.groupValues[1]) }
             }
         }
+
+        private fun watch(text: String): Instant? = WATCH.matchEntire(text)?.let { m -> Watch(m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }.orEmpty()) }
 
         private fun back(text: String): Instant? = BACK.matchEntire(text)?.let { m -> Go("back", times(m.groupValues[1])) }
 
@@ -227,6 +233,7 @@ internal sealed interface Instant {
         private val AFTER = Regex("\\s+(please|now|for me|thanks|thank you|again)$")
         private val POLITE = Regex("^(?:hey|ok|okay|please|can you|could you|would you|now|just|and|then|so|um|uh)[,\\s]+", RegexOption.IGNORE_CASE)
         private val MAKER = Regex("^(google|samsung|microsoft|the) | (app|mobile)$")
+        private val WATCH = Regex("(?:watch me|let me show you|i'll show you)|(?:watch(?: me| how i)|(?:let me|i'll) show you how (?:i|to)|learn how (?:i|to)) (.+)")
         private val STOP = Regex("(stop|stop it|stop that|stop now|stop scrolling|wait|wait wait|hold on|cancel|cancel that|never mind|nevermind|halt|freeze|(stop|turn off) (the )?autopilot|autopilot off)")
         private val BACK = Regex("(?:go )?back(?: a (?:screen|page))?$TIMES")
         private val HOME = Regex("(go )?home|(go to )?(the |my )?home screen")

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
+import dev.omalauncher.skydive.Route
 import dev.omalauncher.skydive.Routes
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BracketAction
@@ -21,7 +22,13 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 
 @Composable
-internal fun SkydiveRoutes(routes: Routes) {
+internal fun SkydiveRoutes(
+    routes: Routes,
+    onWatch: () -> Unit,
+    onDo: (Route) -> Unit,
+) {
+    BracketAction(stringResource(R.string.skydive_watch), Palette.accent, Modifier.padding(top = 8.dp).offset(x = (-8).dp), onClick = onWatch)
+    BasicText(stringResource(R.string.skydive_watch_hint), Modifier.padding(bottom = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
     val all = remember(routes.changes) { routes.all().asReversed() }
     var shown by remember { mutableStateOf(false) }
     if (all.isEmpty()) return BasicText(stringResource(R.string.skydive_routes_none), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
@@ -34,8 +41,12 @@ internal fun SkydiveRoutes(routes: Routes) {
         if (!shown) return@Column
         for (route in all) {
             BasicText(route.example, Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small))
+            if (route.taught) BasicText(stringResource(R.string.skydive_shown_mark), style = Mono.copy(color = Palette.green, fontSize = TextSize.Small))
             BasicText(route.shown, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-            Row(Modifier.offset(x = (-8).dp)) { BracketAction(stringResource(R.string.skydive_routes_forget), Palette.muted) { routes.forget(route) } }
+            Row(Modifier.offset(x = (-8).dp)) {
+                if (route.runsAlone) BracketAction(stringResource(R.string.skydive_shown_do), Palette.accent) { onDo(route) }
+                BracketAction(stringResource(R.string.skydive_routes_forget), Palette.muted) { routes.forget(route) }
+            }
         }
     }
 }

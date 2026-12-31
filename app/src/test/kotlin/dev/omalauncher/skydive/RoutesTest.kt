@@ -46,6 +46,34 @@ class RoutesTest {
         assertNotNull(Routes.make("text Dana I'm late", steps(listOf("open", "Messages"), listOf("tap", "text", "Dana"), listOf("type", "I'm late"), listOf("tap", "text", "Send")), null))
     }
 
+    @Test fun whatTheUserShowedIsKeptAsTheyShowedIt() {
+        val routes = routes()
+        val shown = steps(listOf("open", "Coffee"), listOf("tap", "text", "Dana 10:42"), listOf("fill", "two shots"), listOf("tap", "text", "Add"))
+        routes.teach("My usual coffee", shown)
+        val match = routes.match("order my usual coffee", "a.home")
+        assertNull(match)
+        for (said in listOf("My usual coffee", "do my usual coffee please", "Hey, run my usual coffee.")) assertEquals(said, shown, routes.match(said, "a.home")?.steps)
+        repeat(5) { routes.ran(routes.all().single(), well = false) }
+        val again = Routes(File(folder.root, "routes.json"))
+        assertTrue(again.all().single().runsAlone)
+        assertEquals("My usual coffee", again.all().single().example)
+    }
+
+    @Test fun whatTheUserShowedTakesOtherWordsWhereItsNameHasThem() {
+        val routes = routes()
+        routes.teach("look up pizza in Maps", steps(listOf("open", "Maps"), listOf("tap", "text", "Search here"), listOf("fill", "pizza"), listOf("key", "enter")))
+        assertFalse(routes.all().single().runsAlone)
+        assertEquals(listOf("fill", "sushi"), routes.match("look up sushi in maps", null)!!.steps[2].words)
+        assertTrue(routes.all().single().taught)
+    }
+
+    @Test fun nothingOrNoNameTeachesNothing() {
+        val routes = routes()
+        assertFalse(routes.teach("  ", steps(listOf("open", "Maps"))))
+        assertFalse(routes.teach("maps", emptyList()))
+        assertEquals(0, routes.all().size)
+    }
+
     @Test fun detoursAreTakenOut() {
         val route = Routes.make("show battery usage", steps(listOf("open", "Settings"), listOf("tap", "text", "Display"), listOf("back"), listOf("scroll", "down"), listOf("scroll", "down"), listOf("tap", "text", "Battery")), null)!!
         assertEquals(listOf(listOf("open", "Settings"), listOf("scroll", "to", "Battery"), listOf("tap", "text", "Battery")), route.steps.map { it.words })

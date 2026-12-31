@@ -79,6 +79,14 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Omalauncher.Dialog"
             android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
+            android:name="dev.omalauncher.ShownActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/skydive_title"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
         <service
             android:name="dev.omalauncher.hidden.BackgroundService"
             android:exported="false"
