@@ -3,6 +3,7 @@ package dev.omalauncher.linux
 import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
+import android.net.Uri
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +20,11 @@ import dev.omalauncher.R
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+
+internal class Folder(
+    val tree: Uri?,
+    val document: Uri,
+)
 
 class LinuxDocumentsProvider : DocumentsProvider() {
     private val docs by lazy {
@@ -149,6 +155,15 @@ class LinuxDocumentsProvider : DocumentsProvider() {
 
     companion object {
         const val AUTHORITY_SUFFIX = ".linux"
+
+        internal fun folder(
+            context: Context,
+            path: String,
+        ): Folder? {
+            val id = LinuxDocuments.idInHome(path) ?: return null
+            val tree = DocumentsContract.buildTreeDocumentUri(context.packageName + AUTHORITY_SUFFIX, id)
+            return Folder(tree, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+        }
 
         internal fun rootsChanged(context: Context) {
             context.contentResolver.notifyChange(DocumentsContract.buildRootsUri(context.packageName + AUTHORITY_SUFFIX), null)

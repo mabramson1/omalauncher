@@ -59,6 +59,8 @@
     <string name="files_edit">edit</string>
     <string name="files_open_with">open with…</string>
     <string name="files_share">share</string>
+    <string name="files_open_in_app">open in Android app</string>
+    <string name="files_only_home">Only folders inside your Linux home can be opened in Android apps, not %1$s.</string>
     <string name="files_compress_zip">compress to .zip</string>
     <string name="files_compress_tar">compress to .tar</string>
     <string name="files_move_here">move here</string>

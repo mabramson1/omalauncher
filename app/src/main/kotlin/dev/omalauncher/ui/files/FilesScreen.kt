@@ -38,7 +38,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import android.content.ClipData
 import android.net.Uri
+import android.provider.DocumentsContract
+import dev.omalauncher.linux.Folder
+import dev.omalauncher.linux.LinuxDocumentsProvider
 import androidx.core.content.FileProvider
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.R
@@ -223,6 +227,29 @@ fun FilesScreen(
         }
     }
 
+    fun openFolder(entry: GuestEntry) {
+        scope.launch {
+            val phone = fs.isPhone(entry.path)
+            val folder =
+                withContext(Dispatchers.IO) {
+                    runCatching { if (phone) fs.uri(entry.path)?.let { Folder(null, it) } else LinuxDocumentsProvider.folder(context, fs.resolve(entry.path)) }.getOrNull()
+                } ?: return@launch toast(resources.getString(if (phone) R.string.files_cant_hand_over else R.string.files_only_home, entry.name))
+            val intent =
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(folder.document, DocumentsContract.Document.MIME_TYPE_DIR)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
+            folder.tree?.let { intent.clipData = ClipData.newRawUri(entry.name, it) }
+            if (phone) intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            try {
+                context.startActivity(Intent.createChooser(intent, entry.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: ActivityNotFoundException) {
+                toast(resources.getString(R.string.files_no_app, entry.name))
+            } catch (e: SecurityException) {
+                toast(resources.getString(R.string.files_cant_hand_over, entry.name))
+            }
+        }
+    }
+
     fun open(entry: GuestEntry) {
         if (fs.isPhone(entry.path)) return if (entry.isDir) navigate(fs.resolve(entry.path)) else handOver(entry, share = false)
         if (opening?.isActive == true) return
@@ -385,6 +412,7 @@ fun FilesScreen(
                     onRename = single?.let { { dialog = FileDialog.Rename(it) } },
                     onShare = single?.takeIf { !it.isDir }?.let { { handOver(it, share = true) } },
                     onOpenWith = single?.takeIf { !it.isDir }?.let { { handOver(it, share = false) } },
+                    onOpenInApp = single?.takeIf { it.isDir }?.let { { openFolder(it) } },
                     onEdit = single?.takeIf { singleIsText }?.let { { edit(it) } },
                     onCompressZip = single?.takeIf { it.isDir }?.let { { operate { fs.archive(it.path, ArchiveFormat.Zip) } } },
                     onCompressTar = single?.takeIf { it.isDir }?.let { { operate { fs.archive(it.path, ArchiveFormat.Tar) } } },

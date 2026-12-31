@@ -182,6 +182,11 @@ internal class LinuxDocuments(
             return "$parent/$name"
         }
 
+        fun idInHome(path: String): String? {
+            if (!path.startsWith("/root/")) return null
+            return path.removePrefix("/root/").split('/').runCatching { fold(HOME_ID, ::childId) }.getOrNull()
+        }
+
         fun parentOf(documentId: String): String {
             relativePath(documentId)
             return documentId.substringBeforeLast('/', HOME_ID)

@@ -28,6 +28,14 @@ class LinuxDocumentsTest {
         }
     }
 
+    @Test fun aFolderInsideHomeIsHandedOverAndNothingElse() {
+        assertEquals("home/work/my notes", LinuxDocuments.idInHome("/root/work/my notes"))
+        assertEquals("home/.config", LinuxDocuments.idInHome("/root/.config"))
+        for (path in listOf("/root", "/root/", "/", "/etc", "/rooted/x", "/root/../etc", "/root/.l2s.backing", "root/x", "")) {
+            assertNull(path, LinuxDocuments.idInHome(path))
+        }
+    }
+
     @Test fun rejectsMalformedAndTraversingIds() {
         val docs = docs()
         File(docs.home, "folder").mkdir()
