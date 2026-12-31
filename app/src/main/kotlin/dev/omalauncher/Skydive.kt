@@ -878,6 +878,21 @@ class Skydive(
         log.add(if (on) "muted" else "unmuted")
     }
 
+    private var mutedBefore = false
+
+    @MainThread
+    fun held(on: Boolean) {
+        if (state == State.Off) return
+        if (on) {
+            mutedBefore = muted
+            audio.flush()
+            if (alone) hush()
+            mute(false)
+        } else if (mutedBefore) {
+            mute(true)
+        }
+    }
+
     @MainThread
     fun tell(text: String): Boolean {
         val said = text.trim()

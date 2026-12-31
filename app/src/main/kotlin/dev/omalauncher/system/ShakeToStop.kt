@@ -11,6 +11,11 @@ import android.os.Vibrator
 import androidx.annotation.MainThread
 import kotlin.math.sqrt
 
+internal fun buzz(context: Context) {
+    val vibrator = context.getSystemService(Vibrator::class.java) ?: return
+    if (vibrator.hasVibrator()) runCatching { vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 60, 80, 60), -1)) }
+}
+
 class ShakeToStop(
     private val context: Context,
     private val shaken: () -> Unit,
@@ -41,14 +46,9 @@ class ShakeToStop(
         if (jolts.size >= JOLTS && now - lastShake > AGAIN_MS) {
             lastShake = now
             jolts.clear()
-            buzz()
+            buzz(context)
             shaken()
         }
-    }
-
-    private fun buzz() {
-        val vibrator = context.getSystemService(Vibrator::class.java) ?: return
-        if (vibrator.hasVibrator()) runCatching { vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 60, 80, 60), -1)) }
     }
 
     override fun onAccuracyChanged(

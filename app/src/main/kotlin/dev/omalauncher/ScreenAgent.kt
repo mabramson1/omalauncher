@@ -11,11 +11,13 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.graphics.RectF
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import androidx.annotation.MainThread
 import androidx.compose.runtime.getValue
@@ -51,6 +53,8 @@ import kotlinx.coroutines.withContext
 import android.os.SystemClock
 import kotlinx.coroutines.flow.collectLatest
 import dev.omalauncher.system.ShakeToStop
+import dev.omalauncher.system.VolumeKeys
+import dev.omalauncher.system.buzz
 
 class ScreenAgent : AccessibilityService() {
     private val host get() = (application as? App)?.runtime
@@ -146,7 +150,11 @@ class ScreenAgent : AccessibilityService() {
         val skydive = host?.skydive
         pill?.destroy()
         pill = null
-        if (!on || skydive == null) return drawings.hide()
+        if (!on || skydive == null) {
+            takeKeys(works)
+            return drawings.hide()
+        }
+        takeKeys(true)
         val over = Overlay(this, movable = true, keepsScreenOn = host.voice.orb(Orb.Awake), onOutside = ::userTouched)
         pill = over
         val screen = resources.displayMetrics
@@ -188,6 +196,49 @@ class ScreenAgent : AccessibilityService() {
         ShakeToStop(this) { main.post { host?.stopEverything() } }
     }
 
+    private val volume by lazy {
+        VolumeKeys(
+            later = { ms, run ->
+                val due = Runnable(run)
+                main.postDelayed(due, ms)
+                val drop: () -> Unit = { main.removeCallbacks(due) }
+                drop
+            },
+            lower = { getSystemService(AudioManager::class.java)?.adjustVolume(AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI) },
+            stop = {
+                host?.stopEverything()
+                buzz(this)
+            },
+            talk = ::talk,
+        )
+    }
+
+    private var hasKeys = false
+
+    @MainThread
+    private fun takeKeys(on: Boolean) {
+        if (on == hasKeys) return
+        val info = serviceInfo ?: return
+        val flag = AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
+        info.flags = if (on) info.flags or flag else info.flags and flag.inv()
+        serviceInfo = info
+        hasKeys = on
+        if (!on) volume.reset()
+    }
+
+    @MainThread
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (!hasKeys || event.keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) return false
+        if (event.action == KeyEvent.ACTION_DOWN) volume.down() else volume.up()
+        return true
+    }
+
+    @MainThread
+    private fun talk(on: Boolean) {
+        val host = host ?: return
+        if (pill != null) host.skydive.held(on) else if (on) buttonPressed()
+    }
+
     @MainThread
     private fun showFlash(area: Rect) {
         val d = resources.displayMetrics.density
@@ -207,6 +258,8 @@ class ScreenAgent : AccessibilityService() {
     private val noApp = Runnable { overApp = access.reader.showsApp() }
 
     private var usesButton = false
+
+    private var works = false
 
     private var front: String? = null
 
@@ -253,10 +306,14 @@ class ScreenAgent : AccessibilityService() {
                 val working = busy || left > 0
                 if (keepAwake && working) awakeHolder.show { TapOutline(1.dp, 1.dp) } else awakeHolder.hide()
                 shake.listen(shakeStops && working)
+                works = working
+                takeKeys(working || pill != null)
                 if (working && !busy) {
                     delay(left)
                     awakeHolder.hide()
                     shake.listen(false)
+                    works = false
+                    takeKeys(pill != null)
                 }
             }
         }
@@ -366,6 +423,7 @@ class ScreenAgent : AccessibilityService() {
         pill = null
         awakeHolder.destroy()
         shake.listen(false)
+        volume.reset()
         cardFor?.reply?.complete(ScreenApps.Reply.None)
         card?.destroy()
         card = null
