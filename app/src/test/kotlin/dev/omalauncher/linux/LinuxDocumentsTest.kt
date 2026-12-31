@@ -36,6 +36,16 @@ class LinuxDocumentsTest {
         }
     }
 
+    @Test fun aFileManagerFindsTheWayToAFolder() {
+        val docs = docs()
+        File(docs.home, "work/notes").mkdirs()
+        assertEquals(listOf("home", "home/work", "home/work/notes"), docs.way(null, "home/work/notes"))
+        assertEquals(listOf("home/work", "home/work/notes"), docs.way("home/work", "home/work/notes"))
+        assertEquals(listOf("home/work"), docs.way("home/work", "home/work"))
+        assertThrows(FileNotFoundException::class.java) { docs.way("home/work", "home") }
+        assertThrows(FileNotFoundException::class.java) { docs.way(null, "home/missing") }
+    }
+
     @Test fun rejectsMalformedAndTraversingIds() {
         val docs = docs()
         File(docs.home, "folder").mkdir()

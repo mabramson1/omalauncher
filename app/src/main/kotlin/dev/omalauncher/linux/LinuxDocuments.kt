@@ -48,6 +48,13 @@ internal class LinuxDocuments(
             false
         }
 
+    fun way(parentDocumentId: String?, documentId: String): List<String> {
+        fileOf(documentId)
+        val from = parentDocumentId ?: HOME_ID
+        if (documentId != from && !isChild(from, documentId)) throw FileNotFoundException("$documentId isn't in $from")
+        return generateSequence(documentId) { if (it == from) null else parentOf(it) }.toList().reversed()
+    }
+
     fun create(parentDocumentId: String, mimeType: String, displayName: String): String {
         val dir = directory(parentDocumentId)
         val name = safeName(displayName)

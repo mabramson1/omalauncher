@@ -122,6 +122,9 @@ class LinuxDocumentsProvider : DocumentsProvider() {
 
     override fun getDocumentType(documentId: String): String = mimeOf(docs.fileOf(documentId))
 
+    override fun findDocumentPath(parentDocumentId: String?, childDocumentId: String) =
+        DocumentsContract.Path(if (parentDocumentId == null) LinuxDocuments.HOME_ID else null, docs.way(parentDocumentId, childDocumentId))
+
     override fun isChildDocument(parentDocumentId: String, documentId: String) = docs.isChild(parentDocumentId, documentId)
 
     private fun addRow(cursor: MatrixCursor, documentId: String, file: File) {
