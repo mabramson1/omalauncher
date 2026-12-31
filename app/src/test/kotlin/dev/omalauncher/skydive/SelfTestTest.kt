@@ -1,5 +1,7 @@
 package dev.omalauncher.skydive
 
+import dev.omalauncher.linux.Pixels
+import dev.omalauncher.linux.ScreenNode
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,6 +21,11 @@ class SelfTestTest {
     private var off = 0
     private var lands = true
     private var access = true
+
+    init {
+        phone.picture = Pixels(10, 20, IntArray(200))
+        phone.words = listOf(ScreenNode("Word", "Testing Skydive", "", "", listOf(0, 0, 100, 40), click = true, pictured = true))
+    }
 
     private fun fast() =
         FastModel({ "key" }, {
@@ -68,6 +75,15 @@ class SelfTestTest {
         assertEquals(SelfTest.Part.entries.toSet(), r.keys)
         assertTrue(r.values.toString(), r.values.all { it.verdict == SelfTest.Verdict.Good })
         assertEquals(listOf("tap 200 600", "tap 780 960", "tap 400 1440"), phone.done)
+    }
+
+    @Test fun itSaysWhenItSeesOrReadsNothing() {
+        phone.words = emptyList()
+        assertEquals(SelfTest.Trouble.Unread, go().getValue(SelfTest.Part.Read).trouble)
+        phone.picture = null
+        val r = go()
+        assertEquals(SelfTest.Trouble.NoAccess, r.getValue(SelfTest.Part.Look).trouble)
+        assertEquals(SelfTest.Trouble.NoAccess, r.getValue(SelfTest.Part.Read).trouble)
     }
 
     @Test fun eachTroubleIsNamedAndTheRestIsStillTested() {

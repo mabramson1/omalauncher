@@ -23,4 +23,8 @@ interface IPageHelper {
     boolean empty(int place);
 
     oneway void end();
+
+    boolean mirror(in Surface surface, int width, int height);
+
+    oneway void unmirror();
 }

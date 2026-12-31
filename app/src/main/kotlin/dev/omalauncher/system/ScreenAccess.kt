@@ -33,6 +33,7 @@ import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.linux.ScrollWay
 import dev.omalauncher.linux.appsCalled
 import dev.omalauncher.linux.settingsPage
+import dev.omalauncher.page.Mirror
 import dev.omalauncher.reading.PictureReader
 import dev.omalauncher.reading.on
 import kotlinx.coroutines.CancellableContinuation
@@ -75,6 +76,8 @@ internal class ScreenAccess(
         fun launch(app: LinuxApp)
 
         suspend fun flash(area: Rect)
+
+        fun mirrored(screen: Pair<Int, Int>): Bitmap? = null
     }
 
     val reader = ScreenReader(service, elsewhere)
@@ -438,7 +441,7 @@ internal class ScreenAccess(
 
     override suspend fun shot(): ScreenShot? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val bitmap = clear { capture() ?: delay(SHOT_AGAIN_MS).let { capture() } } ?: return null
+        val bitmap = clear { capture() } ?: return null
         return withContext(Dispatchers.Default) {
             val png = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
             ScreenShot(png, bitmap.width, bitmap.height).also { bitmap.recycle() }
@@ -447,7 +450,7 @@ internal class ScreenAccess(
 
     override suspend fun quickShot(): ScreenShot? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val bitmap = clear { capture() ?: delay(SHOT_AGAIN_MS).let { capture() } } ?: return null
+        val bitmap = clear { capture() } ?: return null
         return withContext(Dispatchers.Default) {
             val jpeg = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, SHOT_QUALITY, it) }.toByteArray()
             ScreenShot(jpeg, bitmap.width, bitmap.height, "image/jpeg").also { bitmap.recycle() }
@@ -461,7 +464,7 @@ internal class ScreenAccess(
         quality: Int,
     ): ByteArray? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val bitmap = capture(edge) ?: delay(SHOT_AGAIN_MS).let { capture(edge) } ?: return null
+        val bitmap = capture(edge) ?: return null
         return withContext(Dispatchers.Default) {
             val scale = edge.toFloat() / maxOf(bitmap.width, bitmap.height)
             val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
@@ -477,7 +480,7 @@ internal class ScreenAccess(
         again: Boolean,
     ): Pixels? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
-        val bitmap = capture(edge) ?: (if (again) delay(SHOT_AGAIN_MS).let { capture(edge) } else null) ?: return null
+        val bitmap = capture(edge, again) ?: return null
         return withContext(Dispatchers.Default) {
             val scale = edge.toFloat() / maxOf(bitmap.width, bitmap.height)
             val small = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
@@ -492,9 +495,23 @@ internal class ScreenAccess(
 
     override fun quietFor(): Long = SystemClock.uptimeMillis() - stirring.at
 
+    private val pace = Pace(SHOT_EVERY_MS, SystemClock::uptimeMillis)
+
     @RequiresApi(Build.VERSION_CODES.R)
-    private suspend fun capture(edge: Int = Int.MAX_VALUE): Bitmap? =
-        if (elsewhere != null) withContext(Dispatchers.IO) { runCatching { elsewhere.picture(edge) }.getOrNull() } else withContext(Dispatchers.Main) {
+    private suspend fun capture(
+        edge: Int = Int.MAX_VALUE,
+        again: Boolean = true,
+    ): Bitmap? {
+        if (elsewhere != null) return withContext(Dispatchers.IO) { runCatching { elsewhere.picture(edge) }.getOrNull() }
+        if (edge <= Mirror.EDGE) withContext(Dispatchers.Default) { ours.mirrored(size()) }?.let { return it }
+        return screenshot(again) ?: if (again) screenshot(again = true) else null
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private suspend fun screenshot(again: Boolean): Bitmap? =
+        withContext(Dispatchers.Main) {
+            while (pace.left() > 0) if (again) delay(pace.left()) else return@withContext null
+            pace.took()
             answered(within = CALLBACK_MS) { done ->
                 service.takeScreenshot(
                     Display.DEFAULT_DISPLAY,
@@ -669,7 +686,7 @@ internal class ScreenAccess(
         const val SOON_MAX_MS = 900L
         const val SOON_STEP_MS = 20L
         const val LIFTED_MS = 200L
-        const val SHOT_AGAIN_MS = 400L
+        const val SHOT_EVERY_MS = 350L
         const val PEEK_MS = 80L
         const val TOUCHED_MAX_MS = 10_000L
         const val CALLBACK_MS = 3_000L

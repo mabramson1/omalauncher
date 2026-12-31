@@ -6,7 +6,9 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.os.SystemClock
+import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.linux.ScreenControl
+import dev.omalauncher.linux.ScreenView
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -24,11 +26,11 @@ internal class SelfTest(
     private val now: () -> Long = SystemClock::uptimeMillis,
     private val picture: () -> ByteArray = ::board,
 ) {
-    enum class Part { Steps, Aim, Taps, Live, Hearing }
+    enum class Part { Steps, Aim, Look, Read, Taps, Live, Hearing }
 
     enum class Verdict { Good, Slow, Bad }
 
-    enum class Trouble { None, NoKey, Limited, Refused, Unreachable, Nonsense, NoAccess, NotLanded, Missed, NoEars, Silence, Misheard }
+    enum class Trouble { None, NoKey, Limited, Refused, Unreachable, Nonsense, NoAccess, NotLanded, Missed, NoEars, Silence, Misheard, SlowLook, Unread }
 
     class Result(
         val part: Part,
@@ -67,6 +69,8 @@ internal class SelfTest(
                     when (part) {
                         Part.Steps -> steps(scope)
                         Part.Aim -> aim(scope)
+                        Part.Look -> look()
+                        Part.Read -> read()
                         Part.Taps -> taps(board)
                         Part.Live -> live()
                         Part.Hearing -> hearing()
@@ -136,6 +140,30 @@ internal class SelfTest(
         return Result(Part.Aim, if (hits < SHAPES.size) Verdict.Bad else if (a.firstMs > SLOW_AIM_MS) Verdict.Slow else Verdict.Good, a.firstMs, if (hits < SHAPES.size) Trouble.Missed else Trouble.None, detail)
     }
 
+    private suspend fun look(): Result {
+        val c = control() ?: return Result(Part.Look, Verdict.Bad, 0, Trouble.NoAccess)
+        val times = ArrayList<Long>()
+        repeat(LOOKS) {
+            val began = now()
+            c.look(SHOT_EDGE) ?: return Result(Part.Look, Verdict.Bad, now() - began, Trouble.NoAccess)
+            times += now() - began
+        }
+        val usual = times.drop(1).sorted().let { it[it.size / 2] }
+        val slow = usual > SLOW_LOOK_MS
+        return Result(Part.Look, if (slow) Verdict.Slow else Verdict.Good, usual, if (slow) Trouble.SlowLook else Trouble.None, "${times.joinToString("/")} ms")
+    }
+
+    private suspend fun read(): Result {
+        val c = control() ?: return Result(Part.Read, Verdict.Bad, 0, Trouble.NoAccess)
+        val (width, height) = c.size() ?: return Result(Part.Read, Verdict.Bad, 0, Trouble.NoAccess)
+        val picture = c.look(SHOT_EDGE) ?: return Result(Part.Read, Verdict.Bad, 0, Trouble.NoAccess)
+        val shown = ScreenView(c.front() ?: ScreenApp("", ""), width, height, keyboard = false, nodes = emptyList())
+        val began = now()
+        val words = c.written(shown, picture).nodes.size
+        val ms = now() - began
+        return Result(Part.Read, if (words == 0) Verdict.Bad else if (ms > SLOW_READ_MS) Verdict.Slow else Verdict.Good, ms, if (words == 0) Trouble.Unread else Trouble.None, "$words words")
+    }
+
     private suspend fun taps(board: Board): Result {
         val c = control() ?: return Result(Part.Taps, Verdict.Bad, 0, Trouble.NoAccess)
         val (width, height) = c.size() ?: return Result(Part.Taps, Verdict.Bad, 0, Trouble.NoAccess)
@@ -188,6 +216,9 @@ internal class SelfTest(
         private const val TRIES = 3
         private const val SLOW_STEP_MS = 2_000L
         private const val SLOW_AIM_MS = 6_000L
+        private const val LOOKS = 6
+        private const val SLOW_LOOK_MS = 150L
+        private const val SLOW_READ_MS = 1_000L
         private const val SLOW_TAP_MS = 900L
         private const val SLOW_LIVE_MS = 4_000L
         private const val LIMITED_MS = 60_000L

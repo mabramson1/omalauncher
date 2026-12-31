@@ -7,6 +7,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.apps.AppHit
 import dev.omalauncher.page.LiveApps
+import dev.omalauncher.page.Mirror
 import dev.omalauncher.linux.launcherBinds
 import dev.omalauncher.ui.WaylandKeys
 import android.app.ActivityManager
@@ -16,6 +17,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.app.PendingIntent
 import android.media.AudioAttributes
+import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import android.view.KeyEvent
@@ -314,6 +316,10 @@ class Runtime(
     private var homeShows = false
 
     fun liveApps(): LiveApps? = live
+
+    private val mirror by lazy { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Mirror(scope) { live?.helper } else null }
+
+    internal fun mirrored(screen: Pair<Int, Int>): Bitmap? = if (live?.helper == null) null else mirror?.picture(screen)
 
     @MainThread
     fun makeLiveApps(): LiveApps? {

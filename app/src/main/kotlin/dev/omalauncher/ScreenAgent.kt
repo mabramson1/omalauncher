@@ -103,6 +103,8 @@ class ScreenAgent : AccessibilityService() {
                     host?.launch(app)
                 }
 
+                override fun mirrored(screen: Pair<Int, Int>) = host?.mirrored(screen)
+
                 override suspend fun flash(area: Rect) {
                     if (host?.voice?.orb(Orb.Flash) != true || area.isEmpty) return
                     withContext(Dispatchers.Main) {

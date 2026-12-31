@@ -25,6 +25,7 @@ import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
+import android.view.Display
 import android.view.Surface
 import androidx.annotation.RequiresApi
 import java.io.ByteArrayOutputStream
@@ -139,6 +140,16 @@ internal object Shell {
         val builder = VirtualDisplayConfig.Builder(name, width, height, dpi).setFlags(flags).setRequestedRefreshRate(rate)
         if (surface != null) builder.setSurface(surface)
         return displays.createVirtualDisplay(builder.build())
+    }
+
+    fun mirror(
+        name: String,
+        surface: Surface,
+        width: Int,
+        height: Int,
+    ): VirtualDisplay {
+        val int = Int::class.java
+        return DisplayManager::class.java.getMethod("createVirtualDisplay", String::class.java, int, int, int, Surface::class.java).invoke(null, name, width, height, Display.DEFAULT_DISPLAY, surface) as VirtualDisplay
     }
 
     fun <T> onMain(work: () -> T): T = FutureTask(work).also { Handler(Looper.getMainLooper()).post(it) }.get(MAIN_MS, TimeUnit.MILLISECONDS)

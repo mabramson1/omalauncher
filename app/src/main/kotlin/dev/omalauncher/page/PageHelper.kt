@@ -169,7 +169,10 @@ private class PageScreens(
         screens.remove(place)?.close()
     }
 
-    fun closeAll() = screens.keys.toList().forEach(::close)
+    fun closeAll() {
+        unmirror()
+        screens.keys.toList().forEach(::close)
+    }
 
     override fun run(words: Array<String>): String = Shell.run(words.toList(), RUN_MS, noLonger = true).decodeToString()
 
@@ -194,6 +197,25 @@ private class PageScreens(
     override fun typing(place: Int): Boolean = screens[place]?.typing() ?: false
 
     override fun empty(place: Int): Boolean = screens[place]?.empty() ?: false
+
+    private var mirror: VirtualDisplay? = null
+
+    @Synchronized
+    override fun mirror(
+        surface: Surface,
+        width: Int,
+        height: Int,
+    ): Boolean {
+        mirror?.release()
+        mirror = runCatching { Shell.onMain { Shell.mirror("omalauncher-look", surface, width, height) } }.getOrNull()
+        return mirror != null
+    }
+
+    @Synchronized
+    override fun unmirror() {
+        mirror?.release()
+        mirror = null
+    }
 
     override fun end() {
         closeAll()

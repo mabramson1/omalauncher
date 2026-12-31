@@ -160,6 +160,8 @@ private fun name(part: SelfTest.Part) =
     when (part) {
         SelfTest.Part.Steps -> R.string.skydive_test_steps
         SelfTest.Part.Aim -> R.string.skydive_test_aim
+        SelfTest.Part.Look -> R.string.skydive_test_look
+        SelfTest.Part.Read -> R.string.skydive_test_read
         SelfTest.Part.Taps -> R.string.skydive_test_taps
         SelfTest.Part.Live -> R.string.skydive_test_live
         SelfTest.Part.Hearing -> R.string.skydive_test_hearing
@@ -179,5 +181,7 @@ private fun fix(r: SelfTest.Result): String? =
         SelfTest.Trouble.Missed -> stringResource(R.string.skydive_test_fix_missed)
         SelfTest.Trouble.NoEars -> stringResource(R.string.skydive_test_fix_no_ears)
         SelfTest.Trouble.Silence -> stringResource(R.string.skydive_test_fix_silence)
+        SelfTest.Trouble.SlowLook -> stringResource(R.string.skydive_test_fix_look)
+        SelfTest.Trouble.Unread -> stringResource(R.string.skydive_test_fix_unread)
         SelfTest.Trouble.Misheard -> stringResource(R.string.skydive_test_fix_misheard, r.detail)
     }
