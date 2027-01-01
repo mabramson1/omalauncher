@@ -40,9 +40,9 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -113,20 +113,32 @@ internal class SpeedCheck(
         out += frames("pages", home?.pages)
         out += frames("drawer", home?.drawer)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) out += starts()
-        step = R.string.speed_step_reading
-        out += withContext(Dispatchers.Default) { reading { ensureActive() } }
+        out += stage(R.string.speed_step_reading, "reading words off a picture") { reading { ensureActive() } }
         if (ParakeetModel.files.downloaded(context)) {
-            step = R.string.speed_step_hearing
-            out += withContext(Dispatchers.Default) { hearing { ensureActive() } }
+            out += stage(R.string.speed_step_hearing, "hearing") { hearing { ensureActive() } }
         }
         if (SupertonicModel.files.downloaded(context)) {
-            step = R.string.speed_step_speaking
-            out += withContext(Dispatchers.Default) { speaking { ensureActive() } }
+            out += stage(R.string.speed_step_speaking, "speaking") { speaking { ensureActive() } }
         }
         out += memory()
         out += "heat: $heat before, ${heat()} after"
         out += "background: ${limit(context).name.lowercase()}, bucket ${bucket(context)}, child process limit ${childLimit.read().name.lowercase()}"
         return out.joinToString("\n")
+    }
+
+    private suspend fun stage(
+        @StringRes named: Int,
+        what: String,
+        times: CoroutineScope.() -> String,
+    ): String {
+        step = named
+        val run = scope.async(Dispatchers.Default) { runCatching { times() } }
+        try {
+            val said = withTimeoutOrNull(STAGE_MS) { run.await() } ?: return "$what: took too long, nothing changed"
+            return said.getOrElse { "$what: failed, $it" }
+        } finally {
+            run.cancel()
+        }
     }
 
     private fun phone(): String {
@@ -290,6 +302,7 @@ internal class SpeedCheck(
         private const val BEFORE = "report-before"
         private const val HOME_MS = 40_000L
         private const val STARTS = 10
+        private const val STAGE_MS = 90_000L
         private const val ROUNDS = 3
         private const val LONG_MS = 3_000L
         private const val HEARD_RATE = 16_000
