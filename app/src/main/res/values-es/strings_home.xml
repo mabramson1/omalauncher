@@ -68,4 +68,9 @@
     <string name="home_news_seconds">seg</string>
     <string name="home_create_wallpaper">fondo de pantalla</string>
     <string name="home_removed">quitado: %1$s</string>
+    <string name="home_stack">apilar</string>
+    <string name="home_unstack">desapilar</string>
+    <string name="home_stack_with">apilar con</string>
+    <string name="home_stack_none">no hay otro widget en esta página para apilar</string>
+    <string name="home_stack_next">siguiente widget de la pila</string>
 </resources>

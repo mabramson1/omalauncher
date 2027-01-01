@@ -59,4 +59,9 @@
     <string name="home_news_seconds">s</string>
     <string name="home_create_wallpaper">tapeta</string>
     <string name="home_removed">odebráno: %1$s</string>
+    <string name="home_stack">naskládat</string>
+    <string name="home_unstack">rozložit</string>
+    <string name="home_stack_with">naskládat s widgetem</string>
+    <string name="home_stack_none">na této stránce není žádný další widget k naskládání</string>
+    <string name="home_stack_next">další widget ve stohu</string>
 </resources>

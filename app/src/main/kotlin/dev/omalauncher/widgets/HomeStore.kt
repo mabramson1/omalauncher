@@ -121,6 +121,7 @@ class HomeStore(
                             is WidgetItem -> WidgetTile(item.key, cell)
                             is Shortcut -> AppTile(fileKey(item.key), cell)
                             is Folder -> FolderTile(item.name, item.apps.map { fileKey(it.key) }, cell)
+                            is StackItem -> StackTile(item.members.map { it.key }, cell)
                         }
                     }
             if (tiles.isNotEmpty()) pages += TilePage(tiles)
@@ -151,10 +152,11 @@ class HomeStore(
                     is WidgetTile -> tile.file
                     is AppTile -> shortcutKey(tile.app)
                     is FolderTile -> tile.apps.firstNotNullOfOrNull(::shortcutKey)?.let { first -> shortcuts.items.firstOrNull { it.key == first }?.folder }
+                    is StackTile -> stackOf(tile)?.key
                 }
             val item = key?.let(onHome::get)
             return when {
-                item == null -> null.also { problems += "$where: ${(tile as? WidgetTile)?.file ?: (tile as? AppTile)?.app ?: "the folder"} isn't on home; the pages at the top put things on home" }
+                item == null -> null.also { problems += "$where: ${(tile as? WidgetTile)?.file ?: (tile as? AppTile)?.app ?: (tile as? StackTile)?.members?.joinToString(" + ") ?: "the folder"} isn't on home; the pages at the top put things on home" }
                 !placed.add(item.key) -> null.also { problems += "$where: ${item.key} is on this screen already; left out here" }
                 else -> item
             }
@@ -209,6 +211,7 @@ class HomeStore(
         val folders = ArrayList<FolderEntry>()
         val cells = HashMap<String, Cell?>()
         val known = shortcuts.items.associateBy { it.key }
+        val stacks = ArrayList<Pair<String, Int>>()
 
         fun widget(
             name: String,
@@ -223,6 +226,7 @@ class HomeStore(
                     problems += "$where: $name$MISSING"
                 }
                 spec.isFace != face -> problems += if (face) "$where: $name isn't a face; write it as a tile" else "$where: $name is a face; write it as a page, face = \"$name\""
+                engine.stacks.of(name) != null -> problems += "$where: $name is in a stack; write the stack as one tile, or unstack it on home"
                 !placed.add(name) -> problems += "$where: $name is on home already; left out here"
                 else -> {
                     widgets += spec to page
@@ -277,9 +281,23 @@ class HomeStore(
                                 key = folder
                                 size = 1 to 1
                             }
+                            is StackTile -> {
+                                val stack = stackOf(tile)
+                                if (stack == null) {
+                                    problems += "$at: no stack of ${tile.members.joinToString(" + ")} on home; widgets are stacked on home"
+                                    return@forEachIndexed
+                                }
+                                if (!placed.add(stack.key)) {
+                                    problems += "$at: that stack is on home already; left out here"
+                                    return@forEachIndexed
+                                }
+                                stacks += stack.key to page
+                                key = stack.key
+                                size = sizeOf(key, Screen.MAIN, specs, cols)
+                            }
                         }
                         if (key in cells) return@forEachIndexed
-                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile, taken, at, problems)
+                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile || tile is StackTile, taken, at, problems)
                     }
                 }
             }
@@ -289,6 +307,8 @@ class HomeStore(
         try {
             for ((spec, page) in widgets) if (layout.page(spec.file.name, Screen.MAIN) != page) engine.moveToPage(WidgetItem(spec), page, Screen.MAIN)
             shortcuts.replace(apps, folders)
+            val onHome = engine.itemsByPageOn(Screen.MAIN).values.flatten().associateBy { it.key }
+            for ((key, page) in stacks) onHome[key]?.takeIf { it.page != page }?.let { engine.moveToPage(it, page, Screen.MAIN) }
             for ((key, cell) in cells) if (cell == null) layout.clearCell(key, Screen.MAIN) else layout.set(key, cell, Screen.MAIN)
             makeRoom(Screen.MAIN, cells.keys)
             layout.save()
@@ -297,6 +317,8 @@ class HomeStore(
         }
         return gone
     }
+
+    private fun stackOf(tile: StackTile): StackEntry? = tile.members.firstNotNullOfOrNull(engine.stacks::of)
 
     private fun makeRoom(
         screen: Screen,

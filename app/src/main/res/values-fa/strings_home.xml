@@ -89,4 +89,9 @@
     <string name="home_news_seconds">ثانیه</string>
     <string name="home_create_wallpaper">پس‌زمینه</string>
     <string name="home_removed">برداشته شد: ⁨%1$s⁩</string>
+    <string name="home_stack">روی هم</string>
+    <string name="home_unstack">جدا کردن</string>
+    <string name="home_stack_with">روی هم با</string>
+    <string name="home_stack_none">ابزارک دیگری در این صفحه برای روی هم گذاشتن نیست</string>
+    <string name="home_stack_next">ابزارک بعدی در دسته</string>
 </resources>

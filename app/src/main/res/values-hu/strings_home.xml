@@ -55,4 +55,9 @@
     <string name="home_news_seconds">mp</string>
     <string name="home_create_wallpaper">háttérkép</string>
     <string name="home_removed">eltávolítva: %1$s</string>
+    <string name="home_stack">egymásra</string>
+    <string name="home_unstack">szétszedés</string>
+    <string name="home_stack_with">egymásra ezzel</string>
+    <string name="home_stack_none">ezen az oldalon nincs másik widget, amellyel egymásra tehető</string>
+    <string name="home_stack_next">a következő widget a kupacban</string>
 </resources>

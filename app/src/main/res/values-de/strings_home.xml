@@ -66,4 +66,9 @@
     <string name="home_news_seconds">sek</string>
     <string name="home_create_wallpaper">hintergrund</string>
     <string name="home_removed">entfernt: %1$s</string>
+    <string name="home_stack">stapeln</string>
+    <string name="home_unstack">entstapeln</string>
+    <string name="home_stack_with">stapeln mit</string>
+    <string name="home_stack_none">kein anderes widget auf dieser seite zum stapeln</string>
+    <string name="home_stack_next">nächstes widget im stapel</string>
 </resources>

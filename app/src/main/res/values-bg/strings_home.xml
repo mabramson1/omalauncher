@@ -55,4 +55,9 @@
     <string name="home_news_seconds">сек</string>
     <string name="home_create_wallpaper">тапет</string>
     <string name="home_removed">премахнато: %1$s</string>
+    <string name="home_stack">групиране</string>
+    <string name="home_unstack">разгрупиране</string>
+    <string name="home_stack_with">групиране с</string>
+    <string name="home_stack_none">на тази страница няма друг уиджет за групиране</string>
+    <string name="home_stack_next">следващ уиджет в групата</string>
 </resources>

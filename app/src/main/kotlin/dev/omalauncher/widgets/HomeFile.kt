@@ -21,6 +21,11 @@ data class FolderTile(
     override val cell: Cell? = null,
 ) : Tile
 
+data class StackTile(
+    val members: List<String>,
+    override val cell: Cell? = null,
+) : Tile
+
 sealed interface PageEntry
 
 data class FacePage(
@@ -56,7 +61,8 @@ object HomeFile {
         """
         |# Home's pages, left to right: a face, or tiles on a grid of `columns` columns (home.columns in
         |# ../style/style.toml sets the grid). Moving things on the phone rewrites this file, and home
-        |# follows edits to it. A tile is { widget = "file.owl" }, { app = "…" } or { folder = "name", apps = [...] },
+        |# follows edits to it. A tile is { widget = "file.owl" }, { app = "…" }, { folder = "name", apps = [...] }
+        |# or { stack = ["file.owl", ...] }, widgets stacked on home in one tile (here it only moves and resizes),
         |# at x, y (cells from the top left) and w, h wide and tall; without x and y it takes the first free spot.
         |# A widget file left out stays where it is, and a new one goes by its own page:, order: and size:;
         |# an app left out comes off home. An app is a package, "pkg/activity" (with "@profile" for a work
@@ -115,11 +121,12 @@ object HomeFile {
             is WidgetTile -> out["widget"] = tile.file
             is AppTile -> out["app"] = tile.app
             is FolderTile -> out["folder"] = tile.name.orEmpty()
+            is StackTile -> out["stack"] = tile.members
         }
         tile.cell?.let { c ->
             out["x"] = c.x.toDouble()
             out["y"] = c.y.toDouble()
-            if (tile is WidgetTile) {
+            if (tile is WidgetTile || tile is StackTile) {
                 out["w"] = c.w.toDouble()
                 out["h"] = c.h.toDouble()
             }
@@ -193,17 +200,25 @@ object HomeFile {
         problems: MutableList<String>,
     ): Tile? {
         if (t !is Map<*, *>) {
-            problems += "$where: write a tile as { widget = \"…\" }, { app = \"…\" } or { folder = \"…\", apps = [...] }"
+            problems += "$where: write a tile as { widget = \"…\" }, { app = \"…\" }, { folder = \"…\", apps = [...] } or { stack = [...] }"
             return null
         }
-        val kinds = listOf("widget", "app", "folder").filter { it in t }
+        val kinds = listOf("widget", "app", "folder", "stack").filter { it in t }
         if (kinds.size != 1) {
-            problems += "$where: a tile is one of widget, app or folder"
+            problems += "$where: a tile is one of widget, app, folder or stack"
             return null
         }
         val kind = kinds[0]
         val known = setOf(kind, "x", "y", "w", "h") + if (kind == "folder") setOf("apps") else emptySet()
         for (k in t.keys) if (k !in known) problems += "$where: $k isn't a $kind tile's"
+        if (kind == "stack") {
+            val members = (t[kind] as? List<*>)?.filterIsInstance<String>()?.filter { it.isNotBlank() }.orEmpty()
+            if (members.isEmpty()) {
+                problems += "$where: stack takes a list of its widgets in quotes"
+                return null
+            }
+            return StackTile(members, cell(t, true, where, problems))
+        }
         val name = t[kind] as? String
         if (name == null || (kind != "folder" && name.isBlank())) {
             problems += "$where: $kind takes a name in quotes"

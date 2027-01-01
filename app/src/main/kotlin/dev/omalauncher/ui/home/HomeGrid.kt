@@ -84,6 +84,8 @@ import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.frame
+import dev.omalauncher.widgets.StackItem
+import dev.omalauncher.widgets.Stacks
 
 @Immutable
 private class Grid(
@@ -190,6 +192,8 @@ internal data class GridPad(
 )
 
 internal fun IntRect.has(p: Offset) = p.x >= left && p.x < right && p.y >= top && p.y < bottom
+
+internal fun IntRect.middle() = IntRect(left + width / 3, top + height / 3, right - width / 3, bottom - height / 3)
 
 private data class Edges(
     val left: Boolean,
@@ -303,6 +307,7 @@ internal fun HomeGrid(
     onNoRoom: (HomeItem) -> Unit,
     onMove: (HomeItem, Int) -> Unit,
     onGroup: (Shortcut, HomeItem) -> Unit,
+    onStack: (HomeItem, HomeItem) -> Unit,
     onReorder: (Shortcut, String?) -> Unit,
     onRenameFolder: (Folder, String) -> Unit,
     modifier: Modifier = Modifier,
@@ -489,9 +494,10 @@ internal fun HomeGrid(
                             val others = placedOn(page, g).filter { it.first.key != item.key }
                             val under = others.lastOrNull { (o, r) -> g.rect(o, r).has(at) }
                             val groups = item is Shortcut && (under?.first is Shortcut || under?.first is Folder)
+                            val stacks = !inFolder && item !is StackItem && Stacks.stackable(item) && under != null && Stacks.stackable(under.first) && g.rect(under.first, under.second).middle().has(at)
                             val target = under?.takeIf { groups || (!inFolder && !item.isFace && !it.first.isFace) }
                             val onlyFaces = isFacePage(page) && !item.isFace
-                            arrange.grouping = groups
+                            arrange.grouping = groups || stacks
                             arrange.swapWith = target?.first?.key
                             arrange.preview =
                                 if (onlyFaces) {
@@ -511,7 +517,8 @@ internal fun HomeGrid(
                         val stayed = if (inFolder) sorting != null && aimSince == 0L && !reordered else arrange.backInPlace(from, cell)
                         arrange.drop()
                         when {
-                            target != null && grouping && moved -> onGroup(item as Shortcut, target)
+                            target != null && grouping && moved && item is Shortcut -> onGroup(item, target)
+                            target != null && grouping && moved -> onStack(item, target)
                             target != null ->
                                 layout.cell(target.key)?.let { other ->
                                     layout.set(target.key, cell)

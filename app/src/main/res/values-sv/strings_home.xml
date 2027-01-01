@@ -55,4 +55,9 @@
     <string name="home_news_seconds">sek</string>
     <string name="home_create_wallpaper">bakgrund</string>
     <string name="home_removed">borttaget: %1$s</string>
+    <string name="home_stack">stapla</string>
+    <string name="home_unstack">dela upp stapel</string>
+    <string name="home_stack_with">stapla med</string>
+    <string name="home_stack_none">det finns ingen annan widget att stapla med på den här sidan</string>
+    <string name="home_stack_next">nästa widget i stapeln</string>
 </resources>

@@ -21,6 +21,7 @@ tiles = [
   { widget = "50-memory.owl", x = 0, y = 0, w = 3, h = 4 },
   { app = "org.mozilla.firefox", x = 3, y = 0 },
   { folder = "Work", x = 4, y = 0, apps = ["com.slack", "linux:foot"] },
+  { stack = ["10-today.owl", "40-todo.owl"], x = 0, y = 4, w = 4, h = 2 },
   { widget = "20-fetch.owl" },   # no x and y: the first free spot, at its size:
 ]
 ```
@@ -39,6 +40,10 @@ tiles = [
   `"linux:<desktop id>"`, `"owl:<file>"` for an owl app, `"launcher:store"` for the app store, or `"shortcut:<id>"` for an app's shortcut pinned
   from its long-press menu (leave those as they are: only the launcher knows the id). Adding one pins it;
   removing it takes it off home (it stays installed).
+- `stack` is two or more widgets in one tile, which shows one at a time. Widgets
+  are stacked and unstacked on the phone: drop one on the middle of another, or
+  use the bar a long press opens. Here a stack only moves and resizes, as
+  one tile, and its widgets aren't tiles of their own.
 - A widget file left out of the file stays where it is, or moves to the first
   free spot when a tile in the file takes its place, and a new file goes by its
   `page:`, `order:` and `size:`. To take a widget off home, move its file to

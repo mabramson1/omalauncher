@@ -17,6 +17,7 @@ class HomeFileTest {
                         AppTile("org.mozilla.firefox", Cell(3, 0, 1, 1)),
                         FolderTile("Work", listOf("com.slack", "linux:foot"), Cell(4, 0, 1, 1)),
                         FolderTile(null, listOf("a", "b"), Cell(5, 0, 1, 1)),
+                        StackTile(listOf("10-today.owl", "40-todo.owl"), Cell(2, 4, 4, 2)),
                     ),
                 ),
                 TilePage(listOf(WidgetTile("60-owl.owl", Cell(0, 0, 6, 3)))),
@@ -35,6 +36,7 @@ class HomeFileTest {
             is WidgetTile -> t
             is AppTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
             is FolderTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
+            is StackTile -> t
         }
 
     @Test fun keepsKeysItDoesntKnow() {
@@ -89,6 +91,14 @@ class HomeFileTest {
         val decoded = HomeFile.decode(Toml.parse("[[page]]\ntiles = [ { widget = \"a.owl\" }, { app = \"b\", x = 2, y = 1 } ]\n"), 6)
         assertEquals(emptyList<String>(), decoded.problems)
         assertEquals(TilePage(listOf(WidgetTile("a.owl", null), AppTile("b", Cell(2, 1, 0, 0)))), decoded.layout.pages.single())
+    }
+
+    @Test fun aStackListsItsWidgets() {
+        val decoded = HomeFile.decode(Toml.parse("[[page]]\ntiles = [ { stack = [\"a.owl\", \"b.owl\"], x = 0, y = 0, w = 4, h = 2 }, { stack = [] }, { stack = [\"c.owl\"], apps = [] } ]\n"), 6)
+        assertEquals(TilePage(listOf(StackTile(listOf("a.owl", "b.owl"), Cell(0, 0, 4, 2)), StackTile(listOf("c.owl")))), decoded.layout.pages.single())
+        val problems = decoded.problems.joinToString("\n")
+        assertTrue(problems, "tile 2: stack takes a list" in problems)
+        assertTrue(problems, "tile 3: apps isn't a stack tile's" in problems)
     }
 
     @Test fun saysWhatItCouldntRead() {

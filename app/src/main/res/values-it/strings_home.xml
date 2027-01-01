@@ -67,4 +67,9 @@
     <string name="home_news_seconds">sec</string>
     <string name="home_create_wallpaper">sfondo</string>
     <string name="home_removed">rimosso: %1$s</string>
+    <string name="home_stack">impila</string>
+    <string name="home_unstack">separa</string>
+    <string name="home_stack_with">impila con</string>
+    <string name="home_stack_none">nessun altro widget in questa pagina con cui impilare</string>
+    <string name="home_stack_next">widget successivo nella pila</string>
 </resources>

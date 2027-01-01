@@ -24,6 +24,7 @@ import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.widgets.Folder
 import dev.omalauncher.widgets.Shortcut
+import dev.omalauncher.widgets.StackItem
 import dev.omalauncher.widgets.WidgetItem
 import kotlinx.coroutines.delay
 
@@ -47,6 +48,7 @@ internal fun RemovedBar(
             is WidgetItem -> item.spec.name
             is Shortcut -> runtime.looks.label(item)
             is Folder -> item.name ?: stringResource(R.string.home_folder)
+            is StackItem -> stackLabel(item)
         }
     Row(modifier.widthIn(max = ReadingWidth).padding(PanelGap), verticalAlignment = Alignment.CenterVertically) {
         EditBar {
@@ -59,7 +61,7 @@ internal fun RemovedBar(
             )
             EditAction(stringResource(R.string.editor_key_undo), Palette.accent) {
                 engine.undoRemoval()
-                state.onRemovalUndone(removed.item.page)
+                state.onRemovalUndone(removed.page)
             }
         }
     }

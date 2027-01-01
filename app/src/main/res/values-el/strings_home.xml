@@ -55,4 +55,9 @@
     <string name="home_news_seconds">δευτ.</string>
     <string name="home_create_wallpaper">ταπετσαρία</string>
     <string name="home_removed">καταργήθηκε: %1$s</string>
+    <string name="home_stack">στοίβαξη</string>
+    <string name="home_unstack">αποστοίβαξη</string>
+    <string name="home_stack_with">στοίβαξη με</string>
+    <string name="home_stack_none">δεν υπάρχει άλλο widget σε αυτή τη σελίδα για στοίβαξη</string>
+    <string name="home_stack_next">επόμενο widget στη στοίβα</string>
 </resources>

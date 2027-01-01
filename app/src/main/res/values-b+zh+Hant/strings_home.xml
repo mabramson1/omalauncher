@@ -63,4 +63,9 @@
     <string name="home_news_seconds">秒</string>
     <string name="home_create_wallpaper">桌布</string>
     <string name="home_removed">已移除：%1$s</string>
+    <string name="home_stack">堆疊</string>
+    <string name="home_unstack">取消堆疊</string>
+    <string name="home_stack_with">堆疊對象</string>
+    <string name="home_stack_none">這個頁面上沒有其他可堆疊的小工具</string>
+    <string name="home_stack_next">堆疊中的下一個小工具</string>
 </resources>

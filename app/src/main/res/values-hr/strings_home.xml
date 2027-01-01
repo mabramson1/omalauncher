@@ -57,4 +57,9 @@
     <string name="home_news_seconds">s</string>
     <string name="home_create_wallpaper">pozadina</string>
     <string name="home_removed">uklonjeno: %1$s</string>
+    <string name="home_stack">složi</string>
+    <string name="home_unstack">razdvoji</string>
+    <string name="home_stack_with">složi s widgetom</string>
+    <string name="home_stack_none">na ovoj stranici nema drugog widgeta za slaganje</string>
+    <string name="home_stack_next">sljedeći widget u hrpi</string>
 </resources>

@@ -89,4 +89,14 @@
     <string name="home_create_wallpaper">wallpaper</string>
     <!-- Shown with \"undo\" after taking something off the home screen; %1$s is the name of an app, folder or widget. -->
     <string name="home_removed">removed: %1$s</string>
+    <!-- On a widget\'s bar after a long press: puts it in one tile with another widget. -->
+    <string name="home_stack">stack</string>
+    <!-- Takes the shown widget and the rest of its stack apart again. -->
+    <string name="home_unstack">unstack</string>
+    <!-- Title over a list of the other widgets on the page. -->
+    <string name="home_stack_with">stack with</string>
+    <!-- Under home_stack_with when there is nothing to list. -->
+    <string name="home_stack_none">no other widget on this page to stack with</string>
+    <!-- Screen readers say it for the dots at a stack\'s edge. -->
+    <string name="home_stack_next">next widget in the stack</string>
 </resources>

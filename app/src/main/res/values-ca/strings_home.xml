@@ -57,4 +57,9 @@
     <string name="home_news_seconds">s</string>
     <string name="home_create_wallpaper">fons de pantalla</string>
     <string name="home_removed">s\'ha tret: %1$s</string>
+    <string name="home_stack">apila</string>
+    <string name="home_unstack">desapila</string>
+    <string name="home_stack_with">apila amb</string>
+    <string name="home_stack_none">no hi ha cap altre widget en aquesta pàgina per apilar</string>
+    <string name="home_stack_next">widget següent de la pila</string>
 </resources>

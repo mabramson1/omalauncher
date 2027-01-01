@@ -70,6 +70,7 @@ import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.activateKeys
 import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.keyStepped
+import dev.omalauncher.widgets.StackItem
 
 @Composable
 internal fun PagesScreen(
@@ -221,8 +222,8 @@ private val RowGap = 8.dp
 
 @Composable
 private fun pageContents(items: List<HomeItem>): String {
-    val widgets = items.filterIsInstance<WidgetItem>().map { it.spec.name }
-    val apps = items.sumOf { if (it is Folder) it.apps.size else if (it is WidgetItem) 0 else 1 }
+    val widgets = items.flatMap { if (it is StackItem) it.members else listOf(it) }.filterIsInstance<WidgetItem>().map { it.spec.name }
+    val apps = items.sumOf { if (it is Folder) it.apps.size else if (it is WidgetItem || it is StackItem) 0 else 1 }
     val appCount = if (apps > 0) pluralStringResource(R.plurals.pages_apps, apps, apps) else null
     return (widgets + listOfNotNull(appCount)).joinToString(", ").ifEmpty { stringResource(R.string.pages_empty) }
 }

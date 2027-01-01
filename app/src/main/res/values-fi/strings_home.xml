@@ -66,4 +66,9 @@
     <string name="home_news_seconds">s</string>
     <string name="home_create_wallpaper">taustakuva</string>
     <string name="home_removed">poistettu: %1$s</string>
+    <string name="home_stack">pinoa</string>
+    <string name="home_unstack">pura pino</string>
+    <string name="home_stack_with">pinoa widgetin kanssa</string>
+    <string name="home_stack_none">tällä sivulla ei ole toista widgetiä pinottavaksi</string>
+    <string name="home_stack_next">pinon seuraava widget</string>
 </resources>

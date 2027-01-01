@@ -59,4 +59,9 @@
     <string name="home_news_seconds">sek</string>
     <string name="home_create_wallpaper">ozadje</string>
     <string name="home_removed">odstranjeno: %1$s</string>
+    <string name="home_stack">naloži</string>
+    <string name="home_unstack">razdruži</string>
+    <string name="home_stack_with">naloži s pripomočkom</string>
+    <string name="home_stack_none">na tej strani ni drugega pripomočka za nalaganje</string>
+    <string name="home_stack_next">naslednji pripomoček v skladu</string>
 </resources>

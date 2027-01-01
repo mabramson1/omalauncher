@@ -93,4 +93,9 @@
     <string name="home_news_seconds">sek.</string>
     <string name="home_create_wallpaper">tapeta</string>
     <string name="home_removed">usunięto: %1$s</string>
+    <string name="home_stack">ułóż w stos</string>
+    <string name="home_unstack">rozłóż stos</string>
+    <string name="home_stack_with">ułóż w stos z</string>
+    <string name="home_stack_none">na tej stronie nie ma innego widżetu do ułożenia w stos</string>
+    <string name="home_stack_next">następny widżet w stosie</string>
 </resources>

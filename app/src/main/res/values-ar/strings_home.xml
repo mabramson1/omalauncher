@@ -97,4 +97,9 @@
     <string name="home_news_seconds">ثوان</string>
     <string name="home_create_wallpaper">خلفية</string>
     <string name="home_removed">أُزيل: ⁨%1$s⁩</string>
+    <string name="home_stack">تكديس</string>
+    <string name="home_unstack">فك التكديس</string>
+    <string name="home_stack_with">تكديس مع</string>
+    <string name="home_stack_none">لا توجد أداة أخرى في هذه الصفحة للتكديس معها</string>
+    <string name="home_stack_next">الأداة التالية في المكدس</string>
 </resources>

@@ -53,4 +53,9 @@
     <string name="home_news_seconds">วินาที</string>
     <string name="home_create_wallpaper">วอลเปเปอร์</string>
     <string name="home_removed">นำออกแล้ว: %1$s</string>
+    <string name="home_stack">ซ้อน</string>
+    <string name="home_unstack">เลิกซ้อน</string>
+    <string name="home_stack_with">ซ้อนกับ</string>
+    <string name="home_stack_none">ไม่มีวิดเจ็ตอื่นในหน้านี้ให้ซ้อนด้วย</string>
+    <string name="home_stack_next">วิดเจ็ตถัดไปในกองซ้อน</string>
 </resources>

@@ -65,4 +65,9 @@
     <string name="home_news_seconds">sn</string>
     <string name="home_create_wallpaper">duvar kâğıdı</string>
     <string name="home_removed">kaldırıldı: %1$s</string>
+    <string name="home_stack">yığ</string>
+    <string name="home_unstack">yığını aç</string>
+    <string name="home_stack_with">şununla yığ</string>
+    <string name="home_stack_none">bu sayfada yığılacak başka widget yok</string>
+    <string name="home_stack_next">yığındaki sonraki widget</string>
 </resources>

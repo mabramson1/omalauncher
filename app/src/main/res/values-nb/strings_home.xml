@@ -55,4 +55,9 @@
     <string name="home_news_seconds">sek</string>
     <string name="home_create_wallpaper">bakgrunn</string>
     <string name="home_removed">fjernet: %1$s</string>
+    <string name="home_stack">stable</string>
+    <string name="home_unstack">løs opp stabel</string>
+    <string name="home_stack_with">stable med</string>
+    <string name="home_stack_none">det er ingen annen widget å stable med på denne siden</string>
+    <string name="home_stack_next">neste widget i stabelen</string>
 </resources>

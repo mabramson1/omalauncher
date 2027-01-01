@@ -84,6 +84,7 @@ object BackupContents {
                 ),
             "shortcuts" to Prefs(BackupPart.Home, types = mapOf("items" to String::class, "folders" to String::class)),
             "widget_grid" to Prefs(BackupPart.Home, leftOutPrefix = "portrait_rows_", types = mapOf("layout" to String::class)),
+            "stacks" to Prefs(BackupPart.Home, types = mapOf("items" to String::class)),
             "themes" to
                 Prefs(
                     BackupPart.Style,

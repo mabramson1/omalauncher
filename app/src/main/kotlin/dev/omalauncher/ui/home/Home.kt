@@ -119,6 +119,8 @@ import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.SettingsPage
 import dev.omalauncher.ui.keyActivated
 import dev.omalauncher.apps.shortcutMenu
+import dev.omalauncher.widgets.StackItem
+import dev.omalauncher.widgets.Stacks
 
 @Composable
 fun HomeScreen(
@@ -248,7 +250,7 @@ fun HomeScreen(
     val statusBarAway by remember(shown) { derivedStateOf { shown.value.all { faceOn(it)?.let { f -> engine.instance(f.spec) }?.showsStatusBar() == false } } }
     LaunchedEffect(engine, shown) {
         snapshotFlow {
-            val showing = shown.value.flatMap(engine::itemsOn).filterIsInstance<WidgetItem>().mapNotNullTo(HashSet()) { engine.instance(it.spec) }
+            val showing = shown.value.flatMap(engine::itemsOn).map { (it as? StackItem)?.top ?: it }.filterIsInstance<WidgetItem>().mapNotNullTo(HashSet()) { engine.instance(it.spec) }
             showing to showing.filterTo(HashSet()) { it.holdsHome() }
         }.collect { (showing, holding) -> terminals.holdWidgets(showing, holding) }
     }
@@ -306,6 +308,15 @@ fun HomeScreen(
     fun remove(item: HomeItem) {
         state.editing = null
         engine.removeFromHome(item)
+    }
+
+    var stacking by remember { mutableStateOf<HomeItem?>(null) }
+    stacking?.let { from ->
+        StackChooser(runtime, from, onDismiss = { stacking = null }) { onto ->
+            stacking = null
+            state.editing = null
+            engine.stack(onto, from)
+        }
     }
 
     fun edit(spec: WidgetSpec) {
@@ -459,7 +470,8 @@ fun HomeScreen(
                         Spacer(Modifier.height(6.dp))
                     }
                     EditBar {
-                        val spec = if (item is WidgetItem) item.spec else (item as? Shortcut)?.owl?.let(engine.specs::app)
+                        val subject = (item as? StackItem)?.top ?: item
+                        val spec = if (subject is WidgetItem) subject.spec else (subject as? Shortcut)?.owl?.let(engine.specs::app)
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
                         if (spec != null && recognizer.value && runtime.voice.voiceAgents.isNotEmpty()) VoiceEditAction { editByVoice(spec) }
                         if (spec != null && !engine.isAgentWidget(spec)) {
@@ -467,6 +479,14 @@ fun HomeScreen(
                                 state.editing = null
                                 state.sharing = spec
                             }
+                        }
+                        if (item is StackItem) {
+                            EditAction(stringResource(R.string.home_unstack)) {
+                                state.editing = null
+                                engine.stacks.unstack(item.key)
+                            }
+                        } else if (Stacks.stackable(item)) {
+                            EditAction(stringResource(R.string.home_stack)) { stacking = item }
                         }
                         EditAction(stringResource(R.string.home_remove), Palette.red) { remove(item) }
                     }
@@ -524,6 +544,7 @@ fun HomeScreen(
                 showPage = page
             },
             onGroup = { app, target -> engine.shortcuts.group(app, target) },
+            onStack = { item, target -> engine.stack(target, item) },
             onReorder = { app, before -> engine.shortcuts.moveBefore(app.key, before) },
             onRenameFolder = { folder, name -> engine.shortcuts.rename(folder.key, name) },
         )
@@ -659,6 +680,7 @@ private fun HomeTile(
     arrange: Arrange,
     turned: Boolean,
     linuxState: LinuxPhase,
+    cellKey: String = item.key,
 ) {
     val engine = runtime.widgets
     val terminals = runtime.terminals
@@ -671,6 +693,7 @@ private fun HomeTile(
                 runtime.open(item)
             }
             is Folder -> { -> arrange.folder = item.key }
+            is StackItem -> { -> }
         }
     var keyed by remember(item.key) { mutableStateOf(false) }
     val dot by remember(item, runtime) {
@@ -678,13 +701,13 @@ private fun HomeTile(
             when (item) {
                 is Shortcut -> runtime.looks.hasDot(item)
                 is Folder -> item.apps.any(runtime.looks::hasDot)
-                is WidgetItem -> false
+                is WidgetItem, is StackItem -> false
             }
         }
     }
     val inside = remember(item.key) { FocusRequester() }
-    val keyOpen: () -> Unit = if (item is WidgetItem && item.spec.program?.onTap == null) { { inside.requestFocus() } } else open
-    val tile = placed.passesKeys(state.homeEntry).keyActivated(keyOpen, { state.editing = item.key }, inside) { keyed = it.hasFocus }
+    val keyOpen: () -> Unit = if (item is StackItem || item is WidgetItem && item.spec.program?.onTap == null) { { inside.requestFocus() } } else open
+    val tile = placed.passesKeys(state.homeEntry).keyActivated(keyOpen, { state.editing = cellKey }, inside) { keyed = it.hasFocus }
     val highlighted = selected || keyed
     when (item) {
         is WidgetItem -> {
@@ -693,7 +716,7 @@ private fun HomeTile(
             WidgetTile(
                 spec = item.spec,
                 instance = engine.instance(item.spec),
-                cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(item.key)?.let { it.w to it.h })?.let { (w, h) -> if (turned) h to w else w to h },
+                cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(cellKey)?.let { it.w to it.h })?.let { (w, h) -> if (turned) h to w else w to h },
                 focused = if (typing && item.isFace) selected else highlighted || typing,
                 keyboard = if (typing && item.isFace) terminals.cut else 0f,
                 modifier =
@@ -737,6 +760,10 @@ private fun HomeTile(
                 onTap = open,
                 dot = dot,
             )
+        is StackItem ->
+            StackTile(item, tile, onShow = { engine.stacks.show(item.key, it) }) { member, fill ->
+                HomeTile(member, fill, selected, runtime, state, arrange, turned, linuxState, cellKey = item.key)
+            }
     }
 }
 

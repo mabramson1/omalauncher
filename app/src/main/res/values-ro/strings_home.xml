@@ -57,4 +57,9 @@
     <string name="home_news_seconds">sec</string>
     <string name="home_create_wallpaper">imagine de fundal</string>
     <string name="home_removed">eliminat: %1$s</string>
+    <string name="home_stack">suprapune</string>
+    <string name="home_unstack">separă</string>
+    <string name="home_stack_with">suprapune cu</string>
+    <string name="home_stack_none">nu există alt widget pe această pagină cu care să se suprapună</string>
+    <string name="home_stack_next">următorul widget din teanc</string>
 </resources>
