@@ -222,6 +222,7 @@ dependencies {
     implementation(project(":owl"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigationevent)
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)

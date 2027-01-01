@@ -51,6 +51,7 @@ internal fun PerformanceScreen(
     val style = runtime.style
     OverlayPanel(stringResource(R.string.performance_title), onDismiss, actions = { PageReset(style, PageSettings.performance) }, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current).padding(horizontal = 4.dp)) {
+            CompiledCard(runtime.compiler)
             val preset = Preset.of(style.style)
             Heading(R.string.performance_preset)
             Segments(Preset.entries.map { stringResource(it.label) }, preset?.ordinal ?: -1) { i -> style.update { Preset.entries[i].on(it) } }
@@ -97,6 +98,8 @@ internal fun PerformanceScreen(
             ChoiceOption(R.string.performance_on_battery, listOf(R.string.performance_on_battery_full to "full", R.string.performance_on_battery_less to "less"), Style.ON_BATTERY, style)
             About(R.string.performance_on_battery_hint)
             BackgroundRow()
+
+            CompileUpdates(runtime.compiler, style)
 
             Heading(R.string.performance_check_title)
             SpeedRows(runtime)

@@ -27,4 +27,6 @@ interface IPageHelper {
     boolean mirror(in Surface surface, int width, int height);
 
     oneway void unmirror();
+
+    String runFor(in String[] words, long ms);
 }

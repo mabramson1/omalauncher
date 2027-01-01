@@ -46,14 +46,21 @@ internal suspend fun LauncherState.swipesForSpeed(window: Window): SpeedCheck.Ho
 }
 
 private suspend fun Window.framesOf(work: suspend () -> Unit): FrameTally.Sum? {
-    val tally = FrameTally()
     val thread = HandlerThread("speed").apply { start() }
     @Suppress("DEPRECATION")
     val frame = (1e9 / windowManager.defaultDisplay.refreshRate).roundToLong()
+    val tally = FrameTally(frame)
     val listener =
         Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
-            val due = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) metrics.getMetric(FrameMetrics.DEADLINE) else frame
-            tally.add(metrics.getMetric(FrameMetrics.TOTAL_DURATION), due)
+            fun of(vararg parts: Int) = parts.sumOf(metrics::getMetric)
+            tally.add(
+                took = of(FrameMetrics.TOTAL_DURATION),
+                due = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) of(FrameMetrics.DEADLINE) else frame,
+                vsync = of(FrameMetrics.INTENDED_VSYNC_TIMESTAMP),
+                main = of(FrameMetrics.INPUT_HANDLING_DURATION, FrameMetrics.ANIMATION_DURATION, FrameMetrics.LAYOUT_MEASURE_DURATION, FrameMetrics.DRAW_DURATION),
+                render = of(FrameMetrics.SYNC_DURATION, FrameMetrics.COMMAND_ISSUE_DURATION, FrameMetrics.SWAP_BUFFERS_DURATION),
+                gpu = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) of(FrameMetrics.GPU_DURATION) else 0,
+            )
         }
     addOnFrameMetricsAvailableListener(listener, Handler(thread.looper))
     try {

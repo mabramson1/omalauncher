@@ -8,6 +8,7 @@ androidsvg = "1.4"
 commons-compress = "1.28.0"
 zxing = "3.6.0"
 play-app-update = "2.1.0"
+androidx-profileinstaller = "1.4.0"
 androidx-fragment = "1.9.2"
 junit = "4.13.2"
 org-json = "20261213"
@@ -22,6 +23,7 @@ junit = { module = "junit:junit", version.ref = "junit" }
 org-json = { module = "org.json:json", version.ref = "org-json" }
 androidsvg = { module = "com.caverock:androidsvg-aar", version.ref = "androidsvg" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidx-fragment" }
 play-app-update = { module = "com.google.android.play:app-update", version.ref = "play-app-update" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }

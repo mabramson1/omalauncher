@@ -178,8 +178,11 @@ a device with a release build before changing one.
   `isDebuggable = false` on a rooted emulator: cold starts, home's pages, the
   drawer, the prompt bar and live app boxes, then `profman
   --dump-classes-and-methods` on `/data/misc/profiles/cur/0/<package>/primary.prof`.
-  Record it again when home changes a lot. `LiveApps.compilesOnce` has Android
-  compile a new version right away where the background helper runs.
+  Record it again when home changes a lot. Android compiles an app
+  installed from a file only once the phone lies idle on the charger, and a
+  launcher hardly ever restarts to use the result. `speed/Compiler.kt` does it
+  right away: through the background helper, or by installing the app again in
+  a session that has the profile next to it as `base.dm`.
 - **How many threads** the speech, voice and reading models use
   (`speed/Tuned.kt`) is 4 until the speed check in settings › performance
   (`speed/SpeedCheck.kt`) has timed them on the phone.

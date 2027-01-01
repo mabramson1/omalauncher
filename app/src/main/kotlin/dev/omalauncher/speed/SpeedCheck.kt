@@ -55,6 +55,7 @@ internal class SpeedCheck(
     private val scope: CoroutineScope,
     private val readingFile: (String) -> ByteArray,
     private val childLimit: ChildLimit,
+    private val compiler: Compiler,
     private val backToSettings: () -> Unit,
 ) {
     class HomeFrames(
@@ -106,6 +107,8 @@ internal class SpeedCheck(
         val heat = heat()
         out += "Omalauncher ${BuildConfig.VERSION_NAME} speed check, ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))}"
         out += phone()
+        compiler.look()
+        out += "code: " + if (compiler.state == Compiled.Running) "compiled" else "not compiled, so frames come slower than they will"
         out += settings()
         step = R.string.speed_step_home
         val home = home()
@@ -157,7 +160,7 @@ internal class SpeedCheck(
     private fun frames(
         what: String,
         sum: FrameTally.Sum?,
-    ) = if (sum == null) "$what: not measured" else "$what: ${sum.frames} frames, half under ${ms(sum.half)}, 95% under ${ms(sum.most)}, ${ms(sum.late, "%")} late"
+    ) = if (sum == null) "$what: not measured" else "$what: ${sum.frames} frames, half under ${ms(sum.half)}, 95% under ${ms(sum.most)}, ${ms(sum.late, "%")} late, ${sum.skipped} skipped; of a usual one ${ms(sum.main)} app, ${ms(sum.render)} drawing, ${ms(sum.gpu)} graphics chip"
 
     private fun ms(
         value: Double,

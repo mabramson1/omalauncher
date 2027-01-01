@@ -1,5 +1,6 @@
 package dev.omalauncher
 
+import dev.omalauncher.speed.Compiler
 import dev.omalauncher.speed.SpeedCheck
 import dev.omalauncher.system.PowerSaver
 import dev.omalauncher.speed.Tuned
@@ -12,6 +13,7 @@ import dev.omalauncher.system.postNotification
 import dev.omalauncher.ui.home.WatchTile
 import dev.omalauncher.ui.home.homePageIn
 import dev.omalauncher.widgets.lang.LIVE_BACKGROUND
+import kotlin.system.exitProcess
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import dev.omalauncher.widgets.lang.OwlKind
@@ -342,7 +344,7 @@ class Runtime(
 
     @MainThread
     fun makeLiveApps(): LiveApps? {
-        if (live == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live = background?.let { LiveApps(context, scope, it.door, homeShows, busy = { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off }, liveLooks) { log -> skydive.addToLog(log) } }
+        if (live == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) live = background?.let { LiveApps(context, scope, it.door, homeShows, busy = { compiler.working || skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off }, liveLooks, compiler::helped) { log -> skydive.addToLog(log) } }
         return live
     }
 
@@ -421,7 +423,20 @@ class Runtime(
 
     val skydive: Skydive by skydiveHolder
 
-    internal val speed by lazy { SpeedCheck(context, scope, ::readingFile, childLimit, backToSettings = { openSettings(SettingsPage.Performance) }) }
+    internal val compiler by lazy {
+        Compiler(
+            context,
+            scope,
+            afterUpdates = { style.style[Style.COMPILE_UPDATES] },
+            idle = { (!skydiveHolder.isInitialized() || skydive.state == Skydive.State.Off) && (!voiceSession.isInitialized() || voice.phase == VoiceSession.Phase.Off && !voice.busy) },
+        ) {
+            withContext(Dispatchers.IO) { proot.killAll() }
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            exitProcess(0)
+        }
+    }
+
+    internal val speed by lazy { SpeedCheck(context, scope, ::readingFile, childLimit, compiler, backToSettings = { openSettings(SettingsPage.Performance) }) }
 
     internal val words by lazy { PictureReader(::readingFile, scope, threads = { Tuned.threads(context, HeavyWork.Reading) }, boost = { if (Tuned.boosts(context) && !PowerSaver.hot) Boost.of(context, it) else null }) }
 
@@ -933,6 +948,7 @@ class Runtime(
         scope.launch { themes.ensureReleaseRetrying() }
     }
 
+            if (launcherReady) scope.launch { compiler.afterUpdate() }
     private fun setService(on: Boolean) {
         // Android 12+ refuses a foreground service started from the background; the work then goes on without it.
         runCatching { LinuxService.set(context, on) }.onFailure { Log.w(TAG, "cannot start the service", it) }

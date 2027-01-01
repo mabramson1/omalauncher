@@ -45,6 +45,7 @@ class LiveApps internal constructor(
     atHome: Boolean,
     private val busy: () -> Boolean,
     internal val looks: LiveLooks,
+    private val helped: (IPageHelper?, note: (String) -> Unit) -> Unit,
     private val keepLog: (String) -> Unit,
 ) {
     enum class Keeps { Always, OnHome }
@@ -172,19 +173,9 @@ class LiveApps internal constructor(
                 ready = it != null
                 screens.forEach(LiveScreen::startsAgain)
                 note(if (it != null) "the helper is here" else "no helper")
-                it?.let(::compilesOnce)
+                helped(it, ::note)
                 if (it != null) resting = false else if (resting && this@LiveApps.atHome && wanted) connect(patient = false)
             }
-        }
-    }
-
-    private fun compilesOnce(h: IPageHelper) {
-        if (prefs.getInt(COMPILED, 0) == BuildConfig.VERSION_CODE) return
-        scope.launch {
-            delay(PROFILE_INSTALLER_MS)
-            val said = withContext(Dispatchers.IO) { runCatching { h.run(arrayOf("cmd", "package", "compile", "-m", "speed-profile", "-f", context.packageName)) }.getOrElse(Throwable::toString) }
-            note("compiled this version's startup: ${said.trim()}")
-            prefs.edit { putInt(COMPILED, BuildConfig.VERSION_CODE) }
         }
     }
 
@@ -327,8 +318,6 @@ class LiveApps internal constructor(
         private const val TAG = "live-page"
         private const val ON = "on"
         private const val KEEPS = "keeps"
-        private const val COMPILED = "compiled"
-        private const val PROFILE_INSTALLER_MS = 20_000L
         private const val AWAKE_LONGER_MS = 10_000L
         private const val SPARE_MS = 10_000L
         private const val COMES_BACK_MS = 3_000L

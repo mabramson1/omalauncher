@@ -71,6 +71,7 @@ internal object SettingsIndex {
                 Triple(SettingsPage.Performance, R.string.performance_auto, AUTO_PRESET),
                 Triple(SettingsPage.Performance, R.string.performance_auto_charging, AUTO_CHARGING),
                 Triple(SettingsPage.Performance, R.string.performance_auto_below, AUTO_BELOW),
+                Triple(SettingsPage.Performance, R.string.performance_compile_updates, COMPILE_UPDATES),
                 Triple(SettingsPage.LiveApps, R.string.live_apps_trim_top, BOX_TRIM_TOP),
                 Triple(SettingsPage.LiveApps, R.string.live_apps_trim_bottom, BOX_TRIM_BOTTOM),
                 Triple(SettingsPage.LiveApps, R.string.live_apps_tint, BOX_TINT),
@@ -108,6 +109,7 @@ internal object SettingsIndex {
         listOf(
             Triple(SettingsPage.Settings, R.string.settings_language, "app language english translation"),
             Triple(SettingsPage.Performance, R.string.performance_preset, "battery balanced max"),
+            Triple(SettingsPage.Performance, R.string.performance_compile_title, "compile stutter slow after update dexopt"),
             Triple(SettingsPage.Performance, R.string.performance_check_title, "speed test benchmark measure"),
             Triple(SettingsPage.Linux, R.string.child_limit_title, "phantom process killer 32 killed developer options"),
             Triple(SettingsPage.Routines, R.string.routines_schedule, "rule time day place charging bluetooth"),

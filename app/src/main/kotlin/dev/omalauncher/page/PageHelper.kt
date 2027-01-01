@@ -174,7 +174,12 @@ private class PageScreens(
         screens.keys.toList().forEach(::close)
     }
 
-    override fun run(words: Array<String>): String = Shell.run(words.toList(), RUN_MS, noLonger = true).decodeToString()
+    override fun run(words: Array<String>): String = runFor(words, RUN_MS)
+
+    override fun runFor(
+        words: Array<String>,
+        ms: Long,
+    ): String = Shell.run(words.toList(), ms, noLonger = true).decodeToString()
 
     override fun touch(
         place: Int,
