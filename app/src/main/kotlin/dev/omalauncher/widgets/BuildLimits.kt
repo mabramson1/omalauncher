@@ -85,7 +85,9 @@ internal class BuildLimits(
                 "`key enter` (tab, backspace, selectall, copy, paste and the like) presses a key. `wait <text>` waits until something with that " +
                 "text shows, rather than listing the screen again and again while an app loads. `back`, `home` and `recents` are " +
                 "Android's, `notifications` and `quick` pull down its notifications and quick settings (`back` closes them; it leaves an app too, so don't use it to put the keyboard away). " +
-                "Each command returns once the screen has settled, so don't sleep after one. The listing has a line per node, for grep. Use them for what the user asks done in an app that no command does, such as sending a message " +
+                "Each command returns once the screen has settled, so don't sleep after one. When you know the next steps, run them in one go: " +
+                "`omalauncher screen do 'tap Search' 'type \"pizza near me\"' 'key enter'` stops at the first that doesn't work and lists the screen after the last. " +
+                "The listing has a line per node, for grep. Use them for what the user asks done in an app that no command does, such as sending a message " +
                 "or changing a setting, not for what an `omalauncher` command or a widget already does. List the screen " +
                 "again after each step: ids last only until it changes. Acting in an app asks the user once for each app; " +
                 "when they say no (exit 3), stop and tell them, don't look for another way in; when they didn't answer, ask them before trying again. The user turns this on in " +

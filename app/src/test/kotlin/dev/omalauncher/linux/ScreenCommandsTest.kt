@@ -589,4 +589,33 @@ class ScreenCommandsTest {
         assertEquals("ok\n{\"path\":\"/root/s.png\",\"width\":1080,\"height\":2400}", run("shot", "/root/s.png"))
         assertEquals(setOf("/tmp/screen-1234.png", "/root/s.png"), saved.keys)
     }
+
+    @Test fun doRunsStepsInOneGoAndListsTheScreenAfter() {
+        val answer = run("do", "tap Send", "type \"on my way\"", "key enter")
+        assertTrue(answer, answer.startsWith("ok\n{") && answer.contains("\"nodes\""))
+        assertEquals(listOf("tap 0", "type on my way", "key Enter"), screen.done)
+    }
+
+    @Test fun doStopsAtTheFirstStepThatDoesntWork() {
+        val stopped = run("do", "tap Send", "tap Nothing", "type hi")
+        assertTrue(stopped, stopped.startsWith("error: step 2 of 3 (tap Nothing) didn't work"))
+        assertEquals(listOf("tap 0"), screen.done)
+        val odd = run("do", "tap Send", "scroll sideways", "type hi")
+        assertTrue(odd, odd.startsWith("usage: step 2 of 3 (scroll sideways)"))
+    }
+
+    @Test fun doTakesOnlyStepsAndRunsNoneWhenOneIsntRight() {
+        for (steps in listOf(listOf(), listOf("dump"), listOf("tap Send", "shot"), listOf("tap Send", "type 'unclosed"), listOf("tap Send", ""))) {
+            assertTrue("$steps", run("do", *steps.toTypedArray()).startsWith("usage: screen do"))
+        }
+        assertEquals(emptyList<String>(), screen.done)
+    }
+
+    @Test fun stepsSplitLikeAShell() {
+        assertEquals(listOf("type", "on my way"), splitStep("type \"on my way\""))
+        assertEquals(listOf("fill", "Search", "it's"), splitStep("fill Search \"it's\""))
+        assertEquals(listOf("tap", "text", "7"), splitStep("  tap   text 7 "))
+        assertEquals(listOf("fill", "Name", ""), splitStep("fill Name \"\""))
+        assertEquals(null, splitStep("type 'x"))
+    }
 }

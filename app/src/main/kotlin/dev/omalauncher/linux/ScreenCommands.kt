@@ -35,8 +35,9 @@ class ScreenCommands(
         if (!declared) return PhoneAnswer.Error(NOT_HERE)
         val c = control() ?: return PhoneAnswer.Denied(OFF)
         if (c.locked()) return PhoneAnswer.Error(LOCKED)
-        c.aside()
         val rest = args.drop(1)
+        if (word == "do") return inOneGo(c, rest)
+        c.aside()
         return when (word) {
             "dump" -> if (rest.isNotEmpty()) PhoneAnswer.Usage("screen dump: no arguments") else dump(c)
             "shot" -> shot(c, rest)
@@ -54,6 +55,26 @@ class ScreenCommands(
             "set" -> set(c, rest)
             else -> global(rest) { c.go(ScreenPlace.entries.first { it.word == word }) }
         }.also { if (word in ACTS && it is PhoneAnswer.Ok) c.settle() }
+    }
+
+    private suspend fun inOneGo(
+        c: ScreenControl,
+        rest: List<String>,
+    ): PhoneAnswer {
+        val steps = rest.map { step -> splitStep(step)?.takeIf { it.isNotEmpty() && it[0] !in NOT_IN_DO } ?: return PhoneAnswer.Usage(DO_USAGE) }
+        if (steps.isEmpty()) return PhoneAnswer.Usage(DO_USAGE)
+        for ((i, step) in steps.withIndex()) {
+            val answer = if (late) PhoneAnswer.Error(SLOW) else runAlone(step)
+            val why = "step ${i + 1} of ${steps.size} (${rest[i]}) didn't work, so nothing after it was done: ${answer.text.substringAfter(": ")}"
+            when (answer) {
+                is PhoneAnswer.Ok, is PhoneAnswer.OkJson -> {}
+                is PhoneAnswer.Error -> return PhoneAnswer.Error(why)
+                is PhoneAnswer.Usage -> return PhoneAnswer.Usage(why)
+                is PhoneAnswer.Denied -> return PhoneAnswer.Denied(why)
+            }
+        }
+        val shown = dump(c)
+        return if (shown is PhoneAnswer.Error) PhoneAnswer.Ok(Obj(mapOf("done" to Num(steps.size.toDouble()), "note" to Str(shown.text.substringAfter(": "))))) else shown
     }
 
     private suspend fun dump(c: ScreenControl): PhoneAnswer {
@@ -345,8 +366,10 @@ class ScreenCommands(
 
     companion object {
         private val PLACES = ScreenPlace.entries.map { it.word }
-        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES
-        private val ACTS = WORDS - setOf("dump", "shot", "wait")
+        val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + "do"
+        private val ACTS = WORDS - setOf("dump", "shot", "wait", "do")
+        private val NOT_IN_DO = setOf("dump", "shot", "do")
+        private const val DO_USAGE = "screen do '<step>' '<step>'…: screen commands without the word screen, each in quotes, such as do 'tap Search' 'type \"pizza near me\"' 'key enter'; runs them in order, stops at the first that doesn't work, and lists the screen after the last"
         private const val WAIT_S = 10
         private const val WAIT_MAX_S = 90
         private const val BUDGET_MS = 100_000L
@@ -379,6 +402,7 @@ class ScreenCommands(
         private const val STALE = "no such node on the screen any more, or it shows something else by now; run `omalauncher screen` again for fresh ids, or use the text on it if that keeps changing"
         private const val MOVED = "the screen changed while the user was asked; list it again and retry"
         private const val LATE = "the commands before it, or the user's answer, took too long, so nothing was done; try again"
+        private const val SLOW = "the steps before it took too long; go on from here with another do"
         private const val NOT_TYPED = "the field didn't take the text; one that holds a password already takes only fill"
         private const val NO_FIELD = "no text field has the focus; tap one first"
     }
@@ -387,3 +411,32 @@ class ScreenCommands(
 private val Enum<*>.word get() = name.lowercase()
 
 private fun String.whole(): Int? = toIntOrNull()?.takeIf { it >= 0 }
+
+internal fun splitStep(step: String): List<String>? {
+    val words = ArrayList<String>()
+    val word = StringBuilder()
+    var quote: Char? = null
+    var inWord = false
+    for (ch in step) {
+        when {
+            quote != null && ch == quote -> quote = null
+            quote != null -> word.append(ch)
+            ch == '"' || ch == '\'' -> {
+                quote = ch
+                inWord = true
+            }
+            ch.isWhitespace() -> {
+                if (inWord) words += word.toString()
+                word.clear()
+                inWord = false
+            }
+            else -> {
+                word.append(ch)
+                inWord = true
+            }
+        }
+    }
+    if (quote != null) return null
+    if (inWord) words += word.toString()
+    return words
+}

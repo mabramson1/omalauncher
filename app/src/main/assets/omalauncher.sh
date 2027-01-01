@@ -114,6 +114,12 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
        omalauncher screen wait <text> [seconds]
                                   until a node with that text shows (10 s
                                   unless given, at most 90): prints that node
+       omalauncher screen do '<step>' '<step>'...
+                                  several commands in one go, each in quotes
+                                  without the word screen ('tap Search'
+                                  'type "pizza near me"' 'key enter'); stops at
+                                  the first that doesn't work, and prints the
+                                  screen after the last, like omalauncher screen
        omalauncher screen back | home | recents
                                   Android's back, home and recent apps
        omalauncher screen notifications | quick
