@@ -172,6 +172,18 @@ a device with a release build before changing one.
   search spent up to 48 ms of a frame there on a Pixel 10. What it shows is
   filtered once, in `Shelf`, for the list and the tablet's detail pane.
 
+- **The startup profile** (`app/src/main/baselineProfiles/`) lists the methods
+  Android compiles ahead of time (`baseline-prof.txt`) and the ones R8 puts
+  first in the dex (`startup-prof.txt`). It comes from an unminified build with
+  `isDebuggable = false` on a rooted emulator: cold starts, home's pages, the
+  drawer, the prompt bar and live app boxes, then `profman
+  --dump-classes-and-methods` on `/data/misc/profiles/cur/0/<package>/primary.prof`.
+  Record it again when home changes a lot. `LiveApps.compilesOnce` has Android
+  compile a new version right away where the background helper runs.
+- **How many threads** the speech, voice and reading models use
+  (`speed/Tuned.kt`) is 4 until the speed check in settings › performance
+  (`speed/SpeedCheck.kt`) has timed them on the phone.
+
 ## Page curl
 
 `home.page-turn = "curl"` turns home's pages like sheets of paper; Android's
@@ -504,7 +516,9 @@ they cover, in `owl/src/test` or `app/src/test`.
   `StyleFile.ALL`, next to the others of its section: a setting missing there is
   reported as unknown. Then a getter in `LauncherStyle` (`theme/LauncherStyle.kt`) if the
   UI reads it, its row in `ui/settings/StyleScreen.kt`, that row's text in every
-  `strings_style.xml`, and a case in `StyleTest` for a new kind of value.
+  `strings_style.xml`, its line in `ui/settings/SettingsIndex.kt` so the search
+  finds it, its place in `PageSettings` (`ui/settings/PageReset.kt`) so the page's
+  reset covers it, and a case in `StyleTest` for a new kind of value.
   The default keeps existing installs as they are. Renaming a key or changing
   what a value means takes a step in `StyleFile.MIGRATIONS`.
 - **A stock widget** (`assets/widgets/*.owl`): these are `Seeded` files, so

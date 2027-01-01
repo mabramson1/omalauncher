@@ -16,7 +16,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.compose.runtime.snapshotFlow
+import dev.omalauncher.BuildConfig
 import dev.omalauncher.hidden.HiddenDoor
+import dev.omalauncher.speed.boxesAtOnce
+import dev.omalauncher.system.PowerSaver
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Style
 import kotlinx.coroutines.CoroutineScope
@@ -115,7 +118,7 @@ class LiveApps internal constructor(
 
     private val boxes =
         AwakeBoxes<LiveScreen>(
-            most = { LauncherStyle.style[Style.BOXES_LIVE] },
+            most = { boxesAtOnce(LauncherStyle.style[Style.BOXES_LIVE], PowerSaver.hot) },
             idleAfter = { if (LauncherStyle.style[Style.BOX_IDLE] == "freeze") LauncherStyle.style[Style.BOX_IDLE_AFTER] * 60_000L else null },
         )
 
@@ -160,7 +163,7 @@ class LiveApps internal constructor(
     }
 
     init {
-        scope.launch { snapshotFlow { LauncherStyle.style.let { listOf(it[Style.BOXES_LIVE], it[Style.BOX_IDLE], it[Style.BOX_IDLE_AFTER]) } }.collect { nod() } }
+        scope.launch { snapshotFlow { LauncherStyle.style.let { listOf(it[Style.BOXES_LIVE], it[Style.BOX_IDLE], it[Style.BOX_IDLE_AFTER], PowerSaver.hot) } }.collect { nod() } }
         scope.launch { snapshotFlow { LauncherStyle.style[Style.BOX_RATE] }.drop(1).collect { screens.toList().forEach(LiveScreen::startsOver) } }
         door.holds = { wanted && helper != null }
         scope.launch {
@@ -169,8 +172,19 @@ class LiveApps internal constructor(
                 ready = it != null
                 screens.forEach(LiveScreen::startsAgain)
                 note(if (it != null) "the helper is here" else "no helper")
+                it?.let(::compilesOnce)
                 if (it != null) resting = false else if (resting && this@LiveApps.atHome && wanted) connect(patient = false)
             }
+        }
+    }
+
+    private fun compilesOnce(h: IPageHelper) {
+        if (prefs.getInt(COMPILED, 0) == BuildConfig.VERSION_CODE) return
+        scope.launch {
+            delay(PROFILE_INSTALLER_MS)
+            val said = withContext(Dispatchers.IO) { runCatching { h.run(arrayOf("cmd", "package", "compile", "-m", "speed-profile", "-f", context.packageName)) }.getOrElse(Throwable::toString) }
+            note("compiled this version's startup: ${said.trim()}")
+            prefs.edit { putInt(COMPILED, BuildConfig.VERSION_CODE) }
         }
     }
 
@@ -313,6 +327,8 @@ class LiveApps internal constructor(
         private const val TAG = "live-page"
         private const val ON = "on"
         private const val KEEPS = "keeps"
+        private const val COMPILED = "compiled"
+        private const val PROFILE_INSTALLER_MS = 20_000L
         private const val AWAKE_LONGER_MS = 10_000L
         private const val SPARE_MS = 10_000L
         private const val COMES_BACK_MS = 3_000L

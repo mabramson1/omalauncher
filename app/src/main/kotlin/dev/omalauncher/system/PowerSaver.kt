@@ -19,7 +19,10 @@ object PowerSaver {
     var plugged by mutableStateOf(true)
         private set
 
-    val spares: Boolean get() = spares(on, plugged, LauncherStyle.style[Style.ON_BATTERY])
+    var hot by mutableStateOf(false)
+        private set
+
+    val spares: Boolean get() = spares(on, plugged, LauncherStyle.style[Style.ON_BATTERY], hot)
 
     const val FRAME_RATE = 20.0
 
@@ -38,6 +41,7 @@ object PowerSaver {
         )
         val power = context.getSystemService(PowerManager::class.java) ?: return
         on = power.isPowerSaveMode
+        power.addThermalStatusListener(context.mainExecutor) { hot = it >= PowerManager.THERMAL_STATUS_SEVERE }
         context.registerNotExported(IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)) { on = power.isPowerSaveMode }
     }
 
@@ -45,7 +49,8 @@ object PowerSaver {
         saver: Boolean,
         plugged: Boolean,
         onBattery: String,
-    ): Boolean = saver || (!plugged && onBattery == "less")
+        hot: Boolean = false,
+    ): Boolean = saver || hot || (!plugged && onBattery == "less")
 
     fun frameRate(
         declared: Double,
