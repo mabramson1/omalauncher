@@ -281,7 +281,7 @@ fun HomeScreen(
     val statusBarAway by remember(shown) { derivedStateOf { shown.value.all { faceOn(it)?.let { f -> engine.instance(f.spec) }?.showsStatusBar() == false } } }
     LaunchedEffect(engine, shown) {
         snapshotFlow {
-            val showing = shown.value.flatMap(engine::itemsOn).filterIsInstance<WidgetItem>().mapNotNullTo(HashSet()) { engine.instance(it.spec) }
+            val showing = shown.value.flatMap(engine::itemsOn).map { (it as? StackItem)?.top ?: it }.filterIsInstance<WidgetItem>().mapNotNullTo(HashSet()) { engine.instance(it.spec) }
             showing to showing.filterTo(HashSet()) { it.holdsHome() }
         }.collect { (showing, holding) -> terminals.holdWidgets(showing, holding) }
     }
@@ -763,8 +763,8 @@ private fun HomeTile(
         }
     }
     val inside = remember(item.key) { FocusRequester() }
-    val keyOpen: () -> Unit = if (item is WidgetItem && item.spec.program?.onTap == null) { { inside.requestFocus() } } else open
-    val tile = placed.passesKeys(state.homeEntry).keyActivated(keyOpen, { state.editing = item.key }, inside) { keyed = it.hasFocus }
+    val keyOpen: () -> Unit = if (item is StackItem || item is WidgetItem && item.spec.program?.onTap == null) { { inside.requestFocus() } } else open
+    val tile = placed.passesKeys(state.homeEntry).keyActivated(keyOpen, { state.editing = cellKey }, inside) { keyed = it.hasFocus }
     val highlighted = selected || keyed
     when (item) {
         is WidgetItem -> {

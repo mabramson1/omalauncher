@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -68,6 +69,7 @@ internal fun StackTile(
     val size = item.members.size
     var turned by remember(item.key, item.shown) { mutableIntStateOf(0) }
     val showing = (item.shown + turned).mod(size)
+    val current by rememberUpdatedState(showing)
     val rotate = LauncherStyle.style[Style.STACK_ROTATE]
     if (rotate > 0) {
         LaunchedEffect(item.key, item.shown, turned, rotate) {
@@ -82,7 +84,7 @@ internal fun StackTile(
             detectVerticalDragGestures(
                 onDragStart = { dragged = 0f },
                 onDragEnd = {
-                    if (abs(dragged) > swipe) onShow((showing + if (dragged < 0) 1 else -1).mod(size))
+                    if (abs(dragged) > swipe) onShow((current + if (dragged < 0) 1 else -1).mod(size))
                     dragged = 0f
                 },
                 onDragCancel = { dragged = 0f },
