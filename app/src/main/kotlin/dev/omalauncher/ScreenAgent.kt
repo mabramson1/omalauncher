@@ -252,8 +252,11 @@ class ScreenAgent : AccessibilityService() {
     }
 
     @MainThread
-    private fun userTouched(at: Long) {
-        if (card != null || access.ownFinger(at)) return
+    private fun userTouched(
+        at: Long,
+        device: Int,
+    ) {
+        if (card != null || access.ownFinger(at, device)) return
         host?.skydive?.touched()
     }
 

@@ -141,7 +141,7 @@ internal class ScreenAccess(
         reader.word(id)?.let { (x, y) -> return tap(x, y) }
         val n = reader.node(id) ?: return false
         ours.flash(Rect().also(n::getBoundsInScreen))
-        if (!n.onWebPage() && n.upTo { it.isClickable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
+        if (!n.onWebPage() && n.upTo { it.isClickable }?.let { click(it, AccessibilityNodeInfo.ACTION_CLICK) } == true) return true
         val (x, y) = uncovered(n) ?: return false
         return tap(x, y)
     }
@@ -158,7 +158,7 @@ internal class ScreenAccess(
         reader.word(id)?.let { (x, y) -> return hold(x, y) }
         val n = reader.node(id) ?: return false
         ours.flash(Rect().also(n::getBoundsInScreen))
-        if (n.upTo { it.isLongClickable }?.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) == true) return true
+        if (n.upTo { it.isLongClickable }?.let { click(it, AccessibilityNodeInfo.ACTION_LONG_CLICK) } == true) return true
         val (x, y) = uncovered(n) ?: return false
         return hold(x, y)
     }
@@ -169,6 +169,18 @@ internal class ScreenAccess(
     ): Boolean {
         ours.flash(around(x, y))
         return gesture(point(x, y), HOLD_MS)
+    }
+
+    private fun click(
+        n: AccessibilityNodeInfo,
+        action: Int,
+    ): Boolean {
+        val click = finger.click(SystemClock.uptimeMillis())
+        return try {
+            n.performAction(action)
+        } finally {
+            click.until = SystemClock.uptimeMillis() + CLICKED_MS
+        }
     }
 
     private fun around(
@@ -437,7 +449,10 @@ internal class ScreenAccess(
 
     private val finger = OwnFinger()
 
-    fun ownFinger(at: Long): Boolean = finger.touched(at)
+    fun ownFinger(
+        at: Long,
+        device: Int,
+    ): Boolean = finger.touched(at, device)
 
     override suspend fun shot(): ScreenShot? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
@@ -687,6 +702,7 @@ internal class ScreenAccess(
         const val SOON_MAX_MS = 900L
         const val SOON_STEP_MS = 20L
         const val LIFTED_MS = 200L
+        const val CLICKED_MS = 5_000L
         const val SHOT_EVERY_MS = 350L
         const val PEEK_MS = 80L
         const val TOUCHED_MAX_MS = 10_000L
