@@ -33,7 +33,7 @@
     <string name="performance_compile_allow_how">First allow Omalauncher+ to install apps: Android counts this as one.</string>
     <string name="performance_compile_allow">allow installs</string>
     <string name="performance_compile_now">compile now</string>
-    <string name="performance_compile_working">compiling. Home restarts by itself…</string>
+    <string name="performance_compile_working">compiling. It can take a minute…</string>
     <string name="performance_compile_next">Android has compiled this version, but the launcher still runs from before. It\'s faster after a restart, which stops what runs in Linux.</string>
     <string name="performance_compile_restart">restart now</string>
     <string name="performance_compile_running">This version is compiled and runs at full speed.</string>

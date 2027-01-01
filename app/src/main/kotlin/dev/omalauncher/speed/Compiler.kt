@@ -18,6 +18,7 @@ import androidx.annotation.WorkerThread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
@@ -31,6 +32,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -67,7 +69,7 @@ internal class Compiler(
     fun allowed(): Boolean = packages.canRequestPackageInstalls()
 
     suspend fun look() {
-        state = withContext(Dispatchers.IO) { Compiled.of(runsCompiled(), filter()) }
+        state = withContext(Dispatchers.IO) { Compiled.of(runsCompiled(), filter() ?: BY_COMMAND.takeIf { prefs.getInt(BY_HELPER, 0) == BuildConfig.VERSION_CODE }) }
     }
 
     @WorkerThread
@@ -75,8 +77,8 @@ internal class Compiler(
 
     @WorkerThread
     private fun filter(): String? =
-        File(context.applicationInfo.sourceDir).resolveSibling("oat").listFiles().orEmpty().firstNotNullOfOrNull { isa ->
-            runCatching { File(isa, "base.odex").inputStream().use { OatFile.filter(it.head(HEAD_BYTES)) } }.getOrNull()
+        OatFile.folders(Build.SUPPORTED_ABIS.toList()).firstNotNullOfOrNull { isa ->
+            runCatching { File(context.applicationInfo.sourceDir).resolveSibling("oat/$isa/base.odex").inputStream().use { OatFile.filter(it.head(HEAD_BYTES)) } }.getOrNull()
         }
 
     private fun InputStream.head(most: Int): ByteArray {
@@ -97,9 +99,11 @@ internal class Compiler(
             if (state == Compiled.Running) Toast.makeText(context, R.string.performance_compile_done, Toast.LENGTH_LONG).show()
         }
         if (!afterUpdates()) return
-        delay(SETTLES_MS)
+        delay(SETTLES_MS * 2)
+        snapshotFlow { working }.first { !it }
+        look()
         if (!compilesByItself(afterUpdates(), state ?: return, BuildConfig.VERSION_CODE, prefs.getInt(TRIED, 0))) return
-        if (!idle() || !byHelper && !(reinstalls && allowed())) return
+        if (!idle() || state == Compiled.Not && !byHelper && !(reinstalls && allowed())) return
         Toast.makeText(context, R.string.performance_compile_by_itself, Toast.LENGTH_LONG).show()
         now()
     }
@@ -151,7 +155,7 @@ internal class Compiler(
         scope.launch {
             try {
                 withContext(Dispatchers.IO) { prefs.edit(commit = true) { putInt(TRIED, BuildConfig.VERSION_CODE).putBoolean(TELLS, true) } }
-                val said = helper?.let { compile(it) }
+                val said = helper?.takeIf { state != Compiled.NextStart }?.let { compile(it) }
                 look()
                 when {
                     state == Compiled.NextStart || said?.contains(DONE) == true -> restarts()
@@ -247,6 +251,7 @@ internal class Compiler(
 
     private companion object {
         const val DONE = "Success"
+        const val BY_COMMAND = "speed-profile"
         const val ANSWER = "dev.omalauncher.COMPILED"
         const val TRIED = "compile-tried"
         const val TELLS = "compile-tells"

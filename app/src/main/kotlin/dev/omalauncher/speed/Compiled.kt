@@ -26,6 +26,7 @@ internal enum class Compiled {
 
 internal object OatFile {
     private const val KEY = "compiler-filter\u0000"
+    private val ISAS = mapOf("arm64-v8a" to "arm64", "armeabi-v7a" to "arm", "armeabi" to "arm")
     private val kinds = listOf(".odex", ".oat", "@classes.dex")
 
     fun runs(
@@ -36,6 +37,8 @@ internal object OatFile {
             val file = line.substringAfter('/', "")
             line.substringAfter(' ').take(4).contains('x') && ("/$app-" in file || "@$app-" in file) && kinds.any(file::endsWith)
         }
+
+    fun folders(abis: List<String>): List<String> = abis.map { ISAS[it] ?: it }.distinct()
 
     fun filter(head: ByteArray): String? {
         val text = String(head, Charsets.ISO_8859_1)
@@ -69,4 +72,4 @@ internal fun compilesByItself(
     now: Compiled,
     version: Int,
     tried: Int,
-): Boolean = wanted && now == Compiled.Not && version != tried
+): Boolean = wanted && now != Compiled.Running && version != tried

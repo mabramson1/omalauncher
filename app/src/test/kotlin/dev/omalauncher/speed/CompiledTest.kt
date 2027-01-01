@@ -42,6 +42,11 @@ class CompiledTest {
         assertNull("cut off", OatFile.filter("compiler-filter\u0000speed-pro".toByteArray()))
     }
 
+    @Test fun itsFileIsFoundWithoutListingTheFolder() {
+        assertEquals(listOf("arm64", "arm"), OatFile.folders(listOf("arm64-v8a", "armeabi-v7a", "armeabi")))
+        assertEquals(listOf("x86_64"), OatFile.folders(listOf("x86_64")))
+    }
+
     @Test fun whatIsCompiledCountsFromTheNextStart() {
         assertEquals(Compiled.Running, Compiled.of(runs = true, filter = "verify"))
         assertEquals(Compiled.NextStart, Compiled.of(runs = false, filter = "speed-profile"))
@@ -72,5 +77,6 @@ class CompiledTest {
         assertFalse("tried already", compilesByItself(wanted = true, Compiled.Not, version = 40, tried = 40))
         assertFalse(compilesByItself(wanted = false, Compiled.Not, version = 40, tried = 39))
         assertFalse(compilesByItself(wanted = true, Compiled.Running, version = 40, tried = 39))
+        assertTrue("the helper compiled it, so only the restart is left", compilesByItself(wanted = true, Compiled.NextStart, version = 40, tried = 39))
     }
 }
