@@ -13,6 +13,11 @@ internal object Route {
         return ACTS.containsMatchIn(asked) || PLAYS.containsMatchIn(asked) || PLACE.containsMatchIn(asked) || apps.any { names(asked, it.lowercase()) }
     }
 
+    fun typed(
+        text: String,
+        apps: List<String>,
+    ): Boolean = !SHELL.containsMatchIn(text.replace(LINK, " ")) && onScreen(text, apps)
+
     private fun names(
         asked: String,
         app: String,
@@ -55,6 +60,13 @@ internal object Route {
                 "(?:find|get|show) (?:me )?the (?:nearest|closest)|(?:log|sign) me (?:in|out|up|into)|return|unlock|rename|move|crop|record|take (?:a|an|the) (?:\\w+ )?(?:screenshot|selfie|photo|picture|video)|go to|go back|go into|tap|press|click|hit|hold|scroll|swipe|type|enter|fill|play|skip|next|order|book|reserve|buy|add|text|message|send|post|share|like|follow|unfollow|reply|answer|" +
                 "delete|archive|clear|close|dismiss|mark|mute|unmute|turn (?:on|off|up|down)|switch|enable|disable|change|set|navigate|get (?:me )?(?:directions|a ride|a car|an uber|a lyft|a table)|take me|" +
                 "check (?:me )?(?:out|in)|pay|select|choose|pick|download|update|log (?:in|out)|sign (?:in|up|out)|watch|join|save|copy|paste|zoom|refresh|accept|decline|pull up|bring up|start|resume|pause|call|read me through)\\b",
+        )
+    private val LINK = Regex("https?://\\S+")
+    private val SHELL =
+        Regex(
+            "[/~`$|<>{}\\\\]|(?:^|\\s)--?[a-z]|\\b\\w+\\.(?:kts?|py|js|ts|sh|json|md|txt|toml|ya?ml|xml|owl|c|cpp|rs|go|java|html|css|csv|log|conf|ini|sql)\\b|" +
+                "\\b(?:files?|director(?:y|ies)|logs?|servers?|api|packages?|process(?:es)?|configs?|functions?|class(?:es)?|databases?|docker|ssh|npm|pip|pacman|regex|bugs?|compile|refactor|agents?)\\b",
+            RegexOption.IGNORE_CASE,
         )
     private val PLAYS = Regex("^(?:win|beat|solve|clear|pass|finish) (?:this|the|it|me)\\b")
     private val PLACE = Regex("\\b(?:here|on (?:this|the|my) (?:screen|page|phone)|(?:in|on) (?:the |this )?(?:\\w+ )?app|this (?:page|app|video|post|email|message|form|site|menu|screen|level|round|game))$")

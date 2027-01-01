@@ -56,7 +56,8 @@ fun SkydivePill(
     val shape = LauncherStyle.shape(16.dp)
     val state =
         when {
-            skydive.muted -> stringResource(R.string.skydive_muted)
+            skydive.muted && !skydive.typed -> stringResource(R.string.skydive_muted)
+            skydive.typed && skydive.state == Skydive.State.Listening -> stringResource(R.string.skydive_typed)
             skydive.state == Skydive.State.Connecting -> stringResource(R.string.skydive_connecting)
             skydive.state == Skydive.State.Listening -> stringResource(R.string.skydive_listening)
             skydive.state == Skydive.State.Speaking -> stringResource(R.string.skydive_speaking)
@@ -65,9 +66,9 @@ fun SkydivePill(
         }
     val dot =
         when {
-            skydive.muted -> Palette.muted
+            skydive.muted && !skydive.typed -> Palette.muted
             skydive.state == Skydive.State.Acting -> Palette.accent
-            skydive.state == Skydive.State.Speaking -> Palette.green
+            skydive.state == Skydive.State.Speaking || skydive.typed -> Palette.green
             else -> Palette.red
         }
     Column(
@@ -108,9 +109,10 @@ fun SkydivePill(
                 }
             }
             BracketAction(stringResource(R.string.skydive_stop), Palette.red) { skydive.stop() }
+            if (skydive.typed && !open && skydive.state == Skydive.State.Listening) BracketAction(stringResource(R.string.skydive_type), Palette.accent, onClick = onType)
         }
-        if (open) {
-            for ((user, text) in skydive.lines.takeLast(OPEN_LINES)) {
+        if (open || (skydive.typed && skydive.review == null)) {
+            for ((user, text) in skydive.lines.takeLast(if (open) OPEN_LINES else 1)) {
                 BasicText(
                     text.trim(),
                     style = Mono.copy(color = if (user) Palette.muted else Palette.foreground, fontSize = TextSize.Small),
@@ -118,8 +120,10 @@ fun SkydivePill(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        if (open) {
             FlowRow {
-                BracketAction(stringResource(if (skydive.muted) R.string.skydive_unmute else R.string.skydive_mute), Palette.accent) { skydive.mute(!skydive.muted) }
+                if (!skydive.typed || skydive.hearsItself) BracketAction(stringResource(if (skydive.muted) R.string.skydive_unmute else R.string.skydive_mute), Palette.accent) { skydive.mute(!skydive.muted) }
                 BracketAction(stringResource(R.string.skydive_type), Palette.accent, onClick = onType)
             }
         }

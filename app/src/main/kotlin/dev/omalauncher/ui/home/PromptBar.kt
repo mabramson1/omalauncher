@@ -151,9 +151,18 @@ internal fun PromptBar(
         state.show(SettingsPage.Linux)
     }
 
+    fun goesLive(prompt: String): Boolean {
+        if (!runtime.typedLive(prompt)) return false
+        state.query = ""
+        focusManager.clearFocus()
+        keyboard?.hide()
+        state.closeNow()
+        return true
+    }
+
     fun send(prompt: String) {
         val p = prompt.trim()
-        if (p.isEmpty()) return
+        if (p.isEmpty() || goesLive(p)) return
         if (!linux) return offerLinux()
         val target = runtime.agents.default
         if (target == null) {
@@ -171,8 +180,11 @@ internal fun PromptBar(
 
     fun drawer() = if (panelShown) runtime.widgets.drawerPanel()?.let { runtime.widgets.panelInstance(it)?.second } else null
 
+    fun asks() = drawer()?.enterHint()?.startsWith(ASKS) != false
+
     fun submit() {
         if (runtime.widgets.drawerLoading) return
+        if (asks() && goesLive(text)) return
         if (drawer()?.submit(text) == true) state.query = "" else send(text)
     }
 
@@ -365,7 +377,14 @@ internal fun PromptBar(
                     },
                 )
                 if (text.isNotEmpty() && !listening) ClearTextButton(look.muted) { state.query = "" }
-                val enter = if (runtime.widgets.drawerLoading) "" else drawer()?.enterHint() ?: stringResource(R.string.prompt_enter_ask)
+                val live = remember(text) { runtime.typedGoesLive(text) }
+                LaunchedEffect(live) { runtime.enterGoesLive = live }
+                val enter =
+                    when {
+                        runtime.widgets.drawerLoading -> ""
+                        live && asks() -> stringResource(R.string.prompt_enter_skydive)
+                        else -> drawer()?.enterHint() ?: stringResource(R.string.prompt_enter_ask)
+                    }
                 if (text.isNotBlank() && !listening && enter.isNotEmpty()) {
                     Box(
                         Modifier.clickable(onClick = ::submit).padding(horizontal = 10.dp, vertical = 12.dp),
@@ -410,6 +429,7 @@ internal fun PromptBar(
 }
 
 private const val HOLD_MILLIS = 250L
+private const val ASKS = "⏎"
 
 @Composable
 private fun MicButton(

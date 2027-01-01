@@ -198,4 +198,10 @@ class RouteTest {
         for (said in listOf("The sky is blue", "Hey, how are you?", "we went skydiving", "Hey Oma", "Hey guys", "I skydive on weekends", "skydive looks fun")) assertFalse(said, SpokenStop.callsLive(said))
         assertEquals("open my messages.", SpokenStop.withoutLiveCall("Hey Skydive, open my messages."))
     }
+
+    @Test fun typedTasksForThePhoneGoLiveAndWorkForTheAgentStays() {
+        val apps = listOf("Uber Eats", "Spotify", "Gmail", "Settings")
+        for (text in listOf("order my usual from Uber Eats", "play lofi on Spotify", "turn on dark mode", "text Adam I'm running late", "open https://x.com and like the first post")) assertTrue(text, Route.typed(text, apps))
+        for (text in listOf("delete the old logs in /tmp", "update my dotfiles", "fix the bug in Main.kt", "run pacman -Syu", "close the server", "what's on my calendar", "add a test for the parser.py file", "write a poem")) assertFalse(text, Route.typed(text, apps))
+    }
 }

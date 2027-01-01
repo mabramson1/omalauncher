@@ -100,6 +100,7 @@ class Skydive(
     private val url: (String) -> String = LiveProtocol::url,
     private val web: ((String) -> HttpURLConnection)? = null,
     private val aloud: Aloud? = null,
+    private val typedBack: (HandOver) -> Boolean = { false },
     private val done: (HandOver) -> Unit = {},
     private val behind: () -> Behind? = { null },
     private val lowEnergy: () -> Boolean = { false },
@@ -630,6 +631,12 @@ class Skydive(
     @MainThread
     fun quickly(said: String): Boolean = aloud != null && begin(said, null, quick = true)
 
+    var typed by mutableStateOf(false)
+        private set
+
+    @MainThread
+    fun does(asked: String): Boolean = aloud != null && state == State.Off && begin(asked, null, quick = true, quiet = true)
+
     val hearsItself get() = ParakeetModel.used(context, Locale.getDefault())
 
     @MainThread
@@ -637,6 +644,7 @@ class Skydive(
         first: String?,
         lead: Lead?,
         quick: Boolean = false,
+        quiet: Boolean = false,
     ): Boolean {
         if (state != State.Off) return true.also { lead?.drop() }
         error = null
@@ -652,6 +660,7 @@ class Skydive(
         counted = false
         toldLimited = false
         alone = quick
+        typed = quiet
         if (!quick || SystemClock.uptimeMillis() - aloneEndedAt > SAME_TALK_MS) lines.clear()
         asking = null
         spoken = ""
@@ -669,7 +678,7 @@ class Skydive(
         firstWords = first
         left = null
         unheard = null
-        muted = false
+        muted = quiet
         hands.reset()
         habits?.reset()
         remembered = null
@@ -700,10 +709,33 @@ class Skydive(
         downSince = startedAt
         SkydiveService.start(context)
         greeted = lead != null
+        if (!quiet) openEars(lead, quick)
+        if (!listening && !quiet) return fail(context.getString(R.string.skydive_mic_gone))
+        if (lead != null) live.launch { greetIfQuiet(startedAt) }
+        live.launch(Dispatchers.IO) { runCatching { fast.warm() } }
+        ScreenAgent.skydive(true)
+        if (quick) {
+            state = State.Listening
+            aloud?.inTalk(true)
+            live.launch { linger() }
+            firstWords = null
+            if (first != null) aloneHears(first)
+            return true
+        }
+        live.launch { guard() }
+        connect(key)
+        return true
+    }
+
+    @MainThread
+    private fun openEars(
+        lead: Lead?,
+        quick: Boolean,
+    ) {
         ears.start()
         val early = Early()
         val valve = Valve(LiveProtocol.IN_RATE)
-        soundAt = startedAt
+        soundAt = SystemClock.uptimeMillis()
         var before = lead
         listening =
             audio.start { pcm ->
@@ -722,21 +754,6 @@ class Skydive(
                     ears.feed(piece)
                 }
             }
-        if (!listening) return fail(context.getString(R.string.skydive_mic_gone))
-        if (lead != null) live.launch { greetIfQuiet(startedAt) }
-        live.launch(Dispatchers.IO) { runCatching { fast.warm() } }
-        ScreenAgent.skydive(true)
-        if (quick) {
-            state = State.Listening
-            aloud?.inTalk(true)
-            live.launch { linger() }
-            firstWords = null
-            if (first != null) aloneHears(first)
-            return true
-        }
-        live.launch { guard() }
-        connect(key)
-        return true
     }
 
     @MainThread
@@ -875,6 +892,12 @@ class Skydive(
     @MainThread
     fun mute(on: Boolean) {
         if (state == State.Off || muted == on) return
+        if (typed && !on) {
+            if (!hearsItself) return
+            openEars(null, quick = true)
+            if (!listening) return fail(context.getString(R.string.skydive_mic_gone)).let {}
+            typed = false
+        }
         muted = on
         lastActive = SystemClock.uptimeMillis()
         if (on) socket?.send(LiveProtocol.audioPaused())
@@ -932,6 +955,7 @@ class Skydive(
         touchedAt = SystemClock.uptimeMillis()
         keeping?.cancel()
         keeping = null
+        if (typed && sent != null && review == null) aloneSays(context.getString(R.string.skydive_typed_touched))
         if (review == null) recall()?.let { did -> live.launch { nudge("(The user touched the screen and took over, so the fast hands stopped. They had done: ${did.ifEmpty { "nothing" }}. Don't go on by yourself; wait for what they say, and say nothing now.)") } }
         if ((calls.isNotEmpty() || running != null) && review == null) halt("The user touched the screen and took over. Don't go on by yourself: wait for what they say.")
     }
@@ -1437,7 +1461,7 @@ class Skydive(
         lastActive = SystemClock.uptimeMillis()
         spokenUntil = lastActive
         log.add("says: ${logged.trim()}")
-        aloud?.say(said)
+        if (!typed) aloud?.say(said)
     }
 
     @MainThread
@@ -1477,6 +1501,7 @@ class Skydive(
                 when {
                     keeping != null || numbering != null -> IDLE_MS
                     asking != null || waiting != null -> ANSWER_LINGER_MS
+                    typed -> if (reply.isEmpty()) IDLE_MS else READ_MS
                     else -> LINGER_MS
                 }
             if (now - lastActive > patience || (Speech.listeningAnywhere && now - lastActive > ELSEWHERE_MS && now - startedAt > ELSEWHERE_MS * 3)) return stop()
@@ -1512,7 +1537,9 @@ class Skydive(
             Errand.How.Done -> aloneSays(end.said.ifBlank { context.getString(R.string.skydive_quick_done) })
             Errand.How.Declined -> aloneSays(context.getString(R.string.skydive_quick_wont))
             Errand.How.Asks -> {
-                if (end.waitsFor != null) {
+                if (end.waitsFor != null && typed) {
+                    aloneSays(context.getString(R.string.skydive_typed_unanswered))
+                } else if (end.waitsFor != null) {
                     waiting = Waiting(end.waitsFor, emptyList(), goal = s.goal, did = did)
                 } else {
                     asking = Asking(s.goal, end.said, did)
@@ -1936,6 +1963,12 @@ class Skydive(
     ) {
         if (state == State.Off) return
         val did = sent?.errand?.did?.toList() ?: before
+        if (typed) {
+            val left = HandOver(asked.trim(), did, "", dropped = false)
+            stop()
+            if (!typedBack(left)) Toast.makeText(context, R.string.skydive_typed_no_agent, Toast.LENGTH_LONG).show()
+            return
+        }
         if (alone && !oma()) {
             stop()
             begin(asked + if (did.isEmpty()) "" else " (Already done: ${did.joinToString(", ")}.)", null)
@@ -1996,6 +2029,17 @@ class Skydive(
                 log.quick("keeps scrolling ${command.way}", SystemClock.uptimeMillis() - saidAt)
                 already("it keeps scrolling ${command.way} by itself until the user says stop")
             }
+            Instant.Undo -> {
+                val (ok, said) = acting.withLock { withContext(Dispatchers.Default) { hands.undo() } }
+                habits?.spoil()
+                log.quick(if (ok) "undo: $said" else "undo didn't work: $said", SystemClock.uptimeMillis() - saidAt)
+                when {
+                    alone -> aloneSays(if (ok) context.getString(R.string.skydive_undid, said) else said)
+                    ok -> already("it undid its last step: it $said")
+                    else -> nudge("(The user asked to undo, and the phone couldn't: $said. Tell them in a few words.)")
+                }
+                sendFrame()
+            }
             is Instant.Several -> {
                 last = command
                 goThrough(saidAt, "in one go", { did -> hands.several(command.all, { appNames() }, did) })
@@ -2010,10 +2054,16 @@ class Skydive(
                 last = command
                 log.quick(untyped(done), SystemClock.uptimeMillis() - saidAt)
                 if (command is Instant.Search || command is Instant.Type || command is Instant.ToTheEnd) already(done)
+                writesDone()
                 sendFrame()
             }
         }
         return true
+    }
+
+    @MainThread
+    private fun writesDone() {
+        if (alone && typed) aloneSays(context.getString(R.string.skydive_quick_done))
     }
 
     private fun already(what: String) {
@@ -2114,7 +2164,9 @@ class Skydive(
         if (alone) {
             val asked = lines.lastOrNull { (user, _) -> user }?.second ?: return
             if (state == State.Off || sent != null) return
-            if (more) send(asked, byEars = false, mine.did) else aloneDid += asked to mine.did
+            if (more) return send(asked, byEars = false, mine.did)
+            aloneDid += asked to mine.did
+            writesDone()
             return
         }
         sendFrame()
@@ -2320,7 +2372,7 @@ class Skydive(
             review = label
         }
         try {
-            return withTimeoutOrNull(REVIEW_MS) { answer.await() }
+            return withTimeoutOrNull(if (typed) TYPED_REVIEW_MS else REVIEW_MS) { answer.await() }
         } finally {
             withContext(NonCancellable + Dispatchers.Main) {
                 review = null
@@ -2410,6 +2462,7 @@ class Skydive(
         private const val LINGER_STEP_MS = 100L
         private const val ELSEWHERE_MS = 600L
         private const val LINGER_MS = 6_000L
+        private const val READ_MS = 10_000L
         private const val ANSWER_LINGER_MS = 25_000L
         private const val SAME_TALK_MS = 2 * 60_000L
         private const val ECHO_MS = 1_200L
@@ -2438,6 +2491,7 @@ class Skydive(
 
         val VOICES = listOf("Puck", "Charon", "Kore", "Fenrir", "Aoede", "Leda", "Orus", "Zephyr")
         private const val REVIEW_MS = 45_000L
+        private const val TYPED_REVIEW_MS = 120_000L
         private const val MAX_LINES = 40
         private const val CONNECT_MS = 8_000
         private const val PING_MS = 4_000

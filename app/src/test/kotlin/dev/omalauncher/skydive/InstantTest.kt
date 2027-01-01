@@ -4,6 +4,7 @@ import dev.omalauncher.linux.ScreenApp
 import dev.omalauncher.linux.ScreenNode
 import dev.omalauncher.linux.ScreenView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -118,5 +119,10 @@ class InstantTest {
         assertEquals("Maps", Instant.app("google maps", listOf("Maps", "Phone")))
         assertEquals("ChatGPT", Instant.app("chat gpt", listOf("ChatGPT", "Chat")))
         assertNull(Instant.app("map", listOf("Maps")))
+    }
+
+    @Test fun undoIsHeardInItsUsualWords() {
+        for (said in listOf("Undo.", "undo that", "can you undo that please", "put it back", "change that back", "Turn it back how it was", "take that back")) assertEquals(said, Instant.Undo, Instant.read(said))
+        for (said in listOf("go back", "undo send is a nice feature", "put the phone down", "back")) assertNotEquals(said, Instant.Undo, Instant.read(said))
     }
 }

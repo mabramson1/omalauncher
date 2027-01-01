@@ -51,6 +51,8 @@ internal sealed interface Instant {
 
     data object Enter : Instant
 
+    data object Undo : Instant
+
     data class Numbers(
         val on: Boolean,
     ) : Instant
@@ -80,7 +82,7 @@ internal sealed interface Instant {
             for (m in BETWEEN.findAll(text) + null) {
                 val part = text.substring(from, m?.range?.first ?: text.length)
                 if (part.isNotBlank() && plain(part).isNotEmpty()) {
-                    val read = one(part)?.takeIf { it !is Number && it !is Numbers && it !is Keep && it !is Again && it !is Watch && it != Stop }
+                    val read = one(part)?.takeIf { it !is Number && it !is Numbers && it !is Keep && it !is Again && it !is Watch && it != Stop && it != Undo }
                     if (read != null) {
                         parts += part to read
                     } else {
@@ -101,6 +103,7 @@ internal sealed interface Instant {
                 text.isEmpty() -> null
                 STOP.matches(text) -> Stop
                 ENTER.matches(text) -> Enter
+                UNDO.matches(text) -> Undo
                 HOME.matches(text) -> Go("home")
                 RECENTS.matches(text) -> Go("recents")
                 NOTIFICATIONS.matches(text) -> Go("notifications")
@@ -235,6 +238,7 @@ internal sealed interface Instant {
         private val MAKER = Regex("^(google|samsung|microsoft|the) | (app|mobile)$")
         private val WATCH = Regex("(?:watch me|let me show you|i'll show you)|(?:watch(?: me| how i)|(?:let me|i'll) show you how (?:i|to)|learn how (?:i|to)) (.+)")
         private val STOP = Regex("(stop|stop it|stop that|stop now|stop scrolling|wait|wait wait|hold on|cancel|cancel that|never mind|nevermind|halt|freeze|(stop|turn off) (the )?autopilot|autopilot off)")
+        private val UNDO = Regex("undo|undo (?:that|it|this|the last (?:one|thing|step))|(?:take|put|change|turn|switch) (?:that|it|this) back(?: (?:how|the way) it was)?|reverse (?:that|it)")
         private val BACK = Regex("(?:go )?back(?: a (?:screen|page))?$TIMES")
         private val HOME = Regex("(go )?home|(go to )?(the |my )?home screen")
         private val RECENTS = Regex("((show|open) )?(the |my )?(recents|recent apps|app switcher)")

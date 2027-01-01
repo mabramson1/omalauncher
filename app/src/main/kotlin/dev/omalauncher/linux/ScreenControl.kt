@@ -64,6 +64,9 @@ data class ScreenView(
         numbers: List<Int>,
     ): ScreenView = copy(nodes = nodes + words, ids = ids + numbers)
 
+    fun switchAt(at: Int): Boolean? =
+        nodes[at].checked ?: nodes.withIndex().firstOrNull { (_, n) -> n.checked != null && generateSequence(n.parent) { nodes[it].parent }.any { it == at } }?.value?.checked
+
     fun listed(): ScreenView {
         val kept = nodes.indices.filterNot { nodes[it].pictured }
         return if (kept.size == nodes.size) this else copy(nodes = kept.map(nodes::get), ids = kept.map(ids::get))

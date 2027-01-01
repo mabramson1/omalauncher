@@ -489,7 +489,7 @@ class WidgetServices(
             )
         }
         val store = runtime.agents
-        return Obj(mapOf("default" to (store.default?.let(::agent) ?: Null), "installed" to Lst(store.installed.map(::agent))))
+        return Obj(mapOf("default" to (store.default?.let(::agent) ?: Null), "installed" to Lst(store.installed.map(::agent)), "skydive" to bool(runtime.enterGoesLive)))
     }
 
     private fun recent(): Value =

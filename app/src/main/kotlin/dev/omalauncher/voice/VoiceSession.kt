@@ -70,6 +70,7 @@ class VoiceSession(
     private val canSkydive: () -> Boolean = { false },
     private val liveApps: () -> List<String>? = { null },
     private val tasks: Tasks? = null,
+    private val typedLive: (String) -> Boolean = { false },
 ) {
     class Tasks(
         val knows: (String) -> Boolean,
@@ -664,7 +665,7 @@ class VoiceSession(
     }
 
     private fun goesLive(said: String): Boolean {
-        if (busy || typing || !orb(Orb.Skydive) || approvals.isNotEmpty() || !onlyGlanced(attached, looked) || !canSkydive()) return false
+        if (busy || !orb(Orb.Skydive) || approvals.isNotEmpty() || !onlyGlanced(attached, looked) || !canSkydive()) return false
         val apps = liveApps() ?: return false
         if (InBackground.read(said) != null) return true
         if (wantsSkydive(said) || tasks?.knows?.invoke(said) == true) return false
@@ -674,12 +675,12 @@ class VoiceSession(
 
     fun pausedAt(heard: String) {
         val said = SpokenStop.unnamed(heard).trim()
-        if (said.isNotEmpty() && quickOf(heard) == null && goesLive(said)) soon(said)
+        if (said.isNotEmpty() && !typing && quickOf(heard) == null && goesLive(said)) soon(said)
     }
 
     private fun wentLive(said: String): Boolean {
-        val quick = quickly(said)
-        if (!quick && !skydive(said)) return false
+        val quick = if (typing) typedLive(said) else quickly(said)
+        if (!quick && (typing || !skydive(said))) return false
         hushed = false
         held = null
         log.note(if (quick) "goes to the fast hands" else "goes to skydive")

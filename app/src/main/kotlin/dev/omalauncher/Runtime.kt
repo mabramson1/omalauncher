@@ -48,6 +48,7 @@ import dev.omalauncher.apps.androidShortcutKey
 import dev.omalauncher.linux.LauncherCommands
 import dev.omalauncher.linux.PhoneCommands
 import dev.omalauncher.voice.Quick
+import dev.omalauncher.voice.Route
 import dev.omalauncher.linux.AndroidCommands
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.ScreenStep
@@ -62,6 +63,7 @@ import dev.omalauncher.linux.FILES_COMMAND
 import dev.omalauncher.linux.OMATERMINAL_COMMAND
 import dev.omalauncher.linux.TERMINAL_COMMAND
 import dev.omalauncher.linux.VOICE_COMMAND
+import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.linux.Gpu
 import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.linux.LinuxAppList
@@ -301,6 +303,7 @@ class Runtime(
                 { voice.agent != null },
                 ::passToOma,
                 aloud = skydiveAloud,
+                typedBack = ::takeTypedBack,
                 done = { voice.learnsWhatWasDone(it) },
                 behind = { background },
                 lowEnergy = { voice.orb(Orb.LowEnergy) },
@@ -425,6 +428,36 @@ class Runtime(
     private fun readingFile(name: String): ByteArray = context.assets.open("reading/$name").use { it.readBytes() }
 
     fun startSkydive(first: String? = null): Boolean = goLive(first, null)
+
+    private var typedInVoice = false
+
+    fun typedGoesLive(text: String): Boolean {
+        if (!ScreenAgent.declared(context) || ScreenAgent.control == null || !voice.orb(Orb.Skydive) || !skydive.hasKey) return false
+        if (skydive.answers == Skydive.Answers.Oma || skydive.state != Skydive.State.Off || voice.busy) return false
+        return Route.typed(text, androidApps.apps.map { it.label })
+    }
+
+    var enterGoesLive by mutableStateOf(false)
+
+    fun typedLive(text: String): Boolean = typedGoesLive(text) && skydive.does(text.trim()).also { if (it) typedInVoice = false }
+
+    private fun typedToVoice(text: String): Boolean = ScreenAgent.control != null && skydive.does(text.trim()).also {
+        if (!it) return@also
+        typedInVoice = true
+        voiceAside()
+    }
+
+    private fun takeTypedBack(left: Skydive.HandOver): Boolean {
+        if (typedInVoice && voice.agent != null) {
+            voice.takeOver(left)
+            openVoice()
+            return true
+        }
+        val agent = agents.default?.takeIf { bootstrap.state.value == LinuxState.Installed && !linux.stopped } ?: return false
+        val done = left.did.takeIf { it.isNotEmpty() }?.let { "\n\n(Already done on the phone's screen for this: ${it.joinToString(", ")}. Look before doing any of it again.)" }.orEmpty()
+        terminal("${agentInvocation(agent.bin, agentPrompt(left.asked + done))}; exec bash", agent.name, agent)
+        return true
+    }
 
     private fun quickSkydive(said: String): Boolean {
         if (!ScreenAgent.declared(context) || !skydive.hearsItself || !skydive.quickly(said)) return false
@@ -636,7 +669,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }, ::typedToVoice).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

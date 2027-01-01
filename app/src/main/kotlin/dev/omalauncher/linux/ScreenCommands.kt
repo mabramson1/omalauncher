@@ -1,5 +1,6 @@
 package dev.omalauncher.linux
 
+import dev.omalauncher.skydive.AskFirst
 import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Num
 import dev.omalauncher.widgets.lang.Obj
@@ -38,7 +39,24 @@ class ScreenCommands(
 
     private val oneAtATime = Mutex()
 
-    private val recorded = ArrayList<List<String>>()
+    private class Did(
+        val step: List<String>,
+        val node: ScreenNode?,
+        val was: Boolean?,
+    ) {
+        val label: String? get() = node?.said?.firstOrNull()
+    }
+
+    private val recorded = ArrayList<Did>()
+
+    private var aim: Pair<ScreenNode, Boolean?>? = null
+
+    private fun aimAt(
+        view: ScreenView,
+        at: Int,
+    ) {
+        aim = view.nodes[at] to view.switchAt(at)
+    }
 
     private var replaying = false
 
@@ -156,6 +174,7 @@ class ScreenCommands(
         if (word == "do") return batch(c, rest)
         if (word == "note" || word == "notes" || word == "unnote") return note(c, word, rest)
         if (word == "undo") return undo(c, rest)
+        aim = null
         val replay = if (word in ACTS && !replaying) replayable(c, word, rest) else null
         if (word in ACTS) doing(ScreenStep(word, stepTarget(word, replay?.drop(1) ?: rest)))
         return when (word) {
@@ -200,25 +219,64 @@ class ScreenCommands(
     ): PhoneAnswer {
         if (!useUndo()) return PhoneAnswer.Error("undo is off in the launcher's voice settings")
         if (rest.isNotEmpty()) return PhoneAnswer.Usage("screen undo: no arguments; it reverses the last thing done on the screen")
-        val last = recorded.removeLastOrNull() ?: return PhoneAnswer.Error("nothing done on the screen since the last screen open is left to undo; screen back goes back a screen")
+        val view = c.read()
+        val offered = view?.nodes?.indexOfFirst { n -> (n.click || n.role == "Button") && !n.disabled && n.said.any { it.equals(UNDO, ignoreCase = true) } } ?: -1
+        val last = recorded.lastOrNull()
+        if (view != null && offered >= 0) {
+            val id = view.ids[offered]
+            act(c, { c.nodeApp(id) }, STALE) { c.tap(id) }.let { if (it !is PhoneAnswer.Ok) return it }
+            return undid(c, last, "pressed the app's own $UNDO")
+        }
+        if (last == null) return PhoneAnswer.Error("nothing done on the screen since the last screen open is left to undo; screen back goes back a screen")
+        val typed = last.step.last()
         val did =
-            when (last[0]) {
-                "type", "fill" -> act(c, { c.inputApp() }, NO_FIELD, refused = "the field didn't clear; tap it and fill it with \"\"") { c.fill("") }.let { if (it is PhoneAnswer.Ok) "cleared the field" else return it }
-                "set" -> return PhoneAnswer.Error("a slider isn't undone by itself; set it back to what it was")
+            when {
+                last.step[0] == "type" || last.step[0] == "fill" -> {
+                    val now = view?.nodes?.firstOrNull { it.edit && it.focused }?.text.orEmpty()
+                    val before = if (last.step[0] == "type" && now.endsWith(typed)) now.dropLast(typed.length) else last.node?.text?.takeIf { it != typed }.orEmpty()
+                    val put = act(c, { c.inputApp() }, NO_FIELD, refused = "the field didn't clear; tap it and fill it with \"\"") { c.fill(before) }
+                    if (put !is PhoneAnswer.Ok) return put
+                    if (before.isEmpty()) "cleared the field" else "put back what the field said"
+                }
+                last.step[0] == "set" -> {
+                    val value = last.node?.range?.now ?: return PhoneAnswer.Error("it isn't known where the slider was; set it back to what it was")
+                    val put = set(c, listOf(last.label ?: last.step[1], value.toString()))
+                    if (put !is PhoneAnswer.Ok) return put
+                    "set it back to $value"
+                }
+                last.was != null -> {
+                    val at = view?.let { v -> last.label?.let { find(v, it, clickable = true).at } } ?: return PhoneAnswer.Error("the switch isn't on the screen any more; go back to it first")
+                    if (view.switchAt(at) != last.was) {
+                        val id = view.ids[at]
+                        act(c, { c.nodeApp(id) }, STALE) { c.tap(id) }.let { if (it !is PhoneAnswer.Ok) return it }
+                    }
+                    "turned it back ${if (last.was) "on" else "off"}"
+                }
+                last.label?.let(AskFirst::risky) == true -> return PhoneAnswer.Error("\"${last.label}\" can't be taken back from here, and the app offers no undo")
                 else -> if (c.go(ScreenPlace.Back)) "went back" else return PhoneAnswer.Error("Android didn't take back")
             }
+        return undid(c, last, did)
+    }
+
+    private suspend fun undid(
+        c: ScreenControl,
+        last: Did?,
+        did: String,
+    ): PhoneAnswer {
+        synchronized(recorded) { recorded.remove(last) }
         c.settle()
-        return PhoneAnswer.Ok(Obj(mapOf("undid" to Str(last.joinToString(" ")), "did" to Str(did), "before" to Lst(recorded.takeLast(UNDO_SHOWN).map { Str(it.joinToString(" ")) }))))
+        val about = listOfNotNull(last?.let { "undid" to Str(it.step.joinToString(" ")) }, "did" to Str(did), "before" to Lst(recorded.takeLast(UNDO_SHOWN).map { Str(it.step.joinToString(" ")) }))
+        return PhoneAnswer.Ok(Obj(about.toMap()))
     }
 
     private fun record(step: List<String>) =
         synchronized(recorded) {
             if (step.first() == "open") recorded.clear()
-            recorded += step
+            recorded += Did(step, aim?.first, aim?.second)
             while (recorded.size > MAX_RECORDED) recorded.removeAt(0)
         }
 
-    fun trail(): List<List<String>> = synchronized(recorded) { recorded.map { it.toList() } }
+    fun trail(): List<List<String>> = synchronized(recorded) { recorded.map { it.step.toList() } }
 
     private suspend fun replayable(
         c: ScreenControl,
@@ -239,6 +297,7 @@ class ScreenCommands(
     private suspend fun ScreenControl.lastIds(id: Int): String? {
         val view = seen?.takeIf { v -> v.ids.indexOf(id).let { it >= 0 && (swift || v.nodes[it].pictured) } } ?: read() ?: return null
         val at = view.ids.indexOf(id).takeIf { it >= 0 } ?: return null
+        aimAt(view, at)
         val node = view.nodes[at]
         return (node.label.ifEmpty { null } ?: node.said.firstOrNull())?.takeIf { it.isNotBlank() }
     }
@@ -252,7 +311,7 @@ class ScreenCommands(
         val t = tasks ?: return PhoneAnswer.Error(NO_TASKS)
         val name = rest.singleOrNull()?.trim()?.takeIf(ScreenTasks::valid) ?: return PhoneAnswer.Usage(SAVE_USAGE)
         if (recorded.isEmpty()) return PhoneAnswer.Error("nothing was done on the screen to save yet; do the task with screen open, tap, type… first")
-        val steps = recorded.toList()
+        val steps = recorded.map { it.step }
         return if (t.save(name, steps)) PhoneAnswer.Ok(Obj(mapOf("name" to Str(name), "steps" to Num(steps.size.toDouble())))) else PhoneAnswer.Error("couldn't save \"$name\"")
     }
 
@@ -412,6 +471,7 @@ class ScreenCommands(
                 ?: run {
                     val view = c.read() ?: return PhoneAnswer.Error(unread(c))
                     val listed = find(view, named, clickable = true, among)
+                    listed.at?.let { aimAt(view, it) }
                     when (val found = if (listed == Found.None) words(c, view)?.let { find(it, named, clickable = true, among) } ?: listed else listed) {
                         is Found.One -> found.id
                         is Found.Many -> return PhoneAnswer.Error("several nodes say \"$named\": ${found.list}; $word one by its id")
@@ -661,6 +721,7 @@ class ScreenCommands(
 
     companion object {
         private val PLACES = ScreenPlace.entries.map { it.word }
+        private const val UNDO = "undo"
         val WORDS = listOf("dump", "shot", "open", "tap", "hold", "scroll", "swipe", "drag", "zoom", "set", "type", "fill", "key", "enter", "wait") + PLACES + listOf("do", "save", "run", "tasks", "forget", "note", "notes", "unnote", "undo")
         private val ACTS = WORDS - setOf("dump", "shot", "wait", "do", "save", "run", "tasks", "forget", "note", "notes", "unnote", "undo")
         private val NOT_IN_DO = setOf("do", "dump", "shot", "save", "tasks", "forget", "note", "notes", "unnote", "undo")

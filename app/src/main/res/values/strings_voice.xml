@@ -211,7 +211,7 @@
     <string name="voice_orb_auto_notes">learn apps as it goes</string>
     <string name="voice_orb_auto_notes_hint">After a task, it saves a short note for the app (where buttons are, what to skip), so the next time is faster. Notes are listed in routines.</string>
     <string name="voice_orb_undo">undo by voice</string>
-    <string name="voice_orb_undo_hint">Say \"undo that\" and it reverses its last screen action.</string>
+    <string name="voice_orb_undo_hint">Say \"undo that\" and it reverses its last screen action: the app\'s own undo if there is one, a switch turned back, a text put back, or a step back. It says so when something can\'t be taken back, like a sent message.</string>
     <string name="voice_orb_fast_path">run saved tasks right away</string>
     <string name="voice_orb_fast_path_hint">When what you say names a saved task, it runs straight away without asking the agent, and calls the agent only if a step fails.</string>
     <string name="voice_auto_model">pick the model by task</string>
@@ -515,12 +515,12 @@
     <string name="bell_cancel">Cancel</string>
     <string name="skydive_ears">one download makes it quick and sure to listen: the phone itself then hears “stop”, “hi oma” and short commands. without it, they’re often missed, and quick mode stays off.</string>
     <string name="skydive_handed_over">Gemini dropped out, so Oma takes it from here.</string>
-    <string name="skydive_answers">“hi oma” and the power button get</string>
+    <string name="skydive_answers">“hi oma”, the power button and typed tasks get</string>
     <string name="skydive_answers_auto">auto</string>
     <string name="skydive_answers_oma">Oma</string>
-    <string name="skydive_answers_auto_hint">oma listens. what’s to be done on the phone, it does by itself in quick mode: no live gemini talk, so it’s faster and costs little. questions, writing, files and reminders stay with oma. “hey skydive” opens the live talk.</string>
-    <string name="skydive_answers_oma_hint">always oma, on your own subscriptions; the gemini key isn’t used. say “hey skydive” to go live.</string>
-    <string name="skydive_answers_skydive_hint">straight to skydive, live. say “ask oma” to pass something on. if gemini can’t start or drops out, oma takes over.</string>
+    <string name="skydive_answers_auto_hint">oma listens. what’s to be done on the phone, it does by itself in quick mode: no live gemini talk, so it’s faster and costs little. questions, writing, files and reminders stay with oma. “hey skydive” opens the live talk. a task typed in the home bar runs the same way, without sound: ⏎ says skydive when it will.</string>
+    <string name="skydive_answers_oma_hint">always oma, on your own subscriptions; the gemini key isn’t used. say “hey skydive” to go live. typed tasks stay with your agent.</string>
+    <string name="skydive_answers_skydive_hint">straight to skydive, live. say “ask oma” to pass something on. if gemini can’t start or drops out, oma takes over. a task typed in the home bar runs in quick mode, without sound.</string>
     <string name="skydive_passed_on">Skydive passed this on to Oma.</string>
     <string name="skydive_mic_gone">the microphone stopped or isn’t free</string>
     <string name="skydive_no_answer">no answer from Gemini</string>
@@ -531,6 +531,11 @@
     <string name="skydive_limit_some">$%1$d</string>
     <string name="skydive_spent">$%1$.2f</string>
     <string name="skydive_quick_done">Done.</string>
+    <string name="skydive_undid">okay, I %1$s.</string>
+    <string name="skydive_typed">done · type or unmute</string>
+    <string name="skydive_typed_unanswered">no answer, so it stopped there.</string>
+    <string name="skydive_typed_touched">you touched the screen, so it stopped.</string>
+    <string name="skydive_typed_no_agent">that isn\'t for the phone\'s screen, and no agent is set up to take it.</string>
     <string name="skydive_quick_wont">Okay, I won\'t.</string>
     <string name="skydive_quick_yes">Yes?</string>
     <string name="skydive_quick_press">Shall I press %1$s?</string>

@@ -342,7 +342,7 @@ internal class Hands(
         v: ScreenView,
     ): RouteStep? {
         val i = at(rest, v)
-        if (i != null) named(v, i)?.let { return RouteStep(listOf(word, "text", it), was = switchAt(v, i)) }
+        if (i != null) named(v, i)?.let { return RouteStep(listOf(word, "text", it), was = v.switchAt(i)) }
         val (x, y) =
             when {
                 i != null -> v.nodes[i].bounds.let { (it[0] + it[2]) / 2f / v.width to (it[1] + it[3]) / 2f / v.height }
@@ -384,12 +384,6 @@ internal class Hands(
         v: ScreenView,
         i: Int,
     ): String? = v.nodes[i].let { n -> if (n.edit) n.label.ifEmpty { n.desc }.ifEmpty { n.text } else n.said.firstOrNull() }?.takeIf { it.isNotEmpty() && only(v, it) == i }
-
-    private fun switchAt(
-        v: ScreenView,
-        i: Int,
-    ): Boolean? =
-        v.nodes[i].checked ?: v.nodes.withIndex().firstOrNull { (_, n) -> n.checked != null && generateSequence(n.parent) { v.nodes[it].parent }.any { it == i } }?.value?.checked
 
     suspend fun replay(
         steps: List<RouteStep>,
@@ -437,7 +431,7 @@ internal class Hands(
                 val name = if (s.words[1] == "text") s.words[2] else s.words[1]
                 if (v != null && s.words[0] != "scroll" && only(v, name) == null) v = written(v)
                 val i = v?.let { only(it, name) }
-                if (i != null && s.was != null && switchAt(v, i)?.let { it != s.was } == true) return null
+                if (i != null && s.was != null && v.switchAt(i)?.let { it != s.was } == true) return null
                 if (i == null && s.words[0] != "scroll") step = null
             }
             var why = NOT_THERE
@@ -519,6 +513,13 @@ internal class Hands(
         val did = c.swipe(from.let(::at), to.let(::at), ms.coerceIn(SWIFTEST_MS, SLOWEST_MS))
         acted()
         return RouteStep(step).takeIf { did || step[0] == "scroll" }
+    }
+
+    suspend fun undo(): Pair<Boolean, String> {
+        val answer = commands().run(listOf("undo"))
+        acted()
+        val ok = answer is PhoneAnswer.Ok
+        return ok to if (ok) JSONObject(answer.text.substringAfter('\n')).optString("did") else answer.text.substringAfter(": ").take(MAX_ERROR)
     }
 
     suspend fun scrolls(way: String): Boolean = commands().run(listOf("scroll", way)).text.startsWith("ok").also { acted() }

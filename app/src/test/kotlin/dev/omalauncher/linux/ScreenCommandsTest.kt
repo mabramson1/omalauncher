@@ -788,17 +788,50 @@ class ScreenCommandsTest {
     }
 
     @Test fun undoGoesBackOrClearsWhatWasTyped() {
+        screen.extra = listOf(ScreenNode("Button", "Photos", "", "", listOf(0, 0, 10, 10), click = true))
         val c = commands()
         runBlocking {
-            c.run(listOf("tap", "0"))
+            c.run(listOf("tap", "2"))
             assertTrue(c.run(listOf("undo")).text.contains("\"did\":\"went back\""))
             c.run(listOf("type", "hi"))
             assertTrue(c.run(listOf("undo")).text.contains("\"did\":\"cleared the field\""))
             assertTrue(c.run(listOf("undo")).text.startsWith("error: nothing done"))
         }
-        assertEquals(listOf("tap 0", "back", "type hi", "fill "), screen.done)
+        assertEquals(listOf("tap 2", "back", "type hi", "fill "), screen.done)
         val off = ScreenCommands(true, { screen }, { ScreenAnswer.Yes }, save = { p, _ -> p }, now = { clock }, sleep = { clock += it }, useUndo = { false })
         assertTrue(runBlocking { off.run(listOf("undo")) }.text.startsWith("error: undo is off"))
+    }
+
+    @Test fun undoTurnsASwitchBackInsteadOfGoingBack() {
+        fun wifi(on: Boolean) = listOf(ScreenNode("Switch", "Wi-Fi", "", "", listOf(0, 0, 10, 10), click = true, checked = on))
+        screen.extra = wifi(true)
+        val c = commands()
+        runBlocking {
+            c.run(listOf("tap", "text", "Wi-Fi"))
+            screen.extra = wifi(false)
+            assertTrue(c.run(listOf("undo")).text.contains("\"did\":\"turned it back on\""))
+        }
+        assertEquals(listOf("tap 2", "tap 2"), screen.done)
+    }
+
+    @Test fun undoPressesTheAppsOwnUndoFirst() {
+        val c = commands()
+        runBlocking {
+            c.run(listOf("tap", "0"))
+            screen.extra = listOf(ScreenNode("Button", "UNDO", "", "", listOf(0, 0, 10, 10), click = true))
+            assertTrue(c.run(listOf("undo")).text.contains("the app's own undo"))
+        }
+        assertEquals(listOf("tap 0", "tap 2"), screen.done)
+    }
+
+    @Test fun undoSaysWhenSomethingCantBeTakenBack() {
+        val c = commands()
+        runBlocking {
+            c.run(listOf("tap", "0"))
+            val said = c.run(listOf("undo")).text
+            assertTrue(said, said.startsWith("error: \"Send\" can't be taken back"))
+        }
+        assertEquals(listOf("tap 0"), screen.done)
     }
 
     @Test fun aPauseHoldsTheScreenUntilTheUserGoesOn() {

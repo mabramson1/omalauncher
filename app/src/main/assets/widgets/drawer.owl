@@ -431,6 +431,8 @@ panel "app drawer" {
   // What Enter acts on: a result by its place in hits, or -1 for the site the text names or the ask row.
   let chosen = pick ?? (opens ? 0 : -1)
   let agent = ag.default
+  // Skydive takes a task for the phone on Enter; a tap on the ask row still sends it to the agent.
+  let asks = chosen == -1 && !isSite && !ag.skydive
   // With a keyboard: Up and Tab move the pick away from the bar, Down and Shift+Tab back; the site or ask row sits lowest.
   onKey: {
     if searching {
@@ -729,7 +731,7 @@ panel "app drawer" {
       fill: width
       gap: 4
       padding: [12, 10]
-      border: chosen == -1 && !isSite ? 2 : 0
+      border: asks ? 2 : 0
       borderColor: accent
       radius: 16 * corners
       onTap: {
@@ -741,10 +743,10 @@ panel "app drawer" {
           ask(typed)
         }
       }
-      if pixelIcons { Image { src: "pixel:enter"; size: 18; tint: chosen == -1 && !isSite ? accent : muted } } else { Text { text: "⏎"; color: chosen == -1 && !isSite ? accent : muted } }
+      if pixelIcons { Image { src: "pixel:enter"; size: 18; tint: asks ? accent : muted } } else { Text { text: "⏎"; color: asks ? accent : muted } }
       Text {
         text: !linux ? str.askInstallLinux : agent == null ? str.askInstallAgent : str.askAgent(agent.bin, typed)
-        color: chosen == -1 && !isSite ? foreground : muted
+        color: asks ? foreground : muted
         maxLines: 1
         weight: 1
       }
