@@ -215,7 +215,7 @@ internal class ScreenAccess(
                 val press = GestureDescription.StrokeDescription(point(from.first, from.second), 0, pressMs, true)
                 if (!stroke(listOf(press), pressMs)) return@withContext false
                 val move = press.continueStroke(way, 0, ms, true)
-                stroke(listOf(move), ms) && stroke(listOf(move.continueStroke(point(to.first, to.second), 0, REST_MS, false)), REST_MS)
+                stroke(listOf(move), ms) && stroke(listOf(move.continueStroke(line(to.first.toFloat(), to.second.toFloat(), to.first.toFloat(), to.second + CREEP), 0, REST_MS, false)), REST_MS)
             } finally {
                 down.until = SystemClock.uptimeMillis() + LIFTED_MS
             }
@@ -668,6 +668,7 @@ internal class ScreenAccess(
         const val GLANCE_QUALITY = 80
         const val SHOT_QUALITY = 85
         const val HOLD_MS = 700L
+        const val CREEP = 1f
         const val REST_MS = 160L
         const val SCROLL_MS = 400L
         const val FLICK = 0.25f
