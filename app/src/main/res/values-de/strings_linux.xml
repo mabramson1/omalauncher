@@ -261,4 +261,11 @@
     <string name="settings_days_ago">vor %1$d tg</string>
     <string name="licenses_use_speech">führt die sprachmodelle aus</string>
     <string name="linux_error_not_verified">kann nicht bestätigen, dass der download von Arch Linux ARM kommt, darum wurde er nicht entpackt</string>
+    <string name="child_limit_title">limit für untergeordnete prozesse</string>
+    <string name="child_limit_on">an · Android erlaubt 32 für alle apps zusammen und beendet den rest, auch Linux-programme</string>
+    <string name="child_limit_lifted">aus · Android beendet keine Linux-programme, weil es zu viele sind</string>
+    <string name="child_limit_killed">beendet: %1$s · sehr wahrscheinlich wegen dieses limits</string>
+    <string name="child_limit_how">zum ausschalten gegen ende der entwickleroptionen die einschränkungen für untergeordnete prozesse deaktivieren</string>
+    <string name="child_limit_developer">für die entwickleroptionen zuerst siebenmal auf die build-nummer unter „über das telefon“ tippen</string>
+    <string name="child_limit_computer">in dieser Android-version lässt es sich über einen verbundenen computer ausschalten:</string>
 </resources>

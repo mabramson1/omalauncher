@@ -271,4 +271,11 @@
     <string name="settings_days_ago">%1$d ngày trước</string>
     <string name="licenses_use_speech">chạy các mô hình giọng nói</string>
     <string name="linux_error_not_verified">không xác nhận được tệp tải xuống đến từ Arch Linux ARM nên chưa giải nén</string>
+    <string name="child_limit_title">giới hạn tiến trình con</string>
+    <string name="child_limit_on">bật · Android cho phép 32 tiến trình cho mọi ứng dụng và dừng phần còn lại, cả chương trình Linux</string>
+    <string name="child_limit_lifted">tắt · Android không dừng chương trình Linux vì có quá nhiều</string>
+    <string name="child_limit_killed">đã bị dừng: %1$s · rất có thể do giới hạn này</string>
+    <string name="child_limit_how">để tắt, hãy vô hiệu hóa các hạn chế về tiến trình con ở gần cuối Tùy chọn cho nhà phát triển</string>
+    <string name="child_limit_developer">để hiện Tùy chọn cho nhà phát triển, trước tiên hãy nhấn bảy lần vào số bản dựng trong Giới thiệu về điện thoại</string>
+    <string name="child_limit_computer">ở phiên bản Android này, hãy tắt từ máy tính đã kết nối:</string>
 </resources>

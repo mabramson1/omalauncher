@@ -237,4 +237,11 @@
     <string name="settings_days_ago">เมื่อ %1$d วันที่แล้ว</string>
     <string name="licenses_use_speech">เรียกใช้โมเดลเสียงพูด</string>
     <string name="linux_error_not_verified">ยืนยันไม่ได้ว่าไฟล์ที่ดาวน์โหลดมาจาก Arch Linux ARM จึงไม่ได้แตกไฟล์</string>
+    <string name="child_limit_title">ขีดจำกัดโปรเซสย่อย</string>
+    <string name="child_limit_on">เปิด · Android อนุญาต 32 โปรเซสรวมทุกแอป และปิดส่วนที่เกิน รวมถึงโปรแกรม Linux</string>
+    <string name="child_limit_lifted">ปิด · Android จะไม่ปิดโปรแกรม Linux เพราะมีจำนวนมากเกินไป</string>
+    <string name="child_limit_killed">ถูกปิด: %1$s · น่าจะเป็นเพราะขีดจำกัดนี้</string>
+    <string name="child_limit_how">หากต้องการปิด ให้ปิดใช้ข้อจำกัดของโปรเซสย่อยใกล้ท้ายตัวเลือกสำหรับนักพัฒนาแอป</string>
+    <string name="child_limit_developer">หากต้องการเห็นตัวเลือกสำหรับนักพัฒนาแอป ให้แตะหมายเลขบิลด์ในเกี่ยวกับโทรศัพท์เจ็ดครั้งก่อน</string>
+    <string name="child_limit_computer">ใน Android เวอร์ชันนี้ ต้องปิดจากคอมพิวเตอร์ที่เชื่อมต่ออยู่:</string>
 </resources>

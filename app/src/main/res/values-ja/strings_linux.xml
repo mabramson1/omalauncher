@@ -252,4 +252,11 @@
     <string name="settings_days_ago">%1$d 日前</string>
     <string name="licenses_use_speech">音声モデルを実行</string>
     <string name="linux_error_not_verified">ダウンロードしたファイルが Arch Linux ARM のものと確認できないため、展開しませんでした</string>
+    <string name="child_limit_title">子プロセスの上限</string>
+    <string name="child_limit_on">オン · Android は全アプリ合計で 32 個まで許可し、超えた分は Linux のプログラムも含めて終了します</string>
+    <string name="child_limit_lifted">オフ · 数が多いという理由で Android が Linux のプログラムを終了することはありません</string>
+    <string name="child_limit_killed">強制終了: %1$s · この上限が原因の可能性が高いです</string>
+    <string name="child_limit_how">オフにするには、開発者向けオプションの最後のほうで子プロセスの制限を無効にしてください</string>
+    <string name="child_limit_developer">開発者向けオプションを表示するには、先に「デバイス情報」でビルド番号を 7 回タップしてください</string>
+    <string name="child_limit_computer">この Android バージョンでは、接続したパソコンからオフにします:</string>
 </resources>

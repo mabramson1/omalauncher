@@ -323,4 +323,11 @@
     <string name="settings_days_ago">%1$d d temu</string>
     <string name="licenses_use_speech">uruchamia modele mowy</string>
     <string name="linux_error_not_verified">nie można potwierdzić, że pobrany plik pochodzi od Arch Linux ARM, więc nie został rozpakowany</string>
+    <string name="child_limit_title">limit procesów podrzędnych</string>
+    <string name="child_limit_on">wł. · Android pozwala na 32 we wszystkich aplikacjach łącznie, a resztę zamyka, także programy Linuksa</string>
+    <string name="child_limit_lifted">wył. · Android nie zamyka programów Linuksa z powodu ich liczby</string>
+    <string name="child_limit_killed">zamknięto: %1$s · najpewniej przez ten limit</string>
+    <string name="child_limit_how">aby go wyłączyć, wyłącz ograniczenia procesów podrzędnych pod koniec Opcji programisty</string>
+    <string name="child_limit_developer">aby zobaczyć Opcje programisty, najpierw siedem razy stuknij numer kompilacji w sekcji Telefon – informacje</string>
+    <string name="child_limit_computer">w tej wersji Androida wyłącza się go z podłączonego komputera:</string>
 </resources>

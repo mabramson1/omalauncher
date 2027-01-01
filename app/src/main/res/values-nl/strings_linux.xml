@@ -242,4 +242,11 @@
     <string name="settings_days_ago">%1$d d geleden</string>
     <string name="licenses_use_speech">draait de spraakmodellen</string>
     <string name="linux_error_not_verified">kan niet bevestigen dat de download van Arch Linux ARM komt, dus die is niet uitgepakt</string>
+    <string name="child_limit_title">limiet voor onderliggende processen</string>
+    <string name="child_limit_on">aan · Android staat er 32 toe voor alle apps samen en stopt de rest, ook Linux-programma\'s</string>
+    <string name="child_limit_lifted">uit · Android stopt geen Linux-programma\'s omdat het er te veel zijn</string>
+    <string name="child_limit_killed">gestopt: %1$s · hoogstwaarschijnlijk door deze limiet</string>
+    <string name="child_limit_how">zet hem uit door bijna onderaan in Ontwikkelaarsopties de beperkingen voor onderliggende processen uit te schakelen</string>
+    <string name="child_limit_developer">tik voor Ontwikkelaarsopties eerst zeven keer op het build-nummer in Over de telefoon</string>
+    <string name="child_limit_computer">in deze Android-versie zet je hem uit vanaf een verbonden computer:</string>
 </resources>

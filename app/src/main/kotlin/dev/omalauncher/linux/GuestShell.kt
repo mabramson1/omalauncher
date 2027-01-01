@@ -74,7 +74,11 @@ class GuestShell(
         return ShellResult(out.toString().trimEnd(), err.toString().trim(), code)
     }
 
-    private fun readLine() = stdout!!.readLine() ?: error("guest shell exited")
+    private fun readLine(): String =
+        stdout!!.readLine() ?: run {
+            process?.let { proot.onEnd(null, it.waitFor()) }
+            error("guest shell exited")
+        }
 
     private fun ensureStarted() {
         if (process?.isAlive == true) return

@@ -262,4 +262,11 @@
     <string name="settings_days_ago">il y a %1$d j</string>
     <string name="licenses_use_speech">fait tourner les modèles vocaux</string>
     <string name="linux_error_not_verified">impossible de confirmer que le téléchargement vient d’Arch Linux ARM, il n’a donc pas été décompressé</string>
+    <string name="child_limit_title">limite de processus enfants</string>
+    <string name="child_limit_on">active · Android en autorise 32 pour toutes les applis et arrête les autres, y compris des programmes Linux</string>
+    <string name="child_limit_lifted">désactivée · Android n\'arrête pas les programmes Linux parce qu\'ils sont trop nombreux</string>
+    <string name="child_limit_killed">arrêt forcé : %1$s · très probablement à cause de cette limite</string>
+    <string name="child_limit_how">pour la désactiver, désactive les restrictions sur les processus enfants vers la fin des Options pour les développeurs</string>
+    <string name="child_limit_developer">pour afficher les Options pour les développeurs, touche d\'abord sept fois le numéro de build dans À propos du téléphone</string>
+    <string name="child_limit_computer">sur cette version d\'Android, elle se désactive depuis un ordinateur connecté :</string>
 </resources>

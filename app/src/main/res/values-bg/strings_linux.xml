@@ -241,4 +241,11 @@
     <string name="settings_days_ago">преди %1$d д</string>
     <string name="licenses_use_speech">изпълнява моделите за реч</string>
     <string name="linux_error_not_verified">не може да се потвърди, че изтегленото идва от Arch Linux ARM, затова не е разопаковано</string>
+    <string name="child_limit_title">ограничение за дъщерни процеси</string>
+    <string name="child_limit_on">вкл. · Android допуска 32 общо за всички приложения и спира останалите, включително програми на Linux</string>
+    <string name="child_limit_lifted">изкл. · Android не спира програми на Linux, защото са твърде много</string>
+    <string name="child_limit_killed">спряно: %1$s · най-вероятно заради това ограничение</string>
+    <string name="child_limit_how">за да го изключите, деактивирайте ограниченията за дъщерни процеси към края на Опции за програмисти</string>
+    <string name="child_limit_developer">за Опции за програмисти първо докоснете седем пъти номера на компилацията в Информация за телефона</string>
+    <string name="child_limit_computer">в тази версия на Android се изключва от свързан компютър:</string>
 </resources>

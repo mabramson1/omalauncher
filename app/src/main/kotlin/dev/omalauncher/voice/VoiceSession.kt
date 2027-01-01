@@ -723,6 +723,7 @@ class VoiceSession(
         if (process !== p) return
         process = null
         val code = runCatching { p.exitValue() }.getOrDefault(-1)
+        proot.onEnd(agent?.name, code)
         val said = complaints.joinToString(" ").lowercase()
         // The agent's output can quote the conversation: release logs get only its length.
         Log.i(TAG, "${agent?.bin} exited $code" + if (BuildConfig.DEBUG) ": ${said.takeLast(300)}" else ", ${said.length} chars of output")

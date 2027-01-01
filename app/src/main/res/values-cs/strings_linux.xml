@@ -252,4 +252,11 @@
     <string name="settings_days_ago">před %1$d d</string>
     <string name="licenses_use_speech">spouští řečové modely</string>
     <string name="linux_error_not_verified">nelze ověřit, že stažený soubor pochází od Arch Linux ARM, proto se nerozbalil</string>
+    <string name="child_limit_title">limit podřízených procesů</string>
+    <string name="child_limit_on">zapnuto · Android jich povoluje 32 pro všechny aplikace dohromady a ostatní ukončuje, i programy v Linuxu</string>
+    <string name="child_limit_lifted">vypnuto · Android neukončuje programy v Linuxu kvůli jejich počtu</string>
+    <string name="child_limit_killed">ukončeno: %1$s · nejspíš kvůli tomuto limitu</string>
+    <string name="child_limit_how">vypnete ho tak, že ke konci Možností pro vývojáře zakážete omezení podřízených procesů</string>
+    <string name="child_limit_developer">pro Možnosti pro vývojáře nejdřív sedmkrát klepněte na číslo sestavení v části O telefonu</string>
+    <string name="child_limit_computer">v této verzi Androidu se vypíná z připojeného počítače:</string>
 </resources>

@@ -253,4 +253,11 @@
     <string name="settings_days_ago">%1$d 天前</string>
     <string name="licenses_use_speech">运行语音模型</string>
     <string name="linux_error_not_verified">无法确认下载的文件来自 Arch Linux ARM，因此没有解压</string>
+    <string name="child_limit_title">子进程上限</string>
+    <string name="child_limit_on">已开启 · Android 只允许所有应用合计 32 个，超出的会被终止，包括 Linux 程序</string>
+    <string name="child_limit_lifted">已关闭 · Android 不会因为数量太多而终止 Linux 程序</string>
+    <string name="child_limit_killed">被终止：%1$s · 很可能是因为这个上限</string>
+    <string name="child_limit_how">要关闭，请在“开发者选项”靠近末尾的位置停用子进程限制</string>
+    <string name="child_limit_developer">要显示“开发者选项”，请先在“关于手机”中连续点按版本号 7 次</string>
+    <string name="child_limit_computer">在这个 Android 版本上，需要用连接的电脑关闭：</string>
 </resources>

@@ -1,5 +1,7 @@
 package dev.omalauncher
 
+import dev.omalauncher.system.ChildLimit
+import dev.omalauncher.system.postNotification
 import dev.omalauncher.linux.launcherBinds
 import dev.omalauncher.ui.WaylandKeys
 import android.app.ActivityManager
@@ -228,6 +230,16 @@ class Runtime(
 
     val terminalWindows = TerminalWindows(proot, scope, FontFilesCache { File(context.cacheDir, "terminal-fonts") })
     private var started = false
+
+    internal val childLimit =
+        ChildLimit.of(context, stopped = { proot.stopped }) { what ->
+            val title = context.getString(R.string.child_limit_title)
+            context.postNotification("child-limit", title, title, context.getString(R.string.child_limit_killed, what), SettingsActivity.intent(context, SettingsPage.Linux, homePage = null))
+        }
+
+    init {
+        proot.onEnd = { agent, code -> scope.launch { childLimit.ended(agent ?: context.getString(R.string.settings_linux), code) } }
+    }
 
     private val prefs = LauncherData.prefs(context)
 

@@ -251,4 +251,11 @@
     <string name="settings_days_ago">pred %1$d d</string>
     <string name="licenses_use_speech">poganja govorne modele</string>
     <string name="linux_error_not_verified">ni mogoče potrditi, da prenos prihaja od Arch Linux ARM, zato ni bil razpakiran</string>
+    <string name="child_limit_title">omejitev podrejenih procesov</string>
+    <string name="child_limit_on">vklopljeno · Android jih dovoli 32 za vse aplikacije skupaj, druge pa ustavi, tudi programe v Linuxu</string>
+    <string name="child_limit_lifted">izklopljeno · Android ne ustavlja programov v Linuxu zaradi njihovega števila</string>
+    <string name="child_limit_killed">ustavljeno: %1$s · najverjetneje zaradi te omejitve</string>
+    <string name="child_limit_how">izklopite jo tako, da proti koncu Možnosti za razvijalce onemogočite omejitve podrejenih procesov</string>
+    <string name="child_limit_developer">za Možnosti za razvijalce se najprej sedemkrat dotaknite delovne različice v razdelku O telefonu</string>
+    <string name="child_limit_computer">v tej različici Androida jo izklopite s povezanega računalnika:</string>
 </resources>

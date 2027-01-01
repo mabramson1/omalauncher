@@ -241,4 +241,11 @@
     <string name="settings_days_ago">för %1$d d sedan</string>
     <string name="licenses_use_speech">kör talmodellerna</string>
     <string name="linux_error_not_verified">kan inte bekräfta att nedladdningen kommer från Arch Linux ARM, så den packades inte upp</string>
+    <string name="child_limit_title">gräns för underprocesser</string>
+    <string name="child_limit_on">på · Android tillåter 32 för alla appar tillsammans och avslutar resten, även Linux-program</string>
+    <string name="child_limit_lifted">av · Android avslutar inte Linux-program för att de är för många</string>
+    <string name="child_limit_killed">avslutat: %1$s · troligen på grund av den här gränsen</string>
+    <string name="child_limit_how">stäng av den genom att inaktivera begränsningarna för underprocesser nästan längst ner i Utvecklaralternativ</string>
+    <string name="child_limit_developer">för Utvecklaralternativ trycker du först sju gånger på versionsnumret i Om telefonen</string>
+    <string name="child_limit_computer">i den här Android-versionen stänger du av den från en ansluten dator:</string>
 </resources>

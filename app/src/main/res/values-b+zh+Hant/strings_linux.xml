@@ -252,4 +252,11 @@
     <string name="settings_days_ago">%1$d 天前</string>
     <string name="licenses_use_speech">執行語音模型</string>
     <string name="linux_error_not_verified">無法確認下載的檔案來自 Arch Linux ARM，因此沒有解壓縮</string>
+    <string name="child_limit_title">子處理程序上限</string>
+    <string name="child_limit_on">已開啟 · Android 只允許所有應用程式合計 32 個，超出的會被終止，包括 Linux 程式</string>
+    <string name="child_limit_lifted">已關閉 · Android 不會因為數量太多而終止 Linux 程式</string>
+    <string name="child_limit_killed">遭終止：%1$s · 很可能是因為這個上限</string>
+    <string name="child_limit_how">要關閉，請到「開發人員選項」接近最後的地方，停用子處理程序限制</string>
+    <string name="child_limit_developer">要顯示「開發人員選項」，請先在「關於手機」點七下版本號碼</string>
+    <string name="child_limit_computer">在這個 Android 版本上，要用連接的電腦來關閉：</string>
 </resources>

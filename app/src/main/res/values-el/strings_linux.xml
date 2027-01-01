@@ -241,4 +241,11 @@
     <string name="settings_days_ago">πριν από %1$d ημ.</string>
     <string name="licenses_use_speech">εκτελεί τα μοντέλα ομιλίας</string>
     <string name="linux_error_not_verified">δεν επιβεβαιώνεται ότι η λήψη προέρχεται από το Arch Linux ARM, γι\' αυτό δεν αποσυμπιέστηκε</string>
+    <string name="child_limit_title">όριο θυγατρικών διεργασιών</string>
+    <string name="child_limit_on">ενεργό · το Android επιτρέπει 32 συνολικά για όλες τις εφαρμογές και τερματίζει τις υπόλοιπες, και προγράμματα του Linux</string>
+    <string name="child_limit_lifted">ανενεργό · το Android δεν τερματίζει προγράμματα του Linux επειδή είναι πολλά</string>
+    <string name="child_limit_killed">τερματίστηκε: %1$s · πιθανότατα λόγω αυτού του ορίου</string>
+    <string name="child_limit_how">για να το απενεργοποιήσεις, απενεργοποίησε τους περιορισμούς θυγατρικών διεργασιών προς το τέλος των Επιλογών για προγραμματιστές</string>
+    <string name="child_limit_developer">για τις Επιλογές για προγραμματιστές, πάτησε πρώτα επτά φορές τον αριθμό έκδοσης στα Στοιχεία τηλεφώνου</string>
+    <string name="child_limit_computer">σε αυτή την έκδοση του Android απενεργοποιείται από συνδεδεμένο υπολογιστή:</string>
 </resources>

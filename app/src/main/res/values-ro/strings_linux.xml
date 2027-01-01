@@ -247,4 +247,11 @@
     <string name="settings_days_ago">acum %1$d z</string>
     <string name="licenses_use_speech">rulează modelele de vorbire</string>
     <string name="linux_error_not_verified">nu se poate confirma că descărcarea vine de la Arch Linux ARM, așa că nu a fost dezarhivată</string>
+    <string name="child_limit_title">limita de procese secundare</string>
+    <string name="child_limit_on">activată · Android permite 32 pentru toate aplicațiile la un loc și le închide pe celelalte, inclusiv programe Linux</string>
+    <string name="child_limit_lifted">dezactivată · Android nu închide programe Linux pentru că sunt prea multe</string>
+    <string name="child_limit_killed">închis forțat: %1$s · cel mai probabil din cauza acestei limite</string>
+    <string name="child_limit_how">ca s-o dezactivezi, dezactivează restricțiile pentru procesele secundare aproape de finalul Opțiunilor pentru dezvoltatori</string>
+    <string name="child_limit_developer">pentru Opțiuni pentru dezvoltatori, atinge mai întâi de șapte ori numărul versiunii din Despre telefon</string>
+    <string name="child_limit_computer">în această versiune de Android se dezactivează de pe un computer conectat:</string>
 </resources>

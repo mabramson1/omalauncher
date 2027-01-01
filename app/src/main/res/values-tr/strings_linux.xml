@@ -257,4 +257,11 @@
     <string name="settings_days_ago">%1$d gün önce</string>
     <string name="licenses_use_speech">konuşma modellerini çalıştırır</string>
     <string name="linux_error_not_verified">indirilen dosyanın Arch Linux ARM’dan geldiği doğrulanamıyor, bu yüzden ayıklanmadı</string>
+    <string name="child_limit_title">alt işlem sınırı</string>
+    <string name="child_limit_on">açık · Android tüm uygulamalar için toplam 32 taneye izin verir, kalanları kapatır, Linux programlarını da</string>
+    <string name="child_limit_lifted">kapalı · Android, sayıları çok diye Linux programlarını kapatmaz</string>
+    <string name="child_limit_killed">kapatıldı: %1$s · büyük olasılıkla bu sınır yüzünden</string>
+    <string name="child_limit_how">kapatmak için Geliştirici seçeneklerinin sonuna doğru alt işlem kısıtlamalarını devre dışı bırak</string>
+    <string name="child_limit_developer">Geliştirici seçenekleri için önce Telefon hakkında bölümünde yapım numarasına yedi kez dokun</string>
+    <string name="child_limit_computer">bu Android sürümünde bağlı bir bilgisayardan kapatılır:</string>
 </resources>

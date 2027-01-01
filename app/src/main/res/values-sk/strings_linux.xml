@@ -252,4 +252,11 @@
     <string name="settings_days_ago">pred %1$d d</string>
     <string name="licenses_use_speech">spúšťa rečové modely</string>
     <string name="linux_error_not_verified">nedá sa overiť, že stiahnutý súbor pochádza od Arch Linux ARM, preto sa nerozbalil</string>
+    <string name="child_limit_title">limit podradených procesov</string>
+    <string name="child_limit_on">zapnutý · Android ich povoľuje 32 pre všetky aplikácie spolu a ostatné ukončuje, aj programy v Linuxe</string>
+    <string name="child_limit_lifted">vypnutý · Android neukončuje programy v Linuxe pre ich počet</string>
+    <string name="child_limit_killed">ukončené: %1$s · najskôr pre tento limit</string>
+    <string name="child_limit_how">vypnete ho tak, že ku koncu Možností pre vývojárov zakážete obmedzenia podradených procesov</string>
+    <string name="child_limit_developer">na zobrazenie Možností pre vývojárov najprv sedemkrát klepnite na číslo zostavy v časti Informácie o telefóne</string>
+    <string name="child_limit_computer">v tejto verzii Androidu sa vypína z pripojeného počítača:</string>
 </resources>

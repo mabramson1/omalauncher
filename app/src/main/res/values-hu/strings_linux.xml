@@ -242,4 +242,11 @@
     <string name="settings_days_ago">%1$d napja</string>
     <string name="licenses_use_speech">a beszédmodelleket futtatja</string>
     <string name="linux_error_not_verified">nem lehet megerősíteni, hogy a letöltés az Arch Linux ARM-től származik, ezért nem lett kicsomagolva</string>
+    <string name="child_limit_title">gyermekfolyamatok korlátja</string>
+    <string name="child_limit_on">be · az Android összesen 32-t enged az összes alkalmazásnak, a többit leállítja, a linuxos programokat is</string>
+    <string name="child_limit_lifted">ki · az Android nem állítja le a linuxos programokat azért, mert túl sok van belőlük</string>
+    <string name="child_limit_killed">leállítva: %1$s · valószínűleg e korlát miatt</string>
+    <string name="child_limit_how">a kikapcsoláshoz tiltsd le a gyermekfolyamatok korlátozásait a Fejlesztői beállítások vége felé</string>
+    <string name="child_limit_developer">a Fejlesztői beállításokhoz előbb koppints hétszer a buildszámra a telefon névjegyében</string>
+    <string name="child_limit_computer">ezen az Android-verzión csatlakoztatott számítógépről kapcsolható ki:</string>
 </resources>

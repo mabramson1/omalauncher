@@ -241,4 +241,11 @@
     <string name="settings_days_ago">for %1$d d. siden</string>
     <string name="licenses_use_speech">kører talemodellerne</string>
     <string name="linux_error_not_verified">kan ikke bekræfte, at downloaden kommer fra Arch Linux ARM, så den blev ikke pakket ud</string>
+    <string name="child_limit_title">grænse for underprocesser</string>
+    <string name="child_limit_on">til · Android tillader 32 på tværs af alle apps og lukker resten, også Linux-programmer</string>
+    <string name="child_limit_lifted">fra · Android lukker ikke Linux-programmer, fordi der er for mange</string>
+    <string name="child_limit_killed">lukket: %1$s · højst sandsynligt på grund af denne grænse</string>
+    <string name="child_limit_how">slå den fra ved at deaktivere begrænsningerne for underprocesser næsten nederst i Udviklerindstillinger</string>
+    <string name="child_limit_developer">for at se Udviklerindstillinger skal du først trykke syv gange på buildnummeret i Om telefonen</string>
+    <string name="child_limit_computer">i denne Android-version slås den fra via en tilsluttet computer:</string>
 </resources>

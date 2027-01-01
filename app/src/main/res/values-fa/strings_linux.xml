@@ -313,4 +313,11 @@
     <string name="settings_days_ago">%1$d روز پیش</string>
     <string name="licenses_use_speech">مدل‌های گفتار را اجرا می‌کند</string>
     <string name="linux_error_not_verified">نمی‌توان تأیید کرد که فایل بارگیری‌شده از ⁨Arch Linux ARM⁩ آمده است، برای همین استخراج نشد</string>
+    <string name="child_limit_title">محدودیت فرایندهای فرزند</string>
+    <string name="child_limit_on">روشن · Android برای همه برنامه‌ها روی هم 32 فرایند را مجاز می‌داند و بقیه را می‌بندد، برنامه‌های Linux را هم</string>
+    <string name="child_limit_lifted">خاموش · Android برنامه‌های Linux را به‌خاطر زیاد بودن نمی‌بندد</string>
+    <string name="child_limit_killed">بسته شد: ⁨%1$s⁩ · به احتمال زیاد به‌خاطر این محدودیت</string>
+    <string name="child_limit_how">برای خاموش کردن، محدودیت‌های فرایند فرزند را نزدیک انتهای گزینه‌های توسعه‌دهندگان غیرفعال کنید</string>
+    <string name="child_limit_developer">برای دیدن گزینه‌های توسعه‌دهندگان، اول در «درباره تلفن» هفت بار روی شماره ساخت بزنید</string>
+    <string name="child_limit_computer">در این نسخه Android، با یک رایانه متصل خاموش می‌شود:</string>
 </resources>

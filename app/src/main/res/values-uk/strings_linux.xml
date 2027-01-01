@@ -267,4 +267,11 @@
     <string name="settings_days_ago">%1$d дн. тому</string>
     <string name="licenses_use_speech">запускає мовленнєві моделі</string>
     <string name="linux_error_not_verified">не вдається підтвердити, що завантажений файл надійшов від Arch Linux ARM, тому його не розпаковано</string>
+    <string name="child_limit_title">ліміт дочірніх процесів</string>
+    <string name="child_limit_on">увімк · Android дозволяє 32 на всі додатки разом і завершує решту, зокрема програми Linux</string>
+    <string name="child_limit_lifted">вимк · Android не завершує програми Linux через їхню кількість</string>
+    <string name="child_limit_killed">примусово завершено: %1$s · найімовірніше, через цей ліміт</string>
+    <string name="child_limit_how">щоб вимкнути, вимкніть обмеження дочірніх процесів ближче до кінця Параметрів розробника</string>
+    <string name="child_limit_developer">щоб з\'явилися Параметри розробника, спершу сім разів торкніться номера складання в розділі Про телефон</string>
+    <string name="child_limit_computer">у цій версії Android він вимикається з під\'єднаного комп\'ютера:</string>
 </resources>

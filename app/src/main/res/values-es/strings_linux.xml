@@ -263,4 +263,11 @@
     <string name="settings_days_ago">hace %1$d d</string>
     <string name="licenses_use_speech">ejecuta los modelos de voz</string>
     <string name="linux_error_not_verified">no se puede confirmar que la descarga venga de Arch Linux ARM, así que no se descomprimió</string>
+    <string name="child_limit_title">límite de procesos secundarios</string>
+    <string name="child_limit_on">activado · Android permite 32 entre todas las apps y cierra el resto, también programas de Linux</string>
+    <string name="child_limit_lifted">desactivado · Android no cierra programas de Linux por ser demasiados</string>
+    <string name="child_limit_killed">cierre forzado: %1$s · lo más probable es que sea por este límite</string>
+    <string name="child_limit_how">para desactivarlo, desactiva las restricciones de procesos secundarios casi al final de Opciones para desarrolladores</string>
+    <string name="child_limit_developer">para ver Opciones para desarrolladores, primero toca siete veces el número de compilación en Información del teléfono</string>
+    <string name="child_limit_computer">en esta versión de Android se desactiva desde un equipo conectado:</string>
 </resources>

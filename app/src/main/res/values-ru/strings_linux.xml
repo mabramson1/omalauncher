@@ -268,4 +268,11 @@
     <string name="settings_days_ago">%1$d дн. назад</string>
     <string name="licenses_use_speech">запускает речевые модели</string>
     <string name="linux_error_not_verified">не удаётся подтвердить, что загруженный файл получен от Arch Linux ARM, поэтому он не распакован</string>
+    <string name="child_limit_title">лимит дочерних процессов</string>
+    <string name="child_limit_on">вкл · Android разрешает 32 на все приложения вместе и завершает остальные, в том числе программы Linux</string>
+    <string name="child_limit_lifted">выкл · Android не завершает программы Linux из-за их количества</string>
+    <string name="child_limit_killed">принудительно завершено: %1$s · скорее всего, из-за этого лимита</string>
+    <string name="child_limit_how">чтобы выключить, отключите ограничения дочерних процессов ближе к концу раздела «Для разработчиков»</string>
+    <string name="child_limit_developer">чтобы появился раздел «Для разработчиков», сначала семь раз нажмите на номер сборки в разделе «О телефоне»</string>
+    <string name="child_limit_computer">в этой версии Android он отключается с подключённого компьютера:</string>
 </resources>

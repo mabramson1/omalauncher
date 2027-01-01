@@ -14,12 +14,13 @@ fun Context.postNotification(
     channelName: String,
     title: String,
     text: String?,
+    opens: Intent = Intent(this, MainActivity::class.java),
 ): Boolean {
     val nm = getSystemService(NotificationManager::class.java)
     if (!nm.areNotificationsEnabled()) return false
     nm.createNotificationChannel(NotificationChannel(channel, channelName, NotificationManager.IMPORTANCE_DEFAULT))
     if (nm.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE) return false
-    val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    val open = PendingIntent.getActivity(this, 0, opens, PendingIntent.FLAG_IMMUTABLE)
     val n =
         Notification
             .Builder(this, channel)

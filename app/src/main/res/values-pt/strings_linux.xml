@@ -263,4 +263,11 @@
     <string name="settings_days_ago">há %1$d d</string>
     <string name="licenses_use_speech">executa os modelos de voz</string>
     <string name="linux_error_not_verified">não é possível confirmar que o download vem do Arch Linux ARM, então ele não foi descompactado</string>
+    <string name="child_limit_title">limite de processos filhos</string>
+    <string name="child_limit_on">ativado · o Android permite 32 somando todos os apps e encerra o resto, inclusive programas do Linux</string>
+    <string name="child_limit_lifted">desativado · o Android não encerra programas do Linux por serem muitos</string>
+    <string name="child_limit_killed">encerramento forçado: %1$s · muito provavelmente por causa deste limite</string>
+    <string name="child_limit_how">para desativar, desative as restrições de processos filhos quase no fim das Opções do desenvolvedor</string>
+    <string name="child_limit_developer">para ver as Opções do desenvolvedor, primeiro toque sete vezes no número da versão em Sobre o telefone</string>
+    <string name="child_limit_computer">nesta versão do Android, ele é desativado por um computador conectado:</string>
 </resources>

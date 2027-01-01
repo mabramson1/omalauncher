@@ -257,4 +257,11 @@
     <string name="settings_days_ago">%1$d pv sitten</string>
     <string name="licenses_use_speech">pyörittää puhemalleja</string>
     <string name="linux_error_not_verified">ei voi varmistaa, että lataus on peräisin Arch Linux ARMilta, joten sitä ei purettu</string>
+    <string name="child_limit_title">aliprosessien raja</string>
+    <string name="child_limit_on">päällä · Android sallii 32 kaikille sovelluksille yhteensä ja sulkee loput, myös Linux-ohjelmia</string>
+    <string name="child_limit_lifted">pois · Android ei sulje Linux-ohjelmia siksi, että niitä on liikaa</string>
+    <string name="child_limit_killed">suljettu: %1$s · todennäköisesti tämän rajan takia</string>
+    <string name="child_limit_how">saat sen pois poistamalla aliprosessien rajoitukset käytöstä Kehittäjäasetusten loppupuolella</string>
+    <string name="child_limit_developer">saat Kehittäjäasetukset näkyviin napauttamalla ensin koontiversion numeroa seitsemän kertaa Tietoja puhelimesta -sivulla</string>
+    <string name="child_limit_computer">tässä Android-versiossa se poistetaan käytöstä yhdistetyltä tietokoneelta:</string>
 </resources>

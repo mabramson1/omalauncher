@@ -253,4 +253,11 @@
     <string name="settings_days_ago">%1$d hari lalu</string>
     <string name="licenses_use_speech">menjalankan model ucapan</string>
     <string name="linux_error_not_verified">tidak bisa memastikan unduhan berasal dari Arch Linux ARM, jadi tidak diekstrak</string>
+    <string name="child_limit_title">batas proses turunan</string>
+    <string name="child_limit_on">aktif · Android mengizinkan 32 untuk semua aplikasi dan mematikan sisanya, termasuk program Linux</string>
+    <string name="child_limit_lifted">nonaktif · Android tidak mematikan program Linux karena terlalu banyak</string>
+    <string name="child_limit_killed">dimatikan: %1$s · kemungkinan besar karena batas ini</string>
+    <string name="child_limit_how">untuk menonaktifkannya, nonaktifkan pembatasan proses turunan di dekat akhir Opsi developer</string>
+    <string name="child_limit_developer">untuk Opsi developer, ketuk dulu nomor build di Tentang ponsel tujuh kali</string>
+    <string name="child_limit_computer">di versi Android ini, nonaktifkan dari komputer yang terhubung:</string>
 </resources>

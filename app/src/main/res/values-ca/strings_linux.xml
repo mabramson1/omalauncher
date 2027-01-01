@@ -246,4 +246,11 @@
     <string name="settings_days_ago">fa %1$d d</string>
     <string name="licenses_use_speech">executa els models de veu</string>
     <string name="linux_error_not_verified">no es pot confirmar que la descàrrega vingui d\'Arch Linux ARM, i per això no s\'ha desempaquetat</string>
+    <string name="child_limit_title">límit de processos fills</string>
+    <string name="child_limit_on">activat · Android en permet 32 entre totes les aplicacions i tanca la resta, també programes de Linux</string>
+    <string name="child_limit_lifted">desactivat · Android no tanca programes de Linux perquè n\'hi hagi massa</string>
+    <string name="child_limit_killed">tancat a la força: %1$s · molt probablement per aquest límit</string>
+    <string name="child_limit_how">per desactivar-lo, desactiva les restriccions de processos fills cap al final de les Opcions per a desenvolupadors</string>
+    <string name="child_limit_developer">per veure les Opcions per a desenvolupadors, primer toca set vegades el número de compilació a Informació del telèfon</string>
+    <string name="child_limit_computer">en aquesta versió d\'Android es desactiva des d\'un ordinador connectat:</string>
 </resources>
