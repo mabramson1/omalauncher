@@ -23,6 +23,18 @@ internal enum class Preset {
     companion object {
         private val OWN = listOf(Style.FRAME_RATE, Style.ANIMATION_SPEED, Style.BOX_RATE, Style.BOXES_LIVE, Style.ON_BATTERY)
 
+        fun now(
+            style: Style,
+            plugged: Boolean,
+            level: Int?,
+        ): Preset? =
+            when {
+                !style[Style.AUTO_PRESET] -> null
+                plugged -> mapOf("balanced" to Balanced, "max" to Max)[style[Style.AUTO_CHARGING]]
+                level != null && level <= style[Style.AUTO_BELOW] -> Battery
+                else -> null
+            }
+
         fun of(style: Style): Preset? = entries.firstOrNull { it.on(style) == style }
     }
 }

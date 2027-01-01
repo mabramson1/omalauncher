@@ -150,8 +150,8 @@ internal class SpeedCheck(
     }
 
     private fun settings(): String {
-        val style = LauncherStyle.style
-        return "set: frame rate ${style[Style.FRAME_RATE]}, animations ${style[Style.ANIMATION_SPEED]}, frosted ${style[Style.TILE_FROST]}, boxes ${style[Style.BOXES_LIVE]} at ${style[Style.BOX_RATE]}, battery saver ${PowerSaver.on}, charging ${PowerSaver.plugged}"
+        val style = LauncherStyle.tuned
+        return "set: ${LauncherStyle.auto?.let { "${it.name.lowercase()} preset by itself, " }.orEmpty()}frame rate ${style[Style.FRAME_RATE]}, animations ${style[Style.ANIMATION_SPEED]}, frosted ${style[Style.TILE_FROST]}, boxes ${style[Style.BOXES_LIVE]} at ${style[Style.BOX_RATE]}, battery saver ${PowerSaver.on}, charging ${PowerSaver.plugged}"
     }
 
     private fun frames(

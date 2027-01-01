@@ -18,7 +18,7 @@ import dev.omalauncher.ui.ConfirmDialog
 internal object PageSettings {
     private val CONTENT = with(Style) { listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, ICON_PACK) }
 
-    val performance: List<Setting<*>> = with(Style) { listOf(FRAME_RATE, ANIMATION_SPEED, TILE_FROST, FROST_STRENGTH, BOX_RATE, BOXES_LIVE, ON_BATTERY) }
+    val performance: List<Setting<*>> = with(Style) { listOf(FRAME_RATE, ANIMATION_SPEED, TILE_FROST, FROST_STRENGTH, BOX_RATE, BOXES_LIVE, ON_BATTERY, AUTO_PRESET, AUTO_CHARGING, AUTO_BELOW) }
 
     val liveApps: List<Setting<*>> = with(Style) { listOf(BOX_TRIM_TOP, BOX_TRIM_BOTTOM, BOX_TINT, BOX_IDLE, BOX_IDLE_AFTER) }
 

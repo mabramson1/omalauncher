@@ -88,4 +88,33 @@ class TuningTest {
         assertFalse(after.differs(listOf(Style.HAPTICS, Style.EDGE_STRIP)))
         assertTrue(after.differs(listOf(Style.DRAWER_COLUMNS)))
     }
+
+    @Test fun presetsFollowTheChargerAndTheBatteryOnlyWhenAskedTo() {
+        val off = Style()
+        assertNull(Preset.now(off, plugged = true, level = 5))
+        val on = off.with(Style.AUTO_PRESET, true)
+        assertEquals(Preset.Max, Preset.now(on, plugged = true, level = 5))
+        assertEquals(Preset.Battery, Preset.now(on, plugged = false, level = 20))
+        assertNull(Preset.now(on, plugged = false, level = 21))
+        assertNull(Preset.now(on, plugged = false, level = null))
+        assertNull(Preset.now(on.with(Style.AUTO_CHARGING, "own"), plugged = true, level = 5))
+        assertEquals(Preset.Balanced, Preset.now(on.with(Style.AUTO_CHARGING, "balanced"), plugged = true, level = 90))
+        assertNull(Preset.now(on.with(Style.AUTO_BELOW, 0), plugged = false, level = 1))
+    }
+
+    @Test fun aPresetThatCountsByItselfLeavesTheSettingsAlone() {
+        val mine = Style().with(Style.FRAME_RATE, "60").with(Style.BOXES_LIVE, 3).with(Style.AUTO_PRESET, true)
+        val before = LauncherStyle.style
+        try {
+            LauncherStyle.style = mine
+            LauncherStyle.auto = Preset.Max
+            assertEquals("max", LauncherStyle.tuned[Style.FRAME_RATE])
+            assertEquals(mine, LauncherStyle.style)
+            LauncherStyle.auto = null
+            assertEquals(mine, LauncherStyle.tuned)
+        } finally {
+            LauncherStyle.auto = null
+            LauncherStyle.style = before
+        }
+    }
 }

@@ -260,7 +260,7 @@ class LiveScreen internal constructor(
             h.close(place)
             on = null
         }
-        val said = h.show(place, surface, s.width, s.height, s.dpi, boxRate(LauncherStyle.style[Style.BOX_RATE], fastest()), keyboardInside)
+        val said = h.show(place, surface, s.width, s.height, s.dpi, boxRate(LauncherStyle.tuned[Style.BOX_RATE], fastest()), keyboardInside)
         display = said.substringBefore(' ').toInt()
         if (' ' in said) apps.note("display $said, ${s.width}x${s.height} at ${s.dpi}")
         val follows = followsLink

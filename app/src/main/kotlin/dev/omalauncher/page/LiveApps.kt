@@ -118,7 +118,7 @@ class LiveApps internal constructor(
 
     private val boxes =
         AwakeBoxes<LiveScreen>(
-            most = { boxesAtOnce(LauncherStyle.style[Style.BOXES_LIVE], PowerSaver.hot) },
+            most = { boxesAtOnce(LauncherStyle.tuned[Style.BOXES_LIVE], PowerSaver.hot) },
             idleAfter = { if (LauncherStyle.style[Style.BOX_IDLE] == "freeze") LauncherStyle.style[Style.BOX_IDLE_AFTER] * 60_000L else null },
         )
 
@@ -163,8 +163,8 @@ class LiveApps internal constructor(
     }
 
     init {
-        scope.launch { snapshotFlow { LauncherStyle.style.let { listOf(it[Style.BOXES_LIVE], it[Style.BOX_IDLE], it[Style.BOX_IDLE_AFTER], PowerSaver.hot) } }.collect { nod() } }
-        scope.launch { snapshotFlow { LauncherStyle.style[Style.BOX_RATE] }.drop(1).collect { screens.toList().forEach(LiveScreen::startsOver) } }
+        scope.launch { snapshotFlow { LauncherStyle.tuned.let { listOf(it[Style.BOXES_LIVE], it[Style.BOX_IDLE], it[Style.BOX_IDLE_AFTER], PowerSaver.hot) } }.collect { nod() } }
+        scope.launch { snapshotFlow { LauncherStyle.tuned[Style.BOX_RATE] }.drop(1).collect { screens.toList().forEach(LiveScreen::startsOver) } }
         door.holds = { wanted && helper != null }
         scope.launch {
             PageProvider.helper.collect {

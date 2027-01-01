@@ -110,6 +110,7 @@ import dev.omalauncher.system.Routines
 import dev.omalauncher.terminal.TerminalLibrary
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
+import dev.omalauncher.theme.PresetSwitch
 import dev.omalauncher.theme.ThemeStore
 import dev.omalauncher.theme.WallpaperFile
 import dev.omalauncher.theme.wallpaperProblems
@@ -881,6 +882,7 @@ class Runtime(
             themes.load()
             style.start()
             routines.start()
+            PresetSwitch(scope) { widgets.services.androidUpdates("battery") }.start()
             scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux.running) registerMcp() } }
             scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux.running) registerMcp(force = true) } }
             scope.launch { snapshotFlow { style.style[Style.LINK_PHONE] }.collect { on -> if (on) browserLink.start() else browserLink.stop() } }

@@ -22,7 +22,7 @@ import dev.omalauncher.theme.Style
 
 @Composable
 internal fun FrameRateEffect(activity: Activity) {
-    val rate = rateFor(LauncherStyle.style[Style.FRAME_RATE], saver = PowerSaver.on || PowerSaver.hot)
+    val rate = rateFor(LauncherStyle.tuned[Style.FRAME_RATE], saver = PowerSaver.on || PowerSaver.hot)
     LaunchedEffect(rate) { activity.window.runsAt(rate) }
 }
 
@@ -40,7 +40,7 @@ internal class LauncherMotion private constructor(
 
     private var system by mutableFloatStateOf(read())
 
-    override val scaleFactor get() = motionScale(system, LauncherStyle.style[Style.ANIMATION_SPEED])
+    override val scaleFactor get() = motionScale(system, LauncherStyle.tuned[Style.ANIMATION_SPEED])
 
     private fun read() = runCatching { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }.getOrDefault(1f)
 

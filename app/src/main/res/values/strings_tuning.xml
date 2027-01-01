@@ -19,6 +19,13 @@
     <string name="performance_preset_battery_how">60 Hz, quick animations, one app box running at a time at 30 frames a second, and widgets that look for news less often off the charger.</string>
     <string name="performance_preset_balanced_how">How the app always was: the screen\'s highest rate while something moves, every box in sight running.</string>
     <string name="performance_preset_max_how">The screen\'s highest rate all the time home is in front, quick animations, every box in sight running. Uses more battery.</string>
+    <string name="performance_auto">switch by itself</string>
+    <string name="performance_auto_charging">on the charger</string>
+    <string name="performance_auto_own">my settings</string>
+    <string name="performance_auto_below">save battery at</string>
+    <string name="performance_auto_never">never</string>
+    <string name="performance_auto_hint">Presets that follow the charger and the battery. Your own settings aren\'t changed, and count the rest of the time.</string>
+    <string name="performance_auto_now">%1$s counts right now. Your own settings aren\'t changed, and count again after.</string>
     <string name="performance_drawing">drawing</string>
     <string name="performance_frame_rate">frame rate</string>
     <string name="performance_frame_auto">auto</string>

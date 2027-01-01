@@ -3,6 +3,7 @@ package dev.omalauncher.theme
 import androidx.annotation.StringRes
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -112,6 +113,10 @@ object Palette {
 
 object LauncherStyle {
     var style by mutableStateOf(Style())
+
+    internal var auto by mutableStateOf<Preset?>(null)
+
+    val tuned: Style by derivedStateOf { auto?.on(style) ?: style }
 
     var font by mutableStateOf<FontFamily>(FontFamily.Monospace)
 

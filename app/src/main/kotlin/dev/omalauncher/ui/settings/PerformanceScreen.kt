@@ -29,6 +29,7 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.speed.BackgroundLimit
 import dev.omalauncher.speed.SpeedCheck
 import dev.omalauncher.system.copyText
+import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.theme.Preset
 import dev.omalauncher.theme.Style
@@ -54,6 +55,18 @@ internal fun PerformanceScreen(
             Heading(R.string.performance_preset)
             Segments(Preset.entries.map { stringResource(it.label) }, preset?.ordinal ?: -1) { i -> style.update { Preset.entries[i].on(it) } }
             About(preset?.about ?: R.string.performance_custom)
+            Flag(R.string.performance_auto, R.string.style_on, R.string.style_off, style, Style.AUTO_PRESET)
+            if (style.style[Style.AUTO_PRESET]) {
+                ChoiceOption(
+                    R.string.performance_auto_charging,
+                    listOf(R.string.performance_auto_own to "own", R.string.performance_balanced to "balanced", R.string.performance_max to "max"),
+                    Style.AUTO_CHARGING,
+                    style,
+                )
+                CountOption(R.string.performance_auto_below, Style.AUTO_BELOW, style, listOf(0, 10, 15, 20, 30, 50)) { if (it == 0) stringResource(R.string.performance_auto_never) else "$it%" }
+            }
+            val auto = LauncherStyle.auto
+            About(if (auto == null) stringResource(R.string.performance_auto_hint) else stringResource(R.string.performance_auto_now, stringResource(auto.label)))
 
             Heading(R.string.performance_drawing)
             ChoiceOption(

@@ -370,6 +370,12 @@ class Style(
 
         val ANIMATION_SPEED = Setting.Choice("performance.animations", "normal", listOf("off", "fast", "normal", "slow"), "How fast the launcher's own animations run, on top of Android's animator scale.")
 
+        val AUTO_PRESET = Setting.Flag("performance.auto", false, "The performance presets switch by themselves: performance.auto-charging's on the charger, battery's from performance.auto-below percent down. Your own settings stay as they are and count the rest of the time.")
+
+        val AUTO_CHARGING = Setting.Choice("performance.auto-charging", "max", listOf("own", "balanced", "max"), "Which preset counts on the charger with performance.auto: \"own\" your settings.")
+
+        val AUTO_BELOW = Setting.Count("performance.auto-below", 20, 0..100, "From how many percent down the battery preset counts with performance.auto; 0 never.")
+
         val ON_BATTERY = Setting.Choice("performance.on-battery", "full", listOf("full", "less"), "How often widgets look for news while the phone isn't charging: \"full\" as they ask, \"less\" as seldom as with battery saver on.")
 
         val AGENTS_PHONE =
@@ -503,7 +509,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, APP_NAMES, ICON_SIZE, LABEL_SIZE, BAR_SIZE, BAR_RAISE, STRIP_SIZE, STRIP_PLACE, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, HOME_SCHEDULE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, FROST_STRENGTH, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, SWIPE_DOWN_LEFT, SWIPE_DOWN_RIGHT, SWIPE_RIGHT, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, GESTURE_SENSITIVITY, EDGE_STRIP, HAPTICS, PEN_TAP, PEN_CLICK, PEN_DOUBLE_CLICK, DRAWER_COLUMNS, DRAWER_SORT, DRAWER_DENSITY, BOX_RATE, BOXES_LIVE, BOX_TRIM_TOP, BOX_TRIM_BOTTOM, BOX_TINT, BOX_IDLE, BOX_IDLE_AFTER, FRAME_RATE, ANIMATION_SPEED, ON_BATTERY, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE, AGENTS_TEXTS, AGENTS_MCP, AGENTS_BACKGROUND, LIVE_UPDATES, LIVE_TIMER, LIVE_STEPS, LIVE_SAMSUNG, LINK_PHONE)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, SWIPE_DOWN_LEFT, SWIPE_DOWN_RIGHT, SWIPE_RIGHT, DOUBLE_TAP, TWO_FINGER_UP, TWO_FINGER_DOWN, PINCH, GESTURE_SENSITIVITY, EDGE_STRIP, HAPTICS, PEN_TAP, PEN_CLICK, PEN_DOUBLE_CLICK, DRAWER_COLUMNS, DRAWER_SORT, DRAWER_DENSITY, BOX_RATE, BOXES_LIVE, BOX_TRIM_TOP, BOX_TRIM_BOTTOM, BOX_TINT, BOX_IDLE, BOX_IDLE_AFTER, FRAME_RATE, ANIMATION_SPEED, ON_BATTERY, AUTO_PRESET, AUTO_CHARGING, AUTO_BELOW, APP_SWIPE_UP, STACK_ROTATE, ROUTINE_CUES, QUICK_PROMPTS, QUICK_TILES, SCRUB_PHI, AGENTS_PHONE, AGENTS_TEXTS, AGENTS_MCP, AGENTS_BACKGROUND, LIVE_UPDATES, LIVE_TIMER, LIVE_STEPS, LIVE_SAMSUNG, LINK_PHONE)
         }
 
     private val byKey = ALL.associateBy { it.key }

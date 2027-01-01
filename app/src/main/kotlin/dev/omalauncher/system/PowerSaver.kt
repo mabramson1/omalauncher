@@ -22,7 +22,7 @@ object PowerSaver {
     var hot by mutableStateOf(false)
         private set
 
-    val spares: Boolean get() = spares(on, plugged, LauncherStyle.style[Style.ON_BATTERY], hot)
+    val spares: Boolean get() = spares(on, plugged, LauncherStyle.tuned[Style.ON_BATTERY], hot)
 
     const val FRAME_RATE = 20.0
 
