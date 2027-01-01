@@ -826,7 +826,7 @@ class Skydive(
             for ((asked, did) in aloneDid) done(HandOver(asked, did, "", dropped = false))
             aloneDid.clear()
         }
-        SkydiveService.stop(context)
+        SkydiveService.stop()
         ScreenAgent.skydive(false)
         log.add("ended")
         saveLog()

@@ -12,6 +12,7 @@ import android.content.res.Resources
 import android.os.IBinder
 import android.util.Log
 import android.content.ComponentName
+import androidx.annotation.MainThread
 
 class SkydiveService : Service() {
     private val runtime get() = (application as App).runtime
@@ -42,11 +43,15 @@ class SkydiveService : Service() {
                 .addAction(Notification.Action.Builder(null, getString(R.string.skydive_stop), stop).build())
                 .build()
         val started = runCatching { startForeground(ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) }
-        if (started.isFailure) {
-            Log.w(TAG, "can't keep listening in other apps", started.exceptionOrNull())
-            stopSelf()
-        }
+        if (started.isFailure) Log.w(TAG, "can't keep listening in other apps", started.exceptionOrNull())
+        up = this
+        if (started.isFailure || runtime.skydive.state == Skydive.State.Off) stopSelf()
         return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        if (up === this) up = null
+        super.onDestroy()
     }
 
     companion object {
@@ -60,8 +65,12 @@ class SkydiveService : Service() {
             runCatching { context.startForegroundService(Intent(context, SkydiveService::class.java)) }.onFailure { Log.w(TAG, "can't start", it) }
         }
 
-        fun stop(context: Context) {
-            runCatching { context.stopService(Intent(context, SkydiveService::class.java)) }
+        private var up: SkydiveService? = null
+
+        @MainThread
+        fun stop() {
+            up?.stopSelf()
+            up = null
         }
     }
 }

@@ -59,6 +59,12 @@ class WakeWordService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        up = this
+        if (!wanted(this, runtime.voice)) {
+            letGo()
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (phrase == null) {
             letGo()
             return START_NOT_STICKY
@@ -83,6 +89,7 @@ class WakeWordService : Service() {
     }
 
     override fun onDestroy() {
+        if (up === this) up = null
         letGo()
         super.onDestroy()
     }
@@ -191,13 +198,19 @@ class WakeWordService : Service() {
         fun sync(context: Context) {
             if (!declared(context)) return
             val voice = (context.applicationContext as App).runtime.voice
-            val wanted = context.hasPermission(Manifest.permission.RECORD_AUDIO) && (voice.readsMessages || wakes(context, voice))
-            val intent = Intent(context, WakeWordService::class.java)
-            if (wanted) {
-                runCatching { context.startForegroundService(intent) }.onFailure { Log.w(TAG, "can't start", it) }
+            if (wanted(context, voice)) {
+                runCatching { context.startForegroundService(Intent(context, WakeWordService::class.java)) }.onFailure { Log.w(TAG, "can't start", it) }
             } else {
-                context.stopService(intent)
+                up?.stopSelf()
+                up = null
             }
         }
+
+        private var up: WakeWordService? = null
+
+        private fun wanted(
+            context: Context,
+            voice: VoiceSession,
+        ) = context.hasPermission(Manifest.permission.RECORD_AUDIO) && (voice.readsMessages || wakes(context, voice))
     }
 }
