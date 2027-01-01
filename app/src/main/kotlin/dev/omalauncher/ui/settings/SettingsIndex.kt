@@ -151,6 +151,8 @@ internal object SettingsIndex {
             Spoken(R.string.voice_section_speech, R.string.voice_reading, "supertonic on device voice"),
             Spoken(R.string.voice_section_speech, R.string.voice_gemini_reads, hint = R.string.voice_gemini_reads_hint),
             Spoken(R.string.voice_section_speech, R.string.voice_speed, "faster slower talking rate"),
+            Spoken(R.string.voice_section_typing, R.string.voice_typing_mic, "dictation dictate type keyboard", R.string.voice_typing_mic_hint),
+            Spoken(R.string.voice_section_typing, R.string.voice_keyboard_setting, "dictation dictate type input method", R.string.voice_keyboard_hint),
             Spoken(R.string.voice_section_conversation, R.string.voice_fast, hint = R.string.voice_fast_hint),
             Spoken(R.string.voice_section_orb, R.string.voice_home_bubble, "floating button"),
             Spoken(R.string.voice_section_orb, R.string.voice_screen, "accessibility"),

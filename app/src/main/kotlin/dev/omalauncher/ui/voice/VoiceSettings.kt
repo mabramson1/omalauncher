@@ -3,7 +3,9 @@ package dev.omalauncher.ui.voice
 import android.Manifest
 import android.content.Intent
 import android.net.ConnectivityManager
+import android.os.Build
 import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -54,6 +56,7 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.ScreenAgent
 import dev.omalauncher.Skydive
+import dev.omalauncher.VoiceKeyboard
 import dev.omalauncher.WakeWordService
 import dev.omalauncher.system.AppLanguage
 import kotlinx.coroutines.delay
@@ -258,6 +261,7 @@ internal fun VoiceSettings(
                     runCatching { context.startActivity(settings) }.onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
             }
+            if (ScreenAgent.declared(context)) TypingByVoice(session, speaker.locale)
             Section(stringResource(R.string.voice_section_conversation)) {
                 Setting(stringResource(R.string.voice_fast)) {
                     Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
@@ -550,6 +554,64 @@ private fun Setting(
 ) = Column(Modifier.landsOn(name), verticalArrangement = Arrangement.spacedBy(2.dp)) {
     BasicText(name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
     value()
+}
+
+@Composable
+private fun TypingByVoice(
+    session: VoiceSession,
+    locale: Locale,
+) = Section(stringResource(R.string.voice_section_typing)) {
+    val context = LocalContext.current
+    val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    fun ready(on: Boolean) {
+        if (on && !context.hasPermission(Manifest.permission.RECORD_AUDIO)) mic.launch(Manifest.permission.RECORD_AUDIO)
+    }
+    OwnSpeech.toOffer(context, locale)?.let { model ->
+        Note(stringResource(R.string.voice_keyboard_no_model), Palette.named("yellow") ?: Palette.accent)
+        when {
+            model.files.downloading -> Note(stringResource(R.string.voice_parakeet_progress, model.files.size(context, model.files.done), model.files.size(context, model.files.size)), Palette.muted)
+            model.files.downloaded(context) -> BracketAction(stringResource(R.string.check_turn_on), Palette.accent) { OwnSpeech.pick(context, model) }
+            else -> BracketAction(stringResource(R.string.check_download, model.files.size(context, model.files.size)), Palette.accent) { model.files.download(context) }
+        }
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Setting(stringResource(R.string.voice_typing_mic)) {
+            val on = session.orb(Orb.TypingMic)
+            Row {
+                OnOff(on) {
+                    session.useOrb(Orb.TypingMic, it)
+                    ready(it)
+                }
+            }
+            if (on) ScreenAccessRow(stringResource(R.string.voice_screen_on), stringResource(R.string.voice_screen_off), stringResource(R.string.voice_screen_why))
+            Note(stringResource(R.string.voice_typing_mic_hint), Palette.muted)
+        }
+    }
+    Setting(stringResource(R.string.voice_keyboard_setting)) {
+        var on by remember { mutableStateOf(VoiceKeyboard.on(context)) }
+        var allowed by remember { mutableStateOf(false) }
+        LifecycleResumeEffect(on) {
+            allowed = on && VoiceKeyboard.allowed(context)
+            onPauseOrDispose {}
+        }
+        Row {
+            OnOff(on) {
+                VoiceKeyboard.turn(context, it)
+                on = it
+                ready(it)
+            }
+        }
+        if (on && allowed) Note(stringResource(R.string.voice_keyboard_ready), Palette.muted)
+        if (on) {
+            Row {
+                if (!allowed) BracketAction(stringResource(R.string.voice_keyboard_allow), Palette.accent) { runCatching { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+                if (allowed) BracketAction(stringResource(R.string.voice_keyboard_pick), Palette.accent) { context.getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
+            }
+        }
+        Note(stringResource(R.string.voice_keyboard_hint), Palette.muted)
+    }
+    Note(stringResource(R.string.voice_typing_commands), Palette.muted)
 }
 
 @Composable

@@ -112,6 +112,20 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.background"
             android:theme="@style/Theme.Omalauncher" />
+        <!-- Off until the user turns the voice keyboard on in the voice settings: Android then lists it among the keyboards. -->
+        <service
+            android:name="dev.omalauncher.VoiceKeyboard"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/voice_keyboard"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/voice_keyboard" />
+        </service>
         <!-- Play allows an accessibility service only with a declaration, so only this build has the screen agent and double-tap lock. -->
         <service
             android:name="dev.omalauncher.ScreenAgent"

@@ -39,6 +39,7 @@ enum class Orb(
     BargeIn("orbBargeIn", "bargeIn", true),
     Skydive("orbSkydive", "skydive", true),
     LowEnergy("orbLowEnergy", "lowEnergy", false),
+    TypingMic("orbTypingMic", "typingMic", false),
     ;
 
     companion object {

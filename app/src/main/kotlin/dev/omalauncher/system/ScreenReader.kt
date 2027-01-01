@@ -3,6 +3,7 @@ package dev.omalauncher.system
 import android.accessibilityservice.AccessibilityService
 import android.graphics.Point
 import android.graphics.Rect
+import android.graphics.Region
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.SystemClock
@@ -81,6 +82,13 @@ internal class ScreenReader(
     fun display(): Point = elsewhere?.let { Point(it.width, it.height) } ?: Point().also { service.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealSize(it) }
 
     fun keyboard(): Boolean = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
+    fun keyboardArea(): Rect? =
+        windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.let { w ->
+            val whole = Rect().also(w::getBoundsInScreen)
+            val seen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Region().also(w::getRegionInScreen).bounds else whole
+            (if (seen.isEmpty) whole else seen).takeUnless { it.isEmpty }
+        }
 
     fun room(): Rect {
         val display = display()

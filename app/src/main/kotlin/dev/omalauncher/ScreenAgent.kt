@@ -3,6 +3,7 @@ package dev.omalauncher
 import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.accessibilityservice.InputMethod
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -21,6 +22,7 @@ import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
 import androidx.annotation.MainThread
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,6 +44,8 @@ import dev.omalauncher.ui.voice.SkydivePill
 import dev.omalauncher.ui.voice.SkydiveDrawings
 import dev.omalauncher.skydive.Mark
 import dev.omalauncher.ui.voice.TapOutline
+import dev.omalauncher.ui.voice.InputWatch
+import dev.omalauncher.ui.voice.TypingMic
 import dev.omalauncher.ui.voice.WatcherPill
 import dev.omalauncher.voice.Orb
 import dev.omalauncher.voice.VoiceSession
@@ -328,6 +332,27 @@ class ScreenAgent : AccessibilityService() {
 
     private val noApp = Runnable { overApp = access.reader.showsApp() }
 
+    private val typingMic by lazy { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) TypingMic(this, access.reader, scope) { host } else null }
+
+    private var micShown = false
+
+    private val fieldChanged = Runnable { lookForKeyboard() }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    override fun onCreateInputMethod(): InputMethod =
+        InputWatch(this) {
+            main.removeCallbacks(fieldChanged)
+            main.postDelayed(fieldChanged, LOOK_AGAIN_MS)
+        }
+
+    @MainThread
+    private fun lookForKeyboard() {
+        val wanted = awake && watcher == null && host?.voice?.orb(Orb.TypingMic) == true
+        if (!wanted && !micShown) return
+        micShown = wanted
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) typingMic?.look(wanted)
+    }
+
     private var usesButton = false
 
     private var works = false
@@ -342,6 +367,7 @@ class ScreenAgent : AccessibilityService() {
     private val lookAgain =
         Runnable {
             awake = !access.locked()
+            lookForKeyboard()
             if (access.reader.showsApp()) {
                 main.removeCallbacks(noApp)
                 overApp = true
@@ -489,8 +515,10 @@ class ScreenAgent : AccessibilityService() {
         scope.cancel()
         main.removeCallbacks(lookAgain)
         main.removeCallbacks(noApp)
+        main.removeCallbacks(fieldChanged)
         bubble.destroy()
         answer.destroy()
+        if (micShown && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) typingMic?.destroy()
         flashed.destroy()
         drawings.destroy()
         pill?.destroy()
