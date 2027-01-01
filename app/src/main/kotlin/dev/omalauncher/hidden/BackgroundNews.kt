@@ -107,7 +107,7 @@ internal class BackgroundNews(
         nm.cancel(ID)
         val stuck = background.phase == Phase.Stuck
         val b =
-            builder(channel(RESULTS, R.string.background_results_channel, NotificationManager.IMPORTANCE_DEFAULT))
+            builder(if (background.watched) channel(ALERTS, R.string.background_alerts_channel, NotificationManager.IMPORTANCE_HIGH) else channel(RESULTS, R.string.background_results_channel, NotificationManager.IMPORTANCE_DEFAULT))
                 .setContentTitle(if (stuck) context.getString(R.string.background_stuck, background.goal) else background.goal)
                 .setContentText(background.said)
                 .setStyle(Notification.BigTextStyle().bigText(background.said))
@@ -129,5 +129,6 @@ internal class BackgroundNews(
         private const val CHANNEL = "background"
         private const val ASKS = "background-asks"
         private const val RESULTS = "background-results"
+        private const val ALERTS = "background-alerts"
     }
 }

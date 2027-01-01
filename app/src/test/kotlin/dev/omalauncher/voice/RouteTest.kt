@@ -219,4 +219,9 @@ class RouteTest {
             )
         ) assertFalse(said, Route.quickFirst(said, apps))
     }
+
+    @Test fun aQuestionOnTheSideNeedsNothingFromOma() {
+        for (said in listOf("when is my check out", "what's the weather tomorrow", "who won last night", "how much is a taxi to JFK")) assertTrue(said, Route.asksAside(said))
+        for (said in listOf("what does that mean", "how long will it take", "how is the script coming along", "open Maps", "ask Oma what time it is", "no, I meant Sam", "add a chart too")) assertFalse(said, Route.asksAside(said))
+    }
 }

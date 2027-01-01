@@ -685,8 +685,9 @@ class VoiceSession(
     private var handsAt = 0L
 
     private fun goesLive(said: String): Boolean {
-        if (busy || !orb(Orb.Skydive) || approvals.isNotEmpty() || !onlyGlanced(attached, looked) || !canSkydive()) return false
+        if (!orb(Orb.Skydive) || approvals.isNotEmpty() || !onlyGlanced(attached, looked) || !canSkydive()) return false
         val apps = liveApps() ?: return false
+        if (busy) return !typing && quickHears() && !screenUsedSince(turnFrom) && Route.asksAside(said)
         if (InBackground.read(said) != null) return true
         if (wantsSkydive(said) || tasks?.knows?.invoke(said) == true) return false
         Correction.forTheHands(said, handsAt, asked, System.currentTimeMillis())?.let { return it }

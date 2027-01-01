@@ -121,7 +121,7 @@ class FastModelTest {
 
     @Test fun heliumIsAskedFirstAndOnlyAQuickStepSkipsTheThinking() {
         val m = model(200 to piece("home"), 200 to piece("home"))
-        for (level in FastModel.Level.entries) m.all(FastModel.Request("be quick", "goal", level = level))
+        for (level in listOf(FastModel.Level.Quick, FastModel.Level.Sharp)) m.all(FastModel.Request("be quick", "goal", level = level))
         assertEquals(listOf("gemini-helium", "gemini-helium"), sent.map { it.getString("model") })
         assertEquals(listOf("minimal", "medium"), sent.map { it.getJSONObject("generation_config").getString("thinking_level") })
     }
@@ -205,5 +205,27 @@ class FastModelTest {
     @Test fun aUsedUpQuotaIsSaidPlainly() {
         val e = assertThrows(FastModel.Refused::class.java) { model(429 to "{}", 429 to "{\"error\":{\"message\":\"quota exceeded\"}}").all() }
         assertEquals("quota exceeded", e.message)
+    }
+
+    @Test fun theWebIsSearchedByGoogleAndEachSearchCounts() {
+        val found = JSONObject("""{"steps":[{"type":"google_search_call","arguments":{"queries":["knicks score","knicks last night"]}},{"type":"google_search_result","result":[{"search_suggestions":"<div>x</div>"}]},{"type":"model_output","content":[{"type":"text","text":"The Knicks won, 110 to 98."}]}],"usage":{"total_input_tokens":1000,"total_output_tokens":20}}""")
+        val m = model(200 to found.toString())
+        assertEquals(listOf("The Knicks won, 110 to 98."), m.all(FastModel.Request("short", "who won", level = FastModel.Level.Web)))
+        assertEquals("google_search", sent[0].getJSONArray("tools").getJSONObject(0).getString("type"))
+        assertEquals("medium", sent[0].getJSONObject("generation_config").getString("thinking_level"))
+        assertEquals(2, m.takeSearches())
+        assertEquals(0, m.takeSearches())
+    }
+
+    @Test fun anyOtherRequestHasNoTools() {
+        val m = model(200 to piece("back"))
+        m.all()
+        assertFalse(sent[0].has("tools"))
+    }
+
+    @Test fun theFirstSearchesOfAMonthAreFree() {
+        assertEquals(0L, FastModel.searchCost(before = 0, searches = 3))
+        assertEquals(0L, FastModel.searchCost(before = 4_990, searches = 10))
+        assertEquals(28_000L, FastModel.searchCost(before = 4_998, searches = 4))
     }
 }

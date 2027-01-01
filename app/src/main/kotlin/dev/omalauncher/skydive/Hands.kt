@@ -540,6 +540,10 @@ internal class Hands(
         return STILL.takeIf { v != null && !Listing.bare(v) && Listing.stays(v, read()) }
     }
 
+    suspend fun words(): Int? = Listing.words(read())
+
+    suspend fun stillShows(before: ScreenView?): Boolean = Listing.sharesMost(before, read())
+
     suspend fun says(text: String): Boolean = read()?.let { says(it, text) || says(written(it), text) } == true
 
     suspend fun instant(

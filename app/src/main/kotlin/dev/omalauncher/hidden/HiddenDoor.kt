@@ -278,6 +278,8 @@ internal class HiddenDoor(
 
     val turnsItself get() = mayTurnOn
 
+    val opensByItself get() = helper?.alive == true || (paired && (on(WIRELESS) || (mayTurnOn && onWiFi())))
+
     companion object {
         private const val PAIRED = "paired"
         const val WIRELESS = "adb_wifi_enabled"

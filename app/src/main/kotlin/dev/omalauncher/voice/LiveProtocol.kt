@@ -199,6 +199,7 @@ object LiveProtocol {
     const val DO_IT = "do_it"
     const val ASK_OMA = "ask_oma"
     const val LOOK_UP = "look_up"
+    const val SEARCH_WEB = "search_web"
 
     private fun tools(
         plain: Boolean,
@@ -250,7 +251,8 @@ object LiveProtocol {
             )
         }
         return tools
-            .put(fn(LOOK_UP, "Search the user's own calendar, notifications and text messages on the phone, all at once and without leaving the screen. It also says what time it is and what's next in the calendar.", mapOf("words" to text("Three to six single words that the entry most likely has, other words for the same thing among them, such as hotel checkout stay reservation")), listOf("words")))
+            .put(fn(SEARCH_WEB, "Search the web with Google without leaving the screen, for what changes or what you aren't sure of: news, scores, prices, opening hours, the weather, facts. It answers in a sentence or two.", mapOf("question" to text("The whole question, with the names, place and date it needs")), listOf("question")))
+            .put(fn(LOOK_UP, "Search the user's own calendar with its notes, a year back and a year ahead, and their notifications and text messages on the phone, all at once and without leaving the screen. It also says what time it is and what's next in the calendar.", mapOf("words" to text("Three to six single words that the entry most likely has, other words for the same thing among them, such as hotel checkout stay reservation")), listOf("words")))
             .put(fn("read_screen", "What's on the screen now: buttons, fields and texts, numbered. Every other tool already answers with this, so use it only when the user changed the screen."))
             .put(fn("tap", "Tap something on the screen.", mapOf("target" to target, "confirmed" to confirmed), listOf("target")))
             .put(fn("type_text", "Type into the focused field, or into target.", mapOf("text" to text("What to type"), "target" to text("The field to type into, optional"), "replace" to flag("Replace what the field holds"), "enter" to flag("Press enter after"), "confirmed" to confirmed), listOf("text")))

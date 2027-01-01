@@ -9,26 +9,37 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Base64
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
 internal class FastModel(
     private val key: () -> String?,
     private val open: (String) -> HttpURLConnection = { openHttp(it, CONNECT_MS, READ_MS) },
     private val now: () -> Long = System::currentTimeMillis,
-    private val hedgeMs: (Level) -> Long = { if (it == Level.Quick) QUICK_HEDGE_MS else SHARP_HEDGE_MS },
+    private val hedgeMs: (Level) -> Long = {
+        when (it) {
+            Level.Quick -> QUICK_HEDGE_MS
+            Level.Sharp -> SHARP_HEDGE_MS
+            Level.Web -> WEB_HEDGE_MS
+        }
+    },
 ) {
     class Refused(
         val code: Int,
         message: String,
     ) : IOException(message)
 
-    enum class Level { Quick, Sharp }
+    enum class Level { Quick, Sharp, Web }
 
     class Request(
         val instruction: String,
@@ -75,6 +86,25 @@ internal class FastModel(
     private val spent = AtomicLong()
 
     fun takeSpent(): Long = spent.getAndSet(0)
+
+    private val searches = AtomicInteger()
+
+    fun takeSearches(): Int = searches.getAndSet(0)
+
+    suspend fun search(
+        scope: CoroutineScope,
+        question: String,
+        about: String = nowAndHere(),
+    ): String? {
+        val lines = start(scope, Request(SEARCH + about, question, level = Level.Web))
+        return try {
+            withTimeoutOrNull(SEARCH_MS) { buildList { while (true) add(lines.next() ?: break) } }?.joinToString(" ")?.let(::spoken)?.takeIf { it.isNotEmpty() }
+        } catch (_: IOException) {
+            null
+        } finally {
+            lines.stop()
+        }
+    }
 
     @Volatile var limitedAt = 0L
         private set
@@ -272,7 +302,7 @@ internal class FastModel(
         val c = open(ENDPOINT)
         call.model = model
         call.connection = c
-        if (request.level == Level.Sharp) c.readTimeout = SHARP_READ_MS
+        if (request.level != Level.Quick) c.readTimeout = SHARP_READ_MS
         c.requestMethod = "POST"
         c.doOutput = true
         c.setRequestProperty("x-goog-api-key", key)
@@ -284,7 +314,7 @@ internal class FastModel(
             throw Refused(code, LiveProtocol.errorOf(said) ?: "HTTP $code")
         }
         c.inputStream.use { input ->
-            lines(input, { !call.stopped }, line) { read, wrote -> spent.addAndGet((read * model.readPrice + wrote * model.writePrice).toLong()) }
+            lines(input, { !call.stopped }, line, searched = { searches.addAndGet(it) }) { read, wrote -> spent.addAndGet((read * model.readPrice + wrote * model.writePrice).toLong()) }
         }
     }
 
@@ -295,6 +325,27 @@ internal class FastModel(
         private const val SHARP_READ_MS = 40_000
         private const val QUICK_HEDGE_MS = 2_500L
         private const val SHARP_HEDGE_MS = 10_000L
+        private const val WEB_HEDGE_MS = 6_000L
+        private const val SEARCH_MS = 25_000L
+        private const val FREE_SEARCHES = 5_000
+        private const val SEARCH_PRICE = 14_000L
+        private const val SEARCH =
+            "Answer the question from what the search finds, for reading out loud: one or two short sentences with the number, name or date first. No links, sources, lists or markdown. If it isn't known, say so in a few words. "
+        private val CITED = Regex("\\s*\\[(?:\\d+(?:\\.\\d+)*(?:,\\s*)?)+\\]")
+        private val MARKS = Regex("\\*\\*|__|`|^#+\\s*")
+        private val LINKED = Regex("\\[([^\\]]+)\\]\\([^)]*\\)")
+
+        internal fun nowAndHere(): String = ZonedDateTime.now().let { "Now it's ${NOW.format(it)} for the user, time zone ${it.zone.id}." }
+
+        private val NOW = DateTimeFormatter.ofPattern("EEEE, MMMM d yyyy, HH:mm", Locale.ENGLISH)
+
+        internal fun spoken(answer: String) = answer.replace(LINKED, "$1").replace(CITED, "").replace(MARKS, "").trim()
+
+        internal fun searchCost(
+            before: Int,
+            searches: Int,
+        ): Long = (before + searches - maxOf(before, FREE_SEARCHES)).coerceAtLeast(0) * SEARCH_PRICE
+
         private const val REST_MS = 20_000L
         private const val QUICK_MOST = 600
         private const val SHARP_MOST = 8_000
@@ -307,6 +358,7 @@ internal class FastModel(
             mapOf(
                 Level.Quick to listOf(Model("gemini-helium", "minimal", QUICK_MOST, 1.50, 7.50), Model("gemini-3.5-flash-lite", "minimal", QUICK_MOST, 0.30, 2.50)),
                 Level.Sharp to listOf(Model("gemini-helium", "medium", SHARP_MOST, 1.50, 7.50), Model("gemini-3.8-flash", "medium", SHARP_MOST, 1.50, 7.50)),
+                Level.Web to listOf(Model("gemini-3.8-flash", "medium", SHARP_MOST, 1.50, 7.50), Model("gemini-3.5-flash-lite", "medium", SHARP_MOST, 0.30, 2.50)),
             )
 
         internal fun body(
@@ -322,6 +374,7 @@ internal class FastModel(
             }
             val all = JSONObject().put("model", model.name).put("input", input).put("stream", true).put("store", false)
             if (Field.Instruction !in left) all.put("system_instruction", request.instruction)
+            if (request.level == Level.Web) all.put("tools", JSONArray().put(JSONObject().put("type", "google_search")))
             val how = JSONObject()
             if (Field.Thinking !in left) how.put("thinking_level", model.thinking)
             if (Field.Length !in left) how.put("max_output_tokens", model.most)
@@ -333,6 +386,7 @@ internal class FastModel(
             input: InputStream,
             wanted: () -> Boolean,
             line: (String) -> Unit,
+            searched: (Int) -> Unit = {},
             used: (Long, Long) -> Unit = { _, _ -> },
         ) {
             val text = StringBuilder()
@@ -351,6 +405,7 @@ internal class FastModel(
                 val o = runCatching { JSONObject(json) }.getOrNull() ?: return
                 LiveProtocol.errorOf(json)?.let { throw IOException(it) }
                 said(o).forEach(::add)
+                queries(o).takeIf { it > 0 }?.let(searched)
                 (o.optJSONObject("interaction") ?: o).optJSONObject("usage")?.let { u -> used(u.optLong("total_input_tokens"), u.optLong("total_output_tokens") + u.optLong("total_thought_tokens")) }
             }
             input.bufferedReader().useLines { all ->
@@ -362,6 +417,19 @@ internal class FastModel(
             if (whole.isNotBlank()) event(whole.toString())
             text.toString().trim().takeIf { it.isNotEmpty() }?.let(line)
         }
+
+        private fun queries(o: JSONObject): Int =
+            if (o.optString("type") == "google_search_call") {
+                o.optJSONObject("arguments")?.optJSONArray("queries")?.length() ?: 0
+            } else {
+                listOf("delta", "steps", "step").sumOf { name ->
+                    when (val v = o.opt(name)) {
+                        is JSONObject -> queries(v)
+                        is JSONArray -> (0 until v.length()).mapNotNull(v::optJSONObject).sumOf(::queries)
+                        else -> 0
+                    }
+                }
+            }
 
         private fun said(o: JSONObject): List<String> {
             if (o.optString("type") == "text" && o.opt("text") is String) return listOf(o.getString("text"))

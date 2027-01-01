@@ -42,6 +42,8 @@ internal object Route {
         return QUESTION.containsMatchIn(plain.replaceFirst(POLITE, "")) && !onScreen(said)
     }
 
+    fun asksAside(said: String): Boolean = onlyAsks(said) && !followsUp(said) && toOma(said) == null && !WORK.containsMatchIn(said.lowercase())
+
     fun followsUp(said: String): Boolean = FOLLOWS.containsMatchIn(said)
 
     fun toOma(said: String): String? =

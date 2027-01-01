@@ -17,6 +17,18 @@ internal object Listing {
         return before.nodes.zip(now.nodes).all { (a, b) -> a.said == b.said && abs(a.bounds[1] - b.bounds[1]) < near && abs(a.bounds[0] - b.bounds[0]) < near }
     }
 
+    fun sharesMost(
+        before: ScreenView?,
+        now: ScreenView?,
+    ): Boolean {
+        if (before == null || now == null || before.app.pkg != now.app.pkg) return false
+        val then = before.nodes.flatMap { it.said }.toSet()
+        val still = now.nodes.flatMap { it.said }.toSet()
+        return then.count { it in still } * 2 >= then.size
+    }
+
+    fun words(v: ScreenView?): Int? = v?.takeUnless(::bare)?.nodes?.flatMap { it.said }?.filter { it.any(Char::isLetterOrDigit) }?.hashCode()
+
     fun patchy(v: ScreenView): Boolean {
         if (v.unread) return true
         val acting = v.nodes.filter { it.acts }

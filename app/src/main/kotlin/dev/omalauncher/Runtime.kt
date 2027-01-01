@@ -30,6 +30,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.app.PendingIntent
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
@@ -337,8 +338,15 @@ class Runtime(
                 { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() },
                 screenTasks::steps,
                 ownThings::look,
+                ::tellsAloud,
             )
         }
+
+    private fun tellsAloud(news: String) {
+        val audio = context.getSystemService(AudioManager::class.java)
+        if (audio.mode != AudioManager.MODE_NORMAL || skydiveHears) return
+        if (headphones.inEars() || audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) speaker.speak(news)
+    }
 
     val background: Background? by backgroundHolder
 

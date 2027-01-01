@@ -14,15 +14,20 @@ class OngoingTest {
     private fun run(
         o: Ongoing,
         shows: (String) -> Boolean = { false },
+        looks: () -> Int? = { null },
+        holds: () -> Boolean = { false },
+        leastMs: Long = 0,
         step: (List<String>) -> String? = { null },
     ) = runBlocking {
         Repeats(
             step = { words -> step(words).also { if (it == null) did += words.joinToString(" ") + " at " + clock / 1000 } },
             shows = { shows(it) },
+            looks = { looks() },
+            holds = { holds() },
             pace = { pace },
             now = { clock },
             sleep = { clock += it },
-        ).run(o)
+        ).run(o, leastMs = leastMs)
     }
 
     @Test fun itsReadOffOneLine() {
@@ -67,5 +72,27 @@ class OngoingTest {
         val end = run(Ongoing(listOf(listOf("scroll", "down"), listOf("tap", "text", "Send")), 1_000)) { if (it[0] == "tap") Spot.ASKS + "Send" else null }
         assertEquals(Ended.Asks("Send"), end)
         assertEquals(1, did.size)
+    }
+
+    @Test fun itCanWaitForAnyChange() {
+        assertEquals(Ongoing(listOf(listOf("wait")), 30_000, changes = true), Ongoing.read("30 wait UNTIL CHANGED"))
+        val end = run(Ongoing(listOf(listOf("wait")), 30_000, changes = true), looks = { if (clock < 95_000) 5 else 4 })
+        assertEquals(Ended.Changed, end)
+        assertEquals(120_000, clock)
+    }
+
+    @Test fun aScreenThatChangesAllTheTimeIsntReportedEverySecond() {
+        assertEquals(Ended.Changed, run(Ongoing(listOf(listOf("wait")), 5_000, changes = true), looks = { (clock / 1000).toInt() }, leastMs = 60_000))
+        assertEquals(60_000, clock)
+    }
+
+    @Test fun whatCantBeReadIsLookedAtNowAndThen() {
+        assertEquals(Ended.Changed, run(Ongoing(listOf(listOf("wait")), 30_000, changes = true)))
+        assertEquals(Repeats.BLIND_MS, clock)
+    }
+
+    @Test fun itRestsWhileSomethingElseIsSaidOrDone() {
+        run(Ongoing(listOf(listOf("scroll", "down")), 5_000), holds = { clock in 6_000..20_000 })
+        assertEquals(listOf("scroll down at 0", "scroll down at 5", "scroll down at 20"), did.take(3))
     }
 }

@@ -30,8 +30,11 @@ import dev.omalauncher.skydive.Approvals
 import dev.omalauncher.skydive.Errand
 import dev.omalauncher.skydive.FastModel
 import dev.omalauncher.skydive.Hands
+import dev.omalauncher.skydive.Ongoing
+import dev.omalauncher.skydive.Repeats
 import dev.omalauncher.skydive.SHOT_EDGE
 import dev.omalauncher.skydive.SkydiveLog
+import dev.omalauncher.skydive.Watching
 import dev.omalauncher.skydive.plainly
 import dev.omalauncher.skydive.stillShot
 import dev.omalauncher.skydive.told
@@ -63,6 +66,7 @@ class Background internal constructor(
     private val notesOf: (String) -> List<String>,
     private val taskSteps: (String) -> List<List<String>>?,
     private val lookUp: suspend (String) -> String,
+    private val tells: (String) -> Unit,
 ) : Skydive.Behind {
     enum class Phase { Off, Setup, Starting, Working, Held, Asking, Done, Stuck }
 
@@ -135,6 +139,11 @@ class Background internal constructor(
 
     val hasScreen get() = place != null
 
+    override val ready get() = ScreenAgent.on && door.opensByItself
+
+    var watched by mutableStateOf(false)
+        private set
+
     private val consent =
         object : ScreenConsent {
             override suspend fun ask(app: ScreenApp): ScreenAnswer {
@@ -185,6 +194,7 @@ class Background internal constructor(
         steps.clear()
         steps += wish.did
         question = null
+        watched = Watching.read(wish.goal) != null
         log.start("in the background: ${wish.goal}")
         approvals.begin()
         approvals.requested(wish.goal, fresh = true)
@@ -214,6 +224,8 @@ class Background internal constructor(
     private suspend fun work(wish: Wish) {
         var goal = wish.goal
         var did = wish.did
+        val until = SystemClock.uptimeMillis() + WATCH_MS
+        var rounds = 0
         while (true) {
             phase = Phase.Working
             news.running()
@@ -222,7 +234,7 @@ class Background internal constructor(
                 try {
                     errand.run(goal, wish.lately, before = did)
                 } finally {
-                    skydive().spentElsewhere(fast.takeSpent())
+                    skydive().spentElsewhere(fast.takeSpent(), fast.takeSearches())
                 }
             did = did + errand.did
             log.add("ended (${end.how}): ${end.said}")
@@ -236,11 +248,45 @@ class Background internal constructor(
                     approvals.answered(answer, end.said)
                     goal = "$goal\n(You asked: \"${end.said}\" The user answered: \"$answer\")"
                 }
+                end.keeps != null -> {
+                    watched = true
+                    val ended = watch(end.keeps, until - SystemClock.uptimeMillis(), leastMs = minOf(WATCH_LEAST_MS * (1 + rounds / WATCH_SLOWER), WATCH_SLOWEST_MS))
+                    if (ended == Ongoing.Ended.Enough || ++rounds > WATCH_ROUNDS) return finish(Phase.Stuck, context.getString(R.string.background_watched_enough))
+                    did = did.filterNot { it.startsWith(WATCHED) } + watchedFor(end.keeps, ended)
+                }
                 end.how == Errand.How.Asks -> return finish(Phase.Stuck, context.getString(R.string.background_unanswered, end.waitsFor))
                 else -> return finish(Phase.Stuck, end.said)
             }
         }
     }
+
+    private suspend fun watch(
+        what: Ongoing,
+        mostMs: Long,
+        leastMs: Long,
+    ): Ongoing.Ended {
+        awake.acquire(LONGEST_MS)
+        log.add("watches: ${what.told}")
+        steps += context.getString(R.string.background_watching)
+        news.running()
+        return Repeats(
+            step = { words -> withContext(Dispatchers.Default) { hands.again(words) } },
+            shows = { text -> withContext(Dispatchers.Default) { hands.says(text) } },
+            looks = { withContext(Dispatchers.Default) { hands.words() } },
+            now = SystemClock::uptimeMillis,
+        ).run(what, mostMs, leastMs).also { log.add("watched, and ended: $it") }
+    }
+
+    private fun watchedFor(
+        what: Ongoing,
+        ended: Ongoing.Ended,
+    ) = "$WATCHED ${what.told}: " +
+        when (ended) {
+            is Ongoing.Ended.Shown -> "\"${ended.text}\" shows now)"
+            is Ongoing.Ended.Asks -> "up to \"${ended.label}\", which needs the user's yes: the phone asks when you tap it)"
+            is Ongoing.Ended.Over -> "that stopped working: ${ended.why})"
+            else -> "what the screen says has changed)"
+        }
 
     private fun errand() =
         Errand(
@@ -275,6 +321,7 @@ class Background internal constructor(
             hidden = true,
             peek = { control?.look(SHOT_EDGE, again = false) },
             lookUp = lookUp,
+            search = { question -> fast.search(scope, question) },
         )
 
     private suspend fun allowed(label: String): Boolean? {
@@ -394,6 +441,7 @@ class Background internal constructor(
         said = text
         phase = how
         news.finished()
+        if (watched) tells(text)
         skydive().hears(if (how == Phase.Done) "(The background task \"$goal\" is done: $text Tell the user in one short sentence.)" else "(The background task \"$goal\" got stuck: $text Tell the user in one short sentence.)")
         skydive().addToLog(log.text())
         next()
@@ -524,5 +572,11 @@ class Background internal constructor(
         private const val SHOWN_MS = 5 * 60_000L
         private const val OPEN_MS = 30 * 60_000L
         private const val LIVE_EDGE = 1100
+        private const val WATCHED = "(watched, with"
+        private const val WATCH_MS = 2 * 60 * 60_000L
+        private const val WATCH_LEAST_MS = 30_000L
+        private const val WATCH_SLOWEST_MS = 3 * 60_000L
+        private const val WATCH_SLOWER = 10
+        private const val WATCH_ROUNDS = 60
     }
 }

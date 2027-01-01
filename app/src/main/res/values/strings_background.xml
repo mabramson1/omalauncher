@@ -5,6 +5,9 @@
     <string name="background_channel">Background screen</string>
     <string name="background_asks_channel">Background screen: questions</string>
     <string name="background_results_channel">Background screen: results</string>
+    <string name="background_alerts_channel">Background screen: what you asked to be told</string>
+    <string name="background_watching">Watching</string>
+    <string name="background_watched_enough">I watched for a good while and it hasn\'t happened yet. Ask me again to go on.</string>
     <string name="background_pairing_channel">Background screen: pairing</string>
     <string name="background_about">Say what you want and add “in the background”. It then works on a hidden screen while you use the phone, and tells you when it\'s done.</string>
     <string name="background_not_paired">It needs one setup first, a couple of minutes on Wi-Fi.</string>

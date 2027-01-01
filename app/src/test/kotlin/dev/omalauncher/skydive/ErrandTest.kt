@@ -33,6 +33,8 @@ class ErrandTest {
     private var onHidden = false
     private var onItsOwn = false
     private val lookedFor = ArrayList<String>()
+    private val searchedFor = ArrayList<String>()
+    private var web: (String) -> String? = { "The Knicks, 110 to 98." }
     private var answering = 0L
 
     private val errand by lazy {
@@ -69,6 +71,7 @@ class ErrandTest {
             hidden = onHidden,
             alone = onItsOwn,
             lookUp = { words -> lookedFor += words; "calendar, Sun Jan 3 11:00: Check-out Hyatt" },
+            search = { question -> searchedFor += question; web(question) },
         )
     }
 
@@ -556,5 +559,44 @@ class ErrandTest {
         onItsOwn = true
         answers += listOf("OMA")
         assertEquals(Errand.How.ForOma, go("write up my notes from today", maybe = true).how)
+    }
+
+    @Test fun outOfSightItWatchesToo() {
+        onHidden = true
+        phone.nodes = listOf(words("Arriving in 5 min"))
+        answers += listOf("KEEP 30 wait UNTIL CHANGED")
+        val end = go("tell me when my Uber is 2 minutes away")
+        assertEquals(Errand.How.Keeps, end.how)
+        assertEquals(Ongoing(listOf(listOf("wait")), 30_000, changes = true), end.keeps)
+    }
+
+    @Test fun theWebAnswersWithoutLeavingTheScreen() {
+        onItsOwn = true
+        phone.nodes = listOf(button("Save"))
+        answers += listOf("WEB who won the Knicks game last night")
+        val end = go("who won last night")
+        assertEquals(Errand.How.Done, end.how)
+        assertEquals("The Knicks, 110 to 98.", end.said)
+        assertEquals(listOf("who won the Knicks game last night"), searchedFor)
+        assertEquals("nothing else is asked", 1, asked.size)
+    }
+
+    @Test fun whatTheWebSaysCanBeGoneOnWith() {
+        onItsOwn = true
+        phone.nodes = listOf(button("Save"))
+        answers += listOf("FIND who won the Knicks game last night")
+        answers += listOf("DONE texted")
+        assertEquals("texted", go("text Dana who won").said)
+        assertTrue("The Knicks, 110 to 98." in asked[1].text)
+    }
+
+    @Test fun aWebThatDoesntAnswerLeavesTheScreenToLookItUp() {
+        onItsOwn = true
+        web = { null }
+        phone.nodes = listOf(button("Save"))
+        answers += listOf("WEB who won")
+        answers += listOf("DONE the Knicks")
+        assertEquals("the Knicks", go("who won").said)
+        assertTrue("open a search link" in asked[1].text)
     }
 }

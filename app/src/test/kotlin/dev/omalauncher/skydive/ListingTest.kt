@@ -24,4 +24,23 @@ class ListingTest {
         assertEquals(v, written.listed())
         assertFalse(Listing.bare(view(surface, word("x").copy(pictured = false))))
     }
+
+    private fun post(said: String) = ScreenNode("TextView", said, "", "", listOf(0, 0, 100, 40))
+
+    @Test fun aLikeLeavesTheFeedButAProfileDoesnt() {
+        val feed = view(post("Sam"), post("Great game last night"), post("12 likes"), post("Dana"), post("New paper out"))
+        val liked = view(post("Sam"), post("Great game last night"), post("13 likes"), post("Dana"), post("New paper out"))
+        assertTrue(Listing.sharesMost(feed, liked))
+        assertFalse(Listing.sharesMost(feed, view(post("Sam"), post("Followers"), post("Following"), post("Posts"))))
+        assertFalse("another app", Listing.sharesMost(feed, feed.copy(app = ScreenApp("b.mail", "Mail"))))
+        assertFalse(Listing.sharesMost(feed, null))
+    }
+
+    @Test fun onlyWordsCountAsAChange() {
+        val contact = ScreenNode("Button", "Contact driver", "", "", listOf(0, 0, 100, 40), click = true)
+        val a = Listing.words(view(post("Arriving in 5 min"), contact, post("•")))
+        assertEquals(a, Listing.words(view(post("Arriving in 5 min"), contact, post("··"))))
+        assertFalse(a == Listing.words(view(post("Arriving in 4 min"), contact, post("•"))))
+        assertEquals("a picture is for the model to look at", null, Listing.words(view(surface)))
+    }
 }
