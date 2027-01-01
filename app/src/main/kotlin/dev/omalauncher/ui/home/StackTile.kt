@@ -32,11 +32,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
@@ -63,14 +68,18 @@ internal fun StackTile(
     val current by rememberUpdatedState(showing)
     val swipe = with(LocalDensity.current) { SWIPE.toPx() }
     var dragged by remember { mutableFloatStateOf(0f) }
+    val show by rememberUpdatedState(onShow)
+
+    fun turn() {
+        if (abs(dragged) > swipe) show((current + if (dragged < 0) 1 else -1).mod(size))
+        dragged = 0f
+    }
+    val pulls = remember(item.key, size, swipe) { Pulls({ dragged += it }, ::turn) }
     Box(
-        modifier.pointerInput(item.key, size) {
+        modifier.nestedScroll(pulls).pointerInput(item.key, size) {
             detectVerticalDragGestures(
                 onDragStart = { dragged = 0f },
-                onDragEnd = {
-                    if (abs(dragged) > swipe) onShow((current + if (dragged < 0) 1 else -1).mod(size))
-                    dragged = 0f
-                },
+                onDragEnd = ::turn,
                 onDragCancel = { dragged = 0f },
             ) { change, amount ->
                 change.consume()
@@ -108,6 +117,31 @@ internal fun StackTile(
                 )
             }
         }
+    }
+}
+
+internal class Pulls(
+    private val pulled: (Float) -> Unit,
+    private val released: () -> Unit,
+) : NestedScrollConnection {
+    private var scrolled = false
+
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset {
+        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        if (consumed.y != 0f) scrolled = true
+        if (scrolled) return Offset.Zero
+        pulled(available.y)
+        return Offset(0f, available.y)
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        if (!scrolled) released()
+        scrolled = false
+        return Velocity.Zero
     }
 }
 
