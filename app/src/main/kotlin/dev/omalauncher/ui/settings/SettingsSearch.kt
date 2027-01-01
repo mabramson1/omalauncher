@@ -6,6 +6,8 @@ internal class SettingsHit(
     val page: SettingsPage?,
     val title: String,
     val about: String,
+    val within: String? = null,
+    val row: Boolean = true,
 )
 
 internal fun searchSettings(

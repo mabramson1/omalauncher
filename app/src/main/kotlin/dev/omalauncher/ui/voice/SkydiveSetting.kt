@@ -38,6 +38,7 @@ import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.landsOn
 import dev.omalauncher.voice.ParakeetModel
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -83,7 +84,7 @@ internal fun SkydiveSetting(
             if (testing) SkydiveTest(skydive) { testing = false }
         }
         if (background != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            BasicText(stringResource(R.string.background_row), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            BasicText(stringResource(R.string.background_row), Modifier.landsOn(stringResource(R.string.background_row)).padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
             BracketAction(stringResource(if (background.door.paired) R.string.background_open else R.string.background_set_up), Palette.accent, Modifier.offset(x = (-8).dp)) {
                 background.show()
                 if (!background.door.paired) background.setUp()
@@ -100,26 +101,26 @@ internal fun SkydiveSetting(
             Modifier.padding(top = 8.dp),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
         )
-        BasicText(stringResource(R.string.skydive_limit), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(stringResource(R.string.skydive_limit), Modifier.landsOn(stringResource(R.string.skydive_limit)).padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row {
             for (most in Skydive.LIMITS) {
                 Chip(if (most == 0) stringResource(R.string.skydive_limit_none) else stringResource(R.string.skydive_limit_some, most), if (skydive.limit == most) Palette.accent else Palette.muted) { skydive.limitTo(most) }
             }
         }
         BasicText(stringResource(R.string.skydive_bubble_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-        BasicText(stringResource(R.string.skydive_voice), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(stringResource(R.string.skydive_voice), Modifier.landsOn(stringResource(R.string.skydive_voice)).padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         FlowRow {
             Chip(stringResource(R.string.skydive_voice_default), if (skydive.voice == null) Palette.accent else Palette.muted) { skydive.useVoice(null) }
             for (v in Skydive.VOICES) Chip(v, if (skydive.voice == v) Palette.accent else Palette.muted) { skydive.useVoice(v) }
         }
-        BasicText(stringResource(R.string.skydive_answers), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(stringResource(R.string.skydive_answers), Modifier.landsOn(stringResource(R.string.skydive_answers)).padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row {
             Chip(stringResource(R.string.skydive_answers_auto), if (skydive.answers == Skydive.Answers.Auto) Palette.accent else Palette.muted) { skydive.letAnswer(Skydive.Answers.Auto) }
             Chip(stringResource(R.string.skydive_answers_oma), if (skydive.answers == Skydive.Answers.Oma) Palette.accent else Palette.muted) { skydive.letAnswer(Skydive.Answers.Oma) }
             Chip(stringResource(R.string.skydive_chip), if (skydive.answers == Skydive.Answers.Skydive) Palette.accent else Palette.muted) { skydive.letAnswer(Skydive.Answers.Skydive) }
         }
         BasicText(stringResource(ANSWERS.getValue(skydive.answers)), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-        BasicText(stringResource(R.string.skydive_any_app), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BasicText(stringResource(R.string.skydive_any_app), Modifier.landsOn(stringResource(R.string.skydive_any_app)).padding(top = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         Row {
             Chip(stringResource(R.string.style_on), if (skydive.anyApp) Palette.accent else Palette.muted) { skydive.useAnyApp(true) }
             Chip(stringResource(R.string.style_off), if (skydive.anyApp) Palette.muted else Palette.accent) { skydive.useAnyApp(false) }

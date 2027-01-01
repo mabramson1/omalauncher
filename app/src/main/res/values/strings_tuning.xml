@@ -86,7 +86,7 @@
     <string name="style_strip_above">above the bar</string>
     <string name="style_strip_below">below the bar</string>
     <string name="style_drawer">app drawer</string>
-    <string name="style_drawer_columns">columns</string>
+    <string name="style_drawer_columns">drawer columns</string>
     <string name="style_drawer_columns_auto">fit</string>
     <string name="style_drawer_sort">order</string>
     <string name="style_drawer_name">name</string>

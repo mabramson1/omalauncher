@@ -117,6 +117,7 @@ import dev.omalauncher.theme.wallpaperProblems
 import dev.omalauncher.ui.KeyboardBridge
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.Speech
+import dev.omalauncher.ui.Landing
 import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.ui.home.TerminalTiles
 import dev.omalauncher.ui.terminal.FontFilesCache
@@ -1224,7 +1225,10 @@ class Runtime(
 
     internal var tunesVoice by mutableStateOf(false)
 
-    fun openVoiceSettings() {
+    internal var voiceLanding: Landing? = null
+
+    fun openVoiceSettings(landing: Landing? = null) {
+        voiceLanding = landing
         tunesVoice = true
         openVoice()
     }

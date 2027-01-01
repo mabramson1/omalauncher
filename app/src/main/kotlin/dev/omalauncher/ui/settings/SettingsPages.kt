@@ -22,6 +22,8 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxState
+import dev.omalauncher.ui.Landing
+import dev.omalauncher.ui.LocalLanding
 import dev.omalauncher.ui.LocalPanelBack
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.GesturesScreen
@@ -48,14 +50,18 @@ fun SettingsPages(
     arrival: StoreArrival?,
     onClose: () -> Unit,
 ) {
-    val close = { page: SettingsPage -> if (stack.indexOf(page) == 0) onClose() else stack.pop(page) }
+    var landing by remember { mutableStateOf<Landing?>(null) }
+    val close = { page: SettingsPage ->
+        landing = null
+        if (stack.indexOf(page) == 0) onClose() else stack.pop(page)
+    }
     // Compose runs the back handlers added later first: the screens' own (a store page, a license).
     BackHandler(enabled = stack.isNotEmpty()) { close(stack.last()) }
     Box(Modifier.fillMaxSize().background(Palette.background)) {
         stack.toList().forEachIndexed { i, page ->
             key(page) {
-                CompositionLocalProvider(LocalPanelBack provides if (i == 0) null else ({ close(page) })) {
-                    SettingsPage(runtime, page, stack, homePage, arrival, onDismiss = { close(page) })
+                CompositionLocalProvider(LocalPanelBack provides if (i == 0) null else ({ close(page) }), LocalLanding provides landing) {
+                    SettingsPage(runtime, page, stack, homePage, arrival, onDismiss = { close(page) }, onLand = { landing = it })
                 }
             }
         }
@@ -70,6 +76,7 @@ private fun SettingsPage(
     homePage: Int,
     arrival: StoreArrival?,
     onDismiss: () -> Unit,
+    onLand: (Landing?) -> Unit,
 ) {
     val close = onDismiss
     val linuxInstalled = runtime.bootstrap.state.collectAsState().value == LinuxState.Installed && !runtime.linux.stopped
@@ -101,7 +108,10 @@ private fun SettingsPage(
                 onBackup = { stack.push(SettingsPage.Backup) },
                 onPerformance = { stack.push(SettingsPage.Performance) },
                 onLiveApps = { stack.push(SettingsPage.LiveApps) },
-                onPage = { stack.push(it) },
+                onPage = { to, landing ->
+                    onLand(landing)
+                    stack.push(to)
+                },
             )
         SettingsPage.Style -> StyleScreen(runtime, onDismiss = close, onBrowse = { stack.push(SettingsPage.Themes) }, onWallpapers = { stack.push(SettingsPage.WallpaperStore) }, onAgent = ::agent)
         SettingsPage.Pages -> {

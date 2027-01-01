@@ -64,6 +64,7 @@ import dev.omalauncher.ui.TextAlignEnd
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.keyStepped
+import dev.omalauncher.ui.landsOn
 import dev.omalauncher.ui.passesKeys
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -75,7 +76,7 @@ internal fun Heading(
     @StringRes text: Int,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    ActionsRow(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 6.dp), actions) {
+    ActionsRow(Modifier.padding(top = 20.dp, bottom = 6.dp).landsOn(stringResource(text)).fillMaxWidth(), actions) {
         BasicText(stringResource(text), style = Mono.copy(color = Palette.accent), softWrap = false)
     }
 }
@@ -120,7 +121,7 @@ internal fun DropdownOption(
     popup: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.landsOn(label).fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(label)
         Box(Modifier.weight(1f, fill = false)) {
             Row(
@@ -163,7 +164,7 @@ internal fun Stepper(
     val setting = all.first()
     val value = style.style[setting]
     fun set(v: Double) = style.update { it.with(all) { s -> v.coerceIn(s.range) } }
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.landsOn(stringResource(label)).fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(stringResource(label))
         val minus = remember { FocusRequester() }
         val plus = remember { FocusRequester() }
@@ -222,7 +223,7 @@ internal fun NumberSlider(
     }
     val accent = Palette.accent
     val track = Palette.surface
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.landsOn(stringResource(label)).fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(stringResource(label))
         Spacer(
             Modifier
@@ -339,7 +340,7 @@ private fun StyleOption(
     custom: String? = null,
     onSelect: (Int) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.landsOn(stringResource(label)).fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(stringResource(label))
         Segments(options, selected, onSelect)
     }

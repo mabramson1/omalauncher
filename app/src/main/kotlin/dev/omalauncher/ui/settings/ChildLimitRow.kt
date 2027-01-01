@@ -29,6 +29,7 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
+import dev.omalauncher.ui.landsOn
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -48,7 +49,7 @@ internal fun ChildLimitRow(limit: ChildLimit) {
     }
     val lifted = state == State.Lifted
     val developer = developerOptionsOn(context)
-    Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.landsOn(stringResource(R.string.child_limit_title)).card(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         BasicText(stringResource(R.string.child_limit_title), style = Mono.copy(fontSize = TextSize.Item))
         Note(stringResource(if (lifted) R.string.child_limit_lifted else R.string.child_limit_on), if (lifted) Palette.green else Palette.accent)
         Note(stringResource(if (lifted) R.string.child_limit_lifted_how else R.string.child_limit_on_how))

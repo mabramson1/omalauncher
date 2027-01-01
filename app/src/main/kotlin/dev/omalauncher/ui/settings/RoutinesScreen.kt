@@ -55,6 +55,7 @@ import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextDialog
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
+import dev.omalauncher.ui.landsOn
 import dev.omalauncher.system.HomeSchedule
 import java.util.Locale
 import android.app.NotificationManager
@@ -433,7 +434,7 @@ private fun List<String>.moved(
 }
 
 @Composable
-private fun Heading(text: String) = BasicText(text, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+private fun Heading(text: String) = BasicText(text, Modifier.landsOn(text), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
 
 @Composable
 private fun Note(text: String) = BasicText(text, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))

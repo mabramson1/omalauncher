@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.LauncherStyle
@@ -75,6 +76,7 @@ import dev.omalauncher.ui.BelowAnchorEnd
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.Glyph
+import dev.omalauncher.ui.Landing
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.theme.Palette
@@ -84,6 +86,7 @@ import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.home.AnnouncementDialog
 import dev.omalauncher.ui.home.gestureLabel
+import dev.omalauncher.ui.landsOn
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.rememberAskPermission
 import dev.omalauncher.ui.store.resolve
@@ -106,8 +109,9 @@ fun SettingsScreen(
     onBackup: () -> Unit,
     onPerformance: () -> Unit,
     onLiveApps: () -> Unit,
-    onPage: (SettingsPage) -> Unit,
+    onPage: (SettingsPage, Landing?) -> Unit,
 ) {
+    val focus = LocalFocusManager.current
     val context = LocalContext.current
     val linux by runtime.bootstrap.state.collectAsState()
     val installed = linux == LinuxState.Installed && !runtime.linux.stopped
@@ -154,7 +158,7 @@ fun SettingsScreen(
                     stringResource(R.string.settings_gestures_subtitle, runtime.gestureLabel(runtime.gestures.swipeUp), runtime.gestureLabel(runtime.gestures.swipeDown)),
                     onGestures,
                 ),
-                SettingsRow(R.string.performance_title, stringResource(R.string.performance_subtitle, stringResource(Preset.of(LauncherStyle.style)?.label ?: R.string.performance_custom)), onPerformance),
+                SettingsRow(R.string.performance_title, stringResource(R.string.performance_subtitle, stringResource((LauncherStyle.auto ?: Preset.of(LauncherStyle.style))?.label ?: R.string.performance_custom)), onPerformance),
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) SettingsRow(R.string.live_apps_title, stringResource(R.string.live_apps_subtitle), onLiveApps) else null,
                 SettingsRow(R.string.routines_title, routinesStatus(runtime), onRoutines),
                 languageRow(),
@@ -196,7 +200,16 @@ fun SettingsScreen(
             PanelSearchField(query, { query = it }, stringResource(R.string.settings_search), autoCorrect = false, autoFocus = false)
             Spacer(Modifier.height(8.dp))
             if (query.isNotBlank()) {
-                SettingsFound(query) { page -> if (page == null) runtime.openVoiceSettings() else onPage(page) }
+                SettingsFound(query) { hit ->
+                    focus.clearFocus()
+                    val landing = Landing(hit.title, hit.within).takeIf { hit.row }
+                    when (hit.page) {
+                        null -> runtime.openVoiceSettings(landing)
+                        SettingsPage.Settings -> query = ""
+                        else -> {}
+                    }
+                    if (hit.page != null) onPage(hit.page, landing)
+                }
                 return@Column
             }
             UpdatesBox(runtime, installed)
@@ -234,11 +247,11 @@ private fun SettingsRows(rows: List<SettingsRow>) {
             key(row.title) {
                 var open by remember { mutableStateOf(false) }
                 Row(
-                    when (row.title) {
+                    Modifier.landsOn(stringResource(row.title)).then(when (row.title) {
                         R.string.settings_home_app, R.string.settings_local_network -> Modifier.passesKeys(next)
                         R.string.settings_android -> Modifier.focusRequester(next)
                         else -> Modifier
-                    }.card(onClick = { if (row.menu != null) open = !open else row.onClick() }),
+                    }).card(onClick = { if (row.menu != null) open = !open else row.onClick() }),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -424,7 +437,7 @@ private fun routinesStatus(runtime: Runtime): String {
 @Composable
 private fun SettingsFound(
     query: String,
-    onOpen: (SettingsPage?) -> Unit,
+    onOpen: (SettingsHit) -> Unit,
 ) {
     val resources = LocalResources.current
     val all = remember(resources) { SettingsIndex.all(resources) }
@@ -432,9 +445,9 @@ private fun SettingsFound(
     if (found.isEmpty()) return BasicText(stringResource(R.string.settings_search_none), Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = Mono.copy(color = Palette.muted))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (hit in found) {
-            Column(Modifier.card(onClick = { onOpen(hit.page) })) {
+            Column(Modifier.card(onClick = { onOpen(hit) })) {
                 BasicText(hit.title, style = Mono.copy(fontSize = TextSize.Item))
-                BasicText(stringResource(SettingsIndex.nameOf(hit.page)), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small))
+                BasicText(listOfNotNull(stringResource(SettingsIndex.nameOf(hit.page)), hit.within?.takeIf { it != hit.title }).joinToString(" › "), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small))
             }
         }
     }

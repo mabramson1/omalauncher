@@ -12,6 +12,7 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
+import dev.omalauncher.ui.landsOn
 
 @Composable
 internal fun SwitchRow(
@@ -22,7 +23,7 @@ internal fun SwitchRow(
     turnOff: () -> Unit,
 ) {
     ActionsRow(
-        Modifier.card(),
+        Modifier.landsOn(title).card(),
         actions = {
             if (on) {
                 BracketAction(stringResource(R.string.linux_gpu_turn_off), Palette.red, onClick = turnOff)

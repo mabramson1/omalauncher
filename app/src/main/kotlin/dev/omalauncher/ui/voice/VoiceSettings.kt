@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,9 +67,12 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ConfirmDialog
 import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.DialogFrame
+import dev.omalauncher.ui.LocalLanding
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.ScreenAccessRow
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.landsAround
+import dev.omalauncher.ui.landsOn
 import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.voice.GeminiVoice
 import dev.omalauncher.voice.ModelFiles
@@ -139,8 +143,10 @@ internal fun VoiceSettings(
         sample()
     }
 
+    val landing = remember { host.voiceLanding.also { host.voiceLanding = null } }
     DialogFrame(onDismiss) {
         BasicText(stringResource(R.string.voice_voice), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
+        CompositionLocalProvider(LocalLanding provides landing) {
         Column(Modifier.heightIn(max = (configuration.screenHeightDp * SCROLL_PART).dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CheckUp(session, speaker, skydive)
             Setting(stringResource(R.string.voice_low_energy)) {
@@ -247,7 +253,7 @@ internal fun VoiceSettings(
                     Row { OnOff(session.orb(Orb.Fast)) { session.useOrb(Orb.Fast, it) } }
                     BasicText(stringResource(R.string.voice_fast_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
                 }
-                for ((o, name, hint) in CONVERSATION) OrbSwitch(session, o, name, hint)
+                for ((o, name, hint) in CONVERSATION_SWITCHES) OrbSwitch(session, o, name, hint)
                 if (session.orb(Orb.History)) HistorySetting(session, host.screenTasks.takeIf { ScreenAgent.declared(context) })
             }
             if (ScreenAgent.declared(context)) {
@@ -310,6 +316,7 @@ internal fun VoiceSettings(
             }
             val moved = Orb.entries.filter { it != Orb.Skydive && session.orb(it) != it.default }
             if (moved.isNotEmpty()) ResetSwitches { for (o in moved) if (o == Orb.LowEnergy) host.useLowEnergy(o.default) else session.useOrb(o, o.default) }
+        }
         }
     }
 }
@@ -485,7 +492,7 @@ private val RATES = listOf(0.8f, 1f, 1.25f, 1.5f)
 private fun Setting(
     name: String,
     value: @Composable () -> Unit,
-) = Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+) = Column(Modifier.landsOn(name), verticalArrangement = Arrangement.spacedBy(2.dp)) {
     BasicText(name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
     value()
 }
@@ -747,7 +754,7 @@ private const val SCROLL_PART = 0.7f
 
 private const val LOOK_AGAIN_MS = 2_000L
 
-private val SCREEN_EXTRAS =
+internal val SCREEN_EXTRAS =
     listOf(
         Triple(Orb.Warm, R.string.voice_orb_warm, R.string.voice_orb_warm_hint),
         Triple(Orb.Game, R.string.voice_orb_game, R.string.voice_orb_game_hint),
@@ -757,7 +764,7 @@ private val SCREEN_EXTRAS =
         Triple(Orb.FastPath, R.string.voice_orb_fast_path, R.string.voice_orb_fast_path_hint),
     )
 
-private val CONVERSATION =
+internal val CONVERSATION_SWITCHES =
     listOf(
         Triple(Orb.Quick, R.string.voice_quick, R.string.voice_quick_hint),
         Triple(Orb.Learn, R.string.voice_learn, R.string.voice_learn_hint),
@@ -776,9 +783,10 @@ private fun Section(
     open: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    var shown by rememberSaveable(title) { mutableStateOf(open) }
+    val landing = LocalLanding.current
+    var shown by rememberSaveable(title, landing) { mutableStateOf(open || landing?.within == title) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BasicText((if (shown) "▾ " else "▸ ") + title, Modifier.fillMaxWidth().clickable { shown = !shown }.padding(vertical = 4.dp), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+        BasicText((if (shown) "▾ " else "▸ ") + title, Modifier.landsAround(title).fillMaxWidth().clickable { shown = !shown }.padding(vertical = 4.dp), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
         if (shown) content()
     }
 }
@@ -794,7 +802,7 @@ private fun OrbSwitch(
     BasicText(stringResource(hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
 }
 
-private val ORB_SWITCHES =
+internal val ORB_SWITCHES =
     listOf(
         Orb.Screen to R.string.voice_orb_screen,
         Orb.Caption to R.string.voice_orb_caption,

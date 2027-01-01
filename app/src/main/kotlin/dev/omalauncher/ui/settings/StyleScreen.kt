@@ -4,6 +4,7 @@ import dev.omalauncher.ui.LocalPanelScrollEnd
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,6 +27,7 @@ import dev.omalauncher.ui.ConfirmDialog
 import dev.omalauncher.theme.Corners
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
+import dev.omalauncher.ui.SeekLanding
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextDialog
 import dev.omalauncher.ui.TextSize
@@ -47,7 +49,9 @@ fun StyleScreen(
     val style = runtime.style
     OverlayPanel(stringResource(R.string.style_title), onDismiss, actions = { PageReset(style, PageSettings.style, R.string.page_reset_style) }, scrollsUnderBars = true) {
         val draggedOpacity = remember { mutableStateOf<Double?>(null) }
-        LazyColumn(contentPadding = LocalPanelScrollEnd.current) {
+        val list = rememberLazyListState()
+        SeekLanding(list)
+        LazyColumn(state = list, contentPadding = LocalPanelScrollEnd.current) {
             item {
                 ThemeSection(
                     store,

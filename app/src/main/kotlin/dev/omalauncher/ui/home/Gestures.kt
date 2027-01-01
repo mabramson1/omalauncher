@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +70,7 @@ import dev.omalauncher.ui.BelowAnchorEnd
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.Glyph
+import dev.omalauncher.ui.LocalPanelScrollEnd
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
@@ -77,12 +80,14 @@ import dev.omalauncher.ui.Symbol
 import dev.omalauncher.ui.TextAlignEnd
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
+import dev.omalauncher.ui.landsOn
 import dev.omalauncher.ui.PanelSearchField
 import dev.omalauncher.ui.DialogFrame
 import dev.omalauncher.ui.TextDialog
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 
 /** Kept in style.toml, so agents can set them too. */
 class Gestures(
@@ -498,7 +503,8 @@ fun GesturesScreen(
                 GestureAction.RUN to stringResource(R.string.gestures_run_command),
                 GestureAction.ASK to stringResource(R.string.gestures_ask_agent),
             ) + panels.filterNot { it.first == WidgetEngine.DRAWER }
-    OverlayPanel(stringResource(R.string.gestures_title), onDismiss, actions = { PageReset(style, PageSettings.gestures) }, contentWidth = ReadingWidth) {
+    OverlayPanel(stringResource(R.string.gestures_title), onDismiss, actions = { PageReset(style, PageSettings.gestures) }, contentWidth = ReadingWidth, scrollsUnderBars = true) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current)) {
         ActionRow(runtime, stringResource(R.string.gestures_swipe_up), panels + listOf(GestureAction.LIVE to stringResource(R.string.gestures_live_panel), nothing), gestures.swipeUp) { gestures.swipeUp = it }
         EditPanel(runtime, gestures.swipeUp, onAgent, onShare)
         val pens =
@@ -557,6 +563,7 @@ fun GesturesScreen(
             Modifier.padding(top = 12.dp, start = 14.dp, end = 14.dp),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
         )
+        }
     }
 }
 
@@ -666,7 +673,7 @@ private fun GestureRow(
     var open by remember { mutableStateOf(false) }
     val picked = choices.firstOrNull { it.first == current } ?: (current to stringResource(R.string.gestures_missing, current))
     Row(
-        Modifier.card(onClick = { open = !open }),
+        Modifier.landsOn(label).card(onClick = { open = !open }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BasicText(label, Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
