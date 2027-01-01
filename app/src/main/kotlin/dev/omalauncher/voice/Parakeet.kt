@@ -50,6 +50,11 @@ internal class Parakeet(
 
         fun level(level: Float)
 
+        fun voice(
+            on: Boolean,
+            at: Long,
+        )
+
         fun ended(error: String?)
     }
 
@@ -62,6 +67,8 @@ internal class Parakeet(
     private val thread = Thread(::run, "parakeet")
 
     private var loadStarted = false
+
+    private val clarity = Clarity()
 
     fun start() = thread.start()
 
@@ -90,6 +97,8 @@ internal class Parakeet(
     private fun run() {
         var error: String? = null
         val loading = FutureTask { acquire(context) }
+        val microphone = Speech.microphone
+        val byHeadset = lead == null && microphone?.open() == true
         try {
             listen(loading)
         } catch (e: Throwable) {
@@ -97,6 +106,8 @@ internal class Parakeet(
             error = (e as? ExecutionException)?.cause?.message ?: e.message ?: e.toString()
         } finally {
             lead?.drop()
+            if (byHeadset) microphone?.close()
+            microphone?.heard(clarity.db(), byHeadset)
             // [acquire] counts this as a user even when loading failed: once it's done, [release] evens that out.
             if (loadStarted) {
                 runCatching { loading.get() }
@@ -134,6 +145,8 @@ internal class Parakeet(
             var heard = false
             var loudest = 0f
             val waiting = ArrayList<FloatArray>()
+            var voiced = false
+            post { voice(false, SystemClock.uptimeMillis()) }
             var recognizer: OfflineRecognizer? = null
             var at = erased
             while (!stopping) {
@@ -156,8 +169,8 @@ internal class Parakeet(
                     }
                 if (n <= 0) error("the microphone stopped ($n)")
                 val level = loudness(chunk, n)
-                loudest = maxOf(loudest, level)
-                post { level(level) }
+                loudest = maxOf(loudest, level.first)
+                post { level(level.first) }
                 val samples = if (n == WINDOW) chunk else chunk.copyOf(n)
                 vad.acceptWaveform(samples)
                 if (length + n > phrase.size) phrase = phrase.copyOf(phrase.size * 2)
@@ -171,7 +184,13 @@ internal class Parakeet(
                     waiting.clear()
                 }
                 val now = SystemClock.elapsedRealtime()
-                if (vad.isSpeechDetected()) {
+                val voice = vad.isSpeechDetected()
+                clarity.add(level.second, voice)
+                val changedAt = SystemClock.uptimeMillis() - if (voice) 0 else (PAUSE_S * 1000).toLong()
+                val changed = voice != voiced
+                voiced = voice
+                if (changed && voice) post { voice(true, changedAt) }
+                if (voice) {
                     if (!speaking) lastPartial = 0
                     speaking = true
                     heard = true
@@ -198,6 +217,7 @@ internal class Parakeet(
                     partialEvery = PARTIAL_MS
                     if (!hold) stopping = true
                 }
+                if (changed && !voice) post { voice(false, changedAt) }
                 if (!hold && !heard && now - began > SILENCE_MS) stopping = true
             }
             Log.i(TAG, "stopped after ${SystemClock.elapsedRealtime() - began}ms, loudest %.2f".format(loudest))
@@ -250,12 +270,13 @@ internal class Parakeet(
     private fun loudness(
         chunk: FloatArray,
         n: Int,
-    ): Float {
+    ): Pair<Float, Float> {
         var sum = 0.0
         for (i in 0 until n) sum += chunk[i] * chunk[i]
-        val db = 20 * log10(sqrt(sum / n).coerceAtLeast(1e-6))
+        val rms = sqrt(sum / n)
+        val db = 20 * log10(rms.coerceAtLeast(1e-6))
         // -60 dB (quiet room) to -15 dB (speaking close).
-        return ((db + 60) / 45).toFloat().coerceIn(0f, 1f)
+        return ((db + 60) / 45).toFloat().coerceIn(0f, 1f) to rms.toFloat()
     }
 
     companion object {

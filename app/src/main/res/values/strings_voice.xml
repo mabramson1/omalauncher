@@ -137,6 +137,11 @@
     <string name="voice_female">female %1$d</string>
     <string name="voice_male">male %1$d</string>
     <!-- In the voice settings: how long a pause in speech sends it to the agent; off means only a tap on the orb does. -->
+    <string name="voice_microphone">microphone with earbuds</string>
+    <string name="voice_microphone_auto">auto</string>
+    <string name="voice_microphone_phone">phone</string>
+    <string name="voice_microphone_headset">earbuds</string>
+    <string name="voice_microphone_hint">auto: the phone\'s own microphone while the phone is at hand, which hears more clearly and starts at once. the earbuds\' microphone when the screen is off or the phone heard you badly.</string>
     <string name="voice_send_after">send after a pause</string>
     <string name="voice_send_after_off">off</string>
     <!-- A number of seconds, short: 2 s. -->

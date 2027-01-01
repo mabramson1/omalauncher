@@ -18,6 +18,8 @@ class AcpLink(
     private val cwd: String = Proot.GUEST_HOME,
     private val interjects: Boolean = false,
 ) : RpcLink(write, jsonrpc = true) {
+    override val hearsWhileWorking get() = interjects
+
     private var session: String? = null
     private var loading = false
     private var primed = false

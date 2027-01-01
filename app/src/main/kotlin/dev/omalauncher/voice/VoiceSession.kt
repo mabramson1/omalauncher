@@ -366,6 +366,14 @@ class VoiceSession(
 
     val quietHandsFree: Long get() = sendAfter.takeIf { it != 0L && it != DEFAULT_SEND_AFTER } ?: HANDS_FREE_QUIET_MS
 
+    internal var microphone by mutableStateOf(MicChoice.entries.firstOrNull { it.name == more?.optString("microphone") } ?: MicChoice.Auto)
+        private set
+
+    internal fun useMicrophone(choice: MicChoice) {
+        microphone = choice
+        saveSettings()
+    }
+
     var homeBubble by mutableStateOf(saved.homeBubble)
         private set
 
@@ -674,11 +682,14 @@ class VoiceSession(
             ).joinToString("; ")
     }
 
+    private var handsAt = 0L
+
     private fun goesLive(said: String): Boolean {
         if (busy || !orb(Orb.Skydive) || approvals.isNotEmpty() || !onlyGlanced(attached, looked) || !canSkydive()) return false
         val apps = liveApps() ?: return false
         if (InBackground.read(said) != null) return true
         if (wantsSkydive(said) || tasks?.knows?.invoke(said) == true) return false
+        Correction.forTheHands(said, handsAt, asked, System.currentTimeMillis())?.let { return it }
         if (System.currentTimeMillis() - lastEvent < FOLLOWS_MS && Route.followsUp(said)) return false
         return if (!typing && quickHears() && (screens == 0 || calledOver || overApp())) Route.quickFirst(said, apps) else Route.onScreen(said, apps)
     }
@@ -691,6 +702,7 @@ class VoiceSession(
     private fun wentLive(said: String): Boolean {
         val quick = if (typing) typedLive(said) else quickly(said)
         if (!quick && (typing || !skydive(said))) return false
+        handsAt = System.currentTimeMillis()
         hushed = false
         held = null
         log.note(if (quick) "goes to the fast hands" else "goes to skydive")
@@ -869,6 +881,14 @@ class VoiceSession(
         if (stopping) {
             if (!auto) afterStop = listOfNotNull(afterStop, said).joinToString(" ")
             return
+        }
+        if (!auto && busy && approvals.isEmpty() && link?.hearsWhileWorking == false && Correction.corrects(said)) {
+            stop()
+            phoneDid += "stopped your last turn, because this message corrects what they had asked for"
+            if (stopping) {
+                afterStop = said
+                return
+            }
         }
         stoppedAt = 0
         hushed = false
@@ -1718,6 +1738,7 @@ class VoiceSession(
                     "asksFirst" to !approveAll,
                     "speed" to rate.toDouble(),
                     "sendWhenQuiet" to sendAfter,
+                    "microphone" to microphone.name,
                     "geminiVoice" to geminiVoice,
                     "geminiReads" to geminiReads,
                     "onlyMe" to onlyMe,

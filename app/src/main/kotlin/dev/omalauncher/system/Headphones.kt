@@ -37,6 +37,8 @@ class Headphones(
 
     private var open = false
 
+    val microphoneOpen: Boolean get() = open
+
     val usage get() = if (open) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_ASSISTANT
 
     @SuppressLint("MissingPermission")

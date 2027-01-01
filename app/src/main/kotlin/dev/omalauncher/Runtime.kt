@@ -109,6 +109,7 @@ import dev.omalauncher.system.BrowserLink
 import dev.omalauncher.system.LiveUpdates
 import dev.omalauncher.system.Bell
 import dev.omalauncher.system.Headphones
+import dev.omalauncher.system.HeadsetMicrophone
 import dev.omalauncher.system.QuickPhone
 import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.system.Routines
@@ -121,6 +122,7 @@ import dev.omalauncher.theme.WallpaperFile
 import dev.omalauncher.theme.wallpaperProblems
 import dev.omalauncher.ui.KeyboardBridge
 import dev.omalauncher.ui.Landing
+import dev.omalauncher.voice.Mics
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.VoiceSession
@@ -313,6 +315,7 @@ class Runtime(
                 behind = { background },
                 lowEnergy = { voice.orb(Orb.LowEnergy) },
                 lookUp = ownThings::look,
+                mics = mics,
             ) { quickPhone.does(it) }
         }
 
@@ -426,6 +429,8 @@ class Runtime(
 
     val headphones: Headphones by lazy { Headphones(context) { voice.headphones } }
 
+    internal val mics = Mics({ voice.microphone }, { headphones.inEars() }, SystemClock::uptimeMillis)
+
     val readAloud: ReadAloud by lazy { ReadAloud(context, scope, { voice }, speaker, headphones, { widgets.services.notifications }) { skydiveHolder.isInitialized() && skydive.state != Skydive.State.Off } }
 
     internal val quickPhone by lazy { QuickPhone(context, { widgets.services }, { androidApps }, usage, calendar, { bell }, ::useLowEnergy) { way -> screenCommands.run(listOf("scroll", way)).text.startsWith("ok") } }
@@ -452,6 +457,8 @@ class Runtime(
     private fun readingFile(name: String): ByteArray = context.assets.open("reading/$name").use { it.readBytes() }
 
     fun startSkydive(first: String? = null): Boolean = goLive(first, null)
+
+    internal val skydiveHears get() = skydiveHolder.isInitialized() && skydive.hears
 
     private var typedInVoice = false
 
@@ -694,7 +701,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }, ::typedToVoice, { skydive.hearsItself }) { AssistActivity.front != null }.also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
+    private val voiceSession: Lazy<VoiceSession> = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }, ::typedToVoice, { skydive.hearsItself }) { AssistActivity.front != null }.also(::showVoiceLive).also(::sampleScreen).also { Speech.microphone = HeadsetMicrophone(context, headphones, mics) }.also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {

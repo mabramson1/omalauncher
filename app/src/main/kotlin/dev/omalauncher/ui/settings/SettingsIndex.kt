@@ -146,6 +146,7 @@ internal object SettingsIndex {
             Spoken(R.string.voice_section_skydive, R.string.skydive_any_app, hint = R.string.skydive_any_app_hint),
             Spoken(R.string.voice_section_speech, R.string.voice_language),
             Spoken(R.string.voice_section_speech, R.string.voice_recognition, "parakeet on device speech to text"),
+            Spoken(R.string.voice_section_speech, R.string.voice_microphone, "mic headphones headset bluetooth buds", R.string.voice_microphone_hint),
             Spoken(R.string.voice_section_speech, R.string.voice_send_after, "pause silence"),
             Spoken(R.string.voice_section_speech, R.string.voice_reading, "supertonic on device voice"),
             Spoken(R.string.voice_section_speech, R.string.voice_gemini_reads, hint = R.string.voice_gemini_reads_hint),

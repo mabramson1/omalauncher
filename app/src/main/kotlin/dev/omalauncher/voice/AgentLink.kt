@@ -147,6 +147,8 @@ abstract class AgentLink(
 
     open val foldsPrompts = false
 
+    open val hearsWhileWorking get() = foldsPrompts
+
     open val instructed = false
 
     companion object {

@@ -73,7 +73,7 @@ class LiveProtocolTest {
         fun tools(plain: Boolean) = JSONObject(LiveProtocol.setup("m", "x", null, plain = plain)).getJSONObject("setup").let { it to it.getJSONArray("tools").getJSONObject(0).getJSONArray("functionDeclarations").getJSONObject(2) }
         val (setup, tap) = tools(plain = false)
         assertEquals("BLOCKING", tap.getString("behavior"))
-        assertEquals(500, setup.getJSONObject("realtimeInputConfig").getJSONObject("automaticActivityDetection").getInt("silenceDurationMs"))
+        assertEquals(900, setup.getJSONObject("realtimeInputConfig").getJSONObject("automaticActivityDetection").getInt("silenceDurationMs"))
         val (bare, plainTap) = tools(plain = true)
         assertFalse(plainTap.has("behavior"))
         assertFalse(bare.has("realtimeInputConfig"))

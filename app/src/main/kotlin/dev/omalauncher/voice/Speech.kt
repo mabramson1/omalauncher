@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognitionService
@@ -20,6 +21,7 @@ import android.speech.SpeechRecognizer
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.annotation.StringRes
+import androidx.annotation.WorkerThread
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +39,19 @@ class Speech(
     private val context: Context,
     private val wanted: () -> Locale = { Locale.getDefault() },
 ) {
+    internal interface Microphone {
+        @WorkerThread
+        fun open(): Boolean
+
+        @WorkerThread
+        fun close()
+
+        fun heard(
+            clarity: Float?,
+            byHeadset: Boolean,
+        )
+    }
+
     var listening by mutableStateOf(false)
         private set
 
@@ -79,16 +94,19 @@ class Speech(
 
     private var clean: (String) -> String = { it }
 
-    private var quietStop: Long? = null
-
-    private var waitStop: Long? = null
+    private var turn = Turn(null, null)
 
     private val quiet = Runnable { if (listening) stop() }
 
     private fun heard() {
+        turn.text(text, SystemClock.uptimeMillis())
+        waits()
+    }
+
+    private fun waits() {
         main.removeCallbacks(quiet)
-        val after = if (text.isBlank()) waitStop else quietStop
-        after?.let { if (listening) main.postDelayed(quiet, it) }
+        val at = turn.endsAt() ?: return
+        if (listening) main.postAtTime(quiet, at)
     }
 
     private var retried = false
@@ -124,8 +142,7 @@ class Speech(
             return onDone("")
         }
         held = hold
-        this.quietStop = quietStop
-        this.waitStop = waitStop
+        turn = Turn(quietStop, waitStop).apply { began(SystemClock.uptimeMillis()) }
         this.onDone = onDone
         finished = ""
         partial = ""
@@ -172,6 +189,15 @@ class Speech(
 
                     override fun level(level: Float) {
                         if (current) this@Speech.level = level
+                    }
+
+                    override fun voice(
+                        on: Boolean,
+                        at: Long,
+                    ) {
+                        if (!current) return
+                        turn.voice(on, at, SystemClock.uptimeMillis())
+                        waits()
                     }
 
                     override fun ended(error: String?) {
@@ -633,6 +659,8 @@ class Speech(
         private var active: Speech? = null
 
         @Volatile var claim: (() -> Unit)? = null
+
+        @Volatile internal var microphone: Microphone? = null
 
         val listeningAnywhere: Boolean get() = active?.listening == true
 

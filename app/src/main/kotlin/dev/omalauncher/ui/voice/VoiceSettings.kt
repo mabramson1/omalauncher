@@ -77,6 +77,7 @@ import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.voice.GeminiVoice
 import dev.omalauncher.voice.ModelFiles
 import dev.omalauncher.voice.Orb
+import dev.omalauncher.voice.MicChoice
 import dev.omalauncher.voice.ParakeetModel
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.SpeakerModel
@@ -179,6 +180,12 @@ internal fun VoiceSettings(
                 }
 
                 Recognition(speaker.locale)
+                Setting(stringResource(R.string.voice_microphone)) {
+                    Row {
+                        for ((choice, label) in MICROPHONES) Chip(stringResource(label), if (choice == session.microphone) Palette.accent else Palette.muted) { session.useMicrophone(choice) }
+                    }
+                    BasicText(stringResource(R.string.voice_microphone_hint), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                }
                 Setting(stringResource(R.string.voice_send_after)) {
                     Row {
                         for (ms in VoiceSession.SEND_AFTER) {
@@ -487,6 +494,8 @@ private fun Note(
 ) = BasicText(text, style = Mono.copy(color = color, fontSize = TextSize.Small))
 
 /** 1 is the engine's normal speed. */
+private val MICROPHONES = listOf(MicChoice.Auto to R.string.voice_microphone_auto, MicChoice.Phone to R.string.voice_microphone_phone, MicChoice.Headset to R.string.voice_microphone_headset)
+
 private val RATES = listOf(0.8f, 1f, 1.25f, 1.5f)
 
 @Composable

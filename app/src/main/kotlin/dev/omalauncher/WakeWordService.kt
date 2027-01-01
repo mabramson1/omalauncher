@@ -147,7 +147,7 @@ class WakeWordService : Service() {
             resting() -> R.string.voice_wake_locked
             getSystemService(PowerManager::class.java)?.isPowerSaveMode == true -> R.string.voice_wake_saver
             getSystemService(AudioManager::class.java)?.mode != AudioManager.MODE_NORMAL -> R.string.voice_wake_call
-            Speech.listeningAnywhere || learning || runtime.voice.apart -> R.string.voice_wake_talking
+            Speech.listeningAnywhere || learning || runtime.voice.apart || runtime.skydiveHears -> R.string.voice_wake_talking
             runtime.speaker.speaking && runtime.voice.let { it.does(Orb.BargeIn) && !it.typing && (it.talkHere || VoiceActivity.front != null) } -> R.string.voice_wake_speaking
             else -> null
         }

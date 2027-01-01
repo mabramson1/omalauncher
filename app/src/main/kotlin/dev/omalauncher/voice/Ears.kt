@@ -23,7 +23,8 @@ internal class Ears(
     private val hurry: () -> Boolean = { false },
     private val began: () -> Unit = {},
     private val paused: (text: String) -> Unit = {},
-    private val heard: (text: String, saidAt: Long) -> Unit,
+    private val clear: (Float?) -> Unit = {},
+    private val heard: (text: String, saidAt: Long, goesOn: Boolean) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
 
@@ -49,7 +50,11 @@ internal class Ears(
         if (thread != null) queue.offer(pcm)
     }
 
+    @Volatile private var said: Clarity? = null
+
     fun stop() {
+        said?.let { clear(it.db()) }
+        said = null
         thread = null
         ready = false
         speaking = false
@@ -86,12 +91,14 @@ internal class Ears(
             var filled = 0
             val phrase = FloatArray(MAX_PHRASE)
             var length = 0
-            var tooLong = false
             val dip = Dip()
             val gain = WakeWord.Gain(LEVEL_FADE)
             var guess: String? = null
             var acted: String? = null
+            var parted = false
             var spokenFor = 0
+            val clarity = Clarity()
+            said = clarity
             while (thread === me) {
                 val pcm = queue.poll(POLL_MS, TimeUnit.MILLISECONDS) ?: continue
                 for (i in 0 until pcm.size / 2) {
@@ -100,9 +107,17 @@ internal class Ears(
                     filled = 0
                     vad.acceptWaveform(gain.level(window))
                     if (length + WINDOW > MAX_PHRASE) {
-                        tooLong = speaking
-                        System.arraycopy(phrase, length - KEEP, phrase, 0, KEEP)
-                        length = KEEP
+                        if (speaking) {
+                            parted = true
+                            val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
+                            val at = SystemClock.uptimeMillis()
+                            if (text.isNotBlank()) main.post { if (thread === me) heard(text, at, true) }
+                            length = 0
+                        } else {
+                            System.arraycopy(phrase, length - KEEP, phrase, 0, KEEP)
+                            length = KEEP
+                        }
+                        guess = null
                     }
                     System.arraycopy(window, 0, phrase, length, WINDOW)
                     length += WINDOW
@@ -112,8 +127,18 @@ internal class Ears(
                     }
                     val pausing = dip.add(window)
                     if (speaking) spokenFor++ else spokenFor = 0
+                    clarity.add(pausing.rms, speaking)
                     if (!pausing.quiet) guess = null
-                    val listens = speaking && acted == null && !tooLong && spokenFor >= GUESS_FROM
+                    if (speaking && pausing.just && length > LONG_PHRASE) {
+                        parted = true
+                        val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
+                        val at = SystemClock.uptimeMillis() - DIP_MS
+                        if (text.isNotBlank()) main.post { if (thread === me) heard(text, at, true) }
+                        length = 0
+                        guess = null
+                        continue
+                    }
+                    val listens = speaking && acted == null && spokenFor >= GUESS_FROM
                     val short = spokenFor <= GUESS_TO
                     if (listens && (pausing.just || (short && spokenFor % HURRY_EVERY == 0 && hurry()))) {
                         val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
@@ -121,7 +146,7 @@ internal class Ears(
                         if (short && text.isNotBlank() && certain(text, pausing.quiet)) {
                             acted = text
                             val at = SystemClock.uptimeMillis() - DIP_MS
-                            main.post { if (thread === me) heard(text, at) }
+                            main.post { if (thread === me) heard(text, at, false) }
                         } else if (pausing.quiet && text.isNotBlank()) {
                             main.post { if (thread === me) paused(text) }
                         }
@@ -133,15 +158,16 @@ internal class Ears(
                     if (vad.empty()) continue
                     while (!vad.empty()) vad.pop()
                     val saidAt = SystemClock.uptimeMillis() - (PAUSE_S * 1000).toLong()
-                    val text = if (tooLong) "" else guess ?: Parakeet.textOf(recognizer, phrase.copyOf(length))
+                    val text = guess ?: Parakeet.textOf(recognizer, phrase.copyOf(length))
                     val again = acted?.let { sameWords(it, text) } == true
                     guess = null
                     acted = null
                     spokenFor = 0
                     length = 0
-                    tooLong = false
                     speaking = false
-                    if (text.isNotBlank() && !again) main.post { if (thread === me) heard(text, saidAt) }
+                    val ends = parted
+                    parted = false
+                    if ((text.isNotBlank() || ends) && !again) main.post { if (thread === me) heard(text, saidAt, false) }
                 }
             }
         } finally {
@@ -153,6 +179,7 @@ internal class Ears(
         class Now(
             val quiet: Boolean,
             val just: Boolean,
+            val rms: Float,
         )
 
         private var peak = 0f
@@ -164,7 +191,7 @@ internal class Ears(
             val rms = sqrt(sum / window.size)
             peak = maxOf(rms, peak * FADE)
             low = if (rms < peak * QUIET) low + 1 else 0
-            return Now(low >= WINDOWS, low == WINDOWS)
+            return Now(low >= WINDOWS, low == WINDOWS, rms)
         }
 
         private companion object {
@@ -190,7 +217,8 @@ internal class Ears(
         private const val WINDOW = 512
         private const val PAUSE_S = 0.25f
         private const val KEEP = RATE / 2 / WINDOW * WINDOW
-        private const val MAX_PHRASE = RATE * 8 / WINDOW * WINDOW
+        private const val LONG_PHRASE = RATE * 6 / WINDOW * WINDOW
+        private const val MAX_PHRASE = RATE * 15 / WINDOW * WINDOW
         private const val MAX_QUEUED = 200
         private const val POLL_MS = 200L
     }

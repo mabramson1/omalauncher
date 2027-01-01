@@ -418,7 +418,7 @@ internal class Errand(
             "\nThis time the goal is just what the user said, as speech-to-text heard it. If that isn't clearly something to do on the phone now, such as a question to the assistant, small talk, half a sentence, words to someone else, or asking to be shown or talked through something, the whole answer is the line NO."
 
         private const val MEANT =
-            "\nThis time the goal is just what the user said, as speech-to-text heard it: take it for what they most likely meant. Only when it clearly isn't for you, such as words to someone else in the room or a scrap that says nothing, the whole answer is the line NO."
+            "\nThis time the goal is just what the user said, as speech-to-text heard it: take it for what they most likely meant. They may pause, start over or correct themselves halfway: the last version counts. Only when it clearly isn't for you, such as words to someone else in the room or a scrap that says nothing, the whole answer is the line NO."
 
         fun prompt(
             goal: String,

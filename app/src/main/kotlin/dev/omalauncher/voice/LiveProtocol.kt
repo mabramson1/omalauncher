@@ -119,7 +119,7 @@ object LiveProtocol {
         return JSONObject().put("setup", setup).toString()
     }
 
-    private const val SILENCE_MS = 500
+    private const val SILENCE_MS = 900
     private const val MOST_CONTEXT = 12_000
     private const val KEPT_CONTEXT = 5_000
 
