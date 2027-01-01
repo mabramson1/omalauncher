@@ -1,5 +1,7 @@
 package dev.omalauncher.voice
 
+import dev.omalauncher.speed.Tuned
+import dev.omalauncher.speed.HeavyWork
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -277,8 +279,6 @@ internal class Parakeet(
         /** The model takes 650 MB. */
         private const val UNLOAD_MS = 2 * 60 * 1000L
 
-        private const val THREADS = 4
-
 
         private val lock = Any()
         private var loaded: OfflineRecognizer? = null
@@ -301,23 +301,27 @@ internal class Parakeet(
                 unloader.removeCallbacks(unload)
                 loaded ?: run {
                     val t = SystemClock.elapsedRealtime()
-                    val dir = File(ParakeetModel.dir(context), ParakeetModel.MODEL)
-                    val config =
-                        OfflineRecognizerConfig(
-                            modelConfig =
-                                OfflineModelConfig(
-                                    transducer = OfflineTransducerModelConfig(encoder = "$dir/encoder.int8.onnx", decoder = "$dir/decoder.int8.onnx", joiner = "$dir/joiner.int8.onnx"),
-                                    tokens = "$dir/tokens.txt",
-                                    modelType = "nemo_transducer",
-                                    numThreads = THREADS,
-                                ),
-                        )
-                    OfflineRecognizer(null, config).also {
+                    open(context, Tuned.threads(context, HeavyWork.Hearing)).also {
                         loaded = it
                         Log.i(TAG, "model loaded in ${SystemClock.elapsedRealtime() - t}ms")
                     }
                 }
             }
+
+        fun open(
+            context: Context,
+            threads: Int,
+        ): OfflineRecognizer {
+            val dir = File(ParakeetModel.dir(context), ParakeetModel.MODEL)
+            val model =
+                OfflineModelConfig(
+                    transducer = OfflineTransducerModelConfig(encoder = "$dir/encoder.int8.onnx", decoder = "$dir/decoder.int8.onnx", joiner = "$dir/joiner.int8.onnx"),
+                    tokens = "$dir/tokens.txt",
+                    modelType = "nemo_transducer",
+                    numThreads = threads,
+                )
+            return OfflineRecognizer(null, OfflineRecognizerConfig(modelConfig = model))
+        }
 
         fun borrow(context: Context): OfflineRecognizer = acquire(context)
 

@@ -70,6 +70,10 @@ fun LinuxScreen(
                 LinuxState.Installed -> Installed(runtime)
                 LinuxState.Removing -> BasicText(stringResource(R.string.linux_removing), style = Mono.copy(color = Palette.accent))
             }
+            if (state is LinuxState.Installing || state is LinuxState.Failed) {
+                Spacer(Modifier.height(16.dp))
+                ChildLimitRow(runtime.childLimit)
+            }
         }
     }
 }

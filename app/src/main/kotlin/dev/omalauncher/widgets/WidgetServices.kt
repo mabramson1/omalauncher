@@ -558,11 +558,12 @@ class WidgetServices(
         val hidden = runtime.routines.hidden
         val style = LauncherStyle.style
         val lastUsed = runtime.usage.recent.withIndex().associate { (at, key) -> key to -at.toLong() }
-        val shown = drawerOrder(apps.apps.filter { it.component.packageName !in hidden }, style[Style.DRAWER_SORT], used = { lastUsed[it.key] }, since = { it.since })
+        val android = apps.apps.filter { it.component.packageName !in hidden }.map { AppHit.Android(it) }
+        val shown = drawerOrder(android, style[Style.DRAWER_SORT], used = { lastUsed[it.key] }, since = { it.app.since })
         val hits =
             runtime.widgets.apps().sortedBy { it.name.lowercase() }.map { AppHit.Owl(it) } + linuxHits(runtime) +
-                apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + shown.filter { !it.work }.map { AppHit.Android(it) } +
-                apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + shown.filter { it.work }.map { AppHit.Android(it) }
+                apps.shortcuts.filter { !it.work }.map { AppHit.Shortcut(it) } + shown.filter { !it.app.work } +
+                apps.shortcuts.filter { it.work }.map { AppHit.Shortcut(it) } + shown.filter { it.app.work }
         val voice = runtime.voice.canTalk
         val list = hits.take(Builtins.MAX_LIST).map { appValue(it, voice) }
         val work = if (apps.workProfiles.isEmpty()) Null else Obj(mapOf("paused" to bool(apps.workProfiles.any { apps.paused(it) })))

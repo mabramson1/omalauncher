@@ -1,5 +1,10 @@
 package dev.omalauncher
 
+import dev.omalauncher.speed.SpeedCheck
+import dev.omalauncher.system.PowerSaver
+import dev.omalauncher.speed.Tuned
+import dev.omalauncher.speed.HeavyWork
+import dev.omalauncher.speed.Boost
 import dev.omalauncher.widgets.render.TileApp
 import dev.omalauncher.ui.home.EmbeddedApp
 import dev.omalauncher.system.ChildLimit
@@ -410,7 +415,11 @@ class Runtime(
 
     val skydive: Skydive by skydiveHolder
 
-    internal val words by lazy { PictureReader({ name -> context.assets.open("reading/$name").use { it.readBytes() } }, scope) }
+    internal val speed by lazy { SpeedCheck(context, scope, ::readingFile, childLimit, backToSettings = { openSettings(SettingsPage.Performance) }) }
+
+    internal val words by lazy { PictureReader(::readingFile, scope, threads = { Tuned.threads(context, HeavyWork.Reading) }, boost = { if (Tuned.boosts(context) && !PowerSaver.hot) Boost.of(context, it) else null }) }
+
+    private fun readingFile(name: String): ByteArray = context.assets.open("reading/$name").use { it.readBytes() }
 
     fun startSkydive(first: String? = null): Boolean = goLive(first, null)
 

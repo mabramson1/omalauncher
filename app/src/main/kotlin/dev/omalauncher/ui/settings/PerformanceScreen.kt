@@ -1,29 +1,45 @@
 package dev.omalauncher.ui.settings
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.speed.BackgroundLimit
+import dev.omalauncher.speed.SpeedCheck
+import dev.omalauncher.system.copyText
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.theme.Preset
 import dev.omalauncher.theme.Style
+import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.LocalPanelScrollEnd
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.card
+import dev.omalauncher.ui.voice.shareText
 import kotlin.math.roundToInt
 
 @Composable
@@ -67,7 +83,60 @@ internal fun PerformanceScreen(
             Heading(R.string.performance_on_battery_title)
             ChoiceOption(R.string.performance_on_battery, listOf(R.string.performance_on_battery_full to "full", R.string.performance_on_battery_less to "less"), Style.ON_BATTERY, style)
             About(R.string.performance_on_battery_hint)
+            BackgroundRow()
+
+            Heading(R.string.performance_check_title)
+            SpeedRows(runtime)
         }
+    }
+}
+
+@Composable
+private fun BackgroundRow() {
+    val context = LocalContext.current
+    var limit by remember { mutableStateOf(BackgroundLimit.None) }
+    LifecycleResumeEffect(Unit) {
+        limit = SpeedCheck.limit(context)
+        onPauseOrDispose {}
+    }
+    if (limit == BackgroundLimit.None) return About(R.string.performance_background_fine)
+    Column(Modifier.fillMaxWidth().card()) {
+        BasicText(stringResource(if (limit == BackgroundLimit.Restricted) R.string.performance_background_restricted else R.string.performance_background_asleep), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+        BracketAction(stringResource(R.string.performance_background_open), Palette.accent, Modifier.offset(x = (-8).dp)) { context.openBackgroundLimits(limit) }
+    }
+}
+
+private fun Context.openBackgroundLimits(limit: BackgroundLimit) {
+    val samsungSleeping = Intent("com.samsung.android.sm.ACTION_BATTERY").setPackage("com.samsung.android.lool")
+    val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+    for (intent in if (limit == BackgroundLimit.Asleep) listOf(samsungSleeping, details) else listOf(details)) {
+        if (runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
+    }
+}
+
+@Composable
+private fun SpeedRows(runtime: Runtime) {
+    val context = LocalContext.current
+    val speed = runtime.speed
+    val step = speed.step
+    About(R.string.performance_check_about)
+    if (step != null) {
+        BasicText(stringResource(step), style = Mono.copy(color = Palette.accent))
+        BracketAction(stringResource(R.string.performance_check_stop), Palette.red, Modifier.offset(x = (-8).dp)) { speed.stop() }
+        return
+    }
+    val report = speed.report
+    if (report != null) {
+        val before = speed.before
+        val shared = if (before == null) report else "$report\n\n$before"
+        Column(Modifier.fillMaxWidth().card()) { BasicText(report, style = Mono.copy(fontSize = TextSize.Small)) }
+        Row(Modifier.offset(x = (-8).dp)) {
+            BracketAction(stringResource(R.string.performance_check_again), Palette.accent) { speed.start() }
+            BracketAction(stringResource(R.string.performance_check_share), Palette.accent) { shareText(context, "omalauncher-speed.txt", shared) }
+            BracketAction(stringResource(R.string.performance_check_copy), Palette.accent) { context.copyText("speed", shared) }
+        }
+    } else {
+        BracketAction(stringResource(R.string.performance_check_run), Palette.accent, Modifier.offset(x = (-8).dp)) { speed.start() }
     }
 }
 

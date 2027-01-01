@@ -396,6 +396,8 @@ panel "app drawer" {
   let iconSize = get({compact: 44, roomy: 60}, dense, 52)
   let cellPad = get({compact: [2, 5], roomy: [6, 16]}, dense, [4, 10])
   let cols = (d.columns ?? 0) > 0 ? d.columns : max(1, floor(((screenWidth ?? 400) - 24) / get({compact: 64, roomy: 92}, dense, 76)))
+  // Names shrink with narrower cells than the usual.
+  let nameRoom = min(112, 112 * ((screenWidth ?? 400) - 24) / cols / 76)
   let typed = trim(query)
   let searching = typed != ""
   let mine = d.apps.filter(a => (tab == "work") == (a.profile == "work"))
@@ -488,7 +490,7 @@ panel "app drawer" {
   component Name(name) {
     Text {
       text: name
-      fontSize: clamp(112 / max(1, reduce(words(name), (longest, w) => max(longest, len(w)), 0)), 9, 12)
+      fontSize: clamp(nameRoom / max(1, reduce(words(name), (longest, w) => max(longest, len(w)), 0)), 8, 12)
       align: center
       maxLines: 2
       minLines: 2

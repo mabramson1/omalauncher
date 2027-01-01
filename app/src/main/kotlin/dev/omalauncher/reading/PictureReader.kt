@@ -11,6 +11,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import dev.omalauncher.speed.Boost
+import dev.omalauncher.speed.Tuned
 import kotlin.math.min
 
 internal fun Word.on(
@@ -28,6 +30,8 @@ internal class PictureReader(
     private val scope: CoroutineScope,
     private val starts: () -> Boolean = Onnx::start,
     private val patienceMs: Long = 2_500,
+    private val threads: () -> Int = { min(Runtime.getRuntime().availableProcessors(), Tuned.USUAL_THREADS) },
+    private val boost: (Set<Int>) -> Boost? = { null },
 ) {
     private var idle: Job? = null
 
@@ -51,6 +55,7 @@ internal class PictureReader(
         val finds: Onnx,
         val reads: Onnx,
         val letters: List<String>,
+        val threads: Set<Int>,
     )
 
     private var models: Models? = null
@@ -63,25 +68,40 @@ internal class PictureReader(
         val same = p.argb.contentHashCode()
         last?.let { (was, words) -> if (was == same) return words }
         val m = models() ?: return emptyList()
-        val spots = spots(m, p)
+        val boosted = boost(m.threads)
+        return try {
+            words(p, m, boosted).also { last = same to it }
+        } finally {
+            boosted?.close()
+        }
+    }
+
+    private fun words(
+        p: Pixels,
+        m: Models,
+        boost: Boost?,
+    ): List<Word> {
+        val spots = spots(m, p, boost)
         val words = ArrayList<Word>()
         val byWidth = spots.sortedBy(Lettering::lineWidth)
         var from = 0
         while (from < byWidth.size) {
             var to = from + 1
             while (to < byWidth.size && to - from < MOST_AT_ONCE && (to - from + 1) * Lettering.lineWidth(byWidth[to]) <= WIDTH_AT_ONCE) to++
-            words += lines(m, p, byWidth.subList(from, to))
+            words += lines(m, p, byWidth.subList(from, to), boost)
             from = to
         }
-        return Lettering.joined(words).also { last = same to it }
+        return Lettering.joined(words)
     }
 
     private fun spots(
         m: Models,
         p: Pixels,
+        boost: Boost?,
     ): List<Spot> {
         val (width, height) = Lettering.finds(p.width, p.height)
-        val said = m.finds.run(Lettering.planes(Lettering.scaled(p, 0, 0, p.width, p.height, width, height), FINDS_MEAN, FINDS_SPREAD), 1, height, width) ?: return emptyList()
+        val planes = Lettering.planes(Lettering.scaled(p, 0, 0, p.width, p.height, width, height), FINDS_MEAN, FINDS_SPREAD)
+        val said = boost.around { m.finds.run(planes, 1, height, width) } ?: return emptyList()
         return if (said.data.size < width * height) emptyList() else Lettering.spots(said.data, width, height, p.width, p.height)
     }
 
@@ -89,6 +109,7 @@ internal class PictureReader(
         m: Models,
         p: Pixels,
         spots: List<Spot>,
+        boost: Boost?,
     ): List<Word> {
         val widest = Lettering.lineWidth(spots.last())
         val plane = Lettering.LINE * widest
@@ -97,7 +118,7 @@ internal class PictureReader(
             val width = Lettering.lineWidth(s)
             Lettering.planes(Lettering.scaled(p, s.left, s.top, s.width, s.height, width, Lettering.LINE), HALF, HALF, input, i * 3 * plane, plane, width, widest)
         }
-        val said = m.reads.run(input, spots.size, Lettering.LINE, widest) ?: return emptyList()
+        val said = boost.around { m.reads.run(input, spots.size, Lettering.LINE, widest) } ?: return emptyList()
         val (_, steps, classes) = said.shape
         if (classes != m.letters.size + 2) return emptyList()
         return spots.mapIndexedNotNull { i, s ->
@@ -110,12 +131,13 @@ internal class PictureReader(
         models?.let { return it }
         if (broken) return null
         if (!starts()) return null.also { broken = true }
-        val threads = min(Runtime.getRuntime().availableProcessors(), MOST_THREADS)
+        val threads = threads()
+        val before = Boost.threads()
         val made =
             runCatching {
                 val finds = Onnx.open(file("find.onnx"), threads) ?: return@runCatching null
                 val reads = Onnx.open(file("read.onnx"), threads) ?: return@runCatching null.also { finds.close() }
-                Models(finds, reads, file("letters.txt").decodeToString().split('\n').filter { it.isNotEmpty() })
+                Models(finds, reads, file("letters.txt").decodeToString().split('\n').filter { it.isNotEmpty() }, Boost.threads() - before)
             }.getOrNull()
         broken = made == null
         models = made
@@ -138,7 +160,8 @@ internal class PictureReader(
         val HALF = floatArrayOf(0.5f, 0.5f, 0.5f)
         const val MOST_AT_ONCE = 8
         const val WIDTH_AT_ONCE = 2400
-        const val MOST_THREADS = 4
         const val IDLE_MS = 90_000L
     }
 }
+
+private fun <T> Boost?.around(work: () -> T): T = if (this == null) work() else run(work)

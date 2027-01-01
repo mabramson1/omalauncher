@@ -49,6 +49,7 @@ import dev.omalauncher.ui.home.LauncherRoot
 import dev.omalauncher.ui.home.LauncherState
 import dev.omalauncher.ui.home.PenClick
 import dev.omalauncher.ui.home.penPresses
+import dev.omalauncher.ui.home.swipesForSpeed
 import dev.omalauncher.ui.home.PromptRequest
 import dev.omalauncher.widgets.market.Share
 import dev.omalauncher.widgets.market.StoreLink
@@ -83,6 +84,8 @@ class MainActivity : ComponentActivity() {
             val fullScreen by remember { derivedStateOf { state.fullScreen && runtime.widgets.openScreen == null } }
             val statusBar = LauncherStyle.style[Style.STATUS_BAR_SHOWN] && !fullScreen
             LaunchedEffect(statusBar) { showStatusBar(this@MainActivity, statusBar) }
+            val measures = runtime.speed.wantsHome
+            LaunchedEffect(measures) { measures?.complete(state.swipesForSpeed(window)) }
         }
         handleDebugExec(intent)
         handleSharedWidget(intent)

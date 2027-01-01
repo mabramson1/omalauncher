@@ -38,7 +38,7 @@
     <string name="performance_rate_60">60</string>
     <string name="performance_rate_30">30</string>
     <string name="performance_rate_15">15</string>
-    <string name="performance_box_rate_hint">Frames a second in a box. It counts from the next time the app starts in it.</string>
+    <string name="performance_box_rate_hint">Frames a second in a box. Changing it starts the apps in your boxes again.</string>
     <string name="performance_boxes_live">at once</string>
     <string name="performance_boxes_all">all</string>
     <string name="performance_boxes_live_hint">How many boxes in sight run at the same time. The rest show their last picture until you tap them.</string>
@@ -114,6 +114,20 @@
     <string name="settings_search_voice">voice</string>
 
     <string name="performance_check_title">speed check</string>
+    <string name="performance_check_about">Turns your home pages and opens the drawer by itself, then times reading, hearing and speaking and keeps the quickest setup for this phone. Takes a minute or two. Nothing is sent anywhere unless you share it.</string>
+    <string name="performance_check_run">run it</string>
+    <string name="performance_check_again">run again</string>
+    <string name="performance_check_share">share</string>
+    <string name="performance_check_copy">copy</string>
+    <string name="performance_check_stop">stop</string>
+    <string name="speed_step_home">measuring home…</string>
+    <string name="speed_step_reading">timing reading…</string>
+    <string name="speed_step_hearing">timing hearing…</string>
+    <string name="speed_step_speaking">timing speaking…</string>
+    <string name="performance_background_fine">Android isn\'t holding the app back in the background.</string>
+    <string name="performance_background_restricted">Battery use for this app is set to restricted, so Android stops its background work. Set it to unrestricted or optimized.</string>
+    <string name="performance_background_asleep">Android has put this app among the ones it lets sleep. Take it off the sleeping apps list.</string>
+    <string name="performance_background_open">open battery settings</string>
     <string name="voice_reset">reset voice switches</string>
     <string name="voice_reset_message">Every switch in voice settings goes back to how it comes with the app. Your key, voice, language and Skydive settings stay.</string>
 </resources>

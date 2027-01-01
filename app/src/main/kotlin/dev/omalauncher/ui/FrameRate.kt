@@ -22,7 +22,7 @@ import dev.omalauncher.theme.Style
 
 @Composable
 internal fun FrameRateEffect(activity: Activity) {
-    val rate = rateFor(LauncherStyle.style[Style.FRAME_RATE], PowerSaver.on)
+    val rate = rateFor(LauncherStyle.style[Style.FRAME_RATE], saver = PowerSaver.on || PowerSaver.hot)
     LaunchedEffect(rate) { activity.window.runsAt(rate) }
 }
 

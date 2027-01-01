@@ -1,5 +1,7 @@
 package dev.omalauncher.voice
 
+import dev.omalauncher.speed.Tuned
+import dev.omalauncher.speed.HeavyWork
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -160,23 +162,7 @@ internal class SherpaVoice(
         // A missing or half-deleted file can abort the process in the native code, not throw.
         check(SupertonicModel.files.downloaded(context)) { "Supertonic isn't downloaded" }
         val began = SystemClock.elapsedRealtime()
-        val dir = SupertonicModel.dir(context)
-        fun f(name: String) = File(dir, name).path
-        val config =
-            OfflineTtsModelConfig(
-                supertonic =
-                    OfflineTtsSupertonicModelConfig(
-                        durationPredictor = f("duration_predictor.int8.onnx"),
-                        textEncoder = f("text_encoder.int8.onnx"),
-                        vectorEstimator = f("vector_estimator.int8.onnx"),
-                        vocoder = f("vocoder.int8.onnx"),
-                        ttsJson = f("tts.json"),
-                        unicodeIndexer = f("unicode_indexer.bin"),
-                        voiceStyle = f("voice.bin"),
-                    ),
-                numThreads = THREADS,
-            )
-        val tts = OfflineTts(null, OfflineTtsConfig(model = config))
+        val tts = open(context, Tuned.threads(context, HeavyWork.Speaking))
         Log.i(TAG, "loaded in ${SystemClock.elapsedRealtime() - began} ms")
         loaded = tts
         return tts
@@ -315,7 +301,35 @@ internal class SherpaVoice(
 
     companion object {
         private const val TAG = "supertonic"
-        private const val THREADS = 4
+
+        fun open(
+            context: Context,
+            threads: Int,
+        ): OfflineTts {
+            val dir = SupertonicModel.dir(context)
+
+            fun f(name: String) = File(dir, name).path
+            val config =
+                OfflineTtsModelConfig(
+                    supertonic =
+                        OfflineTtsSupertonicModelConfig(
+                            durationPredictor = f("duration_predictor.int8.onnx"),
+                            textEncoder = f("text_encoder.int8.onnx"),
+                            vectorEstimator = f("vector_estimator.int8.onnx"),
+                            vocoder = f("vocoder.int8.onnx"),
+                            ttsJson = f("tts.json"),
+                            unicodeIndexer = f("unicode_indexer.bin"),
+                            voiceStyle = f("voice.bin"),
+                        ),
+                    numThreads = threads,
+                )
+            return OfflineTts(null, OfflineTtsConfig(model = config))
+        }
+
+        fun say(
+            tts: OfflineTts,
+            text: String,
+        ): Long = tts.generateWithConfig(text, GenerationConfig(sid = 0, speed = 1f, numSteps = STEPS, extra = mapOf("lang" to "en"))).samples.size * 1000L / tts.sampleRate()
 
         /** Denoising steps: more sound better and take longer; 5 is Supertonic's own default. */
         private const val STEPS = 8
