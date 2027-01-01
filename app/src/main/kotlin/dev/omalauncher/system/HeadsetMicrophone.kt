@@ -5,6 +5,7 @@ import androidx.annotation.WorkerThread
 import dev.omalauncher.voice.Mics
 import dev.omalauncher.voice.Speech
 import dev.omalauncher.voice.phoneAtHand
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 
 internal class HeadsetMicrophone(
@@ -16,18 +17,19 @@ internal class HeadsetMicrophone(
     private var mine = false
 
     @WorkerThread
-    override fun open(): Boolean {
-        if (headphones.microphoneOpen) return true
-        if (!mics.headset(phoneAtHand(context))) return false
-        mine = runBlocking { headphones.openMicrophone() }
-        return mine
-    }
+    override fun open(): Boolean =
+        runBlocking(Dispatchers.Main) {
+            if (headphones.microphoneOpen) return@runBlocking true
+            if (!mics.headset(phoneAtHand(context))) return@runBlocking false
+            headphones.openMicrophone().also { mine = it }
+        }
 
     @WorkerThread
-    override fun close() {
-        if (mine) headphones.closeMicrophone()
-        mine = false
-    }
+    override fun close() =
+        runBlocking(Dispatchers.Main) {
+            if (mine) headphones.closeMicrophone()
+            mine = false
+        }
 
     override fun heard(
         clarity: Float?,

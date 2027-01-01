@@ -39,6 +39,8 @@ class LiveAudio internal constructor(
         data object PhonesPick : Way
     }
 
+    @Volatile private var otherOut = false
+
     @Volatile private var way: Way = Way.PhonesPick
 
     internal val byHeadset: Boolean get() = (way as? Way.Through)?.type in BLUETOOTH
@@ -102,7 +104,7 @@ class LiveAudio internal constructor(
         way = wayNow()
         enter()
         if ((before == Way.PhoneMicrophone) == (way == Way.PhoneMicrophone)) return
-        again()
+        otherOut = true
         turned(asCall)
     }
 
@@ -131,6 +133,10 @@ class LiveAudio internal constructor(
         val me = Thread.currentThread()
         var broken = 0
         while (recording && speaker === me) {
+            if (otherOut) {
+                otherOut = false
+                again()
+            }
             val pcm = runCatching { queued.poll(POLL_MS, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrNull() ?: continue
             val written = runCatching { track?.write(pcm, 0, pcm.size) }.getOrNull() ?: -1
             if (written < 0 && recording && speaker === me && broken++ < MOST_BROKEN) again()
