@@ -13,7 +13,12 @@ import org.junit.Test
 class OwnSourcesTest {
     @Test fun anEventKeepsItsPlaceAndItsEnd() {
         val event = Obj(mapOf("title" to Str("Stay at Hyatt"), "start" to Num(100.0), "end" to Num(200.0), "allDay" to Bool(true), "location" to Str("Key Largo")))
-        assertEquals(Found(100_000, "Stay at Hyatt", "Key Largo", 200_000, allDay = true), eventFound(event))
+        assertEquals(Found(100_000, "Stay at Hyatt", "Key Largo", until = 200_000, allDay = true), eventFound(event))
+    }
+
+    @Test fun anEventsNotesLoseTheirMarkup() {
+        val event = Obj(mapOf("title" to Str("Call"), "start" to Num(100.0), "end" to Num(200.0), "notes" to Str("<p>Gate <b>B22</b></p><br>Ref&nbsp;XK4&amp;9")))
+        assertEquals("Gate B22 Ref XK4&9", eventFound(event).notes)
     }
 
     @Test fun aNotificationSaysItsAppAndAllItsMessages() {

@@ -16,13 +16,13 @@ internal fun ownSources(
     sms: PhoneSms,
 ): List<Source> =
     listOf(
-        Source(LookUp.CALENDAR) { withContext(Dispatchers.Main) { calendar.read(DAYS_AHEAD, MOST_EVENTS) }?.map(::eventFound) },
+        Source(LookUp.CALENDAR) { withContext(Dispatchers.Main) { calendar.search(DAYS_BACK, DAYS_AHEAD, MOST_EVENTS) }?.map(::eventFound) },
         Source("notifications") { withContext(Dispatchers.IO) { notifications.value() }.let(::notificationsFound) },
         Source("text messages") { withContext(Dispatchers.IO) { sms.texts(MOST_TEXTS) }?.map(::textFound) },
     )
 
 internal fun eventFound(event: Value): Found =
-    Found(event.time("start"), event.text("title"), event.text("location"), event.time("end"), allDay = event.field("allDay")?.truthy == true)
+    Found(event.time("start"), event.text("title"), event.text("location"), plain(event.text("notes")), event.time("end"), allDay = event.field("allDay")?.truthy == true)
 
 internal fun notificationsFound(all: Value): List<Found>? {
     if (all.field("available")?.truthy != true) return null
@@ -37,6 +37,11 @@ internal fun textFound(text: Value): Found {
     return Found(text.time("time"), if (text.field("outgoing")?.truthy == true) "the user to $who" else "from $who", text.text("text"))
 }
 
+private fun plain(html: String): String = html.replace(MARKUP, " ").replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&").replace(SPACE, " ").trim()
+
+private val MARKUP = Regex("</?[a-zA-Z][^>]*>")
+private val SPACE = Regex("\\s+")
+
 private fun Value.field(name: String): Value? = (this as? Obj)?.fields?.get(name)
 
 private fun Value.text(name: String): String = field(name)?.takeIf { it.truthy }?.toString().orEmpty()
@@ -45,6 +50,7 @@ private fun Value.list(name: String): List<Value> = (field(name) as? Lst)?.items
 
 private fun Value.time(name: String): Long = ((field(name) as? Num)?.v ?: 0.0).times(1000).toLong()
 
+private const val DAYS_BACK = 400
 private const val DAYS_AHEAD = 400
 private const val MOST_EVENTS = 800
 private const val MOST_TEXTS = 1_500

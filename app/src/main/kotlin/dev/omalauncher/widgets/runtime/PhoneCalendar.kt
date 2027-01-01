@@ -136,9 +136,25 @@ class PhoneCalendar(
             }
         }.conflate()
 
+    @MainThread
+    suspend fun search(
+        daysBack: Int,
+        daysAhead: Int,
+        max: Int,
+    ): List<Value>? {
+        recheck()
+        if (!granted) return null
+        return try {
+            withContext(Dispatchers.IO) { events(daysAhead, max, daysBack) }
+        } catch (_: SecurityException) {
+            null
+        }
+    }
+
     private fun events(
         days: Int = DAYS,
         max: Int = MAX,
+        daysBack: Int = 0,
     ): List<Value> {
         val now = System.currentTimeMillis()
         val day = Calendar.getInstance().apply {
@@ -147,7 +163,8 @@ class PhoneCalendar(
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
-        val from = day.timeInMillis
+        val searches = daysBack > 0
+        val from = (day.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -daysBack) }.timeInMillis
         day.add(Calendar.DAY_OF_YEAR, days)
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
             ContentUris.appendId(it, from)
@@ -163,7 +180,8 @@ class PhoneCalendar(
                 CalendarContract.Instances.ALL_DAY,
                 CalendarContract.Instances.CALENDAR_DISPLAY_NAME,
                 CalendarContract.Instances.DISPLAY_COLOR,
-            )
+            ) + if (searches) arrayOf(CalendarContract.Instances.DESCRIPTION) else emptyArray()
+        val past = ArrayList<Triple<Long, Long, Value>>()
         val rows = ArrayList<Triple<Long, Long, Value>>()
         context.contentResolver.query(
             uri, projection,
@@ -183,8 +201,8 @@ class PhoneCalendar(
                 // would end at 19:00 in New York and yesterday's at 02:00 in Berlin, and show on the day before there.
                 val start = if (allDay) here(begin) else begin
                 val end = if (allDay) here(cursor.getLong(2)) else cursor.getLong(2)
-                if (end <= now) continue
-                rows += Triple(start, end, Obj(
+                if (end <= now && !searches) continue
+                (if (end <= now) past else rows) += Triple(start, end, Obj(
                     mapOf(
                         "id" to Str("$eventId-$begin"),
                         "eventId" to Num(eventId.toDouble()),
@@ -196,11 +214,12 @@ class PhoneCalendar(
                         // The event's own color where it has one, else its calendar's, as the calendar app shows it.
                         "color" to Str("#%06x".format(cursor.getInt(7) and 0xffffff)),
                         "location" to Str(cursor.getString(4) ?: ""),
-                    ),
+                    ) + if (searches) mapOf("notes" to Str(cursor.getString(8).orEmpty().take(MOST_NOTES))) else emptyMap(),
                 ))
             }
         }
-        return rows.sortedWith(compareBy({ it.first }, { it.second })).take(max).map { it.third }
+        val inOrder = compareBy<Triple<Long, Long, Value>>({ it.first }, { it.second })
+        return (past.sortedWith(inOrder).takeLast(max) + rows.sortedWith(inOrder).take(max)).map { it.third }
     }
 
     private fun here(utc: Long): Long {
@@ -219,5 +238,6 @@ class PhoneCalendar(
     private companion object {
         const val DAYS = 14
         const val MAX = 100
+        const val MOST_NOTES = 4_000
     }
 }

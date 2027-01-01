@@ -24,6 +24,7 @@ internal class LookUp(
         val at: Long,
         val title: String,
         val more: String = "",
+        val notes: String = "",
         val until: Long? = null,
         val allDay: Boolean = false,
     )
@@ -40,7 +41,7 @@ internal class LookUp(
         val wanted = wanted(words)
         val hits =
             read
-                .flatMap { (name, all) -> all.orEmpty().map { Hit(name, it, score(it.title + " " + it.more, wanted)) } }
+                .flatMap { (name, all) -> all.orEmpty().map { Hit(name, it, score(it.title + " " + it.more + " " + it.notes, wanted)) } }
                 .filter { it.score > 0 }
                 .sortedWith(compareBy({ -it.score }, { abs(it.found.at - time) }))
                 .take(MOST)
@@ -58,7 +59,10 @@ internal class LookUp(
     private fun told(
         f: Found,
         wanted: Set<String>,
-    ): String = listOf(short(f.title, TITLE), around(f.more, wanted)).filter { it.isNotEmpty() }.joinToString("; ")
+    ): String {
+        val notes = f.notes.takeIf { score(it, wanted) > 0 }?.let { "notes: " + around(it, wanted) }.orEmpty()
+        return listOf(short(f.title, TITLE), around(f.more, wanted), notes).filter { it.isNotEmpty() }.joinToString("; ")
+    }
 
     private fun around(
         text: String,

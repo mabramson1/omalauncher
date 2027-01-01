@@ -41,6 +41,19 @@ class LookUpTest {
         }
     }
 
+    @Test fun notesAndPastEventsAreSearchedToo() {
+        calendar =
+            listOf(
+                LookUp.Found(at(1, 9) - 40 * 86_400_000L, "Dentist", "Astoria"),
+                LookUp.Found(at(5, 15), "Tumor board", "Annenberg 23", notes = "Join at the link. " + "The agenda comes later. ".repeat(12) + "Passcode for the room is 4471. Bring the slides."),
+            )
+        assertTrue(look("dentist"), "Sun Nov 22 09:00: Dentist; Astoria" in look("dentist"))
+        val said = look("passcode tumor board")
+        assertTrue(said, "Tumor board; Annenberg 23; notes: …" in said && "Passcode for the room is 4471" in said)
+        assertFalse("notes without the words stay out", "agenda" in look("annenberg"))
+        assertFalse("what's over isn't next", "Dentist" in look("tumor").substringAfter("Next in the calendar"))
+    }
+
     @Test fun whatHasMoreOfTheWordsComesFirst() {
         val said = look("hyatt checkout stay")
         assertTrue(said, said.indexOf("Check-out Hyatt") < said.indexOf("Your stay starts"))
