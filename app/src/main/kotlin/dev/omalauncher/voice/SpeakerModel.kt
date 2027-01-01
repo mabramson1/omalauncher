@@ -16,7 +16,7 @@ internal object SpeakerModel {
             "speaker",
             "speaker",
             listOf(ModelFiles.Part(MODEL, "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/$MODEL", 29_596_979, "98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5")),
-            pref = "speaker",
+            ModelSwitch("speaker"),
         )
 
     fun file(context: Context) = File(files.dir(context), MODEL)

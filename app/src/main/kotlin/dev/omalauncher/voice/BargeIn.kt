@@ -57,9 +57,9 @@ class BargeIn(
         }
         val echo = runCatching { if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(record.audioSessionId)?.apply { enabled = true } else null }.getOrNull()
         val noise = runCatching { if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(record.audioSessionId)?.apply { enabled = true } else null }.getOrNull()
-        val model = File(ParakeetModel.dir(context), ParakeetModel.VAD)
+        val model = OwnSpeech.vad(context)
         val vad =
-            if (model.exists()) {
+            if (model != null) {
                 runCatching {
                     Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = model.path, threshold = VAD_THRESHOLD, minSilenceDuration = 0.3f, minSpeechDuration = 0.25f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
                 }.getOrNull()

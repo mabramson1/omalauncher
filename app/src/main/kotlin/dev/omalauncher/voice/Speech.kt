@@ -83,7 +83,7 @@ class Speech(
             later = { ms, run -> main.postDelayed(run, ms) },
         )
 
-    private var parakeet: Parakeet? = null
+    private var own: OwnRecognizer? = null
     private var onDevice = onDeviceAvailable(context) && !pickedOther(context)
     private var finished = ""
 
@@ -119,7 +119,7 @@ class Speech(
 
     val available get() = available(context)
 
-    val keepsLead get() = ParakeetModel.used(context, wanted())
+    val keepsLead get() = OwnSpeech.used(context, wanted()) != null
 
     internal fun start(
         hold: Boolean,
@@ -148,26 +148,30 @@ class Speech(
         partial = ""
         text = ""
         listening = true
-        val parakeet = ParakeetModel.used(context, wanted())
-        if (!parakeet) lead?.drop()
-        if (lead == null || !parakeet) claim?.invoke()
+        val model = OwnSpeech.used(context, wanted())
+        if (model == null) lead?.drop()
+        if (lead == null || model == null) claim?.invoke()
         retried = false
         heard()
         when {
-            parakeet -> listenWithParakeet(lead)
+            model != null -> listenWith(model, lead)
             !onDeviceAvailable && regularService(context) == null -> speakNow()
             else -> listen()
         }
     }
 
-    private fun listenWithParakeet(lead: Lead?) {
-        lateinit var p: Parakeet
-        p =
-            Parakeet(
+    private fun listenWith(
+        model: SpeechModel,
+        lead: Lead?,
+    ) {
+        lateinit var mine: OwnRecognizer
+        mine =
+            OwnRecognizer(
                 context,
+                model,
                 held,
-                object : Parakeet.Events {
-                    private val current get() = p === parakeet
+                object : OwnRecognizer.Events {
+                    private val current get() = mine === own
 
                     override fun ready() {
                         if (current) preparing = false
@@ -208,9 +212,9 @@ class Speech(
                 },
                 lead,
             )
-        parakeet = p
+        own = mine
         preparing = true
-        p.start()
+        mine.start()
     }
 
     /** Some phones' speech app has no recognizer for other apps, only its own "speak now" screen (FUTO Voice Input). */
@@ -236,7 +240,7 @@ class Speech(
 
     fun stop() {
         held = false
-        parakeet?.let { return it.stop() }
+        own?.let { return it.stop() }
         if (listening && recognizer == null && pending == null && speakingNow != null) return
         val r = recognizer?.takeIf { pending == null } ?: return finish()
         r.stopListening()
@@ -248,7 +252,7 @@ class Speech(
         finished = ""
         partial = ""
         text = ""
-        parakeet?.let { return it.erase() }
+        own?.let { return it.erase() }
         val r = recognizer?.takeIf { pending == null } ?: return
         guarded {
             r.cancel()
@@ -271,8 +275,8 @@ class Speech(
         text = ""
         main.removeCallbacks(quiet)
         preparing = false
-        parakeet?.cancel()
-        parakeet = null
+        own?.cancel()
+        own = null
         recognizer?.let(releases::release)
         recognizer = null
         pending = null
@@ -444,7 +448,7 @@ class Speech(
     private fun finish() {
         main.removeCallbacks(quiet)
         preparing = false
-        parakeet = null
+        own = null
         recognizer?.let(releases::release)
         recognizer = null
         pending = null
@@ -583,9 +587,9 @@ class Speech(
     companion object {
         private const val TAG = "speech"
 
-        fun available(context: Context) = ParakeetModel.used(context, Locale.getDefault()) || onDeviceAvailable(context) || regularService(context) != null || canSpeakNow(context)
+        fun available(context: Context) = OwnSpeech.used(context, Locale.getDefault()) != null || onDeviceAvailable(context) || regularService(context) != null || canSpeakNow(context)
 
-        fun listensInBackground(context: Context) = ParakeetModel.used(context, Locale.getDefault()) || onDeviceAvailable(context) || regularService(context) != null
+        fun listensInBackground(context: Context) = OwnSpeech.used(context, Locale.getDefault()) != null || onDeviceAvailable(context) || regularService(context) != null
 
         /**
          * Real recognizers say so with their android.speech meta-data; FUTO Voice Input has a stand-in without, that

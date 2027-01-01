@@ -128,13 +128,13 @@ internal class WakeLesson(
     }
 
     private fun names(said: List<FloatArray>): List<String> {
-        if (!ParakeetModel.used(context, Locale.getDefault())) return emptyList()
+        val model = OwnSpeech.used(context, Locale.getDefault()) ?: return emptyList()
         return runCatching {
-            val recognizer = Parakeet.borrow(context)
+            val recognizer = OwnRecognizer.borrow(context, model)
             try {
-                SpokenStop.names(said.map { Parakeet.textOf(recognizer, it) })
+                SpokenStop.names(said.map { OwnRecognizer.textOf(recognizer, it) })
             } finally {
-                Parakeet.giveBack()
+                OwnRecognizer.giveBack(model)
             }
         }.onFailure { Log.w(TAG, "can't tell how it's spelled", it) }.getOrDefault(emptyList())
     }

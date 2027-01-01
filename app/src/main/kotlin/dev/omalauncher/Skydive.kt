@@ -64,7 +64,7 @@ import dev.omalauncher.voice.LiveAudio
 import dev.omalauncher.voice.LiveEvent
 import dev.omalauncher.voice.LiveProtocol
 import dev.omalauncher.voice.Mics
-import dev.omalauncher.voice.ParakeetModel
+import dev.omalauncher.voice.OwnSpeech
 import dev.omalauncher.voice.Patience
 import dev.omalauncher.voice.Quick
 import dev.omalauncher.voice.Route
@@ -740,7 +740,7 @@ class Skydive internal constructor(
     @MainThread
     fun does(asked: String): Boolean = aloud != null && state == State.Off && begin(asked, null, quick = true, quiet = true)
 
-    val hearsItself get() = ParakeetModel.used(context, Locale.getDefault())
+    val hearsItself get() = OwnSpeech.used(context, Locale.getDefault()) != null
 
     @MainThread
     internal fun begin(

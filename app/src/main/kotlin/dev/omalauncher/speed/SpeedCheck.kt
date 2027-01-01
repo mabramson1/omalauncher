@@ -32,8 +32,10 @@ import dev.omalauncher.system.ChildLimit
 import dev.omalauncher.system.PowerSaver
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.theme.Style
-import dev.omalauncher.voice.Parakeet
+import dev.omalauncher.voice.OwnRecognizer
 import dev.omalauncher.voice.ParakeetModel
+import dev.omalauncher.voice.SpeechModel
+import dev.omalauncher.voice.TinyAsrModel
 import dev.omalauncher.voice.SherpaVoice
 import dev.omalauncher.voice.SupertonicModel
 import kotlinx.coroutines.CompletableDeferred
@@ -117,8 +119,8 @@ internal class SpeedCheck(
         out += frames("drawer", home?.drawer)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) out += starts()
         out += stage(R.string.speed_step_reading, "reading words off a picture") { reading { ensureActive() } }
-        if (ParakeetModel.files.downloaded(context)) {
-            out += stage(R.string.speed_step_hearing, "hearing") { hearing { ensureActive() } }
+        for (model in listOfNotNull(TinyAsrModel.of(Locale.getDefault()), ParakeetModel).filter { it.files.downloaded(context) }) {
+            out += stage(R.string.speed_step_hearing, "hearing") { hearing(model) { ensureActive() } }
         }
         if (SupertonicModel.files.downloaded(context)) {
             out += stage(R.string.speed_step_speaking, "speaking") { speaking { ensureActive() } }
@@ -223,22 +225,25 @@ internal class SpeedCheck(
     }
 
     @WorkerThread
-    private fun hearing(goesOn: () -> Unit): String {
+    private fun hearing(
+        model: SpeechModel,
+        goesOn: () -> Unit,
+    ): String {
         val five = FloatArray(HEARD_RATE * 5) { i -> (sin(2 * PI * 180 * i / HEARD_RATE) * sin(2 * PI * 3 * i / HEARD_RATE) * 0.3).toFloat() }
         val times =
             Tuned.counts().associateWith { n ->
                 goesOn()
-                val recognizer = Parakeet.open(context, n)
+                val recognizer = OwnRecognizer.open(context, model, n)
                 try {
-                    Parakeet.textOf(recognizer, five)
-                    timed { Parakeet.textOf(recognizer, five) }
+                    OwnRecognizer.textOf(recognizer, five)
+                    timed { OwnRecognizer.textOf(recognizer, five) }
                 } finally {
                     recognizer.release()
                 }
             }
         val best = fewestFast(times) ?: Tuned.USUAL_THREADS
-        Tuned.keepThreads(context, HeavyWork.Hearing, best)
-        return "hearing 5 s of sound: ${said(times, best)}"
+        if (model == ParakeetModel) Tuned.keepThreads(context, HeavyWork.Hearing, best)
+        return "hearing 5 s of sound with ${if (model == ParakeetModel) "Parakeet" else "TinyASR"}: ${said(times, best)}"
     }
 
     @WorkerThread

@@ -10,7 +10,6 @@ import androidx.annotation.WorkerThread
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
-import java.io.File
 import java.util.Locale
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -40,9 +39,9 @@ internal class Ears(
 
     fun start(): Boolean {
         if (thread != null) return true
-        if (!ParakeetModel.used(context, Locale.getDefault())) return false
+        val model = OwnSpeech.used(context, Locale.getDefault()) ?: return false
         queue = LinkedBlockingQueue(MAX_QUEUED)
-        Thread(::run, "skydive-ears").also { thread = it }.start()
+        Thread({ run(model) }, "skydive-ears").also { thread = it }.start()
         return true
     }
 
@@ -62,14 +61,14 @@ internal class Ears(
     }
 
     @WorkerThread
-    private fun run() {
+    private fun run(model: SpeechModel) {
         val me = Thread.currentThread()
         try {
-            listen(me, queue)
+            listen(me, model, queue)
         } catch (e: Exception) {
             Log.w(TAG, "instant commands stopped listening", e)
         } finally {
-            Parakeet.giveBack()
+            OwnRecognizer.giveBack(model)
             if (thread === me) {
                 thread = null
                 ready = false
@@ -81,10 +80,11 @@ internal class Ears(
     @WorkerThread
     private fun listen(
         me: Thread,
+        model: SpeechModel,
         queue: LinkedBlockingQueue<ByteArray>,
     ) {
-        val recognizer = Parakeet.borrow(context)
-        val vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = File(ParakeetModel.dir(context), ParakeetModel.VAD).path, threshold = 0.5f, minSilenceDuration = PAUSE_S, minSpeechDuration = 0.12f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
+        val recognizer = OwnRecognizer.borrow(context, model)
+        val vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = model.vad(context).path, threshold = 0.5f, minSilenceDuration = PAUSE_S, minSpeechDuration = 0.12f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
         try {
             ready = thread === me
             val window = FloatArray(WINDOW)
@@ -109,7 +109,7 @@ internal class Ears(
                     if (length + WINDOW > MAX_PHRASE) {
                         if (speaking) {
                             parted = true
-                            val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
+                            val text = OwnRecognizer.textOf(recognizer, phrase.copyOf(length))
                             val at = SystemClock.uptimeMillis()
                             if (text.isNotBlank()) main.post { if (thread === me) heard(text, at, true) }
                             length = 0
@@ -131,7 +131,7 @@ internal class Ears(
                     if (!pausing.quiet) guess = null
                     if (speaking && pausing.just && length > LONG_PHRASE) {
                         parted = true
-                        val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
+                        val text = OwnRecognizer.textOf(recognizer, phrase.copyOf(length))
                         val at = SystemClock.uptimeMillis() - DIP_MS
                         if (text.isNotBlank()) main.post { if (thread === me) heard(text, at, true) }
                         length = 0
@@ -141,7 +141,7 @@ internal class Ears(
                     val listens = speaking && acted == null && spokenFor >= GUESS_FROM
                     val short = spokenFor <= GUESS_TO
                     if (listens && (pausing.just || (short && spokenFor % HURRY_EVERY == 0 && hurry()))) {
-                        val text = Parakeet.textOf(recognizer, phrase.copyOf(length))
+                        val text = OwnRecognizer.textOf(recognizer, phrase.copyOf(length))
                         if (pausing.quiet) guess = text
                         if (short && text.isNotBlank() && certain(text, pausing.quiet)) {
                             acted = text
@@ -158,7 +158,7 @@ internal class Ears(
                     if (vad.empty()) continue
                     while (!vad.empty()) vad.pop()
                     val saidAt = SystemClock.uptimeMillis() - (PAUSE_S * 1000).toLong()
-                    val text = guess ?: Parakeet.textOf(recognizer, phrase.copyOf(length))
+                    val text = guess ?: OwnRecognizer.textOf(recognizer, phrase.copyOf(length))
                     val again = acted?.let { sameWords(it, text) } == true
                     guess = null
                     acted = null

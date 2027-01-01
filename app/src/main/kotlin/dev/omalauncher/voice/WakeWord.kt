@@ -164,7 +164,7 @@ internal class WakeWord(
                 return
             }
         var stop: Ear? = null
-        val checked = ParakeetModel.used(context, Locale.getDefault())
+        val checked = OwnSpeech.used(context, Locale.getDefault()) != null
         val mine = print?.let { VoicePrint.Matcher(it, checked) }
         val myStop = stopPrint?.let { VoicePrint.Matcher(it, checked) }
         val speaker = if (onlyMe && print?.voice != null) runCatching { SpeakerCheck(context) }.onFailure { Log.w(TAG, "can't tell voices apart", it) }.getOrNull() else null
@@ -323,21 +323,28 @@ internal class WakeWord(
         samples: FloatArray,
         means: (String) -> Boolean,
     ): Boolean {
-        if (!ParakeetModel.used(context, Locale.getDefault())) return false
+        if (OwnSpeech.used(context, Locale.getDefault()) == null) return false
         return means(textOf(samples))
     }
 
-    private var recognizer: OfflineRecognizer? = null
+    private var recognizer: Pair<SpeechModel, OfflineRecognizer>? = null
+
+    private fun borrowed(): OfflineRecognizer {
+        val model = checkNotNull(OwnSpeech.used(context, Locale.getDefault())) { "no recognizer" }
+        recognizer?.takeIf { it.first == model }?.let { return it.second }
+        giveBack()
+        return OwnRecognizer.borrow(context, model).also { recognizer = model to it }
+    }
 
     private fun textOf(samples: FloatArray): String =
-        runCatching { Parakeet.textOf(recognizer ?: Parakeet.borrow(context).also { recognizer = it }, samples) }
+        runCatching { OwnRecognizer.textOf(borrowed(), samples) }
             .onFailure { Log.w(TAG, "can't check what was said", it) }
             .getOrDefault("")
 
     private fun giveBack() {
-        if (recognizer == null) return
+        val (model, _) = recognizer ?: return
         recognizer = null
-        Parakeet.giveBack()
+        OwnRecognizer.giveBack(model)
     }
 
     internal class Gain(

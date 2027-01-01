@@ -39,7 +39,7 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.landsOn
-import dev.omalauncher.voice.ParakeetModel
+import dev.omalauncher.voice.OwnSpeech
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -151,15 +151,14 @@ private val ANSWERS =
 @Composable
 private fun KeenEars() {
     val context = LocalContext.current
-    val files = ParakeetModel.files
     val locale = LocalConfiguration.current.locales[0]
-    files.changes
-    if (ParakeetModel.used(context, locale) || !ParakeetModel.speaks(locale)) return
+    val model = OwnSpeech.toOffer(context, locale) ?: return
+    val files = model.files
     BasicText(stringResource(R.string.skydive_ears), Modifier.padding(top = 8.dp), style = Mono.copy(color = Palette.named("yellow") ?: Palette.accent, fontSize = TextSize.Small))
     Row(Modifier.offset(x = (-8).dp)) {
         when {
             files.downloading -> BasicText(stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)), Modifier.offset(x = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-            files.downloaded(context) -> BracketAction(stringResource(R.string.check_turn_on), Palette.accent) { files.setOn(context, true) }
+            files.downloaded(context) -> BracketAction(stringResource(R.string.check_turn_on), Palette.accent) { OwnSpeech.pick(context, model) }
             else -> BracketAction(stringResource(R.string.check_download, files.size(context, files.size)), Palette.accent) { files.download(context) }
         }
     }

@@ -14,15 +14,11 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.MainThread
-import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import dev.omalauncher.BuildConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
-import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
-import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
-import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.FutureTask
@@ -30,12 +26,10 @@ import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.sqrt
 
-/**
- * NVIDIA's Parakeet TDT 0.6B v3 through sherpa-onnx, with Silero VAD finding where each phrase ends. Parakeet knows
- * 25 European languages and picks the one it hears.
- */
-internal class Parakeet(
+/** A downloaded [SpeechModel] through sherpa-onnx, with Silero VAD finding where each phrase ends. */
+internal class OwnRecognizer(
     private val context: Context,
+    private val model: SpeechModel,
     private val hold: Boolean,
     private val events: Events,
     private val lead: Lead? = null,
@@ -64,7 +58,7 @@ internal class Parakeet(
 
     @Volatile private var cancelled = false
 
-    private val thread = Thread(::run, "parakeet")
+    private val thread = Thread(::run, "own-recognizer")
 
     private var loadStarted = false
 
@@ -96,7 +90,7 @@ internal class Parakeet(
 
     private fun run() {
         var error: String? = null
-        val loading = FutureTask { acquire(context) }
+        val loading = FutureTask { acquire(context, model) }
         val microphone = Speech.microphone
         val byHeadset = lead == null && microphone?.open() == true
         try {
@@ -111,7 +105,7 @@ internal class Parakeet(
             // [acquire] counts this as a user even when loading failed: once it's done, [release] evens that out.
             if (loadStarted) {
                 runCatching { loading.get() }
-                release()
+                release(model)
             }
         }
         post { ended(error) }
@@ -126,11 +120,11 @@ internal class Parakeet(
         if (lead != null) early = lead.take()
         if (opened == null) opened = started(size)
         val record = checkNotNull(opened) { "the microphone can't be opened" }
-        val vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = File(ParakeetModel.dir(context), ParakeetModel.VAD).path, threshold = 0.5f, minSilenceDuration = PAUSE_S, minSpeechDuration = 0.15f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
+        val vad = Vad(null, VadModelConfig(sileroVadModelConfig = SileroVadModelConfig(model = model.vad(context).path, threshold = 0.5f, minSilenceDuration = PAUSE_S, minSpeechDuration = 0.15f, windowSize = WINDOW, maxSpeechDuration = 20f), sampleRate = RATE, numThreads = 1))
         try {
             val began = SystemClock.elapsedRealtime()
             loadStarted = true
-            Thread(loading, "parakeet-load").start()
+            Thread(loading, "own-recognizer-load").start()
             Log.i(TAG, "listening${if (hold) ", held" else ""}")
             val chunk = FloatArray(WINDOW)
             // Silero VAD's own cut begins too late for a soft first word.
@@ -280,7 +274,7 @@ internal class Parakeet(
     }
 
     companion object {
-        private const val TAG = "parakeet"
+        private const val TAG = "own-recognizer"
         private const val RATE = 16000
 
         /** Silero's window at 16 kHz. */
@@ -297,33 +291,43 @@ internal class Parakeet(
         private const val KEEP = RATE / 2
 
 
-        /** The model takes 650 MB. */
+        /** Parakeet takes 650 MB of memory. */
         private const val UNLOAD_MS = 2 * 60 * 1000L
 
+        private class Loaded(
+            val model: SpeechModel,
+        ) {
+            var recognizer: OfflineRecognizer? = null
+            var users = 0
+            val unload = Runnable { unload(this) }
+        }
 
         private val lock = Any()
-        private var loaded: OfflineRecognizer? = null
-
-        private var users = 0
+        private val loaded = HashMap<SpeechModel, Loaded>()
         private val unloader = Handler(Looper.getMainLooper())
-        private val unload =
-            Runnable {
-                synchronized(lock) {
-                    if (users > 0) return@Runnable
-                    loaded?.release()
-                    loaded = null
-                }
-                Log.i(TAG, "model unloaded")
-            }
 
-        private fun acquire(context: Context): OfflineRecognizer =
+        private fun unload(entry: Loaded) {
             synchronized(lock) {
-                users++
-                unloader.removeCallbacks(unload)
-                loaded ?: run {
+                if (entry.users > 0) return
+                entry.recognizer?.release()
+                entry.recognizer = null
+                loaded.remove(entry.model)
+            }
+            Log.i(TAG, "model unloaded")
+        }
+
+        private fun acquire(
+            context: Context,
+            model: SpeechModel,
+        ): OfflineRecognizer =
+            synchronized(lock) {
+                val entry = loaded.getOrPut(model) { Loaded(model) }
+                entry.users++
+                unloader.removeCallbacks(entry.unload)
+                entry.recognizer ?: run {
                     val t = SystemClock.elapsedRealtime()
-                    open(context, Tuned.threads(context, HeavyWork.Hearing)).also {
-                        loaded = it
+                    open(context, model, model.threads(context)).also {
+                        entry.recognizer = it
                         Log.i(TAG, "model loaded in ${SystemClock.elapsedRealtime() - t}ms")
                     }
                 }
@@ -331,22 +335,16 @@ internal class Parakeet(
 
         fun open(
             context: Context,
+            model: SpeechModel,
             threads: Int,
-        ): OfflineRecognizer {
-            val dir = File(ParakeetModel.dir(context), ParakeetModel.MODEL)
-            val model =
-                OfflineModelConfig(
-                    transducer = OfflineTransducerModelConfig(encoder = "$dir/encoder.int8.onnx", decoder = "$dir/decoder.int8.onnx", joiner = "$dir/joiner.int8.onnx"),
-                    tokens = "$dir/tokens.txt",
-                    modelType = "nemo_transducer",
-                    numThreads = threads,
-                )
-            return OfflineRecognizer(null, OfflineRecognizerConfig(modelConfig = model))
-        }
+        ): OfflineRecognizer = OfflineRecognizer(null, model.config(context, threads))
 
-        fun borrow(context: Context): OfflineRecognizer = acquire(context)
+        fun borrow(
+            context: Context,
+            model: SpeechModel,
+        ): OfflineRecognizer = acquire(context, model)
 
-        fun giveBack() = release()
+        fun giveBack(model: SpeechModel) = release(model)
 
         fun textOf(
             recognizer: OfflineRecognizer,
@@ -362,34 +360,34 @@ internal class Parakeet(
             }
         }
 
+        private fun release(model: SpeechModel) =
+            synchronized(lock) {
+                val entry = loaded.getValue(model)
+                entry.users--
+                if (entry.users == 0) unloader.postDelayed(entry.unload, UNLOAD_MS)
+            }
+
         /** One thread for [keep] and [letGo], so a let go never comes before its keep. */
         private val keeper = Executors.newSingleThreadExecutor()
-        private var kept = false
+        private var kept: SpeechModel? = null
 
         fun keep(
             context: Context,
             locale: Locale,
         ) {
-            if (!ParakeetModel.used(context, locale)) return
+            val model = OwnSpeech.used(context, locale) ?: return
             val app = context.applicationContext
             keeper.execute {
-                if (kept) return@execute
-                kept = true
-                runCatching { acquire(app) }.onFailure { Log.w(TAG, "loading failed", it) }
+                if (kept != null) return@execute
+                kept = model
+                runCatching { acquire(app, model) }.onFailure { Log.w(TAG, "loading failed", it) }
             }
         }
 
         fun letGo() =
             keeper.execute {
-                if (!kept) return@execute
-                kept = false
-                release()
-            }
-
-        private fun release() =
-            synchronized(lock) {
-                users--
-                if (users == 0) unloader.postDelayed(unload, UNLOAD_MS)
+                kept?.let(::release)
+                kept = null
             }
     }
 }

@@ -19,7 +19,7 @@ internal object WakeWordModel {
             Part(TOKENS, "$HF/$TOKENS", 5_006, "fd2ded4050a55d2b1578870ba8697d02371980217806b7558bd0a5cc60f3ba53"),
         )
 
-    val files = ModelFiles("wakeword", "wakeword", PARTS, pref = "wakeword")
+    val files = ModelFiles("wakeword", "wakeword", PARTS, ModelSwitch("wakeword"))
 
     data class Phrase(
         val name: String,

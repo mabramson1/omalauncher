@@ -41,6 +41,7 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.voice.MicProbe
 import dev.omalauncher.voice.Orb
+import dev.omalauncher.voice.OwnSpeech
 import dev.omalauncher.voice.ParakeetModel
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.Speech
@@ -187,13 +188,13 @@ private fun microphone(
 @Composable
 private fun recognition(speaker: Speaker): Finding {
     val context = LocalContext.current
-    val files = ParakeetModel.files
+    val model = OwnSpeech.toOffer(context, speaker.locale)
+    val files = (model ?: ParakeetModel).files
     val name = stringResource(R.string.check_hearing)
-    files.changes
     return when {
-        ParakeetModel.used(context, speaker.locale) -> Finding(name, Health.Good, stringResource(R.string.check_hearing_own))
+        OwnSpeech.used(context, speaker.locale) != null -> Finding(name, Health.Good, stringResource(R.string.check_hearing_own))
         files.downloading -> Finding(name, Health.Could, stringResource(R.string.voice_parakeet_progress, files.size(context, files.done), files.size(context, files.size)))
-        files.downloaded(context) && ParakeetModel.speaks(speaker.locale) -> Finding(name, Health.Could, stringResource(R.string.check_hearing_phone), stringResource(R.string.check_turn_on)) { files.setOn(context, true) }
+        model != null && files.downloaded(context) -> Finding(name, Health.Could, stringResource(R.string.check_hearing_phone), stringResource(R.string.check_turn_on)) { OwnSpeech.pick(context, model) }
         Speech.available(context) -> Finding(name, Health.Could, stringResource(R.string.check_hearing_phone), stringResource(R.string.check_download, files.size(context, files.size))) { files.download(context) }
         else -> Finding(name, Health.Bad, stringResource(R.string.check_hearing_none), stringResource(R.string.check_download, files.size(context, files.size))) { files.download(context) }
     }
