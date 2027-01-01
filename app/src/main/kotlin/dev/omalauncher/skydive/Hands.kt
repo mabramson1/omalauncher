@@ -56,6 +56,8 @@ internal class Hands(
 
     private var actedAt = 0L
 
+    private var roundView: ScreenView? = null
+
     private var picture: Pixels? = null
 
     private val told = HashSet<String>()
@@ -524,6 +526,22 @@ internal class Hands(
 
     suspend fun scrolls(way: String): Boolean = commands().run(listOf("scroll", way)).text.startsWith("ok").also { acted() }
 
+    suspend fun again(words: List<String>): String? {
+        val v = read()
+        val flick = FLICKS[words.getOrNull(1)]?.takeIf { words[0] == "scroll" && words.size == 2 } ?: return step(words, v, later = false)
+        val stuck = v != null && !Listing.bare(v) && Listing.stays(roundView, v)
+        roundView = v
+        if (!stuck) {
+            val why = step(words, v, later = false)
+            if (why == null || why.startsWith(Spot.ASKS)) return why
+        }
+        step(flick, v, later = false)?.let { return it }
+        sleep(FLICKED_MS)
+        return STILL.takeIf { v != null && !Listing.bare(v) && Listing.stays(v, read()) }
+    }
+
+    suspend fun says(text: String): Boolean = read()?.let { says(it, text) || says(written(it), text) } == true
+
     suspend fun instant(
         command: Instant,
         apps: () -> List<String>,
@@ -796,6 +814,15 @@ internal class Hands(
     companion object {
         const val LOOK_FIRST = "it has to look again first"
         const val NEEDS_YES = "needs_confirmation"
+        const val STILL = "nothing moves there any more"
+        private val FLICKS =
+            mapOf(
+                "down" to listOf("swipe", "50%", "72%", "50%", "28%"),
+                "up" to listOf("swipe", "50%", "28%", "50%", "72%"),
+                "right" to listOf("swipe", "85%", "50%", "15%", "50%"),
+                "left" to listOf("swipe", "15%", "50%", "85%", "50%"),
+            )
+        private const val FLICKED_MS = 500L
         private const val MOVED = "changed while the user was asked"
         private const val LATER_MS = 3_000L
         private const val SOON_MS = 700L

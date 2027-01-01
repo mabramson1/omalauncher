@@ -23,6 +23,14 @@ internal sealed interface Instant {
 
     data class Keep(
         val way: String,
+        val everyMs: Long = STEADY_MS,
+        val resumes: Boolean = false,
+    ) : Instant {
+        val what get() = Ongoing(listOf(listOf("scroll", way)), everyMs)
+    }
+
+    data class Pace(
+        val faster: Boolean,
     ) : Instant
 
     data class Open(
@@ -72,6 +80,8 @@ internal sealed interface Instant {
     val certain: Boolean get() = this == Stop || this == Go("back") || this == Go("home") || (this is Scroll && times == 1)
 
     companion object {
+        const val STEADY_MS = 2_000L
+
         fun read(said: String): Instant? = several(said) ?: one(said)
 
         private fun several(said: String): Instant? {
@@ -82,7 +92,7 @@ internal sealed interface Instant {
             for (m in BETWEEN.findAll(text) + null) {
                 val part = text.substring(from, m?.range?.first ?: text.length)
                 if (part.isNotBlank() && plain(part).isNotEmpty()) {
-                    val read = one(part)?.takeIf { it !is Number && it !is Numbers && it !is Keep && it !is Again && it !is Watch && it != Stop && it != Undo }
+                    val read = one(part)?.takeIf { it !is Number && it !is Numbers && it !is Keep && it !is Pace && it !is Again && it !is Watch && it != Stop && it != Undo }
                     if (read != null) {
                         parts += part to read
                     } else {
@@ -109,6 +119,9 @@ internal sealed interface Instant {
                 NOTIFICATIONS.matches(text) -> Go("notifications")
                 SHOW_NUMBERS.matches(text) -> Numbers(true)
                 HIDE_NUMBERS.matches(text) -> Numbers(false)
+                FASTER.matches(text) -> Pace(faster = true)
+                SLOWER.matches(text) -> Pace(faster = false)
+                HANDS_FREE.matches(asked(said)) -> Keep("down", Ongoing.USUAL_MS)
                 else -> watch(text) ?: back(text) ?: again(words(said)) ?: scroll(text) ?: number(text) ?: typed(said) ?: search(said) ?: nth(text) ?: OPEN.matchEntire(text)?.let { Open(it.groupValues[1]) } ?: TAP.matchEntire(text)?.let { Tap(it.groupValues[1]) }
             }
         }
@@ -120,7 +133,7 @@ internal sealed interface Instant {
         private fun again(text: String): Instant? = AGAIN.matchEntire(text)?.let { m -> Again(times(m.groupValues[1])) }
 
         private fun scroll(text: String): Instant? {
-            KEEP.matchEntire(text)?.let { m -> return Keep(m.groupValues[1].ifEmpty { m.groupValues[2] }.ifEmpty { "down" }) }
+            KEEP.matchEntire(text)?.let { m -> return Keep(m.groupValues[1].ifEmpty { m.groupValues[2] }.ifEmpty { "down" }, resumes = m.value in GOES_ON) }
             END.matchEntire(text)?.let { m -> return ToTheEnd(if (m.groupValues.drop(1).any { it == "up" || it == "top" }) "up" else "down") }
             val m = SCROLL.matchEntire(text) ?: return null
             return Scroll(if (m.groupValues[1] == "swipe") OPPOSITE.getValue(m.groupValues[2]) else m.groupValues[2], times(m.groupValues[3]))
@@ -211,6 +224,11 @@ internal sealed interface Instant {
             b: String,
         ): Boolean = plain(a) == plain(b)
 
+        private fun asked(said: String): String {
+            var t = words(said)
+            while (true) t = t.replace(BEFORE, "").also { if (it == t) return t }
+        }
+
         private fun words(text: String) = text.lowercase().replace(PUNCTUATION, " ").replace(SPACE, " ").trim()
 
         fun plain(text: String): String {
@@ -246,6 +264,12 @@ internal sealed interface Instant {
         private val ENTER = Regex("(?:press|hit|tap) (?:enter|return)(?: key)?(?: on the keyboard)?|enter")
         private val SCROLL = Regex("(scroll|page|swipe) (up|down|left|right)(?: a (?:bit|little|page)| more| further)?$TIMES")
         private val KEEP = Regex("keep (?:on )?(?:scrolling|going)(?: (up|down))?|scroll (up|down) (?:slowly|continuously|until i say stop)")
+        private val GOES_ON = setOf("keep going", "keep on going")
+        private const val FEED = "(?: (?:this|it|that|(?:my|the|this) (?:feed|timeline|page|posts|tweets|videos|reels|shorts|list)))"
+        private const val ALONG = "(?: for me| for a while| by yourself| by itself| on your own| on its own| automatically| please| now)*"
+        private val HANDS_FREE = Regex("(?:doom ?scroll(?:ing)?|auto ?scroll(?:ing)?)(?: through)?$FEED?$ALONG|(?:start )?scroll(?:ing)?(?: down)? through$FEED$ALONG|(?:start )?scroll(?:ing)? (?:for me|for a while|by yourself|by itself|on your own|on its own|automatically)$ALONG")
+        private val FASTER = Regex("(?:(?:a|bit|little|much|go|scroll|even) )*(?:faster|quicker)|speed (?:it )?up|(?:that's |it's )?too slow")
+        private val SLOWER = Regex("(?:(?:a|bit|little|much|go|scroll|even) )*slower|slow (?:it )?down|not so fast|(?:that's |it's )?too fast")
         private val END = Regex("(?:scroll|go|jump|take me)(?: all the way)?(?: back)?(?: (up|down))? to the (?:very )?(top|bottom|end)(?: of (?:the|this) (?:page|list|screen))?|scroll all the way (up|down)")
         private val AGAIN = Regex("(?:do (?:that|it|this) )?(?:again|one more time|once more)|repeat(?: that)?|((?:\\d+|two|three|four|five|six|seven|eight|nine|ten) more times)")
         private val NUMBER = Regex("(?:(?:tap|click|press|hit|select|choose|open|pick)(?: on)? )?(?:number )?(\\d{1,3})")

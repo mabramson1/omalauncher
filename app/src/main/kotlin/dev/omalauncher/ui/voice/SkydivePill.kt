@@ -57,6 +57,7 @@ fun SkydivePill(
     val state =
         when {
             skydive.muted && !skydive.typed -> stringResource(R.string.skydive_muted)
+            skydive.goesOn && skydive.state == Skydive.State.Listening -> stringResource(if (skydive.typed) R.string.skydive_state_goes_on_typed else R.string.skydive_state_goes_on)
             skydive.typed && skydive.state == Skydive.State.Listening -> stringResource(R.string.skydive_typed)
             skydive.state == Skydive.State.Connecting -> stringResource(R.string.skydive_connecting)
             skydive.state == Skydive.State.Listening -> stringResource(R.string.skydive_listening)
@@ -67,7 +68,7 @@ fun SkydivePill(
     val dot =
         when {
             skydive.muted && !skydive.typed -> Palette.muted
-            skydive.state == Skydive.State.Acting -> Palette.accent
+            skydive.goesOn || skydive.state == Skydive.State.Acting -> Palette.accent
             skydive.state == Skydive.State.Speaking || skydive.typed -> Palette.green
             else -> Palette.red
         }
@@ -111,7 +112,7 @@ fun SkydivePill(
             BracketAction(stringResource(R.string.skydive_stop), Palette.red) { skydive.stop() }
             if (skydive.typed && !open && skydive.state == Skydive.State.Listening) BracketAction(stringResource(R.string.skydive_type), Palette.accent, onClick = onType)
         }
-        if (open || (skydive.typed && skydive.review == null)) {
+        if (open || (skydive.alone && skydive.review == null)) {
             for ((user, text) in skydive.lines.takeLast(if (open) OPEN_LINES else 1)) {
                 BasicText(
                     text.trim(),

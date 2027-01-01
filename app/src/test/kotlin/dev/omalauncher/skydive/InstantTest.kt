@@ -6,6 +6,7 @@ import dev.omalauncher.linux.ScreenView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InstantTest {
@@ -124,5 +125,18 @@ class InstantTest {
     @Test fun undoIsHeardInItsUsualWords() {
         for (said in listOf("Undo.", "undo that", "can you undo that please", "put it back", "change that back", "Turn it back how it was", "take that back")) assertEquals(said, Instant.Undo, Instant.read(said))
         for (said in listOf("go back", "undo send is a nice feature", "put the phone down", "back")) assertNotEquals(said, Instant.Undo, Instant.read(said))
+    }
+
+    @Test fun feedsAreScrolledUntilToldOtherwise() {
+        for (said in listOf("doomscroll", "doom scroll for me", "keep scrolling", "Can you scroll through my feed for me?", "auto scroll", "scroll for me please", "scroll by yourself")) {
+            assertTrue(said, Instant.read(said) is Instant.Keep)
+        }
+        assertEquals(Instant.Keep("up"), Instant.read("keep scrolling up"))
+        assertEquals("one is one", Instant.Scroll("down"), Instant.read("scroll down"))
+    }
+
+    @Test fun thePaceCanBeTold() {
+        for (said in listOf("faster", "a bit faster", "speed up", "go faster please")) assertEquals(said, Instant.Pace(faster = true), Instant.read(said))
+        for (said in listOf("slower", "slow down", "not so fast", "a little slower")) assertEquals(said, Instant.Pace(faster = false), Instant.read(said))
     }
 }

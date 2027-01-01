@@ -3,9 +3,19 @@ package dev.omalauncher.skydive
 import dev.omalauncher.linux.ScreenView
 import dev.omalauncher.linux.acts
 import dev.omalauncher.linux.named
+import kotlin.math.abs
 
 internal object Listing {
     fun bare(v: ScreenView?): Boolean = v == null || v.pictureOnly
+
+    fun stays(
+        before: ScreenView?,
+        now: ScreenView?,
+    ): Boolean {
+        if (before == null || now == null || before.nodes.size != now.nodes.size) return false
+        val near = now.height * SPRING
+        return before.nodes.zip(now.nodes).all { (a, b) -> a.said == b.said && abs(a.bounds[1] - b.bounds[1]) < near && abs(a.bounds[0] - b.bounds[0]) < near }
+    }
 
     fun patchy(v: ScreenView): Boolean {
         if (v.unread) return true
@@ -15,4 +25,5 @@ internal object Listing {
     }
 
     private const val MANY = 4
+    private const val SPRING = 0.04f
 }

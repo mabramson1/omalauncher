@@ -1,5 +1,7 @@
 package dev.omalauncher.voice
 
+import dev.omalauncher.skydive.Instant
+
 internal object Route {
     fun onScreen(
         said: String,
@@ -11,6 +13,15 @@ internal object Route {
         if (VoiceSession.live(said)) return true
         if (QUESTION.containsMatchIn(asked) || DESK.containsMatchIn(asked)) return false
         return ACTS.containsMatchIn(asked) || PLAYS.containsMatchIn(asked) || PLACE.containsMatchIn(asked) || apps.any { names(asked, it.lowercase()) }
+    }
+
+    fun quickFirst(
+        said: String,
+        apps: List<String> = emptyList(),
+    ): Boolean {
+        val asked = said.lowercase().replace('’', '\'').replace(MARKS, " ").replace(SPACE, " ").trim().replaceFirst(POLITE, "")
+        if (asked.isEmpty() || LATER.containsMatchIn(asked) || toOma(said) != null) return false
+        return onScreen(said, apps) || Instant.read(said) != null || (asked.split(' ').size >= FEWEST_WORDS && !WORK.containsMatchIn(asked))
     }
 
     fun typed(
@@ -51,6 +62,11 @@ internal object Route {
         Regex(
             "\\b(?:research|summari[sz]e|summary|compare|explain|analy[sz]e|brainstorm|code|script|program|widgets?|terminal|linux|git|github|repo|install|debug|commit|pull request|branch|dotfiles?|project|folder|tests?|build|notes?|spreadsheet|slides?|essay|(?:a|the|my|full) report|" +
                 "remind me|remember|translate|calculate|draft|write (?:me )?(?:a|an|up|down|the)|make (?:me )?(?:a|an) (?:list|plan|table|chart|note|document|file)|deep dive)\\b",
+        )
+    private val WORK =
+        Regex(
+            "\\b(?:research|brainstorm|code|script|program|widgets?|terminal|linux|git|github|repo|install|debug|commit|pull request|branch|dotfiles?|project|folder|build|notes?|spreadsheet|slides?|essay|(?:a|the|my|full) report|" +
+                "remind me|remember|draft|write (?:me )?(?:an?|up|down|the)|make (?:me )?an? (?:list|plan|table|chart|note|document|file)|deep dive)\\b",
         )
     private val LATER = Regex("^(?:tomorrow|tonight|later)\\b|\\b(?:every (?:day|morning|evening|night|hour|week|month|\\w+day)|in (?:an?|\\d+|\\w+) (?:minutes?|hours?|days?)|when(?:ever)? i|each (?:day|morning|week))\\b")
     private val ACTS =

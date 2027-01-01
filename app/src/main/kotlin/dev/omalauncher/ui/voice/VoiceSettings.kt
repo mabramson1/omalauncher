@@ -157,6 +157,7 @@ internal fun VoiceSettings(
                 Section(stringResource(R.string.voice_section_skydive), open = true) {
                     OrbSwitch(session, Orb.Skydive, R.string.skydive_setting, R.string.skydive_setting_hint)
                     if (session.orb(Orb.Skydive)) SkydiveSetting(skydive, host.background, host::addTaskButton)
+                    if (session.orb(Orb.Skydive) && skydive.hasKey) LooksInto(host, returns)
                 }
             }
             Section(stringResource(R.string.voice_section_speech)) {

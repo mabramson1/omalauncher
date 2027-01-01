@@ -31,6 +31,8 @@ class ErrandTest {
     private var peeks: () -> Pixels? = { look }
 
     private var onHidden = false
+    private var onItsOwn = false
+    private val lookedFor = ArrayList<String>()
     private var answering = 0L
 
     private val errand by lazy {
@@ -65,6 +67,8 @@ class ErrandTest {
                 },
             now = { clock },
             hidden = onHidden,
+            alone = onItsOwn,
+            lookUp = { words -> lookedFor += words; "calendar, Sun Jan 3 11:00: Check-out Hyatt" },
         )
     }
 
@@ -513,5 +517,44 @@ class ErrandTest {
         assertEquals(Line.Step(listOf("tap", "51.2%", "87.0%"), "Place order"), Errand.read("tap 512 870 \"Place order\""))
         assertEquals(Line.Step(listOf("hold", "51.2%", "87.0%"), "A photo"), Errand.read("hold 512, 870 “A photo”"))
         assertEquals(Line.Step(listOf("tap", "51.2%", "87.0%")), Errand.read("tap 512 870 \"\""))
+    }
+
+    @Test fun aQuestionIsLookedUpAndAnswered() {
+        onItsOwn = true
+        answers += listOf("LOOK checkout hotel")
+        answers += listOf("DONE You check out Sunday at 11.")
+        val end = go("when is my check out", maybe = true)
+        assertEquals(Errand.How.Done, end.how)
+        assertEquals("You check out Sunday at 11.", end.said)
+        assertEquals(listOf("checkout hotel"), lookedFor)
+        assertTrue(asked[1].text, "Check-out Hyatt" in asked[1].text)
+    }
+
+    @Test fun lookingForeverEndsInAnAnswerToo() {
+        onItsOwn = true
+        repeat(20) { answers += listOf("LOOK hotel") }
+        assertEquals(Errand.How.Stuck, go("when is my check out").how)
+        assertTrue("${lookedFor.size}", lookedFor.size <= 6)
+    }
+
+    @Test fun whatGoesOnIsHandedBackOnceTheWayThereIsDone() {
+        phone.nodes = listOf(button("X"))
+        answers += listOf("tap X", "KEEP 5 scroll down")
+        val end = go("doomscroll for me")
+        assertEquals(Errand.How.Keeps, end.how)
+        assertEquals(Ongoing(listOf(listOf("scroll", "down")), 5_000), end.keeps)
+        assertEquals(listOf("tap X"), errand.did.toList())
+    }
+
+    @Test fun aNumberThatGoesOnIsItsName() {
+        phone.nodes = listOf(button("Next"))
+        answers += listOf("KEEP 3 tap 0 UNTIL \"The end\"")
+        assertEquals(Ongoing(listOf(listOf("tap", "text", "Next")), 3_000, "The end"), go().keeps)
+    }
+
+    @Test fun whatTheAgentIsForIsPassedOn() {
+        onItsOwn = true
+        answers += listOf("OMA")
+        assertEquals(Errand.How.ForOma, go("write up my notes from today", maybe = true).how)
     }
 }

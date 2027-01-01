@@ -71,6 +71,8 @@ class VoiceSession(
     private val liveApps: () -> List<String>? = { null },
     private val tasks: Tasks? = null,
     private val typedLive: (String) -> Boolean = { false },
+    private val quickHears: () -> Boolean = { false },
+    private val overApp: () -> Boolean = { false },
 ) {
     class Tasks(
         val knows: (String) -> Boolean,
@@ -292,6 +294,10 @@ class VoiceSession(
     private var keptEarly = false
 
     private var hushed = false
+
+    private var aloudTurn = false
+
+    internal var calledOver = false
 
     private var held: ArrayList<String>? = null
 
@@ -645,9 +651,13 @@ class VoiceSession(
         val note = if (left.dropped) R.string.skydive_handed_over else R.string.skydive_passed_on
         log.note("takes over from skydive")
         transcript += Entry("note", str(note))
-        if (left.dropped) say(spoken(note))
+        hushed = false
+        held = null
+        aloudTurn = !left.typed
+        say(spoken(if (left.dropped) note else R.string.skydive_passing_on))
         learnsFrom(left)
         ask(said, auto = false)
+        aloudTurn = !left.typed
     }
 
     fun learnsWhatWasDone(left: Skydive.HandOver) {
@@ -670,7 +680,7 @@ class VoiceSession(
         if (InBackground.read(said) != null) return true
         if (wantsSkydive(said) || tasks?.knows?.invoke(said) == true) return false
         if (System.currentTimeMillis() - lastEvent < FOLLOWS_MS && Route.followsUp(said)) return false
-        return Route.onScreen(said, apps)
+        return if (!typing && quickHears() && (screens == 0 || calledOver || overApp())) Route.quickFirst(said, apps) else Route.onScreen(said, apps)
     }
 
     fun pausedAt(heard: String) {
@@ -864,7 +874,11 @@ class VoiceSession(
         hushed = false
         held = null
         if (!auto) log.asked(said, typing)
-        if (!auto) autoTurns = 0
+        if (!auto) {
+            autoTurns = 0
+            calledOver = false
+            aloudTurn = !typing && Route.onlyAsks(said)
+        }
         if (!auto && approvals.isEmpty() && turns == 0 && orb(Orb.Skydive) && wantsSkydive(said) && skydive(requestIn(said))) {
             transcript += Entry("you", said)
             transcript += Entry("note", str(R.string.skydive_note))
@@ -1297,6 +1311,7 @@ class VoiceSession(
             runCatching { proot.process(l.command(session)).redirectErrorStream(false).start() }.getOrElse {
                 phase = Phase.Off
                 notice = str(R.string.voice_cant_start, a.name, it.message.orEmpty())
+                say(spoken(R.string.voice_say_failed))
                 return
             }
         process = p
@@ -1527,6 +1542,7 @@ class VoiceSession(
                         notice = failure(e.error, said).take(200).ifEmpty { str(R.string.voice_failed) }
                     } else if (prompted && !had && !e.cancelled) {
                         notice = str(R.string.voice_nothing_to_say, name)
+                        if (!brief) say(spoken(R.string.voice_nothing_to_say, name))
                     }
                     if (turns == 0) {
                         log.ended(if (e.error != null) "failed: ${e.error}" else if (e.cancelled) "cancelled" else "done")
@@ -1542,7 +1558,7 @@ class VoiceSession(
                             }
                         } else if (brief && prompted) {
                             unseen = notice ?: answerTo(transcript)
-                            if (e.error == null && !e.cancelled) say(spoken(R.string.voice_say_done))
+                            if (e.error == null && !e.cancelled && !(aloudTurn && had)) say(spoken(R.string.voice_say_done))
                         }
                         if (!goingOn && prompted && e.error == null && !e.cancelled) offerToKeep()
                         scheduleIdleStop()
@@ -1611,7 +1627,7 @@ class VoiceSession(
         text: String,
         reply: Boolean = false,
     ) {
-        if (typing || (reply && brief) || (reply && watchTurn)) return
+        if ((typing && !aloudTurn) || (reply && brief && !aloudTurn) || (reply && watchTurn)) return
         val clean = spokenText(text)
         if (clean.isEmpty()) return
         if (hushed) {
@@ -1668,6 +1684,7 @@ class VoiceSession(
             private fun silent(why: Int) {
                 silentNotice = str(if (online()) why else R.string.voice_offline, name)
                 notice = silentNotice
+                say(spoken(if (online()) why else R.string.voice_offline, name))
             }
         }
 

@@ -102,6 +102,7 @@ import dev.omalauncher.linux.shellQuote
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.reading.PictureReader
+import dev.omalauncher.skydive.LookUp
 import dev.omalauncher.skydive.Routes
 import dev.omalauncher.system.BackgroundAgents
 import dev.omalauncher.system.BrowserLink
@@ -129,6 +130,7 @@ import dev.omalauncher.ui.terminal.TerminalWindows
 import dev.omalauncher.ui.WindowManager
 import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.home.findApp
+import dev.omalauncher.linux.PhiScrub
 import dev.omalauncher.linux.agentPrompt
 import dev.omalauncher.ui.ShortcutLooks
 import dev.omalauncher.upgrade.Provisioner
@@ -152,6 +154,7 @@ import dev.omalauncher.widgets.runtime.Dictation
 import dev.omalauncher.widgets.runtime.PhoneLocation
 import dev.omalauncher.widgets.runtime.StepCounter
 import dev.omalauncher.widgets.runtime.PhoneCalendar
+import dev.omalauncher.widgets.runtime.ownSources
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -309,8 +312,13 @@ class Runtime(
                 done = { voice.learnsWhatWasDone(it) },
                 behind = { background },
                 lowEnergy = { voice.orb(Orb.LowEnergy) },
+                lookUp = ownThings::look,
             ) { quickPhone.does(it) }
         }
+
+    private val ownThings by lazy {
+        LookUp(ownSources(calendar, widgets.services.notifications, widgets.services.sms), scrub = { if (style.style[Style.SCRUB_PHI]) PhiScrub.scrub(it).text else it })
+    }
 
     private val backgroundHolder: Lazy<Background?> =
         lazy {
@@ -325,6 +333,7 @@ class Runtime(
                 },
                 { pkg -> if (voice.orb(Orb.Notes)) screenNotes.of(pkg) else emptyList() },
                 screenTasks::steps,
+                ownThings::look,
             )
         }
 
@@ -545,6 +554,7 @@ class Runtime(
     @MainThread
     private fun toOma(lead: Lead) {
         voice.woken = lead
+        voice.calledOver = VoiceActivity.front == null
         if (VoiceActivity.front == null && !ScreenAgent.listensHere()) if (voice.phase == VoiceSession.Phase.Off) openVoice() else backToVoice()
         scope.launch {
             delay(WOKEN_MS)
@@ -684,7 +694,7 @@ class Runtime(
 
     val speaker = Speaker(context) { Skydive.savedKey(context) }
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }, ::typedToVoice).also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
+    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker, { since -> screenUsedAt > since }, { path -> screenCommands.tookShot(path) }, { screenCommands.trail() }, ::fastPath, ::startSkydive, ::quickSkydive, ::soonSkydive, ::stopScreen, { screenCommands.goOn() }, { quickPhone.does(it) }, { ScreenAgent.control != null && skydive.hasKey && skydive.state == Skydive.State.Off }, { if (skydive.answers == Skydive.Answers.Auto) androidApps.apps.map { it.label } else null }, VoiceSession.Tasks({ screenTasks.match(it) != null }, screenTasks::save).takeIf { ScreenAgent.declared(context) }, ::typedToVoice, { skydive.hearsItself }) { AssistActivity.front != null }.also(::showVoiceLive).also(::sampleScreen).also { scope.launch { readAloud.sync() } } }
 
     private fun sampleScreen(session: VoiceSession) {
         scope.launch {
@@ -938,6 +948,7 @@ class Runtime(
             scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux.running) registerMcp(force = true) } }
             scope.launch { snapshotFlow { style.style[Style.LINK_PHONE] }.collect { on -> if (on) browserLink.start() else browserLink.stop() } }
             if (launcherReady) scope.launch { themes.ensureReleaseRetrying() }
+            if (launcherReady) scope.launch { compiler.afterUpdate() }
             linux.resume()
         }
     }
@@ -948,7 +959,6 @@ class Runtime(
         scope.launch { themes.ensureReleaseRetrying() }
     }
 
-            if (launcherReady) scope.launch { compiler.afterUpdate() }
     private fun setService(on: Boolean) {
         // Android 12+ refuses a foreground service started from the background; the work then goes on without it.
         runCatching { LinuxService.set(context, on) }.onFailure { Log.w(TAG, "cannot start the service", it) }

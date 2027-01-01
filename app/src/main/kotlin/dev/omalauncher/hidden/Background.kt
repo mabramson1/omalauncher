@@ -62,6 +62,7 @@ class Background internal constructor(
     private val commandsFor: (() -> ScreenControl?, ScreenConsent) -> ScreenCommands,
     private val notesOf: (String) -> List<String>,
     private val taskSteps: (String) -> List<List<String>>?,
+    private val lookUp: suspend (String) -> String,
 ) : Skydive.Behind {
     enum class Phase { Off, Setup, Starting, Working, Held, Asking, Done, Stuck }
 
@@ -273,6 +274,7 @@ class Background internal constructor(
             game = { v -> v != null && skydive().isGame(v.app.pkg) },
             hidden = true,
             peek = { control?.look(SHOT_EDGE, again = false) },
+            lookUp = lookUp,
         )
 
     private suspend fun allowed(label: String): Boolean? {

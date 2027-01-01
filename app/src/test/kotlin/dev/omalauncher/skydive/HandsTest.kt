@@ -33,6 +33,8 @@ class HandsTest {
         var after: Phone.(String) -> Unit = {}
         var soon = 0
         var scrolled: () -> Unit = {}
+        var scrolls = true
+        var swiped: () -> Unit = {}
         var nodes =
             listOf(
                 ScreenNode("EditText", "", "Message", "compose", listOf(0, 1800, 800, 2000), edit = true, focused = true),
@@ -108,7 +110,7 @@ class HandsTest {
         override suspend fun scroll(
             id: Int?,
             way: ScrollWay,
-        ) = done.add("scroll $way").also { scrolled() }
+        ) = scrolls && done.add("scroll $way").also { scrolled() }
 
         override fun reveal(text: String) = ScreenReveal.NotListed
 
@@ -120,7 +122,7 @@ class HandsTest {
             from: Pair<Int, Int>,
             to: Pair<Int, Int>,
             ms: Long,
-        ) = done.add("swipe")
+        ) = done.add("swipe").also { swiped() }
 
         override fun type(text: String) = done.add("type $text")
 
@@ -404,6 +406,47 @@ class HandsTest {
         repeat(3) { assertTrue(runBlocking { hands.scrolls("down") }) }
         run("scroll", "direction" to "down")
         assertEquals(5, phone.done.size)
+    }
+
+    private fun moves() {
+        phone.nodes = phone.nodes.map { it.copy(text = it.text + ".") }
+    }
+
+    private fun again(vararg words: String) = runBlocking { hands.again(words.toList()) }
+
+    @Test fun whatGoesOnFlicksAListThatWontScrollAnyOtherWay() {
+        phone.scrolls = false
+        phone.swiped = ::moves
+        repeat(3) { assertNull(again("scroll", "down")) }
+        assertEquals(listOf("swipe", "swipe", "swipe"), phone.done)
+    }
+
+    @Test fun whatGoesOnFlicksAListThatOnlySaysItScrolled() {
+        phone.swiped = ::moves
+        assertNull(again("scroll", "down"))
+        assertNull(again("scroll", "down"))
+        assertEquals(listOf("scroll Down", "swipe"), phone.done)
+    }
+
+    @Test fun whatGoesOnSaysWhenNothingMovesAnyMore() {
+        assertNull(again("scroll", "down"))
+        repeat(3) { assertEquals(Hands.STILL, again("scroll", "down")) }
+    }
+
+    @Test fun aListThatOnlySpringsBackHasntMoved() {
+        var bounce = 0
+        phone.scrolled = {
+            bounce = 40 - bounce
+            phone.nodes = phone.nodes.map { n -> n.copy(bounds = n.bounds.mapIndexed { i, b -> if (i % 2 == 1) b + if (bounce > 0) 40 else -40 else b }) }
+        }
+        phone.swiped = phone.scrolled
+        assertNull(again("scroll", "down"))
+        repeat(3) { assertEquals(Hands.STILL, again("scroll", "down")) }
+    }
+
+    @Test fun whatGoesOnStillAsksFirst() {
+        assertEquals(Spot.ASKS + "Send", again("tap", "text", "Send"))
+        assertEquals(emptyList<String>(), phone.done)
     }
 
     @Test fun toTheEndStopsWhenNothingMoves() {

@@ -140,6 +140,7 @@ internal object SettingsIndex {
             Spoken(R.string.voice_section_skydive, R.string.skydive_setting, hint = R.string.skydive_setting_hint),
             Spoken(R.string.voice_section_skydive, R.string.background_row, "hidden second screen wireless debugging"),
             Spoken(R.string.voice_section_skydive, R.string.skydive_limit, "gemini cost money dollars month"),
+            Spoken(R.string.voice_section_skydive, R.string.skydive_looks, "calendar notifications texts sms messages questions look up"),
             Spoken(R.string.voice_section_skydive, R.string.skydive_voice, "gemini voice"),
             Spoken(R.string.voice_section_skydive, R.string.skydive_answers, "auto oma typed tasks who answers"),
             Spoken(R.string.voice_section_skydive, R.string.skydive_any_app, hint = R.string.skydive_any_app_hint),

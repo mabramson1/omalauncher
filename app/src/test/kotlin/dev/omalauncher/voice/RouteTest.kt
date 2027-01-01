@@ -204,4 +204,19 @@ class RouteTest {
         for (text in listOf("order my usual from Uber Eats", "play lofi on Spotify", "turn on dark mode", "text Adam I'm running late", "open https://x.com and like the first post")) assertTrue(text, Route.typed(text, apps))
         for (text in listOf("delete the old logs in /tmp", "update my dotfiles", "fix the bug in Main.kt", "run pacman -Syu", "close the server", "what's on my calendar", "add a test for the parser.py file", "write a poem")) assertFalse(text, Route.typed(text, apps))
     }
+
+    @Test fun theQuickModelIsAskedFirstUnlessItsWorkForTheAgent() {
+        for (
+            said in listOf(
+                "when is my check out", "what time does my flight leave", "doomscroll for me", "doomscroll X for me", "who won last night", "what's this post about", "is it going to rain",
+                "read me the replies", "let me know when the Uber is here", "tell me a joke", "open Maps and find the closest pharmacy", "surprise me with something on YouTube",
+            )
+        ) assertTrue(said, Route.quickFirst(said, apps))
+        for (
+            said in listOf(
+                "research the best espresso grinders", "make a widget for my shifts", "remind me to call Dana", "every morning open my calendar and read it to me", "fix the bug in my script",
+                "summarize the project folder", "draft an email to Sam", "hey", "",
+            )
+        ) assertFalse(said, Route.quickFirst(said, apps))
+    }
 }
