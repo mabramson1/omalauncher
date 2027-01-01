@@ -1,6 +1,8 @@
 package dev.omalauncher.ui.home
 
 import kotlinx.coroutines.launch
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.omalauncher.widgets.LIVE_PREFIX
 import dev.omalauncher.system.HomeSchedule
@@ -29,6 +31,7 @@ import dev.omalauncher.widgets.isFacePage
 import dev.omalauncher.widgets.lang.OwlKind
 import dev.omalauncher.widgets.Folder
 import dev.omalauncher.widgets.AppWidgetItem
+import dev.omalauncher.widgets.Moment
 import dev.omalauncher.widgets.StackItem
 import dev.omalauncher.widgets.Stacks
 import dev.omalauncher.widgets.HomeItem
@@ -540,6 +543,7 @@ fun HomeScreen(
                         }
                         if (Stacks.stackable(item) && item !is StackItem) EditAction(stringResource(R.string.home_stack)) { stacking = item }
                         if (item is StackItem) {
+                            EditAction(stringResource(R.string.home_stack_smart), if (item.smart) Palette.green else Palette.foreground) { makeSmart(runtime, context, item) }
                             EditAction(stringResource(R.string.home_unstack)) {
                                 state.editing = null
                                 engine.stacks.unstack(item.key)
@@ -829,6 +833,20 @@ private fun HomeTile(
                 HomeTile(member, fill, selected, runtime, state, arrange, turned, linuxState, cellKey = item.key)
             }
     }
+}
+
+private fun makeSmart(
+    runtime: Runtime,
+    context: Context,
+    item: StackItem,
+) {
+    val on = !item.smart
+    runtime.widgets.stacks.beSmart(item.key, on)
+    if (!on) return Toast.makeText(context, R.string.home_stack_smart_off, Toast.LENGTH_SHORT).show()
+    if (item.members.none { m -> Moment.entries.any { it.fits(m) > 0 } }) return Toast.makeText(context, R.string.home_stack_smart_none, Toast.LENGTH_LONG).show()
+    val hears = item.members.any { Moment.Music.fits(it) > 0 } && !runtime.widgets.services.media.granted
+    if (item.members.any { Moment.Meeting.fits(it) > 0 }) runtime.calendar.request()
+    Toast.makeText(context, if (hears) R.string.home_stack_smart_music else R.string.home_stack_smart_on, Toast.LENGTH_LONG).show()
 }
 
 enum class LinuxPhase {

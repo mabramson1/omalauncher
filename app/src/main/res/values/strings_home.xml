@@ -126,6 +126,11 @@
     <string name="home_stack_with">stack with</string>
     <string name="home_stack_none">no other widget on this page to stack with</string>
     <string name="home_stack_next">next widget in the stack</string>
+    <string name="home_stack_smart">smart</string>
+    <string name="home_stack_smart_on">this stack turns by itself: to the calendar within an hour of an event, to what\'s playing, to the battery at 20%. swipe to pick another.</string>
+    <string name="home_stack_smart_music">music needs notification access: settings › permissions. the rest of this stack turns by itself now.</string>
+    <string name="home_stack_smart_none">nothing in this stack shows a calendar, music or the battery, so it has nothing to turn to yet.</string>
+    <string name="home_stack_smart_off">this stack stays where you leave it.</string>
     <string name="home_create_wallpaper">wallpaper</string>
     <string name="skydive_slide_hint">Tip: hold the mic and slide up for Skydive.</string>
     <!-- Shown with \"undo\" after taking something off the home screen; %1$s is the name of an app, folder or widget. -->

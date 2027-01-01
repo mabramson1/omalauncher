@@ -108,16 +108,16 @@ import dev.omalauncher.system.QuickPhone
 import dev.omalauncher.system.ReadAloud
 import dev.omalauncher.system.Routines
 import dev.omalauncher.terminal.TerminalLibrary
+import dev.omalauncher.theme.PresetSwitch
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
-import dev.omalauncher.theme.PresetSwitch
 import dev.omalauncher.theme.ThemeStore
 import dev.omalauncher.theme.WallpaperFile
 import dev.omalauncher.theme.wallpaperProblems
 import dev.omalauncher.ui.KeyboardBridge
+import dev.omalauncher.ui.Landing
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.Speech
-import dev.omalauncher.ui.Landing
 import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.ui.home.TerminalTiles
 import dev.omalauncher.ui.terminal.FontFilesCache
@@ -137,6 +137,7 @@ import dev.omalauncher.wayland.OutputInfo
 import dev.omalauncher.wayland.WaylandServer
 import dev.omalauncher.wayland.XdgToplevel
 import dev.omalauncher.widgets.Shortcut
+import dev.omalauncher.widgets.SmartStacks
 import dev.omalauncher.widgets.WidgetEngine
 import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.app
@@ -884,6 +885,7 @@ class Runtime(
             style.start()
             routines.start()
             PresetSwitch(scope) { widgets.services.androidUpdates("battery") }.start()
+            SmartStacks(scope, widgets.stacks, widgets.services::androidUpdates, widgets.services.media::playingPackage).start()
             scope.launch { snapshotFlow { style.style[Style.AGENTS_PHONE] && style.style[Style.AGENTS_MCP] }.drop(1).collect { if (linux.running) registerMcp() } }
             scope.launch { snapshotFlow { agents.installed.map { it.bin }.toSet() }.drop(1).collect { if (linux.running) registerMcp(force = true) } }
             scope.launch { snapshotFlow { style.style[Style.LINK_PHONE] }.collect { on -> if (on) browserLink.start() else browserLink.stop() } }

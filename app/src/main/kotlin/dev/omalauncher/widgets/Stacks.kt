@@ -1,7 +1,11 @@
 package dev.omalauncher.widgets
 
 import android.content.Context
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import dev.omalauncher.upgrade.Versioned
 import dev.omalauncher.upgrade.mapObjects
@@ -13,6 +17,8 @@ data class StackItem(
     override val page: Int,
     val members: List<HomeItem>,
     val shown: Int,
+    val smart: Boolean = false,
+    val led: Boolean = false,
 ) : HomeItem {
     val top: HomeItem get() = members[shown.mod(members.size)]
     override val size get() = top.size
@@ -24,6 +30,7 @@ data class StackEntry(
     val page: Int,
     val members: List<String>,
     val shown: Int = 0,
+    val smart: Boolean = false,
 )
 
 class Stacks(
@@ -40,9 +47,38 @@ class Stacks(
             entries +=
                 array.mapObjects { o ->
                     val members = o.optJSONArray("members")?.let { m -> (0 until m.length()).map(m::getString) }.orEmpty()
-                    StackEntry(o.getString("key"), o.optInt("page", 1), members, o.optInt("shown", 0))
+                    StackEntry(o.getString("key"), o.optInt("page", 1), members, o.optInt("shown", 0), o.optBoolean("smart"))
                 }
         }
+    }
+
+    private var moments by mutableStateOf(emptyList<Moment>())
+    private var playing by mutableStateOf<String?>(null)
+    private val passed = mutableStateMapOf<String, Set<Moment>>()
+
+    fun happens(
+        now: List<Moment>,
+        plays: String?,
+    ) {
+        for ((key, over) in passed.toMap()) passed[key] = over.intersect(now.toSet())
+        moments = now
+        playing = plays
+    }
+
+    private fun leads(
+        e: StackEntry,
+        members: List<HomeItem>,
+    ): Int? = lead(e, members, moments - passed[e.key].orEmpty(), playing)
+
+    fun beSmart(
+        key: String,
+        on: Boolean,
+    ) {
+        val i = entries.indexOfFirst { it.key == key }
+        if (i < 0) return
+        passed.remove(key)
+        entries[i] = entries[i].copy(smart = on)
+        save()
     }
 
     fun of(member: String): StackEntry? = entries.firstOrNull { member in it.members }
@@ -52,7 +88,7 @@ class Stacks(
         screen: Screen = layout.screen,
     ): List<HomeItem> {
         if (screen != Screen.MAIN) layout.pageStamp
-        return group(entries, items) { e -> if (screen == Screen.MAIN) e.page else layout.page(e.key, screen) ?: screen.fromMain(e.page) }
+        return group(entries, items, ::leads) { e -> if (screen == Screen.MAIN) e.page else layout.page(e.key, screen) ?: screen.fromMain(e.page) }
     }
 
     fun stack(
@@ -90,7 +126,9 @@ class Stacks(
         index: Int,
     ) {
         val i = entries.indexOfFirst { it.key == key }
-        if (i < 0 || entries[i].shown == index) return
+        if (i < 0) return
+        if (entries[i].smart) passed[key] = moments.toSet()
+        if (entries[i].shown == index) return
         entries[i] = entries[i].copy(shown = index)
         save()
     }
@@ -152,7 +190,7 @@ class Stacks(
 
     private fun save() {
         val array = JSONArray()
-        for (e in entries) array.put(JSONObject().put("key", e.key).put("page", e.page).put("members", JSONArray(e.members)).put("shown", e.shown))
+        for (e in entries) array.put(JSONObject().put("key", e.key).put("page", e.page).put("members", JSONArray(e.members)).put("shown", e.shown).also { if (e.smart) it.put("smart", true) })
         prefs.edit { putString(ITEMS, Versioned.write(VERSION, array)) }
         onSave()
     }
@@ -161,11 +199,26 @@ class Stacks(
         private const val ITEMS = "items"
         private const val VERSION = 1
 
+        fun lead(
+            e: StackEntry,
+            members: List<HomeItem>,
+            moments: List<Moment>,
+            playing: String?,
+        ): Int? {
+            if (!e.smart) return null
+            for (moment in moments) {
+                val (at, fits) = members.map { moment.fits(it, playing) }.withIndex().maxByOrNull { it.value } ?: return null
+                if (fits > 0) return at
+            }
+            return null
+        }
+
         fun stackable(item: HomeItem) = (item is WidgetItem && !item.isFace) || item is AppWidgetItem || item is StackItem
 
         fun group(
             entries: List<StackEntry>,
             items: List<HomeItem>,
+            leads: (StackEntry, List<HomeItem>) -> Int? = { _, _ -> null },
             pageOf: (StackEntry) -> Int,
         ): List<HomeItem> {
             if (entries.isEmpty()) return items
@@ -176,7 +229,8 @@ class Stacks(
                     val members = e.members.mapNotNull(byKey::get).filter { it !is StackItem && stackable(it) }
                     if (members.size < 2) return@mapNotNull null
                     members.mapTo(stacked) { it.key }
-                    StackItem(e.key, pageOf(e), members, e.shown.coerceIn(members.indices))
+                    val lead = leads(e, members)
+                    StackItem(e.key, pageOf(e), members, lead ?: e.shown.coerceIn(members.indices), e.smart, led = lead != null)
                 }
             return items.filter { it.key !in stacked } + stacks
         }
