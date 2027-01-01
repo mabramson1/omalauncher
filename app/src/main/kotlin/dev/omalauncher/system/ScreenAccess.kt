@@ -182,18 +182,38 @@ internal class ScreenAccess(
     ): Boolean {
         val r = n.bounds()
         if (r.isEmpty) return false
-        val near = 1 - FLICK
         val x = r.exactCenterX()
         val y = r.exactCenterY()
-        val path =
-            when (way) {
-                ScrollWay.Down -> line(x, r.top + r.height() * near, x, r.top + r.height() * FLICK)
-                ScrollWay.Up -> line(x, r.top + r.height() * FLICK, x, r.top + r.height() * near)
-                ScrollWay.Right -> line(r.left + r.width() * near, y, r.left + r.width() * FLICK, y)
-                ScrollWay.Left -> line(r.left + r.width() * FLICK, y, r.left + r.width() * near, y)
-            }
-        return gesture(path, SCROLL_MS)
+        val high = r.top + r.height() * EDGE
+        val low = r.bottom - r.height() * EDGE
+        val left = r.left + r.width() * EDGE
+        val right = r.right - r.width() * EDGE
+        return when (way) {
+            ScrollWay.Down -> drag(x, low, high)
+            ScrollWay.Up -> drag(x, high, low)
+            ScrollWay.Right -> gesture(line(right, y, left, y), SCROLL_MS)
+            ScrollWay.Left -> gesture(line(left, y, right, y), SCROLL_MS)
+        }
     }
+
+    private suspend fun drag(
+        x: Float,
+        from: Float,
+        to: Float,
+    ): Boolean {
+        val path = line(x, from, x, to)
+        return untouched() && clear { through(listOf(path)) { moveThenCreep(path, line(x, to, x, to + CREEP)) } }
+    }
+
+    private suspend fun moveThenCreep(
+        path: Path,
+        end: Path,
+    ): Boolean =
+        withContext(NonCancellable + Dispatchers.Main) {
+            if (ours.asking()) return@withContext false
+            val move = GestureDescription.StrokeDescription(path, 0, SCROLL_MS, true)
+            send(listOf(move), SCROLL_MS) && send(listOf(move.continueStroke(end, 0, CREEP_MS, false)), CREEP_MS)
+        }
 
     override fun type(text: String): Boolean {
         if (commit(text, overAll = false)) return true
@@ -392,28 +412,32 @@ internal class ScreenAccess(
     private suspend fun gesture(
         paths: List<Path>,
         ms: Long,
-    ): Boolean = untouched() && clear { through(paths) { send(paths, ms) } }
+    ): Boolean =
+        untouched() &&
+            clear {
+                through(paths) {
+                    withContext(Dispatchers.Main) { !ours.asking() && send(paths.map { GestureDescription.StrokeDescription(it, 0, ms) }, ms) }
+                }
+            }
 
+    @MainThread
     private suspend fun send(
-        paths: List<Path>,
+        strokes: List<GestureDescription.StrokeDescription>,
         ms: Long,
     ): Boolean =
-        withContext(Dispatchers.Main) {
-            if (ours.asking()) return@withContext false
-            answered(within = ms + CALLBACK_MS) { done ->
-                val sent =
-                    service.dispatchGesture(
-                        GestureDescription.Builder().apply { for (path in paths) addStroke(GestureDescription.StrokeDescription(path, 0, ms)) }.build(),
-                        object : AccessibilityService.GestureResultCallback() {
-                            override fun onCompleted(gestureDescription: GestureDescription?) = done.resume(true)
+        answered(within = ms + CALLBACK_MS) { done ->
+            val sent =
+                service.dispatchGesture(
+                    GestureDescription.Builder().apply { strokes.forEach(::addStroke) }.build(),
+                    object : AccessibilityService.GestureResultCallback() {
+                        override fun onCompleted(gestureDescription: GestureDescription?) = done.resume(true)
 
-                            override fun onCancelled(gestureDescription: GestureDescription?) = done.resume(false)
-                        },
-                        null,
-                    )
-                if (!sent) done.resume(false)
-            } == true
-        }
+                        override fun onCancelled(gestureDescription: GestureDescription?) = done.resume(false)
+                    },
+                    null,
+                )
+            if (!sent) done.resume(false)
+        } == true
 
     private suspend fun <T> answered(
         within: Long,
@@ -451,7 +475,9 @@ internal class ScreenAccess(
         const val TAP_MS = 50L
         const val HOLD_MS = 700L
         const val SCROLL_MS = 400L
-        const val FLICK = 0.25f
+        const val CREEP = 1f
+        const val CREEP_MS = 160L
+        const val EDGE = 0.25f
         const val SIDEWAYS = 2f
         const val ZOOM_NEAR_DP = 30f
         const val ZOOM_FAR = 0.35f
