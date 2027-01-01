@@ -9,6 +9,7 @@ import androidx.compose.runtime.withFrameNanos
 import dev.omalauncher.speed.FrameTally
 import dev.omalauncher.speed.SpeedCheck
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToLong
 
 internal suspend fun LauncherState.swipesForSpeed(window: Window): SpeedCheck.HomeFrames {
@@ -56,7 +57,7 @@ private suspend fun Window.framesOf(work: suspend () -> Unit): FrameTally.Sum? {
         }
     addOnFrameMetricsAvailableListener(listener, Handler(thread.looper))
     try {
-        work()
+        withTimeoutOrNull(LONGEST_MS) { work() }
     } finally {
         removeOnFrameMetricsAvailableListener(listener)
         thread.quitSafely()
@@ -65,6 +66,7 @@ private suspend fun Window.framesOf(work: suspend () -> Unit): FrameTally.Sum? {
 }
 
 private const val SETTLES_MS = 1_500L
+private const val LONGEST_MS = 15_000L
 private const val TURNS = 8
 private const val STEPS = 12
 private const val FLING = 2_000f

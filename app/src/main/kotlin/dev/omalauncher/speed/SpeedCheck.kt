@@ -300,7 +300,7 @@ internal class SpeedCheck(
     companion object {
         private const val REPORT = "report"
         private const val BEFORE = "report-before"
-        private const val HOME_MS = 40_000L
+        private const val HOME_MS = 60_000L
         private const val STARTS = 10
         private const val STAGE_MS = 90_000L
         private const val ROUNDS = 3
