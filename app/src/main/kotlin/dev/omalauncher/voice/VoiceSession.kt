@@ -364,7 +364,7 @@ class VoiceSession(
     var sendAfter by mutableLongStateOf(savedSendAfter(more))
         private set
 
-    val quietHandsFree: Long get() = sendAfter.takeIf { it != 0L && it != DEFAULT_SEND_AFTER } ?: HANDS_FREE_QUIET_MS
+    val quietHandsFree: Long get() = sendAfter.takeIf { it != 0L } ?: DEFAULT_SEND_AFTER
 
     internal var microphone by mutableStateOf(MicChoice.entries.firstOrNull { it.name == more?.optString("microphone") } ?: MicChoice.Auto)
         private set
@@ -1915,8 +1915,6 @@ class VoiceSession(
         val SEND_AFTER = listOf(0L, 1_000L, 2_000L, 4_000L)
 
         const val DEFAULT_SEND_AFTER = 2_000L
-
-        private const val HANDS_FREE_QUIET_MS = 1_500L
 
         internal fun savedSendAfter(saved: JSONObject?): Long {
             val old = saved?.optLong("sendAfter")?.takeIf { it > 0 } ?: DEFAULT_SEND_AFTER

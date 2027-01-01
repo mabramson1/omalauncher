@@ -11,6 +11,7 @@ internal class HeadsetMicrophone(
     private val context: Context,
     private val headphones: Headphones,
     private val mics: Mics,
+    private val tell: (String) -> Unit,
 ) : Speech.Microphone {
     private var mine = false
 
@@ -31,5 +32,8 @@ internal class HeadsetMicrophone(
     override fun heard(
         clarity: Float?,
         byHeadset: Boolean,
-    ) = mics.heard(clarity, byHeadset)
+    ) {
+        mics.heard(clarity, byHeadset)
+        if (clarity != null) tell("heard through ${mics.last}")
+    }
 }
