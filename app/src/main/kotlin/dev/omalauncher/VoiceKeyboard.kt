@@ -140,10 +140,10 @@ class VoiceKeyboard :
     }
 
     override fun onDestroy() {
+        super.onDestroy()
         dictating.leave()
         scope.cancel()
         registry.currentState = Lifecycle.State.DESTROYED
-        super.onDestroy()
     }
 
     private fun settle() {

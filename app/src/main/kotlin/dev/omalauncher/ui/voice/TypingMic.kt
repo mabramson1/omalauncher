@@ -86,8 +86,9 @@ internal class TypingMic(
                 cut: Int,
             ) {
                 val to = input?.currentInputConnection ?: return
-                if (cut > 0) to.deleteSurroundingText(cut, 0)
-                if (words.isNotEmpty()) to.commitText(words, 1, null)
+                val cursor = if (cut > 0) to.getSurroundingText(1, 0, 0)?.takeIf { it.offset >= 0 }?.let { it.offset + it.selectionEnd } else null
+                if (cursor != null && cursor >= cut) to.setSelection(cursor - cut, cursor) else if (cut > 0) to.deleteSurroundingText(cut, 0)
+                if (words.isNotEmpty() || cursor != null) to.commitText(words, 1, null)
             }
 
             override fun tries(words: String) = Unit
